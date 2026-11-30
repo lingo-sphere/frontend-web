@@ -83,8 +83,6 @@ export function useProfileData() {
   const [user, setUser] = useState<User>(defaultUserState)
 
   const [isEditing, setIsEditing] = useState(false)
-  const [activeTab, setActiveTab] = useState<'overview' | 'achievements' | 'activity'>('overview')
-
   const [userScores, setUserScores] = useState<UserScoreData>(defaultUserScores)
 
   useEffect(() => {
@@ -272,8 +270,6 @@ export function useProfileData() {
     setUser,
     isEditing,
     setIsEditing,
-    activeTab,
-    setActiveTab,
     userScores,
     setUserScores,
     handleSaveProfile,
