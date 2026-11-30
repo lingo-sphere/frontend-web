@@ -11,13 +11,14 @@ export type AuthMode = 'login' | 'register' | 'verify_email_otp' | 'forgot_passw
 interface UseAuthModalOptions {
   isOpen?: boolean
   onClose: () => void
-  initialMode?: 'login' | 'register'
+  initialMode?: AuthMode
+  initialEmail?: string
 }
 
-export function useAuthModal({ onClose, initialMode = 'login' }: UseAuthModalOptions) {
+export function useAuthModal({ onClose, initialMode = 'login', initialEmail = '' }: UseAuthModalOptions) {
   const [mode, setMode] = useState<AuthMode>(initialMode)
-  const [email, setEmail] = useState('nguyennamtinh9999@gmail.com')
-  const [password, setPassword] = useState('12345678')
+  const [email, setEmail] = useState(initialEmail)
+  const [password, setPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')

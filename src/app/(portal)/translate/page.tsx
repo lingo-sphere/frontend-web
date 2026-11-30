@@ -10,7 +10,6 @@ import {
   Volume2,
   Copy,
   Check,
-  RotateCcw,
   Trash2,
   Clipboard,
   BookOpen,
@@ -20,14 +19,13 @@ import {
   Clock,
   ShieldCheck,
   Brain,
-  Layers,
   GraduationCap,
   MessageSquare,
   Briefcase,
   AlertCircle,
-  HelpCircle,
   ArrowRight,
-  ExternalLink,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import {
@@ -79,7 +77,7 @@ export default function AiTranslationAppPage() {
   const { data: translationHistory = [] } = useAiTranslationsQuery(Boolean(user))
 
   const [sourceText, setSourceText] = useState<string>(
-    'The rapid advancement of artificial intelligence is fundamentally transforming the landscape of modern education.',
+    'The rapid advancement of artificial intelligence is fundamentally transforming the landscape of modern education.'
   )
   const [sourceLang, setSourceLang] = useState<'en' | 'vi'>('en')
   const [targetLang, setTargetLang] = useState<'en' | 'vi'>('vi')
@@ -90,6 +88,7 @@ export default function AiTranslationAppPage() {
   const [hasCopied, setHasCopied] = useState<boolean>(false)
   const [isSpeakingSource, setIsSpeakingSource] = useState<boolean>(false)
   const [isSpeakingTarget, setIsSpeakingTarget] = useState<boolean>(false)
+  const [showHistory, setShowHistory] = useState<boolean>(false)
 
   const isPremiumUser = Boolean(user?.is_premium || quota?.is_premium)
   const transRemaining = quota ? (isPremiumUser ? 999999 : quota.translation.remaining) : 5
@@ -235,78 +234,25 @@ export default function AiTranslationAppPage() {
   }, [])
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-7">
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/20 via-surface to-teal-950/20 p-6 sm:p-8 shadow-xl backdrop-blur-md">
-        <div className="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                <Sparkles size={12} className="text-emerald-500" />
-                <span>LINGOSPHERE AI ENGINE</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-subtle px-3 py-1 text-[11px] font-semibold text-text-secondary border border-border">
-                <LanguagesIcon className="w-3.5 h-3.5 text-primary" />
-                <span>Song ngữ Anh ⇋ Việt</span>
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-              Dịch Thuật Song Ngữ Thông Minh
-            </h1>
-            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-              Dịch thuật bám sát ngữ cảnh thực tế, tự động phân tích cấu trúc ngữ pháp chuyên sâu và bóc tách từ vựng trọng tâm TOEIC/IELTS cho từng câu dịch.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 shrink-0">
-            {isPremiumUser ? (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 to-yellow-500/10 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-xs font-bold shadow-xs">
-                <Award size={16} className="text-amber-500" />
-                <span>VIP Premium • Dịch không giới hạn</span>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <div className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs font-semibold shadow-xs ${
-                  transRemaining > 1
-                    ? 'bg-surface-subtle border-border text-text-secondary'
-                    : 'bg-destructive/10 border-destructive/30 text-destructive'
-                }`}>
-                  <Zap size={14} className={transRemaining > 1 ? 'text-primary' : 'text-destructive'} />
-                  <span>Còn {Math.max(0, transRemaining)}/5 lượt miễn phí (1k tokens)</span>
-                </div>
-                <Link href="/settings">
-                  <Button size="sm" className="rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs gap-1.5 shadow-md shadow-amber-950/20 cursor-pointer">
-                    <Sparkles size={13} />
-                    Nâng cấp VIP
-                  </Button>
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
+    <div className="w-full px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 space-y-3">
       {errorBanner && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-800 dark:text-amber-200 shadow-xs animate-in fade-in">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle size={18} className="text-amber-500 shrink-0" />
+        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amber-800 dark:text-amber-200 shadow-xs animate-in fade-in">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={16} className="text-amber-500 shrink-0" />
             <span className="font-medium leading-relaxed">{errorBanner}</span>
           </div>
           <Link href="/settings" className="shrink-0">
-            <Button size="sm" className="h-8 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer">
+            <Button size="sm" className="h-7 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer">
               Nâng cấp VIP ngay
             </Button>
           </Link>
         </div>
       )}
 
-      <div className="rounded-3xl bg-surface border border-border/80 shadow-xl overflow-hidden transition-all">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/70 bg-surface-subtle/80 px-5 py-3.5 gap-3">
+      <div className="rounded-2xl bg-surface border border-border/80 shadow-md overflow-hidden transition-all">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border/70 bg-surface-subtle/80 px-4 py-2 gap-2.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border shadow-xs text-xs font-bold text-text-primary">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-2xs text-xs font-bold text-text-primary">
               <span className="text-sm">{sourceLang === 'en' ? '🇺🇸' : '🇻🇳'}</span>
               <span>{sourceLang === 'en' ? 'Tiếng Anh' : 'Tiếng Việt'}</span>
             </div>
@@ -314,81 +260,97 @@ export default function AiTranslationAppPage() {
             <button
               type="button"
               onClick={handleSwapLanguages}
-              className="p-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-primary hover:border-primary/50 transition-all cursor-pointer hover:rotate-180 duration-300 shadow-xs"
+              className="p-1.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-primary hover:border-primary/50 transition-all cursor-pointer hover:rotate-180 duration-300 shadow-2xs"
               title="Đổi chiều ngôn ngữ (Swap)"
             >
-              <ArrowRightLeft size={14} />
+              <ArrowRightLeft size={13} />
             </button>
 
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border shadow-xs text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-2xs text-xs font-bold text-emerald-600 dark:text-emerald-400">
               <span className="text-sm">{targetLang === 'vi' ? '🇻🇳' : '🇺🇸'}</span>
               <span>{targetLang === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-[11px] font-bold text-text-tertiary uppercase mr-1 hidden md:inline">
-              Văn phong:
-            </span>
-            {TONE_OPTIONS.map((t) => {
-              const IconComp = t.icon
-              const isActive = requestedTone === t.id
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setRequestedTone(t.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-                  }`}
-                  title={t.desc}
-                >
-                  <IconComp size={12} />
-                  <span>{t.label}</span>
-                </button>
-              )
-            })}
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1 overflow-x-auto">
+              <span className="text-[10px] font-bold text-text-tertiary uppercase mr-1 hidden md:inline">
+                Văn phong:
+              </span>
+              {TONE_OPTIONS.map((t) => {
+                const IconComp = t.icon
+                const isActive = requestedTone === t.id
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setRequestedTone(t.id)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-emerald-600 text-white shadow-2xs'
+                        : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                    }`}
+                    title={t.desc}
+                  >
+                    <IconComp size={11} />
+                    <span>{t.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="hidden lg:flex items-center pl-2 border-l border-border/70">
+              {isPremiumUser ? (
+                <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-[11px] font-bold">
+                  <Award size={12} className="text-amber-500" />
+                  <span>VIP</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary font-medium">
+                  <Zap size={12} className={transRemaining > 1 ? 'text-primary' : 'text-destructive'} />
+                  <span>Còn {Math.max(0, transRemaining)}/5 lượt</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
-          <div className="p-5 sm:p-6 space-y-3 flex flex-col justify-between min-h-[300px]">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                <span className="text-xs font-bold text-text-tertiary uppercase tracking-wider flex items-center gap-1.5">
-                  <BookOpen size={13} className="text-emerald-500" />
+          <div className="p-4 sm:p-4.5 space-y-2 flex flex-col justify-between min-h-[190px] sm:min-h-[210px]">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
+                <span className="text-[11px] font-bold text-text-tertiary uppercase tracking-wider flex items-center gap-1.5">
+                  <BookOpen size={12} className="text-emerald-500" />
                   <span>Văn bản gốc</span>
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={handlePaste}
-                    className="p-1.5 rounded-lg text-text-tertiary hover:text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+                    className="p-1 rounded-lg text-text-tertiary hover:text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
                     title="Dán từ Clipboard"
                   >
-                    <Clipboard size={14} />
+                    <Clipboard size={13} />
                   </button>
                   {sourceText && (
                     <>
                       <button
                         type="button"
                         onClick={() => handleSpeak(sourceText, sourceLang, 'source')}
-                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        className={`p-1 rounded-lg transition-colors cursor-pointer ${
                           isSpeakingSource ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface-subtle'
                         }`}
                         title="Nghe phát âm"
                       >
-                        <Volume2 size={14} className={isSpeakingSource ? 'animate-pulse' : ''} />
+                        <Volume2 size={13} className={isSpeakingSource ? 'animate-pulse' : ''} />
                       </button>
                       <button
                         type="button"
                         onClick={() => setSourceText('')}
-                        className="p-1.5 rounded-lg text-text-tertiary hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                        className="p-1 rounded-lg text-text-tertiary hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                         title="Xóa văn bản"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </button>
                     </>
                   )}
@@ -396,7 +358,7 @@ export default function AiTranslationAppPage() {
               </div>
 
               <textarea
-                rows={7}
+                rows={5}
                 value={sourceText}
                 onChange={(e) => setSourceText(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -405,29 +367,29 @@ export default function AiTranslationAppPage() {
               />
             </div>
 
-            <div className="pt-3 border-t border-border/40 flex items-center justify-between text-[11px] text-text-tertiary">
-              <div className="flex items-center gap-3">
+            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[11px] text-text-tertiary">
+              <div className="flex items-center gap-2">
                 <span>{wordCount} từ</span>
                 <span>•</span>
                 <span className={sourceText.length > 3500 && !isPremiumUser ? 'text-destructive font-bold' : ''}>
                   {charCount}/3500 ký tự
                 </span>
               </div>
-              <span className="hidden sm:inline text-text-tertiary/80">
-                Nhấn <kbd className="px-1.5 py-0.5 rounded-md bg-surface-subtle border border-border font-mono text-[10px]">Ctrl + Enter</kbd> để dịch
+              <span className="hidden sm:inline text-text-tertiary/80 text-[10px]">
+                Nhấn <kbd className="px-1 py-0.2 rounded bg-surface-subtle border border-border font-mono text-[9px]">Ctrl + Enter</kbd> để dịch
               </span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 bg-surface-subtle/30 space-y-3 flex flex-col justify-between min-h-[300px]">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between border-b border-border/40 pb-2">
+          <div className="p-4 sm:p-4.5 bg-surface-subtle/25 space-y-2 flex flex-col justify-between min-h-[190px] sm:min-h-[210px]">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles size={13} />
+                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Sparkles size={12} />
                     <span>Bản dịch AI</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+                  <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
                     Contextual AI
                   </span>
                 </div>
@@ -437,32 +399,32 @@ export default function AiTranslationAppPage() {
                     <button
                       type="button"
                       onClick={() => handleSpeak(result.translated_text, targetLang, 'target')}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1 rounded-lg transition-colors cursor-pointer ${
                         isSpeakingTarget ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface'
                       }`}
                       title="Nghe phát âm bản dịch"
                     >
-                      <Volume2 size={14} className={isSpeakingTarget ? 'animate-pulse' : ''} />
+                      <Volume2 size={13} className={isSpeakingTarget ? 'animate-pulse' : ''} />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCopy(result.translated_text)}
-                      className="p-1.5 rounded-lg text-text-tertiary hover:text-emerald-600 hover:bg-surface transition-colors cursor-pointer"
+                      className="p-1 rounded-lg text-text-tertiary hover:text-emerald-600 hover:bg-surface transition-colors cursor-pointer"
                       title="Sao chép bản dịch"
                     >
-                      {hasCopied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                      {hasCopied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
                     </button>
                   </div>
                 )}
               </div>
 
               {isLoading ? (
-                <div className="space-y-3 py-6 animate-pulse">
-                  <div className="h-4 bg-emerald-500/20 rounded-md w-3/4" />
-                  <div className="h-4 bg-emerald-500/15 rounded-md w-full" />
-                  <div className="h-4 bg-emerald-500/10 rounded-md w-5/6" />
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-2 flex items-center gap-1.5">
-                    <Sparkles size={12} className="animate-spin" />
+                <div className="space-y-2.5 py-4 animate-pulse">
+                  <div className="h-3.5 bg-emerald-500/20 rounded-md w-3/4" />
+                  <div className="h-3.5 bg-emerald-500/15 rounded-md w-full" />
+                  <div className="h-3.5 bg-emerald-500/10 rounded-md w-5/6" />
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-1 flex items-center gap-1.5">
+                    <Sparkles size={11} className="animate-spin" />
                     <span>AI đang phân tích ngữ cảnh và biên dịch thông minh...</span>
                   </p>
                 </div>
@@ -471,9 +433,9 @@ export default function AiTranslationAppPage() {
                   {result.translated_text}
                 </p>
               ) : (
-                <div className="py-10 text-center space-y-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-                    <LanguagesIcon className="w-5 h-5" />
+                <div className="py-6 text-center space-y-2">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+                    <LanguagesIcon className="w-4 h-4" />
                   </div>
                   <p className="text-xs text-text-tertiary max-w-xs mx-auto leading-relaxed">
                     Kết quả dịch tự nhiên kèm phân tích từ vựng và ngữ pháp sẽ hiển thị tại đây.
@@ -482,13 +444,13 @@ export default function AiTranslationAppPage() {
               )}
             </div>
 
-            <div className="pt-3 border-t border-border/40 flex items-center justify-between text-[11px] text-text-tertiary">
+            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[11px] text-text-tertiary">
               <span className="flex items-center gap-1">
-                <Brain size={12} className="text-primary" />
+                <Brain size={11} className="text-primary" />
                 <span>Mô hình LingoSphere Contextual Core</span>
               </span>
               {result && (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
                   ✓ Hoàn tất
                 </span>
               )}
@@ -496,9 +458,9 @@ export default function AiTranslationAppPage() {
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 border-t border-border bg-surface-subtle/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-            <span className="text-[11px] font-bold text-text-tertiary shrink-0">
+        <div className="p-3 sm:p-3.5 border-t border-border bg-surface-subtle/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <span className="text-[10px] font-bold text-text-tertiary shrink-0">
               Gợi ý câu mẫu:
             </span>
             {SAMPLE_PROMPTS.map((p, idx) => (
@@ -511,7 +473,7 @@ export default function AiTranslationAppPage() {
                   setSourceLang('en')
                   setTargetLang('vi')
                 }}
-                className="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-surface border border-border hover:border-emerald-500 hover:text-emerald-600 transition-colors cursor-pointer text-text-secondary"
+                className="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-surface border border-border hover:border-emerald-500 hover:text-emerald-600 transition-colors cursor-pointer text-text-secondary"
               >
                 {p.tag}
               </button>
@@ -521,18 +483,18 @@ export default function AiTranslationAppPage() {
           <Button
             onClick={() => handleTranslate()}
             disabled={isLoading || !sourceText.trim() || isOutOfQuota}
-            size="lg"
-            className="rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-xs sm:text-sm px-7 py-3 shadow-lg shadow-emerald-900/25 transition-all cursor-pointer group shrink-0 disabled:opacity-50"
+            size="sm"
+            className="rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-xs px-5 py-2 shadow-md shadow-emerald-900/20 transition-all cursor-pointer group shrink-0 disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <Sparkles size={16} className="animate-spin" />
+                <Sparkles size={14} className="animate-spin" />
                 <span>Đang dịch thuật...</span>
               </>
             ) : (
               <>
                 <span>Dịch Ngay Với AI</span>
-                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </>
             )}
           </Button>
@@ -540,50 +502,50 @@ export default function AiTranslationAppPage() {
       </div>
 
       {result && (
-        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {result.context_explanation && (
-            <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-surface to-teal-500/10 p-5 sm:p-6 shadow-md space-y-2">
+            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-surface to-teal-500/10 p-4 shadow-sm space-y-1.5">
               <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                <Lightbulb size={18} />
-                <h3 className="text-sm font-bold uppercase tracking-wider">
+                <Lightbulb size={16} />
+                <h3 className="text-xs font-bold uppercase tracking-wider">
                   Ngữ cảnh & Dụng ý câu dịch
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-text-primary leading-relaxed pl-6 font-medium">
+              <p className="text-xs text-text-primary leading-relaxed pl-6 font-medium">
                 {result.context_explanation}
               </p>
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {result.key_vocabulary && result.key_vocabulary.length > 0 && (
-              <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-md space-y-4">
-                <div className="flex items-center justify-between border-b border-border/70 pb-3">
-                  <h4 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <BookOpen size={16} className="text-emerald-500" />
+              <div className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-border/70 pb-2">
+                  <h4 className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+                    <BookOpen size={14} className="text-emerald-500" />
                     <span>Từ Vựng Trọng Tâm Trong Câu</span>
                   </h4>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
                     {result.key_vocabulary.length} từ
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {result.key_vocabulary.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-surface-subtle/80 border border-border/80 flex items-start justify-between gap-2 hover:border-emerald-500/40 transition-colors"
+                      className="p-2.5 rounded-xl bg-surface-subtle/80 border border-border/80 flex items-start justify-between gap-2 hover:border-emerald-500/40 transition-colors"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-black text-text-primary">{item.word}</span>
+                          <span className="text-xs font-black text-text-primary">{item.word}</span>
                           {item.part_of_speech && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                               {item.part_of_speech}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-text-secondary leading-snug">{item.meaning}</p>
+                        <p className="text-[11px] text-text-secondary leading-snug">{item.meaning}</p>
                       </div>
                       <button
                         type="button"
@@ -591,7 +553,7 @@ export default function AiTranslationAppPage() {
                         className="p-1 text-text-tertiary hover:text-emerald-600 transition-colors cursor-pointer shrink-0"
                         title="Phát âm từ vựng"
                       >
-                        <Volume2 size={13} />
+                        <Volume2 size={12} />
                       </button>
                     </div>
                   ))}
@@ -600,24 +562,24 @@ export default function AiTranslationAppPage() {
             )}
 
             {result.grammar_notes && result.grammar_notes.length > 0 && (
-              <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-md space-y-4">
-                <div className="flex items-center justify-between border-b border-border/70 pb-3">
-                  <h4 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <ShieldCheck size={16} className="text-teal-500" />
+              <div className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
+                <div className="flex items-center justify-between border-b border-border/70 pb-2">
+                  <h4 className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+                    <ShieldCheck size={14} className="text-teal-500" />
                     <span>Phân Tích Cấu Trúc Ngữ Pháp</span>
                   </h4>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-300/60 dark:border-teal-800">
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-300/60 dark:border-teal-800">
                     Ngữ pháp bài thi
                   </span>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {result.grammar_notes.map((note, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-surface-subtle/80 border border-border/80 text-xs text-text-secondary flex items-start gap-2.5 leading-relaxed"
+                      className="p-2.5 rounded-xl bg-surface-subtle/80 border border-border/80 text-[11px] text-text-secondary flex items-start gap-2 leading-relaxed"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-400 font-bold text-[11px] mt-0.5">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-400 font-bold text-[10px] mt-0.5">
                         {idx + 1}
                       </span>
                       <span className="text-text-primary font-medium">{note}</span>
@@ -631,82 +593,57 @@ export default function AiTranslationAppPage() {
       )}
 
       {translationHistory.length > 0 && (
-        <div className="rounded-3xl bg-surface border border-border p-6 shadow-lg space-y-4">
-          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+        <div className="rounded-2xl bg-surface border border-border p-3.5 shadow-sm space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setShowHistory(!showHistory)}
+            className="w-full flex items-center justify-between text-left cursor-pointer transition-colors"
+          >
             <div className="flex items-center gap-2">
-              <Clock size={16} className="text-emerald-500" />
-              <h3 className="text-base font-bold text-text-primary">
-                Lịch Sử Dịch Gần Đây
+              <Clock size={14} className="text-emerald-500" />
+              <h3 className="text-xs font-bold text-text-primary">
+                Lịch Sử Dịch Gần Đây ({translationHistory.length})
               </h3>
             </div>
-            <span className="text-xs text-text-tertiary">
-              {translationHistory.length} bản dịch đã lưu
-            </span>
-          </div>
+            <div className="flex items-center gap-1 text-xs text-text-tertiary font-semibold hover:text-text-primary">
+              <span>{showHistory ? 'Thu gọn' : 'Xem lịch sử'}</span>
+              {showHistory ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </div>
+          </button>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {translationHistory.slice(0, 6).map((item) => (
-              <div
-                key={item._id}
-                onClick={() => handleSelectHistory(item)}
-                className="group p-3.5 rounded-2xl border border-border bg-surface-subtle hover:border-emerald-500/60 hover:bg-surface transition-all cursor-pointer space-y-2 shadow-2xs"
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
-                    {item.source_language?.toUpperCase() || 'EN'} → {item.target_language?.toUpperCase() || 'VI'}
-                  </span>
-                  <span className="text-text-tertiary">
-                    {formatDate(item.created_at, true)}
-                  </span>
+          {showHistory && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-2 border-t border-border/60 animate-in fade-in">
+              {translationHistory.slice(0, 6).map((item) => (
+                <div
+                  key={item._id}
+                  onClick={() => handleSelectHistory(item)}
+                  className="group p-2.5 rounded-xl border border-border bg-surface-subtle hover:border-emerald-500/60 hover:bg-surface transition-all cursor-pointer space-y-1.5 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+                      {item.source_language?.toUpperCase() || 'EN'} → {item.target_language?.toUpperCase() || 'VI'}
+                    </span>
+                    <span className="text-text-tertiary">
+                      {formatDate(item.created_at, true)}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-text-primary font-semibold line-clamp-2">
+                    {item.source_text}
+                  </p>
+                  <p className="text-xs text-text-secondary line-clamp-2 italic">
+                    {item.translated_text}
+                  </p>
+
+                  <div className="pt-0.5 flex items-center justify-end text-[10px] font-bold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span>Dùng lại →</span>
+                  </div>
                 </div>
-
-                <p className="text-xs text-text-primary font-semibold line-clamp-2">
-                  {item.source_text}
-                </p>
-                <p className="text-xs text-text-secondary line-clamp-2 italic">
-                  {item.translated_text}
-                </p>
-
-                <div className="pt-1 flex items-center justify-end text-[11px] font-bold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span>Dùng lại →</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-        <div className="rounded-2xl border border-border bg-surface p-5 space-y-2 shadow-xs">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <Brain size={18} />
-          </div>
-          <h4 className="text-xs font-bold text-text-primary">Bám sát ngữ cảnh thực tế</h4>
-          <p className="text-[11px] text-text-secondary leading-relaxed">
-            Không dịch theo từng từ riêng lẻ, mô hình AI nắm bắt toàn vẹn ngữ cảnh giao tiếp và thành ngữ chuyên ngành.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-surface p-5 space-y-2 shadow-xs">
-          <div className="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-            <BookOpen size={18} />
-          </div>
-          <h4 className="text-xs font-bold text-text-primary">Học tập đa chiều qua bản dịch</h4>
-          <p className="text-[11px] text-text-secondary leading-relaxed">
-            Mỗi câu dịch được tự động bóc tách từ vựng TOEIC/IELTS quan trọng và lưu ý điểm ngữ pháp bổ ích cho học viên.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-surface p-5 space-y-2 shadow-xs">
-          <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <Layers size={18} />
-          </div>
-          <h4 className="text-xs font-bold text-text-primary">Bộ nhớ dịch thuật thông minh</h4>
-          <p className="text-[11px] text-text-secondary leading-relaxed">
-            Lưu vết và tối ưu các cụm từ tương đương giúp tốc độ phản hồi tức thì và nâng cao độ chuẩn xác qua từng phiên dịch.
-          </p>
-        </div>
-      </div>
     </div>
   )
 }
