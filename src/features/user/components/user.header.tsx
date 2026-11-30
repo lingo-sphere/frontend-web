@@ -145,10 +145,17 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
 
   return (
     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-6">
-      <div className="relative">
+      <div
+        className="relative cursor-pointer group"
+        onClick={onEditClick}
+        title="Bấm để chỉnh sửa hồ sơ và ảnh đại diện"
+      >
         <UserAvatar src={user.avatar_url} name={user.full_name} size="xl" />
+        <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <Icon name="camera" size={24} className="text-white drop-shadow" />
+        </div>
         {isPremium && (
-          <div className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-md ring-2 ring-background">
+          <div className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-md ring-2 ring-background z-10">
             <Icon name="crown" size={15} className="fill-white" />
           </div>
         )}

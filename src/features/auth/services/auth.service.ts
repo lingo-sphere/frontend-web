@@ -121,6 +121,9 @@ export const authService = {
   async register(payload: RegisterPayload): Promise<RegisterResponse> {
     const res = await api.post<RegisterResponse>(API_CONFIG.ENDPOINTS.AUTH.REGISTER, payload, RegisterResponseSchema)
     if (res.access_token) {
+      storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
+      storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
+      storage.session.remove(STORAGE_KEYS.USER)
       storage.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token)
       storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token, { days: 1 })
       storage.cookie.set('access_token', res.access_token, { days: 1 })
@@ -139,6 +142,9 @@ export const authService = {
   async verifyEmailOtp(payload: { email: string; otp: string }): Promise<AuthResponse> {
     const res = await api.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.VERIFY_EMAIL_OTP, payload, AuthResponseSchema)
     if (res.access_token) {
+      storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
+      storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
+      storage.session.remove(STORAGE_KEYS.USER)
       storage.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token)
       storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token, { days: 1 })
       storage.cookie.set('access_token', res.access_token, { days: 1 })
@@ -157,6 +163,9 @@ export const authService = {
   async verifyEmailToken(payload: { email: string; token: string }): Promise<AuthResponse> {
     const res = await api.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.VERIFY_EMAIL_TOKEN, payload, AuthResponseSchema)
     if (res.access_token) {
+      storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
+      storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
+      storage.session.remove(STORAGE_KEYS.USER)
       storage.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token)
       storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, res.access_token, { days: 1 })
       storage.cookie.set('access_token', res.access_token, { days: 1 })

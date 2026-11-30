@@ -85,7 +85,7 @@ export function useProgressData(navigate: (path: string) => void) {
   const mounted = useMounted()
 
   useEffect(() => {
-    if (mounted && !authService.isAuthenticated()) {
+    if (mounted && !authService.isAuthenticated() && !useAuthStore.getState().isAuthenticated) {
       if (useAuthStore.getState().isKickedOut) return
       const currentPath = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/home'
       navigate(`/login?returnUrl=${encodeURIComponent(currentPath)}`)

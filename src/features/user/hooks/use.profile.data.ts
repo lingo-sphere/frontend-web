@@ -5,6 +5,7 @@ import type { User, EditProfileForm } from '@/features/user/types/user'
 import type { UserScoreData } from '@/features/user/utils/user.score.utils'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
+import { toast } from '@/store/toast.store'
 
 export function formatNumber(val?: number): string {
   if (val === undefined || val === null) return '0'
@@ -82,8 +83,6 @@ export function useProfileData() {
   const [user, setUser] = useState<User>(defaultUserState)
 
   const [isEditing, setIsEditing] = useState(false)
-  const [activeTab, setActiveTab] = useState<'overview' | 'achievements' | 'activity'>('overview')
-
   const [userScores, setUserScores] = useState<UserScoreData>(defaultUserScores)
 
   useEffect(() => {
@@ -232,6 +231,7 @@ export function useProfileData() {
     try {
       await userService.updateProfile({
         full_name: formData.full_name,
+        avatar_url: formData.avatar_url,
         phone_number: formData.phone_number,
         date_of_birth: formData.date_of_birth,
         gender: formData.gender ? (formData.gender as 'MALE' | 'FEMALE' | 'OTHER') : undefined,
@@ -240,6 +240,7 @@ export function useProfileData() {
       setUser((prev) => ({
         ...prev,
         full_name: formData.full_name,
+        avatar_url: formData.avatar_url !== undefined ? formData.avatar_url : prev.avatar_url,
         bio: formData.bio,
         phone_number: formData.phone_number,
         date_of_birth: formData.date_of_birth,
@@ -248,10 +249,20 @@ export function useProfileData() {
         city: formData.city,
         country: formData.country,
       }))
+      const currentAuth = useAuthStore.getState().user
+      if (currentAuth) {
+        useAuthStore.getState().setUser({
+          ...currentAuth,
+          full_name: formData.full_name,
+          avatar_url: formData.avatar_url !== undefined ? formData.avatar_url : currentAuth.avatar_url,
+        })
+      }
+      toast.success('Cập nhật thông tin hồ sơ thành công!')
+      setIsEditing(false)
     } catch (err) {
-      console.error('Update profile failed:', err)
+      const msg = err instanceof Error ? err.message : 'Cập nhật hồ sơ thất bại, vui lòng thử lại!'
+      toast.error(msg)
     }
-    setIsEditing(false)
   }
 
   return {
@@ -259,8 +270,6 @@ export function useProfileData() {
     setUser,
     isEditing,
     setIsEditing,
-    activeTab,
-    setActiveTab,
     userScores,
     setUserScores,
     handleSaveProfile,
