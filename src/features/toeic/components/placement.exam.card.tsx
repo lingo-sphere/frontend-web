@@ -65,7 +65,7 @@ export function PlacementExamCard({
       }}
       className="group relative w-full overflow-hidden rounded-[32px] border border-emerald-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500/60 hover:shadow-2xl hover:shadow-emerald-950/20 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 cursor-pointer"
     >
-      <div className="relative h-[190px] sm:h-[210px] w-full overflow-hidden bg-[#094936]">
+      <div className="relative min-h-[190px] sm:min-h-[210px] w-full overflow-hidden bg-[#094936]">
         <svg
           className="absolute inset-0 h-full w-full pointer-events-none"
           viewBox="0 0 900 450"
@@ -113,7 +113,7 @@ export function PlacementExamCard({
 
         <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1.5 max-w-xl">
+            <div className="space-y-1.5 flex-1 min-w-0 pr-2 sm:pr-4">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-200 border border-emerald-400/30 backdrop-blur-xs">
                   <ShieldCheck size={12} className="text-emerald-300" />
@@ -125,10 +125,10 @@ export function PlacementExamCard({
                 </span>
               </div>
 
-              <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-1">
+              <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-2 break-words">
                 {exam.title}
               </h3>
-              <p className="text-xs sm:text-sm font-medium text-emerald-100/90 line-clamp-1 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-emerald-100/90 line-clamp-2 leading-relaxed">
                 {exam.description ||
                   (isVietnamese
                     ? 'Bộ đề thi chuẩn hóa ETS định vị chính xác năng lực và đề xuất lộ trình học tập AI'

@@ -1,8 +1,4 @@
-/**
- * @file ai.service.ts
- * @description Service xử lý các logic nghiệp vụ chính cho dịch vụ ai
- */
-
+// Service xử lý các logic nghiệp vụ chính cho dịch vụ AI.
 import { api } from '@/services/api.client'
 import { API_CONFIG } from '@/config/api.config'
 
@@ -33,7 +29,20 @@ export interface TranslationResponse {
   context_explanation?: string
   key_vocabulary?: Array<{ word: string; meaning: string; part_of_speech?: string }>
   grammar_notes?: string[]
+  word_count?: number
+  character_count?: number
   quota?: AiQuotaInfo
+}
+
+export interface AiTranslationHistoryItem {
+  _id: string
+  source_text: string
+  translated_text: string
+  source_language: string
+  target_language: string
+  context_explanation?: string
+  created_at: string
+  status?: string
 }
 
 export const aiService = {
@@ -58,6 +67,10 @@ export const aiService = {
     requested_tone?: string
   }): Promise<TranslationResponse> {
     return api.post('/ai/translations/translate', payload)
+  },
+
+  async getMyTranslations(): Promise<AiTranslationHistoryItem[]> {
+    return api.get('/ai/translations/my')
   },
 
   async explainToeicQuestion(payload: {

@@ -43,6 +43,7 @@ export function CommunityChatWidget({ chatState }: CommunityChatWidgetProps) {
 
   const user = useAuthStore((s) => s.user)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const [isExpanded, setIsExpanded] = useState(false)
   const [showRoomInfo, setShowRoomInfo] = useState(false)
   const [activeEmojiPicker, setActiveEmojiPicker] = useState<string | null>(null)
   const [selectedMsgIdForReactions, setSelectedMsgIdForReactions] = useState<string | null>(null)
@@ -113,6 +114,14 @@ export function CommunityChatWidget({ chatState }: CommunityChatWidgetProps) {
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (scrollRef.current) {
+      setTimeout(() => {
+        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+      }, 50)
+    }
+  }, [isExpanded])
+
   const isRoomLocked = room ? !room.is_chat_enabled : false
   const isPrivileged = eligibility?.role === 'MODERATOR'
   const canPin =
@@ -120,9 +129,13 @@ export function CommunityChatWidget({ chatState }: CommunityChatWidgetProps) {
 
   const activePinnedMsg = pinnedMessages.length > 0 ? pinnedMessages[pinnedMessages.length - 1] : undefined
 
+  const containerSizeClasses = isExpanded
+    ? 'w-[780px] max-w-[calc(100vw-32px)] sm:max-w-[calc(100vw-110px)] h-[84vh] max-h-[820px]'
+    : 'w-[380px] max-w-[calc(100vw-32px)] sm:max-w-[calc(100vw-110px)] h-[580px] max-h-[calc(100vh-48px)]'
+
   return (
     <div
-      className={`fixed bottom-6 right-4 sm:right-[88px] z-50 flex h-[580px] max-h-[calc(100vh-48px)] w-[380px] max-w-[calc(100vw-32px)] sm:max-w-[calc(100vw-110px)] flex-col overflow-hidden rounded-[28px] border-2 border-border/80 dark:border-teal-400/50 bg-surface/98 dark:bg-[#131e1e]/98 text-text-primary shadow-2xl shadow-slate-900/15 dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(85,175,165,0.25)] ring-1 ring-black/5 dark:ring-white/15 backdrop-blur-xl transition-all duration-200 ease-out origin-bottom-right ${
+      className={`fixed bottom-6 right-4 sm:right-[88px] z-50 flex flex-col overflow-hidden rounded-[28px] border-2 border-border/80 dark:border-teal-400/50 bg-surface/98 dark:bg-[#131e1e]/98 text-text-primary shadow-2xl shadow-slate-900/15 dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(85,175,165,0.25)] ring-1 ring-black/5 dark:ring-white/15 backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${containerSizeClasses} ${
         isOpen
           ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 scale-95 translate-y-2 pointer-events-none'
@@ -136,6 +149,8 @@ export function CommunityChatWidget({ chatState }: CommunityChatWidgetProps) {
         activePinnedMsg={activePinnedMsg}
         canPin={Boolean(canPin)}
         showRoomInfo={showRoomInfo}
+        isExpanded={isExpanded}
+        onToggleExpand={() => setIsExpanded(!isExpanded)}
         onToggleRoomInfo={() => setShowRoomInfo(!showRoomInfo)}
         onRefreshData={refreshData}
         onClose={() => setIsOpen(false)}

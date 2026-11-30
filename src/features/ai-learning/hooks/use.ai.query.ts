@@ -2,7 +2,11 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { aiService, type UserAiQuotaSummary } from '@/features/ai-learning/services/ai.service'
+import {
+  aiService,
+  type UserAiQuotaSummary,
+  type AiTranslationHistoryItem,
+} from '@/features/ai-learning/services/ai.service'
 import { aiKeys } from '@/features/ai-learning/keys/ai.keys'
 
 export function useAiQuotaQuery(enabled = true) {
@@ -11,5 +15,14 @@ export function useAiQuotaQuery(enabled = true) {
     queryFn: () => aiService.getAiQuota(),
     enabled,
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+export function useAiTranslationsQuery(enabled = true) {
+  return useQuery<AiTranslationHistoryItem[]>({
+    queryKey: aiKeys.translations(),
+    queryFn: () => aiService.getMyTranslations(),
+    enabled,
+    staleTime: 60 * 1000,
   })
 }

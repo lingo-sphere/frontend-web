@@ -1,7 +1,7 @@
-// Component thanh tiêu đề và thông tin phòng chat cộng đồng
+// Component thanh tiêu đề và thông tin phòng chat cộng đồng.
 'use client'
 
-import { FileText, RefreshCw, X, Pin, PinOff } from 'lucide-react'
+import { FileText, RefreshCw, X, Pin, PinOff, Maximize2, Minimize2 } from 'lucide-react'
 import type { ChatRoom, ChatMessage } from '@/features/community/types/community.types'
 
 export interface CommunityChatHeaderProps {
@@ -12,6 +12,8 @@ export interface CommunityChatHeaderProps {
   activePinnedMsg?: ChatMessage
   canPin: boolean
   showRoomInfo: boolean
+  isExpanded?: boolean
+  onToggleExpand?: () => void
   onToggleRoomInfo: () => void
   onRefreshData: () => void
   onClose: () => void
@@ -26,6 +28,8 @@ export function CommunityChatHeader({
   activePinnedMsg,
   canPin,
   showRoomInfo,
+  isExpanded = false,
+  onToggleExpand,
   onToggleRoomInfo,
   onRefreshData,
   onClose,
@@ -33,7 +37,7 @@ export function CommunityChatHeader({
 }: CommunityChatHeaderProps) {
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border/80 dark:border-white/10 bg-surface-subtle/80 dark:bg-[#162424]/90 px-4 py-3 backdrop-blur-md">
+      <div className="flex items-center justify-between border-b border-border/80 dark:border-white/10 bg-surface-subtle/80 dark:bg-[#162424]/90 px-4 py-3 backdrop-blur-md shrink-0">
         <div className="flex items-center gap-1.5">
           <span className="flex items-center gap-1.5 rounded-full bg-primary/10 dark:bg-primary/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary dark:text-teal-300 border border-primary/25 dark:border-teal-400/40 shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -59,6 +63,17 @@ export function CommunityChatHeader({
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
+          {onToggleExpand && (
+            <button
+              type="button"
+              title={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
+              aria-label={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
+              onClick={onToggleExpand}
+              className="rounded-full p-1.5 transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer"
+            >
+              {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          )}
           <button
             type="button"
             title="Đóng"
@@ -71,13 +86,13 @@ export function CommunityChatHeader({
       </div>
 
       {errorBanner && (
-        <div className="bg-rose-500/10 px-4 py-1.5 text-center text-xs font-medium text-rose-600 dark:text-rose-400">
+        <div className="bg-rose-500/10 px-4 py-1.5 text-center text-xs font-medium text-rose-600 dark:text-rose-400 shrink-0">
           {errorBanner}
         </div>
       )}
 
       {showRoomInfo && (
-        <div className="border-b border-border/80 dark:border-white/10 bg-surface-subtle/90 dark:bg-[#162323] p-3 text-xs text-text-secondary">
+        <div className="border-b border-border/80 dark:border-white/10 bg-surface-subtle/90 dark:bg-[#162323] p-3 text-xs text-text-secondary shrink-0">
           <div className="flex items-center justify-between font-semibold">
             <span className="text-text-primary">{room?.title || 'Kênh thảo luận chung'}</span>
             <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
