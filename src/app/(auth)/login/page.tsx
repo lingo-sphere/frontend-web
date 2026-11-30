@@ -46,7 +46,14 @@ function LoginPageContent() {
   const kickoutMessage = useAuthStore((s) => s.kickoutMessage)
   const isNavigatingRef = useRef(false)
 
-  const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login'
+  const queryMode = searchParams.get('mode')
+  const initialMode =
+    queryMode === 'verify_email_otp'
+      ? 'verify_email_otp'
+      : queryMode === 'register'
+      ? 'register'
+      : 'login'
+  const initialEmail = searchParams.get('email') || ''
   const rawReturnUrl = searchParams.get('returnUrl') || searchParams.get('redirect')
   const returnUrl = getSafeReturnUrl(rawReturnUrl)
 
@@ -99,6 +106,7 @@ function LoginPageContent() {
   } = useAuthModal({
     onClose: () => navigateToDestination(returnUrl),
     initialMode,
+    initialEmail,
   })
 
   const isCredentialMode = mode === 'login' || mode === 'register'
@@ -374,6 +382,17 @@ function LoginPageContent() {
 
             {isCredentialMode && (
               <>
+                <div className="pt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => switchMode('verify_email_otp')}
+                    className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <span>Bạn đã có mã OTP? Nhập mã kích hoạt tài khoản</span>
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
+
                 <div className="relative my-4 flex items-center justify-center">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-slate-800" />
