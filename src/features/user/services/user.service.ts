@@ -26,12 +26,11 @@ export const userService = {
   },
 
   async uploadAvatar(file: File): Promise<string> {
-    const res = await api.upload<{
-      url?: string
-      file_url?: string
-      storage_key?: string
-    }>('/media/upload', file, { folder: 'users/avatars', source_context: 'USER_AVATAR' })
-    return res.file_url || res.url || res.storage_key || ''
+    const res = await api.upload<{ file_url: string }>('/media/upload', file, {
+      folder: 'users/avatars',
+      source_context: 'USER_AVATAR',
+    })
+    return res.file_url ?? ''
   },
 
   async getGamificationProfile(): Promise<GamificationProfile> {
