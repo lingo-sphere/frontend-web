@@ -1,9 +1,9 @@
 // Trang giao diện người dùng cho tuyến kích hoạt email tài khoản.
 'use client'
 
-import { Suspense, useState, useEffect } from 'react'
+import { Suspense, useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams, useNavigate } from '@/lib/navigation'
+import { useSearchParams } from '@/lib/navigation'
 import { motion } from 'motion/react'
 import { Icon } from '@/components/icon.map'
 import { Button } from '@/components/button'
@@ -15,42 +15,44 @@ type VerifyState = 'VERIFYING' | 'SUCCESS' | 'ERROR'
 function VerifyEmailContent() {
   const { t } = useTranslation()
   const searchParams = useSearchParams()
-  const navigate = useNavigate()
   const token = searchParams?.get('token')
   const email = searchParams?.get('email')
 
   const [state, setState] = useState<VerifyState>('VERIFYING')
   const [errorMessage, setErrorMessage] = useState<string>('')
   const [countdown, setCountdown] = useState<number>(3)
+  const hasExecutedRef = useRef<boolean>(false)
 
   const setUser = useAuthStore((s) => s.setUser)
 
   useEffect(() => {
-    let isMounted = true
+    if (hasExecutedRef.current) return
+    if (!token || !email) {
+      setState('ERROR')
+      setErrorMessage(t('auth.verifyEmailInvalidLink'))
+      return
+    }
+
+    hasExecutedRef.current = true
 
     const doVerify = async () => {
-      if (!token || !email) {
-        setState('ERROR')
-        setErrorMessage(t('auth.verifyEmailInvalidLink'))
-        return
-      }
-
       try {
         const res = await authService.verifyEmailToken({ email, token })
-        if (!isMounted) return
-
         if (res && res.user) {
           setUser(res.user)
+          useAuthStore.setState({ user: res.user, isAuthenticated: true, isLoading: false })
           try {
             const channel = new BroadcastChannel('lingo_auth_channel')
             channel.postMessage({ type: 'EMAIL_VERIFIED_SUCCESS', user: res.user })
             channel.close()
-          } catch {
+          } catch {}
+          if (typeof window !== 'undefined') {
+            sessionStorage.setItem('lingo_streak_pending_login', 'true')
+            window.dispatchEvent(new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } }))
           }
         }
         setState('SUCCESS')
       } catch (err: unknown) {
-        if (!isMounted) return
         setState('ERROR')
         const msg = err instanceof Error ? err.message : t('auth.verifyEmailExpiredToken')
         setErrorMessage(msg)
@@ -58,17 +60,15 @@ function VerifyEmailContent() {
     }
 
     doVerify()
-
-    return () => {
-      isMounted = false
-    }
   }, [token, email, setUser, t])
 
   useEffect(() => {
     if (state !== 'SUCCESS') return
 
     if (countdown <= 0) {
-      navigate('/home')
+      if (typeof window !== 'undefined') {
+        window.location.replace('/home')
+      }
       return
     }
 
@@ -77,7 +77,7 @@ function VerifyEmailContent() {
     }, 1000)
 
     return () => clearTimeout(timer)
-  }, [state, countdown, navigate])
+  }, [state, countdown])
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background p-4 relative overflow-hidden font-sans">
@@ -130,7 +130,11 @@ function VerifyEmailContent() {
             </div>
 
             <Button
-              onClick={() => navigate('/home')}
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.location.replace('/home')
+                }
+              }}
               className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 rounded-xl shadow-lg shadow-primary/25 cursor-pointer"
             >
               {t('auth.verifyEmailStartLearning')}
@@ -157,13 +161,21 @@ function VerifyEmailContent() {
             <div className="flex gap-3 pt-2">
               <Button
                 variant="outline"
-                onClick={() => navigate('/')}
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    window.location.replace('/')
+                  }
+                }}
                 className="flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {t('nav.home')}
               </Button>
               <Button
-                onClick={() => navigate('/login')}
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    window.location.replace('/login')
+                  }
+                }}
                 className="flex-1 bg-primary hover:bg-primary/90 text-white py-2.5 rounded-xl text-xs font-semibold shadow-md cursor-pointer"
               >
                 {t('auth.login')}

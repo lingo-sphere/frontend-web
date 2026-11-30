@@ -1,4 +1,4 @@
-// Thành phần hiển thị nội dung tab Tổng quan trong hồ sơ học viên (Điểm số, Thành tích, Khóa học gợi ý).
+// Thành phần hiển thị nội dung tab Tổng quan trong hồ sơ học viên bao gồm điểm số và thành tích.
 'use client'
 
 import { Card, CardContent } from '@/components/card'
@@ -6,8 +6,7 @@ import { Icon } from '@/components/icon.map'
 import type { User } from '@/features/user/types/user'
 import { UserBadgesList } from '@/features/user/components/user.badges'
 import { UserScoreCard } from '@/features/user/components/user.score.card'
-import { RecommendedCoursesSection } from '@/features/courses/components/course.recommended.section'
-import type { UserScoreData, LeaderboardEntry } from '@/features/user/utils/user.score.utils'
+import type { UserScoreData } from '@/features/user/utils/user.score.utils'
 
 interface ProfileOverviewTabProps {
   user: User
@@ -16,7 +15,6 @@ interface ProfileOverviewTabProps {
 }
 
 export function ProfileOverviewTab({
-  user,
   userScores,
   setUserScores,
 }: ProfileOverviewTabProps) {
@@ -38,11 +36,6 @@ export function ProfileOverviewTab({
           <UserBadgesList achievements={[]} />
         </CardContent>
       </Card>
-
-      <RecommendedCoursesSection
-        currentScore={userScores.totalScore}
-        targetScore={userScores.targetScore}
-      />
     </div>
   )
 }

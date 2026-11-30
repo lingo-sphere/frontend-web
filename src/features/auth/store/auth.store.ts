@@ -116,7 +116,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       storage.remove(STORAGE_KEYS.USER)
       storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
       storage.session.remove(STORAGE_KEYS.USER)
-      set({ user: null, isAuthenticated: false })
+      set({ user: null, isAuthenticated: false, isLoading: false })
       return
     }
     if (user) {
@@ -126,7 +126,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         storage.session.set(STORAGE_KEYS.USER, user)
       }
     }
-    set({ user, isAuthenticated: !!user })
+    set({ user, isAuthenticated: !!user, isLoading: false })
   },
 
   clearError: () => set({ error: null }),
