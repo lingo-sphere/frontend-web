@@ -43,13 +43,12 @@ function VerifyEmailContent() {
 
   const [errorMessage, setErrorMessage] = useState<string>('')
   const [successInfoMessage, setSuccessInfoMessage] = useState<string>('')
-  const [countdown, setCountdown] = useState<number>(3)
+  const [countdown, setCountdown] = useState<number>(2)
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', ''])
   const [resendCooldown, setResendCooldown] = useState<number>(0)
   const [isSubmittingOtp, setIsSubmittingOtp] = useState<boolean>(false)
 
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([])
-  const hasAutoVerifiedRef = useRef<boolean>(false)
   const setUser = useAuthStore((s) => s.setUser)
 
   useEffect(() => {
@@ -66,26 +65,42 @@ function VerifyEmailContent() {
   }, [resendCooldown])
 
   useEffect(() => {
-    if (!token || !email || state === 'SUCCESS' || hasAutoVerifiedRef.current) return
+    if (state !== 'VERIFYING') return
+    const timeout = setTimeout(() => {
+      setState('OTP_ENTRY')
+      setErrorMessage('Thời gian kích hoạt tự động quá lâu. Vui lòng nhập mã OTP 6 số từ email để kích hoạt.')
+    }, 5000)
+    return () => clearTimeout(timeout)
+  }, [state])
 
-    const verifyKey = `${email.trim().toLowerCase()}:${token.trim()}`
-    if (inFlightVerifications.has(verifyKey) || completedVerifications.has(verifyKey)) {
+  useEffect(() => {
+    if (state === 'SUCCESS') return
+
+    const currentToken = token.trim()
+    const currentEmail = email.trim()
+
+    if (!currentToken || !currentEmail) {
+      if (state === 'VERIFYING') {
+        setState('OTP_ENTRY')
+      }
       return
     }
 
-    hasAutoVerifiedRef.current = true
+    const verifyKey = `${currentEmail.toLowerCase()}:${currentToken}`
+    if (completedVerifications.has(verifyKey) || inFlightVerifications.has(verifyKey)) {
+      return
+    }
+
     inFlightVerifications.add(verifyKey)
 
-    let isMounted = true
-
-    const doVerifyToken = async () => {
-      try {
-        const res = await authService.verifyEmailToken({
-          email: email.trim(),
-          token: token.trim(),
-        })
-
-        if (!isMounted) return
+    authService
+      .verifyEmailToken({
+        email: currentEmail,
+        token: currentToken,
+      })
+      .then((res) => {
+        completedVerifications.add(verifyKey)
+        inFlightVerifications.delete(verifyKey)
 
         if (res && res.user) {
           setUser(res.user)
@@ -100,27 +115,20 @@ function VerifyEmailContent() {
             window.dispatchEvent(
               new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } })
             )
+            window.location.replace('/home')
+            return
           }
         }
 
-        completedVerifications.add(verifyKey)
         setState('SUCCESS')
-      } catch (err: unknown) {
-        if (!isMounted) return
+      })
+      .catch((err: unknown) => {
         completedVerifications.add(verifyKey)
+        inFlightVerifications.delete(verifyKey)
         const msg = err instanceof Error ? err.message : t('auth.verifyEmailExpiredToken')
         setErrorMessage(msg)
         setState('OTP_ENTRY')
-      } finally {
-        inFlightVerifications.delete(verifyKey)
-      }
-    }
-
-    doVerifyToken()
-
-    return () => {
-      isMounted = false
-    }
+      })
   }, [token, email, state, setUser, t])
 
   useEffect(() => {
@@ -215,6 +223,8 @@ function VerifyEmailContent() {
           window.dispatchEvent(
             new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } })
           )
+          window.location.replace('/home')
+          return
         }
       }
 
