@@ -25,6 +25,15 @@ export const userService = {
     return api.put<User>(API_CONFIG.ENDPOINTS.USERS.PROFILE, data, UserSchema)
   },
 
+  async uploadAvatar(file: File): Promise<string> {
+    const res = await api.upload<{
+      url?: string
+      file_url?: string
+      storage_key?: string
+    }>('/media/upload', file, { folder: 'users/avatars', source_context: 'USER_AVATAR' })
+    return res.file_url || res.url || res.storage_key || ''
+  },
+
   async getGamificationProfile(): Promise<GamificationProfile> {
     return api.get<GamificationProfile>(API_CONFIG.ENDPOINTS.USERS.GAMIFICATION, undefined, GamificationProfileSchema)
   },
