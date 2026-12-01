@@ -50,6 +50,7 @@ export interface SkillStats {
 }
 
 export interface WeaknessAnalysis {
+  ai_insights?: { root_cause?: string; exam_trap?: string; context_hint?: string; suggested_fix?: string }
   skill: SkillType
   dimension_id: string
   dimension_name: string

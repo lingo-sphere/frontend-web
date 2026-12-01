@@ -79,8 +79,9 @@ export function PracticeReviewPanel({
       )}
       {data?.can_request && !open && (
         <button
+          type="button"
           onClick={() => setOpen(true)}
-          className="rounded-lg border border-primary px-4 py-2 font-semibold text-primary"
+          className="rounded-lg border border-primary px-4 py-2 font-semibold text-primary transition-all duration-150 hover:bg-primary hover:text-white active:scale-[0.98] active:bg-primary-hover cursor-pointer"
         >
           {vi ? "Yêu cầu phúc khảo điểm" : "Request a score review"}
         </button>
@@ -125,7 +126,7 @@ export function PracticeReviewPanel({
             <button
               type="submit"
               disabled={state.request.isPending || reason.trim().length < 10}
-              className="rounded-lg bg-primary px-4 py-2 text-white disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2 font-semibold text-white transition-all duration-150 hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {state.request.isPending
                 ? vi
@@ -139,6 +140,7 @@ export function PracticeReviewPanel({
               type="button"
               disabled={state.request.isPending}
               onClick={() => setOpen(false)}
+              className="rounded-lg border border-border px-4 py-2 font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
               {vi ? "Hủy" : "Cancel"}
             </button>

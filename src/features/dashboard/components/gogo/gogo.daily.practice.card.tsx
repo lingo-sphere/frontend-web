@@ -85,8 +85,14 @@ export function GogoDailyPracticeCard({
   const timeMinutes = todayData?.time_spent_seconds ? Math.round(todayData.time_spent_seconds / 60) : 0
   const exercises = todayData?.exercises_count ?? 0
   const attempts = todayData?.questions_attempted ?? todayData?.attempts ?? 0
+  const totalPracticeCount = attempts > 0 ? attempts : exercises
   const accuracy = todayData?.accuracy !== undefined && attempts > 0 ? Math.round(todayData.accuracy) : null
-  const hasPracticed = attempts > 0
+  const hasPracticed =
+    attempts > 0 ||
+    exercises > 0 ||
+    (todayData?.time_spent_seconds ?? 0) > 0 ||
+    Boolean(todayData?.has_activity) ||
+    Boolean(todayData?.skills_practiced?.length)
 
   const TARGET_MINUTES = 30
   const TARGET_EXERCISES = 3
@@ -109,16 +115,6 @@ export function GogoDailyPracticeCard({
         <h2 className="text-sm font-bold text-text-secondary uppercase tracking-wider">
           {isVi ? 'Nhật ký luyện tập hôm nay' : "Today's Practice Log"}
         </h2>
-        {onViewAll && (
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="text-xs font-semibold text-text-tertiary hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
-          >
-            <span>{isVi ? 'Báo cáo kỹ năng' : 'Skills Report'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        )}
       </div>
 
       <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex-1 flex flex-col justify-between space-y-5">
@@ -131,9 +127,6 @@ export function GogoDailyPracticeCard({
               <div className="flex items-center gap-2">
                 <span className="text-sm font-extrabold text-text-primary capitalize">
                   {todayDateFormatted}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-primary/10 text-primary border border-primary/20">
-                  {isVi ? 'Hôm nay' : 'Today'}
                 </span>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
@@ -218,7 +211,6 @@ export function GogoDailyPracticeCard({
                 </div>
                 <span className="font-extrabold text-text-primary">
                   {accuracy !== null ? `${accuracy}%` : '--'}
-                  <span className="text-[10px] text-text-tertiary font-normal"> ({isVi ? 'chuẩn ≥80%' : 'target ≥80%'})</span>
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden border border-border/40">
@@ -238,13 +230,13 @@ export function GogoDailyPracticeCard({
                   <span>{isVi ? 'Lượt làm & Ôn lỗi' : 'Attempts & Mistakes'}</span>
                 </div>
                 <span className="font-extrabold text-text-primary">
-                  {attempts} <span className="text-[10px] text-text-tertiary font-normal">{isVi ? 'lượt' : 'attempts'}</span>
+                  {totalPracticeCount} <span className="text-[10px] text-text-tertiary font-normal">{isVi ? 'lượt' : 'attempts'}</span>
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden border border-border/40">
                 <div
                   className="h-full rounded-full bg-orange-500 transition-all duration-700"
-                  style={{ width: `${Math.min(100, attempts * 5)}%` }}
+                  style={{ width: `${Math.min(100, totalPracticeCount * 5)}%` }}
                 />
               </div>
             </div>

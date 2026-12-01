@@ -300,6 +300,10 @@ export function GrammarDetailTab({
                     </div>
                   </div>
 
+                  {w.ai_insights?.root_cause && <div className="text-xs text-text-secondary space-y-1">
+                    <p><strong>Gợi ý AI:</strong> {w.ai_insights.root_cause}</p>
+                    {w.ai_insights.suggested_fix && <p>{w.ai_insights.suggested_fix}</p>}
+                  </div>}
                   {w.recommended_actions && w.recommended_actions.length > 0 && (
                     <div className="text-[11px] text-text-secondary flex items-start gap-1.5 pt-1 border-t border-rose-500/10">
                       <Lightbulb size={13} className="text-amber-500 shrink-0 mt-0.5" />

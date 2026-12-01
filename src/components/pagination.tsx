@@ -80,7 +80,7 @@ export function Pagination({
             <button
               key={page}
               onClick={() => onPageChange(page)}
-              className={`flex h-8 min-w-[32px] items-center justify-center rounded-lg px-2 text-[13px] font-medium transition-colors ${
+              className={`flex h-8 min-w-[32px] items-center justify-center rounded-full px-2 text-[13px] font-medium transition-colors cursor-pointer ${
                 currentPage === page ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:bg-surface-hover'
               }`}
             >

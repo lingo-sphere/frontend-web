@@ -2,7 +2,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronRight, CheckCircle2, ArrowRight } from 'lucide-react'
+import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import { formatSkillName, formatDimensionName } from '@/features/progress/components/progress.helpers'
 import type { WeaknessAnalysis, ContextPerformanceItem } from '@/features/progress/services/progress.service'
@@ -95,12 +95,12 @@ export function GogoWeaknessStatusCard({
           {isVi ? 'Lỗi sai cần ôn tập' : 'Mistakes to Review'}
         </h2>
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg bg-surface-subtle p-0.5 border border-border/60">
+          <div className="grid grid-cols-2 rounded-lg bg-surface-subtle p-0.5 border border-border/60">
             <button
               type="button"
               onClick={() => setMode('skill')}
-              className={`px-2.5 py-1 text-[11px] rounded-md cursor-pointer transition-colors ${
-                mode === 'skill' ? 'bg-surface text-text-primary font-semibold shadow-2xs' : 'text-text-tertiary hover:text-text-primary'
+              className={`px-3 py-1 text-[11px] font-semibold text-center whitespace-nowrap rounded-md cursor-pointer transition-colors ${
+                mode === 'skill' ? 'bg-surface text-text-primary shadow-2xs' : 'text-text-tertiary hover:text-text-primary'
               }`}
             >
               {isVi ? 'Grammar & Kỹ năng' : 'Grammar & Skills'}
@@ -108,23 +108,13 @@ export function GogoWeaknessStatusCard({
             <button
               type="button"
               onClick={() => setMode('topic')}
-              className={`px-2.5 py-1 text-[11px] rounded-md cursor-pointer transition-colors ${
-                mode === 'topic' ? 'bg-surface text-text-primary font-semibold shadow-2xs' : 'text-text-tertiary hover:text-text-primary'
+              className={`px-3 py-1 text-[11px] font-semibold text-center whitespace-nowrap rounded-md cursor-pointer transition-colors ${
+                mode === 'topic' ? 'bg-surface text-text-primary shadow-2xs' : 'text-text-tertiary hover:text-text-primary'
               }`}
             >
               {isVi ? 'Theo chủ đề' : 'By Topic'}
             </button>
           </div>
-          {onViewAll && (
-            <button
-              type="button"
-              onClick={onViewAll}
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <span>{isVi ? 'Tiến độ' : 'Progress'}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
       </div>
 
@@ -186,7 +176,7 @@ export function GogoWeaknessStatusCard({
               })}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
+            <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center text-center p-6 space-y-3">
               <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6 stroke-[1.8]" />
               </div>
@@ -242,30 +232,31 @@ export function GogoWeaknessStatusCard({
             })}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-2">
-            <CheckCircle2 className="w-6 h-6 text-emerald-600" />
-            <h3 className="text-sm font-bold text-text-primary">
-              {isVi ? 'Chưa ghi nhận lỗi theo chủ đề' : 'No topic mistakes recorded'}
-            </h3>
-            <p className="text-xs text-text-tertiary">
-              {isVi
-                ? 'Hoàn thành thêm bài luyện tập gắn chủ đề để xem thống kê lỗi tại đây.'
-                : 'Complete topic-tagged exercises to see topic mistake breakdowns.'}
-            </p>
+          <div className="flex-1 min-h-[180px] flex flex-col items-center justify-center text-center p-6 space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 stroke-[1.8]" />
+            </div>
+            <div className="space-y-1 max-w-xs">
+              <h3 className="text-sm font-bold text-text-primary">
+                {isVi ? 'Chưa ghi nhận lỗi theo chủ đề' : 'No topic mistakes recorded'}
+              </h3>
+              <p className="text-xs text-text-tertiary leading-relaxed">
+                {isVi
+                  ? 'Hoàn thành thêm bài luyện tập gắn chủ đề để xem thống kê lỗi tại đây.'
+                  : 'Complete topic-tagged exercises to see topic mistake breakdowns.'}
+              </p>
+            </div>
           </div>
         )}
 
         {onViewAll && (
-          <div className="pt-2.5 border-t border-border/60 flex items-center justify-between text-xs">
-            <span className="text-text-tertiary">
-              {isVi ? 'Xem đầy đủ phân tích AI & từng kỹ năng' : 'Full AI analysis & breakdown by skill'}
-            </span>
+          <div className="pt-2.5 border-t border-border/60 flex items-center justify-end text-xs">
             <button
               type="button"
               onClick={onViewAll}
               className="font-semibold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>{isVi ? 'Tiến độ & Học tập' : 'Progress & Learning'}</span>
+              <span>{isVi ? 'Xem đầy đủ phân tích AI & từng kỹ năng' : 'View full AI & skill analysis'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
