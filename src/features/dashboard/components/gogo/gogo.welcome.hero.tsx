@@ -52,6 +52,7 @@ export function GogoWelcomeHero({
             value={selectedPeriod}
             onChange={(val) => onPeriodChange?.(val)}
             options={[
+              { value: 'today', label: isVi ? 'Hôm nay' : 'Today' },
               { value: '7d', label: isVi ? 'Tuần này (7 ngày)' : 'This week (7 days)' },
               { value: '30d', label: isVi ? 'Tháng này (30 ngày)' : 'This month (30 days)' },
               { value: '90d', label: isVi ? '90 ngày qua' : 'Last 90 days' },

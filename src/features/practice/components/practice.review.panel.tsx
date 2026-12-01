@@ -39,14 +39,14 @@ export function PracticeReviewPanel({
           </button>
         </div>
       )}
-      {review?.status === "REQUESTED" && (
+      {["REQUESTED", "CLAIMED"].includes(review?.status || "") && (
         <>
           <span className="inline-block rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">
             {vi
-              ? "Đã yêu cầu phúc khảo — Chờ giáo viên"
+              ? review?.status === "CLAIMED" ? "Giáo viên đang xử lý phúc khảo" : "Đã yêu cầu phúc khảo — Chờ giáo viên"
               : "Review requested — Awaiting teacher"}
           </span>
-          <p className="whitespace-pre-wrap">{review.reason}</p>
+          <p className="whitespace-pre-wrap">{review?.reason}</p>
           <p className="text-text-secondary">
             {vi
               ? "Bài được ưu tiên kiểm tra. Điểm hiện tại được giữ trong khi chờ."

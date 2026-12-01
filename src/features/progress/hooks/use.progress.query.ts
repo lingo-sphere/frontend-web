@@ -1,7 +1,8 @@
 // Custom hook quản lý truy vấn tiến độ học tập và hồ sơ cá nhân bằng TanStack Query.
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import {
   progressService,
   type UserCourseProgressItem,
@@ -122,12 +123,27 @@ export function useWeaknessesQuery(userId?: string, limit: number = 10, enabled 
 }
 
 export function usePracticeDashboardQuery(userId?: string, period: string = '7d', enabled = true) {
-  return useQuery<PracticeDashboardData | null>({
+  const client = useQueryClient()
+  const dashboard = useQuery<PracticeDashboardData | null>({
     queryKey: progressKeys.practiceDashboard(userId || '', period),
     queryFn: () => progressService.getPracticeDashboard(userId!, period),
     enabled: Boolean(userId) && enabled,
     staleTime: 60 * 1000,
   })
+  const pending = dashboard.data?.ai_daily_summary?.diagnosis_status === 'PENDING'
+  const status = useQuery({
+    queryKey: [...progressKeys.practiceDashboard(userId || '',period),'analysis-status'],
+    queryFn: () => progressService.getPracticeAnalysisStatus(userId!,period),
+    enabled: Boolean(userId) && enabled && pending,
+    refetchInterval: query => query.state.data?.status === 'PENDING' ? 5000 : false,
+    refetchIntervalInBackground: false,
+  })
+  useEffect(() => {
+    if (pending && status.data && status.data.status !== 'PENDING') {
+      void client.invalidateQueries({queryKey:progressKeys.practiceDashboard(userId || '',period),exact:true})
+    }
+  },[pending,status.data,client,userId,period])
+  return dashboard
 }
 
 

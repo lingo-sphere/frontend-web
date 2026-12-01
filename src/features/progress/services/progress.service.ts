@@ -10,7 +10,7 @@ export type { UserCourseProgressItem }
 // ANALYTICS TYPES
 // ============================================================================
 
-export type TimePeriod = '7d' | '30d' | '90d' | 'all'
+export type TimePeriod = 'today' | '7d' | '30d' | '90d' | 'all'
 export type SkillType = 'grammar' | 'reading' | 'listening' | 'speaking' | 'writing' | 'pronunciation'
 export type EvidenceLevel = 'LOW' | 'MEDIUM' | 'HIGH'
 export type TrendDirection = 'IMPROVING' | 'STABLE' | 'DECLINING' | 'INSUFFICIENT_DATA'
@@ -27,6 +27,8 @@ export interface EvidenceWeight {
 }
 
 export interface SkillStats {
+  dictation_accuracy?: number
+  has_data?: boolean
   dictation_words?: number
   graded_attempts?: number
   skill: SkillType
@@ -188,7 +190,7 @@ export const progressService = {
   async getSkillWeaknesses(
     userId: string,
     skill: SkillType,
-    period: TimePeriod = '30d'
+    period: TimePeriod = '7d'
   ): Promise<WeaknessAnalysis[]> {
     try {
       return await api.get(`/practice/analytics/${userId}/skill/${skill}/weaknesses`, { period })
@@ -205,9 +207,9 @@ export const progressService = {
     }
   },
 
-  async getAllWeaknesses(userId: string, limit: number = 10): Promise<WeaknessAnalysis[]> {
+  async getAllWeaknesses(userId: string, limit: number = 10, period: TimePeriod = '7d'): Promise<WeaknessAnalysis[]> {
     try {
-      return await api.get(`/practice/analytics/${userId}/weaknesses/all`, { limit })
+      return await api.get(`/practice/analytics/${userId}/weaknesses/all`, { limit, period })
     } catch {
       return []
     }
@@ -233,9 +235,12 @@ export const progressService = {
     try {
       const url = period ? `/practice/dashboard/${userId}?period=${period}` : `/practice/dashboard/${userId}`
       return await api.get(url)
-    } catch {
-      return null
+    } catch (error) {
+      throw error
     }
+  },
+  getPracticeAnalysisStatus(userId: string, period = '7d'): Promise<{status: string}> {
+    return api.get(`/practice/dashboard/${encodeURIComponent(userId)}/analysis-status`,{period})
   },
 
   async getDayDetail(userId: string, date: string): Promise<any> {
@@ -246,7 +251,7 @@ export const progressService = {
     }
   },
 
-  async getSkillCEFR(userId: string, skill: SkillType) {
+  async getSkillCEFR(userId: string, skill: SkillType, period: TimePeriod = '7d') {
     try {
       return await api.get<{
         estimated_level: string
@@ -255,13 +260,13 @@ export const progressService = {
         lower_level_meet: boolean
         attempts_at_level: number
         recommendation?: string
-      }>(`/practice/analytics/${userId}/skill/${skill}/cefr`)
+      }>(`/practice/analytics/${userId}/skill/${skill}/cefr`, { period })
     } catch {
       return null
     }
   },
 
-  async getGrammarContextBreakdown(userId: string, period: TimePeriod = '30d') {
+  async getGrammarContextBreakdown(userId: string, period: TimePeriod = '7d') {
     try {
       return await api.get<{
         by_grammar_topic: Record<
@@ -300,7 +305,7 @@ export const progressService = {
     }
   },
 
-  async getGrammarSessions(userId: string, limit: number = 10, page: number = 1) {
+  async getGrammarSessions(userId: string, limit: number = 10, page: number = 1, period?: TimePeriod) {
     try {
       return await api.get<{
         total: number
@@ -322,7 +327,7 @@ export const progressService = {
           started_at?: string
           completed_at?: string
         }>
-      }>(`/practice/grammar/sessions?userId=${userId}&limit=${limit}&page=${page}`)
+      }>(`/practice/grammar/sessions?userId=${userId}&limit=${limit}&page=${page}${period ? `&period=${period}` : ""}`)
     } catch {
       return null
     }
@@ -580,6 +585,12 @@ export interface AIDiagnosticWeakness {
 }
 
 export interface AIDailySummary {
+  is_stale?: boolean
+  minimum_new_attempts?: number
+  quota?: { plan: 'FREE' | 'PREMIUM'; limit: number; used: number; reserved: number; remaining: number; resets_at: string; timezone: string } | null
+  source?: 'AI' | 'RULES'
+  diagnosis_status?: 'PENDING' | 'COMPLETED' | 'UNAVAILABLE' | 'INSUFFICIENT_EVIDENCE' | 'DEFERRED' | 'LIMIT_REACHED' | 'AWAITING_MORE_DATA'
+  generated_at?: string | null
   status_badge: string
   headline: string
   total_critical_count: number
@@ -594,6 +605,14 @@ export interface AIDailySummary {
 }
 
 export interface PracticeDashboardData {
+  as_of?: string
+  range?: { start: string; end: string; timezone: string }
+  data_quality?: { invalid_units: number; ungraded_submissions: number; counter_mismatches?: number; unsupported_vocabulary_receipts?: number; source: string }
+  analytics?: {
+    skills: SkillsSummary['skills']
+    weaknesses: WeaknessAnalysis[]
+    grammar_context: NonNullable<Awaited<ReturnType<typeof progressService.getGrammarContextBreakdown>>>
+  }
   skills: any
   weekly_comparison: any
   top_weaknesses: AIDiagnosticWeakness[]

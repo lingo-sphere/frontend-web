@@ -1,6 +1,9 @@
 "use client";
+import { useCourseSkillGrading } from "../hooks/use.course.skill.grading";
+import { CourseSkillPromptContext } from "./course.skill.prompt.context";
+import type { CourseSkillProfile } from "../services/course.service";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/button";
 import {
   courseService,
@@ -20,6 +23,7 @@ interface Props {
   testType: string;
   prompt: string;
   fileUrl?: string;
+  profile?: CourseSkillProfile;
   initialResult?: WritingSubmissionResponse;
   inputLocked?: boolean;
   onResult?: (result: WritingSubmissionResponse) => void;
@@ -30,13 +34,20 @@ export function TestRunnerWritingSection({
   sessionId,
   prompt,
   fileUrl,
+  profile,
   initialResult,
   inputLocked,
   onResult,
 }: Props) {
   const [text, setText] = useState(initialResult?.essay_text || "");
-  const [localResult, setResult] = useState<WritingSubmissionResponse>();
-  const result = localResult || initialResult;
+  const { result, processing, publishResult } = useCourseSkillGrading({
+    courseId,
+    sessionId,
+    skill: "WRITING",
+    initialResult,
+    onResult,
+  });
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [ready, setReady] = useState(false);
@@ -44,7 +55,13 @@ export function TestRunnerWritingSection({
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
   const locked =
-    busy || sent || !!result || inputLocked || !sessionId || !ready;
+    busy ||
+    processing ||
+    sent ||
+    !!result ||
+    inputLocked ||
+    !sessionId ||
+    !ready;
 
   useEffect(() => {
     let active = true;
@@ -73,7 +90,8 @@ export function TestRunnerWritingSection({
   };
 
   const submit = async () => {
-    if (!sessionId || busy) return;
+    if (!sessionId || busy || processing || submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     try {
       setSent(true);
@@ -82,8 +100,7 @@ export function TestRunnerWritingSection({
         session_id: sessionId,
         essay_text: text || result?.essay_text || "",
       });
-      setResult(response);
-      onResult?.(response);
+      publishResult(response);
       if (
         response.status === "AI_GRADED" ||
         response.status === "TEACHER_REVIEWED"
@@ -92,8 +109,10 @@ export function TestRunnerWritingSection({
         toast.success("Đã chấm bài viết thành công.");
       } else
         toast.info(
-          response.grading_error ||
-            "Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.",
+          ["PENDING", "PROCESSING"].includes(response.status)
+            ? "Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác."
+            : response.grading_error ||
+                "Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.",
         );
     } catch (error) {
       toast.error(
@@ -102,6 +121,7 @@ export function TestRunnerWritingSection({
           : "Chưa chấm được bài viết. Bạn có thể thử lại.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -111,6 +131,7 @@ export function TestRunnerWritingSection({
       <div className="rounded-2xl border border-border p-4">
         <p className="font-semibold">Đề bài Writing</p>
         <p className="whitespace-pre-wrap text-sm">{prompt}</p>
+        <CourseSkillPromptContext profile={profile} />
         {fileUrl && (
           <a
             className="text-primary underline"
@@ -140,7 +161,14 @@ export function TestRunnerWritingSection({
                   return;
                 }
                 try {
-                  changeText(await file.text());
+                  const content = await file.text();
+                  if (content.length > 20000) {
+                    toast.error(
+                      "Nội dung tối đa 20.000 ký tự. Hãy rút gọn tệp trước khi nạp.",
+                    );
+                    return;
+                  }
+                  changeText(content);
                 } catch {
                   toast.error("Không đọc được nội dung tệp.");
                 }
@@ -163,7 +191,7 @@ export function TestRunnerWritingSection({
           <p className="text-sm">
             {text.trim().split(/\s+/).filter(Boolean).length} từ
           </p>
-          {result?.grading_error && (
+          {result?.grading_error && !processing && (
             <p role="status" className="text-sm text-amber-700">
               {result.grading_error}
             </p>
@@ -171,6 +199,7 @@ export function TestRunnerWritingSection({
           <Button
             disabled={
               busy ||
+              processing ||
               !sessionId ||
               !ready ||
               !text.trim() ||
@@ -178,20 +207,49 @@ export function TestRunnerWritingSection({
             }
             onClick={submit}
           >
-            {busy
-              ? "AI đang chấm bài viết…"
-              : sent || result
-              ? "Thử chấm lại bài đã nộp"
-              : "Nộp bài viết để AI chấm"}
+            {["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "")
+              ? "Đang chờ giáo viên chấm bài nộp…"
+              : busy || processing
+                ? "AI đang chấm bài viết…"
+                : sent || result
+                  ? "Thử chấm lại bài đã nộp"
+                  : "Nộp bài viết để AI chấm"}
           </Button>
         </div>
+      )}
+      {processing && (
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-surface-subtle p-3 text-sm"
+        >
+          {result?.grading_error ||
+            "Đã lưu bài nộp. AI có tối đa 5 phút để chấm và xác thực; nếu chưa hoàn tất, bài sẽ chuyển sang giáo viên. Kết quả sẽ tự cập nhật."}
+        </p>
       )}
       {graded && (
         <div className="space-y-4 rounded-2xl border border-emerald-500 p-5">
           <p className="font-semibold">
             Kết quả Writing: {result?.final_score ?? result?.ai_score}/100
           </p>
-          <SkillEvaluationFeedback evaluation={result?.ai_evaluation} />
+          <details className="rounded-xl border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-semibold">
+              Bài viết đã nộp
+            </summary>
+            <p className="mt-3 whitespace-pre-wrap">
+              {result?.essay_text || text}
+            </p>
+          </details>
+          <SkillEvaluationFeedback
+            skill="WRITING"
+            evaluation={
+              result?.teacher_grading
+                ? { ...result.ai_evaluation, ...result.teacher_grading }
+                : result?.ai_evaluation
+            }
+          />
+          {result?.teacher_feedback && (
+            <p className="text-sm">{result.teacher_feedback}</p>
+          )}
         </div>
       )}
     </section>

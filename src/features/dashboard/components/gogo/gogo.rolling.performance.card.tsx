@@ -196,7 +196,7 @@ export function GogoRollingPerformanceCard({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-text-tertiary flex items-center gap-1 font-medium">
                   <History className="w-3.5 h-3.5 text-text-tertiary" />
-                  {isVi ? 'Trung bình lịch sử' : 'Historical Avg'}
+                  {isVi ? 'Khoảng đã chọn' : 'Selected period'}
                 </span>
                 <span className="font-extrabold text-text-secondary">{Math.round(lifetimeAcc)}%</span>
               </div>

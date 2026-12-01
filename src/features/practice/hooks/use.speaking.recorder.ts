@@ -1,6 +1,6 @@
 // Hook quản lý thu âm microphone, phân tích âm lượng và tạo tệp âm thanh bài nói.
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { toast } from '@/store/toast.store'
 
 export function useSpeakingRecorder() {
@@ -18,8 +18,27 @@ export function useSpeakingRecorder() {
   const analyserRef = useRef<AnalyserNode | null>(null)
   const animFrameRef = useRef<number | null>(null)
 
+  const streamRef = useRef<MediaStream | null>(null)
+  const previewUrlRef = useRef<string | null>(null)
+  const startingRef = useRef(false)
+  const mountedRef = useRef(true)
+  const generationRef = useRef(0)
+  const invalidateRecording = useCallback(() => { generationRef.current++ }, [])
+
+  const replacePreview = (blob: Blob | null) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    previewUrlRef.current = blob ? URL.createObjectURL(blob) : null
+    setRecordedUrl(previewUrlRef.current)
+  }
+
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
+      invalidateRecording()
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current)
       }
@@ -30,12 +49,16 @@ export function useSpeakingRecorder() {
         audioContextRef.current.close().catch(() => {})
       }
       if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.onstop = null
         mediaRecorderRef.current.stop()
       }
     }
-  }, [])
+  }, [invalidateRecording])
 
   const startRecording = async () => {
+    if (startingRef.current || mediaRecorderRef.current?.state === 'recording') return
+    startingRef.current = true
+    const generation = ++generationRef.current
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -45,6 +68,11 @@ export function useSpeakingRecorder() {
         },
       })
 
+      if (!mountedRef.current || generation !== generationRef.current) {
+        stream.getTracks().forEach(track => track.stop())
+        return
+      }
+      streamRef.current = stream
       const audioTrack = stream.getAudioTracks()[0]
       if (audioTrack) {
         audioTrack.enabled = true
@@ -73,10 +101,10 @@ export function useSpeakingRecorder() {
       recorder.onstop = () => {
         const finalMime = recorder.mimeType || mimeType || 'audio/webm'
         const blob = new Blob(audioChunksRef.current, { type: finalMime })
-        if (blob.size > 0) {
+        if (mountedRef.current && generation === generationRef.current && blob.size > 0) {
           setRecordedBlob(blob)
-          setRecordedUrl(URL.createObjectURL(blob))
-        } else {
+          replacePreview(blob)
+        } else if (mountedRef.current && generation === generationRef.current) {
           toast.warning('Bản thu âm bị rỗng hoặc chưa nhận tín hiệu âm thanh từ micro.')
         }
         stream.getTracks().forEach((t) => t.stop())
@@ -119,8 +147,9 @@ export function useSpeakingRecorder() {
         setRecordingSeconds((prev) => prev + 1)
       }, 1000)
     } catch {
-      toast.error('Không thể mở micro. Vui lòng cho phép quyền truy cập micro trong trình duyệt.')
-    }
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      if (mountedRef.current && generation === generationRef.current) toast.error('Không thể mở micro. Vui lòng cho phép quyền truy cập micro trong trình duyệt.')
+    } finally { startingRef.current = false }
   }
 
   const stopRecording = () => {
@@ -134,7 +163,7 @@ export function useSpeakingRecorder() {
     }
     setMicVolume(0)
 
-    if (mediaRecorderRef.current && isRecording) {
+    if (mediaRecorderRef.current?.state === 'recording') {
       try {
         if (mediaRecorderRef.current.state === 'recording') {
           mediaRecorderRef.current.requestData()
@@ -149,6 +178,9 @@ export function useSpeakingRecorder() {
   }
 
   const resetRecording = () => {
+    generationRef.current++
+    streamRef.current?.getTracks().forEach(track => track.stop())
+    streamRef.current = null
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current)
       animFrameRef.current = null
@@ -168,15 +200,15 @@ export function useSpeakingRecorder() {
     }
     audioChunksRef.current = []
     setRecordedBlob(null)
-    setRecordedUrl(null)
+    replacePreview(null)
     setUploadedAudioName(null)
     setRecordingSeconds(0)
   }
 
   const setAudioFile = (file: File) => {
-    if (isRecording) stopRecording()
+    resetRecording()
     setRecordedBlob(file)
-    setRecordedUrl(URL.createObjectURL(file))
+    replacePreview(file)
     setUploadedAudioName(file.name)
     setRecordingSeconds(0)
   }

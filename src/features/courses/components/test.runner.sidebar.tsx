@@ -11,6 +11,7 @@ interface TestRunnerSidebarProps {
   selectedAnswers: Record<number, number>
   isSubmitted: boolean
   isSaving: boolean
+  isWaiting?: boolean
   correctCount?: number
   wrongCount?: number
   onQuestionClick: (index: number) => void
@@ -23,6 +24,7 @@ export function TestRunnerSidebar({
   selectedAnswers,
   isSubmitted,
   isSaving,
+  isWaiting = false,
   correctCount = 0,
   wrongCount = 0,
   onQuestionClick,
@@ -132,11 +134,11 @@ export function TestRunnerSidebar({
           <Button
             type="button"
             onClick={onSubmitClick}
-            disabled={isSaving}
+            disabled={isSaving || isWaiting}
             className="w-full rounded-xl bg-primary text-white hover:bg-primary-hover py-2.5 text-xs font-bold shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
           >
             <Send size={13} />
-            <span>Nộp bài ngay</span>
+            <span>{isWaiting ? 'Đang chờ kết quả chấm…' : 'Nộp bài ngay'}</span>
           </Button>
         ) : (
           <Button

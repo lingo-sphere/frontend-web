@@ -360,7 +360,7 @@ export function SpeakingRecorderPanel({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={18} className="animate-spin" />
-                    {isVietnamese ? 'AI đang phân tích...' : 'Evaluating...'}
+                    {isVietnamese ? 'Đang chấm (tối đa 1 phút)…' : 'Grading (up to 1 min)…'}
                   </>
                 ) : (
                   isVietnamese ? 'Nộp bài' : 'Submit'

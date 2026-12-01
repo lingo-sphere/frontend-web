@@ -1,6 +1,7 @@
 // Trang luyện viết tiếng Anh với chủ đề đa dạng, lưu bản nháp và chấm điểm bài luận AI.
 'use client'
 
+import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { WritingExerciseList } from '@/features/practice/components/writing.exercise.list'
 import { WritingExerciseDetail } from '@/features/practice/components/writing.exercise.detail'
 import { WritingWorkspace } from '@/features/practice/components/writing.workspace'
@@ -116,6 +117,7 @@ export default function WritingAppPage() {
             {vi ? 'Lịch sử làm bài' : 'Submission history'}
           </Button>
         </nav>
+        <PracticeGradingJobs skill="WRITING" />
         {history ? (
           <div aria-live="polite" aria-busy={isLoadingHistory}>
             {isLoadingHistory ? (

@@ -34,7 +34,7 @@ import { useVocabularyDashboard } from "@/features/vocabulary/hooks/use.vocabula
 
 export interface VocabularyDashboardViewProps {
   isEmbedded?: boolean;
-  period?: '7d' | '30d' | '90d' | 'all';
+  period?: 'today' | '7d' | '30d' | '90d' | 'all';
 }
 
 export function VocabularyDashboardView({
@@ -108,7 +108,12 @@ export function VocabularyDashboardView({
     top_weak_words,
   } = data;
   const activity = data.activity_period || (period === '30d' ? activity_30d : []);
-  const periodLabel = period === 'all' ? (isVietnamese ? 'toàn bộ thời gian' : 'all time') : (isVietnamese ? `${period.replace('d', '')} ngày` : `${period.replace('d', '')} days`);
+  const periodLabel =
+    period === 'today'
+      ? (isVietnamese ? 'hôm nay' : 'today')
+      : period === 'all'
+      ? (isVietnamese ? 'toàn bộ thời gian' : 'all time')
+      : (isVietnamese ? `${period.replace('d', '')} ngày` : `${period.replace('d', '')} days`);
   const periodAccuracy = data.period_summary?.accuracy ?? (period === '30d' ? summary.retention_rate_30d : null);
 
   const retentionStatus =

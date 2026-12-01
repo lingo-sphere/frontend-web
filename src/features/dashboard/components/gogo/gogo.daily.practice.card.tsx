@@ -78,7 +78,7 @@ export function GogoDailyPracticeCard({
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
   const todayData = dailyBreakdown.find((d) => d.date === todayStr) || dailyBreakdown[dailyBreakdown.length - 1]
 
   const timeSpent = todayData?.time_spent_formatted || '0m'

@@ -522,6 +522,14 @@ export function useWritingWorkspace() {
         const backendRes: any = await practiceService.submitWritingSubmission(payload)
         const subData = backendRes?.data || backendRes
 
+        if (['PENDING', 'PROCESSING', 'FAILED'].includes(subData?.status) && subData?.request_id) {
+          await writeSkillDraft(draftKey, undefined).catch(() => {});
+          submissionRequest.current = null;
+          void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
+          toast.info('Đã lưu bài viết. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          navigate('/writing/history');
+          return true;
+        }
         const newSubmission: WritingSubmission = mapBackendToSubmission(subData)
 
         await writeSkillDraft(draftKey, undefined).catch(() => {})

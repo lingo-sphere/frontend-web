@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Chapter } from '@/features/courses/types/course'
-import { courseService, type SpeakingSubmissionResponse } from '@/features/courses/services/course.service'
+import { courseService, type SpeakingSubmissionResponse, type CourseSkillProfile } from '@/features/courses/services/course.service'
 import { mistakeService } from '@/features/practice/services/mistake.service'
 import { courseMistakeDomain } from '@/features/courses/lib/mistake-domain'
 import { useAuthStore } from '@/features/auth/store/auth.store'
@@ -80,6 +80,7 @@ export function useCourseTestRunner({
   const [awaitingGrading, setAwaitingGrading] = useState(false)
   const [skillScores, setSkillScores] = useState<Record<string, number>>({})
   const [missingSkills, setMissingSkills] = useState<string[]>([])
+  const [skillProfiles, setSkillProfiles] = useState<{ speaking?: CourseSkillProfile; writing?: CourseSkillProfile }>({})
   const [sessionPrompts, setSessionPrompts] = useState<{ speaking?: string; writing?: string }>({})
 
   const hasSpeaking = Boolean(speakingPrompt || chapter?.speaking_prompt)
@@ -320,6 +321,7 @@ export function useCourseTestRunner({
           setSessionId(sessionRes.session_id)
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
+          setSkillProfiles(sessionRes.skill_profiles || {})
           if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
           if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
           if (sessionRes.expires_at) {
@@ -647,6 +649,16 @@ export function useCourseTestRunner({
     handleSubmitTestRef.current = handleSubmitTest
   }, [handleSubmitTest])
 
+  const lastGradedFinalize = useRef('')
+  useEffect(() => {
+    if (!awaitingGrading || isSaving || !sessionId || !['SPEAKING', 'WRITING'].every(skill => skillSubmissions.some(item => item.skill === skill && ['AI_GRADED', 'TEACHER_REVIEWED'].includes(item.status)))) return
+    const key = `${sessionId}:${skillSubmissions.map(item => `${item._id}:${item.status}:${item.review_revision || 0}`).join('|')}`
+    if (lastGradedFinalize.current === key) return
+    lastGradedFinalize.current = key
+    void handleSubmitTestRef.current()
+  }, [awaitingGrading, isSaving, sessionId, skillSubmissions])
+
+
   useEffect(() => {
     if (!isOpen) {
       hasInitializedRef.current = false
@@ -678,6 +690,7 @@ export function useCourseTestRunner({
           setSessionId(sessionRes.session_id)
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
+          setSkillProfiles(sessionRes.skill_profiles || {})
           if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
           if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
             if (sessionRes.expires_at) {
@@ -714,6 +727,7 @@ export function useCourseTestRunner({
           setSessionId(sessionRes.session_id)
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
+          setSkillProfiles(sessionRes.skill_profiles || {})
           if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
           if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
           if (sessionRes.expires_at) {
@@ -797,7 +811,7 @@ export function useCourseTestRunner({
   }, [isOpen, isSubmitted, handleSubmitTest])
 
   return {
-    sessionId, skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills,
+    sessionId, skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles,
     is4Skills,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,

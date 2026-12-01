@@ -2067,8 +2067,8 @@ export function SpeakingDialogueWorkspace({
                   <span>
                     {isSubmitting
                       ? isVietnamese
-                        ? "Đang chấm điểm..."
-                        : "Scoring..."
+                        ? "Đang chấm (tối đa 1 phút)…"
+                        : "Grading (up to 1 min)…"
                       : isVietnamese
                       ? "Nộp bài & Nhận đánh giá AI"
                       : "Submit & Get AI Feedback"}

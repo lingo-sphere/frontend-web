@@ -209,6 +209,11 @@ export default function ToeicExamAppPage() {
           targetBand={targetBand}
           levelLabel={levelLabel}
           isLoadingRecommendations={isLoadingRecommendations}
+          isPlacement={Boolean(
+            examData?.is_system_placement ||
+            examData?.exam_type === 'DIAGNOSTIC_TEST' ||
+            String(examId || '').startsWith('placement_')
+          )}
           onRetry={handleRetry}
           onChooseAnother={handleChooseAnother}
         />

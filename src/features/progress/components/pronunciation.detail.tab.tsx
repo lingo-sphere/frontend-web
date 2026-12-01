@@ -79,7 +79,7 @@ const ALL_44_PHONEMES = [
 
 interface PronunciationDetailTabProps {
   userId?: string
-  period?: '7d' | '30d' | '90d' | 'all'
+  period?: 'today' | '7d' | '30d' | '90d' | 'all'
   onNavigate: (path: string) => void
 }
 

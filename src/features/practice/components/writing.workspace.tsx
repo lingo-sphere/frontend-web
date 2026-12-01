@@ -178,7 +178,7 @@ export function WritingWorkspace({
           </Button>
           <Button size="sm" className="bg-primary hover:bg-primary-hover" data-practice-action="submit" onClick={handleSubmit} disabled={!wordCount || !isWordCountValid || isSubmitted || !reviewReady}>
             <Send size={16} className="mr-2" />
-            {isSubmitted ? (isVietnamese ? 'Đang chấm…' : 'Grading…') : (isVietnamese ? 'Nộp bài' : 'Submit')}
+            {isSubmitted ? (isVietnamese ? 'Đang chấm bài…' : 'Grading…') : (isVietnamese ? 'Nộp bài' : 'Submit')}
           </Button>
         </div>
       </header>
@@ -196,7 +196,8 @@ export function WritingWorkspace({
         {reviewDraft.storageFailed && <p role="alert" className="text-red-700">{isVietnamese ? 'Chưa lưu được bản nháp trên thiết bị. Nội dung vẫn ở màn hình; hãy giữ trang mở.' : 'The device draft could not be saved. Your text is still on screen; keep this page open.'}</p>}
         {hint.isError && <p role="alert" className="text-red-700">{hint.error.message}</p>}
       </aside>}
-      {submitFailed && <p role="alert" className="border-b border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{isVietnamese ? 'Chưa chấm được bài. Nội dung được giữ nguyên; bạn có thể bấm Nộp bài để thử lại.' : 'Grading failed. Your writing is preserved; press Submit to retry.'}</p>}
+      {isSubmitted && <p role="status" className="border-b border-border bg-surface-subtle p-3 text-sm text-text-secondary">{isVietnamese ? 'Đang chấm bài, tối đa 1 phút. Nếu chưa xong, bạn có thể học tiếp trong khi hệ thống chấm nền.' : 'Waiting for your grade for up to one minute. You can continue practicing if grading takes longer.'}</p>}
+      {submitFailed && <p role="alert" className="border-b border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{isVietnamese ? 'Chưa xác nhận lưu bài. Nội dung được giữ nguyên; bạn có thể bấm Nộp bài để thử lại.' : 'Submission could not be confirmed. Your writing is preserved; press Submit to retry.'}</p>}
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <div className="w-full shrink-0 lg:w-1/2 lg:shrink lg:overflow-y-auto lg:border-r border-border bg-surface p-6">
           <div className="space-y-6">

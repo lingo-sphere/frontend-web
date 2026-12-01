@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react'
 import { useNavigate } from '@/lib/navigation'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
 import { useProgressGrowthAnalytics } from '@/features/progress/hooks/use.progress.growth.analytics'
+import type { TimePeriod } from '@/features/progress/services/progress.service'
 import {
   useSkillsSummaryQuery,
   useWeaknessesQuery,
@@ -15,21 +16,19 @@ import { useVocabularyDashboard } from '@/features/vocabulary/hooks/use.vocabula
 import { GogoWelcomeHero } from '@/features/dashboard/components/gogo/gogo.welcome.hero'
 import { GogoStatsGrid } from '@/features/dashboard/components/gogo/gogo.stats.grid'
 import { GogoGrowthChartCard } from '@/features/dashboard/components/gogo/gogo.growth.chart.card'
-import { GogoRollingPerformanceCard } from '@/features/dashboard/components/gogo/gogo.rolling.performance.card'
 import { GogoGrowthVelocityCard } from '@/features/dashboard/components/gogo/gogo.growth.velocity.card'
 import { GogoDailyPracticeCard } from '@/features/dashboard/components/gogo/gogo.daily.practice.card'
 import { GogoConfigurationCard } from '@/features/dashboard/components/gogo/gogo.configuration.card'
-import { GogoSalesCapsuleCard } from '@/features/dashboard/components/gogo/gogo.sales.capsule.card'
 import { GogoCurrenciesCard } from '@/features/dashboard/components/gogo/gogo.currencies.card'
 import { GogoVocabularyDonutCard } from '@/features/dashboard/components/gogo/gogo.vocabulary.donut.card'
 import { GogoLearningProcessesCard } from '@/features/dashboard/components/gogo/gogo.learning.processes.card'
 import { GogoSkillsRadarCard } from '@/features/dashboard/components/gogo/gogo.skills.radar.card'
-import { GogoWeaknessStatusCard } from '@/features/dashboard/components/gogo/gogo.weakness.status.card'
+import { GogoWeaknessStatusCard, type HomeWeaknessItem } from '@/features/dashboard/components/gogo/gogo.weakness.status.card'
 import { GogoRecentAssessmentsCard } from '@/features/dashboard/components/gogo/gogo.recent.assessments.card'
 
 export default function HomeAppPage() {
   const navigate = useNavigate()
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('7d')
+  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('7d')
 
   const {
     isLoading,
@@ -52,11 +51,15 @@ export default function HomeAppPage() {
   const { data: skillsSummaryRes } = useSkillsSummaryQuery(userId, selectedPeriod, Boolean(userId))
   const { data: allWeaknessesRes } = useWeaknessesQuery(userId, 10, Boolean(userId))
   const { data: practiceDashboardRes } = usePracticeDashboardQuery(userId, selectedPeriod, Boolean(userId))
-  const { data: vocabDashboardData } = useVocabularyDashboard()
+  const { data: vocabDashboardData } = useVocabularyDashboard(selectedPeriod)
 
   const skillsSummary = skillsSummaryRes || null
-  const allWeaknesses = allWeaknessesRes || []
   const practiceDashboard = practiceDashboardRes || null
+  const allWeaknesses: HomeWeaknessItem[] = [
+    ...(practiceDashboard?.top_weaknesses || []),
+    ...(practiceDashboard?.analytics?.weaknesses || []),
+    ...(allWeaknessesRes || []),
+  ]
 
   const baselineScore = Number(activeUser?.placement_test_score) || (listeningScore + readingScore)
 
@@ -82,10 +85,9 @@ export default function HomeAppPage() {
     )
   }
 
-  const rolling = practiceDashboard?.growth_analytics?.rolling_performance
   const timeGrowth = practiceDashboard?.growth_analytics?.time_growth
   const activityOverview = practiceDashboard?.growth_analytics?.activity_overview
-  const dailyBreakdown = timeGrowth?.daily_breakdown_7d || []
+  const dailyBreakdown = timeGrowth?.daily_breakdown_30d || timeGrowth?.daily_breakdown_7d || []
 
   return (
     <main
@@ -98,7 +100,7 @@ export default function HomeAppPage() {
         currentStreak={metrics.streak}
         xp={metrics.xp}
         selectedPeriod={selectedPeriod}
-        onPeriodChange={(p) => setSelectedPeriod(p)}
+        onPeriodChange={(p) => setSelectedPeriod(p as TimePeriod)}
         onPractice={() => navigate('/toeic')}
         onVocab={() => navigate('/vocabulary')}
       />
@@ -149,15 +151,6 @@ export default function HomeAppPage() {
             onVocab={() => navigate('/vocabulary')}
           />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <GogoRollingPerformanceCard
-          rolling={rolling}
-          onViewDetails={() => navigate('/progress?tab=SKILLS')}
-        />
-
-        <GogoSalesCapsuleCard dailyBreakdown={dailyBreakdown} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -217,8 +210,9 @@ export default function HomeAppPage() {
 
         <GogoWeaknessStatusCard
           weaknesses={allWeaknesses}
+          contextPerformance={practiceDashboard?.growth_analytics?.context_performance || []}
           onViewAll={() => navigate('/progress?tab=SKILLS')}
-          onPractice={() => navigate('/toeic')}
+          onPractice={(path) => navigate(path || '/practice')}
         />
       </div>
     </main>
