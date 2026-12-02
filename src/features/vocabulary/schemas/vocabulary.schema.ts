@@ -65,6 +65,9 @@ export const DeckSchema = z.object({
   rating_average: z.number().optional(),
   rating_count: z.number().optional(),
   save_count: z.number().optional(),
+  created_at: z.string().nullable().optional(),
+  updated_at: z.string().nullable().optional(),
+  enrolled_at: z.string().nullable().optional(),
 })
 
 export const DeckListSchema = z.array(DeckSchema)

@@ -13,6 +13,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
+import { formatDeckCreatedDate } from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface VocabularyMyDeckCardProps {
   deck: Deck
@@ -53,6 +54,7 @@ export function VocabularyMyDeckCard({
       : deck.description || (isVietnamese ? 'Bộ thẻ cá nhân ôn tập theo phương pháp lặp lại ngắt quãng' : 'Personal vocabulary flashcard deck')
 
   const deckCode = `#MY-${String(deck._id || deck.id || '001').slice(-3).toUpperCase()}`
+  const createdDateLabel = formatDeckCreatedDate(deck, isVietnamese)
 
   return (
     <div
@@ -149,7 +151,11 @@ export function VocabularyMyDeckCard({
             <span>Tiến độ: {progressPercent}%</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>Chu kỳ Spaced SRS</span>
+            <span>
+              {createdDateLabel
+                ? `${isVietnamese ? 'Tạo' : 'Created'}: ${createdDateLabel}`
+                : 'Chu kỳ Spaced SRS'}
+            </span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>{progressPercent >= 100 ? (isVietnamese ? 'Đã hoàn thành' : 'Mastered') : (isVietnamese ? 'Đang rèn luyện' : 'In Progress')}</span>
@@ -170,13 +176,13 @@ export function VocabularyMyDeckCard({
         </span>
       </div>
 
-      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
-        <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
-          <span className="truncate max-w-[90px]">{isVietnamese ? `TIẾN ĐỘ ${progressPercent}%` : `PROGRESS ${progressPercent}%`}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span>{isPublic ? (isVietnamese ? 'CÔNG KHAI' : 'PUBLIC') : (isVietnamese ? 'RIÊNG TƯ' : 'PRIVATE')}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="flex items-center gap-1 font-black shrink-0">
+      <div className="absolute right-0 bottom-0 left-[18%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
+        <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white sm:text-[10.5px]">
+          <span className="whitespace-nowrap shrink-0">{isVietnamese ? `TIẾN ĐỘ ${progressPercent}%` : `PROGRESS ${progressPercent}%`}</span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="whitespace-nowrap shrink-0">{isPublic ? (isVietnamese ? 'CÔNG KHAI' : 'PUBLIC') : (isVietnamese ? 'RIÊNG TƯ' : 'PRIVATE')}</span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="flex items-center gap-1 font-black whitespace-nowrap shrink-0">
             <span>{isVietnamese ? 'HỌC TIẾP' : 'STUDY'}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>

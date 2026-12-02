@@ -4,6 +4,16 @@
 import { VocabularyResumeSessions } from "@/features/vocabulary/components/vocabulary.resume.sessions";
 import { VocabularyDeckCard } from "@/features/vocabulary/components/vocabulary.deck.card";
 import { VocabularyMyDeckCard } from "@/features/vocabulary/components/vocabulary.my-deck.card";
+import { DeckSortFilterBar } from "@/features/vocabulary/components/deck.sort.filter.bar";
+import {
+  filterAndSortCommunityDecks,
+  filterAndSortMyDecks,
+  formatDeckCreatedDate,
+  isDeckOwnedByUser,
+  type CommunityDeckCreatorFilter,
+  type DeckDateSortOrder,
+  type MyDeckCreatorFilter,
+} from "@/features/vocabulary/utils/deck.filter.utils";
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "@/lib/navigation";
 import { useTranslation } from "react-i18next";
@@ -99,6 +109,64 @@ export default function VocabularyAppPage() {
     string | null
   >(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [myDecksCreatorFilter, setMyDecksCreatorFilter] =
+    useState<MyDeckCreatorFilter>("ALL");
+  const [myDecksSortOrder, setMyDecksSortOrder] =
+    useState<DeckDateSortOrder>("NEWEST");
+  const [communityCreatorFilter, setCommunityCreatorFilter] =
+    useState<CommunityDeckCreatorFilter>("ALL");
+  const [communitySortOrder, setCommunitySortOrder] =
+    useState<DeckDateSortOrder>("NEWEST");
+
+  const activeUserId = currentUser?.user_id;
+
+  const myDecksCreatorOptions = useMemo(() => {
+    const mineCount = myDecks.filter((d) => isDeckOwnedByUser(d, activeUserId)).length;
+    const systemCount = myDecks.filter((d) => d.creator_type === "SYSTEM").length;
+    const communityCount = myDecks.filter(
+      (d) =>
+        !isDeckOwnedByUser(d, activeUserId) &&
+        (d.creator_type === "USER" || d.creator_type === "COMMUNITY_ORPHAN"),
+    ).length;
+
+    return [
+      { value: "ALL" as const, label: isVietnamese ? "Tất cả" : "All", count: myDecks.length },
+      { value: "MINE" as const, label: isVietnamese ? "Tôi tạo" : "By me", count: mineCount },
+      { value: "COMMUNITY" as const, label: isVietnamese ? "Cộng đồng" : "Community", count: communityCount },
+      { value: "SYSTEM" as const, label: isVietnamese ? "Hệ thống" : "System", count: systemCount },
+    ];
+  }, [myDecks, activeUserId, isVietnamese]);
+
+  const filteredMyDecks = useMemo(
+    () =>
+      filterAndSortMyDecks(myDecks, {
+        creatorFilter: myDecksCreatorFilter,
+        sortOrder: myDecksSortOrder,
+        currentUserId: activeUserId,
+      }),
+    [myDecks, myDecksCreatorFilter, myDecksSortOrder, activeUserId],
+  );
+
+  const communityCreatorOptions = useMemo(() => {
+    const mineCount = communityDecks.filter((d) => isDeckOwnedByUser(d, activeUserId)).length;
+    const othersCount = communityDecks.length - mineCount;
+    return [
+      { value: "ALL" as const, label: isVietnamese ? "Tất cả" : "All", count: communityDecks.length },
+      { value: "MINE" as const, label: isVietnamese ? "Tôi tạo" : "By me", count: mineCount },
+      { value: "OTHERS" as const, label: isVietnamese ? "Học viên khác" : "Other learners", count: othersCount },
+    ];
+  }, [communityDecks, activeUserId, isVietnamese]);
+
+  const filteredCommunityDecks = useMemo(
+    () =>
+      filterAndSortCommunityDecks(communityDecks, {
+        creatorFilter: communityCreatorFilter,
+        sortOrder: communitySortOrder,
+        currentUserId: activeUserId,
+      }),
+    [communityDecks, communityCreatorFilter, communitySortOrder, activeUserId],
+  );
 
   const handleRequestDeleteDeck = async (deck: Deck) => {
     const currentUserId =
@@ -762,30 +830,58 @@ export default function VocabularyAppPage() {
 
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-surface-subtle px-3 py-1 text-[12px] font-semibold text-text-secondary">
-                {myDecks.length} {isVietnamese ? "bộ thẻ" : "decks"}
+                {filteredMyDecks.length}/{myDecks.length} {isVietnamese ? "bộ thẻ" : "decks"}
               </span>
             </div>
           </div>
 
+          {myDecks.length > 0 && (
+            <DeckSortFilterBar
+              creatorFilter={myDecksCreatorFilter}
+              creatorOptions={myDecksCreatorOptions}
+              onCreatorFilterChange={setMyDecksCreatorFilter}
+              sortOrder={myDecksSortOrder}
+              onSortOrderChange={setMyDecksSortOrder}
+              isVietnamese={isVietnamese}
+            />
+          )}
+
           {myDecks.length > 0 ? (
-            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {myDecks.map((deck: Deck, idx) => (
-                <VocabularyMyDeckCard
-                  key={deck._id || idx}
-                  deck={deck}
-                  index={idx}
-                  currentUser={currentUser}
-                  isVietnamese={isVietnamese}
-                  isDeleting={
-                    checkingDeleteDeckId === (deck._id || deck.id) && isDeleting
-                  }
-                  onDeckClick={handleDeckClick}
-                  onToggleVisibility={handleToggleVisibility}
-                  onCopyShareLink={handleCopyShareLink}
-                  onRequestDelete={handleRequestDeleteDeck}
-                />
-              ))}
-            </div>
+            filteredMyDecks.length > 0 ? (
+              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredMyDecks.map((deck: Deck, idx) => (
+                  <VocabularyMyDeckCard
+                    key={deck._id || idx}
+                    deck={deck}
+                    index={idx}
+                    currentUser={currentUser}
+                    isVietnamese={isVietnamese}
+                    isDeleting={
+                      checkingDeleteDeckId === (deck._id || deck.id) && isDeleting
+                    }
+                    onDeckClick={handleDeckClick}
+                    onToggleVisibility={handleToggleVisibility}
+                    onCopyShareLink={handleCopyShareLink}
+                    onRequestDelete={handleRequestDeleteDeck}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-surface p-6 text-center">
+                <p className="text-[13px] font-medium text-text-secondary">
+                  {isVietnamese
+                    ? "Không có bộ thẻ nào phù hợp với bộ lọc người tạo đang chọn."
+                    : "No decks match the selected creator filter."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMyDecksCreatorFilter("ALL")}
+                  className="mt-2 text-[12px] font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  {isVietnamese ? "Hiển thị tất cả bộ thẻ" : "Show all decks"}
+                </button>
+              </div>
+            )
           ) : (
             <div className="mt-4 rounded-2xl border border-dashed border-border/80 bg-surface p-6 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -814,19 +910,11 @@ export default function VocabularyAppPage() {
                     <Globe size={26} />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-[17px] font-bold text-text-primary">
-                        {isVietnamese
-                          ? "Bộ thẻ chia sẻ từ cộng đồng"
-                          : "Community Shared Decks"}
-                      </h3>
-                      <span className="flex items-center gap-1 rounded-full bg-info/10 px-2.5 py-0.5 text-[11px] font-bold text-info">
-                        <Sparkles size={12} />
-                        {isVietnamese
-                          ? "Cộng đồng LingoSphere"
-                          : "Public Decks"}
-                      </span>
-                    </div>
+                    <h3 className="text-[17px] font-bold text-text-primary">
+                      {isVietnamese
+                        ? "Bộ thẻ chia sẻ từ cộng đồng"
+                        : "Community Shared Decks"}
+                    </h3>
                     <p className="mt-1 max-w-2xl text-[13px] text-text-secondary">
                       {isVietnamese
                         ? "Nơi tập hợp các bộ flashcard được học viên tự biên soạn và chia sẻ công khai. Bạn có thể tự do tham khảo, lưu về sổ tay hoặc luyện tập trực tiếp."
@@ -851,95 +939,132 @@ export default function VocabularyAppPage() {
                 </div>
               </div>
 
+              {communityDecks.length > 0 && (
+                <DeckSortFilterBar
+                  creatorFilter={communityCreatorFilter}
+                  creatorOptions={communityCreatorOptions}
+                  onCreatorFilterChange={setCommunityCreatorFilter}
+                  sortOrder={communitySortOrder}
+                  onSortOrderChange={setCommunitySortOrder}
+                  isVietnamese={isVietnamese}
+                />
+              )}
+
               {communityDecks.length > 0 ? (
-                <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {communityDecks.slice(0, 3).map((deck) => {
-                    const deckId = (deck._id ||
-                      (deck as any).deck_id) as string;
-                    const isOwner =
-                      Boolean(currentUser?.user_id) &&
-                      deck.creator_id === currentUser?.user_id;
-                    const isEnrolled = enrolledDeckIdSet.has(deckId);
-                    const isSaving = savingDeckId === deckId;
+                filteredCommunityDecks.length > 0 ? (
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {filteredCommunityDecks.slice(0, 6).map((deck) => {
+                      const deckId = (deck._id ||
+                        (deck as any).deck_id) as string;
+                      const isOwner =
+                        Boolean(currentUser?.user_id) &&
+                        deck.creator_id === currentUser?.user_id;
+                      const isEnrolled = enrolledDeckIdSet.has(deckId);
+                      const isSaving = savingDeckId === deckId;
+                      const createdDateLabel = formatDeckCreatedDate(deck, isVietnamese);
 
-                    return (
-                      <div
-                        key={deckId}
-                        className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-all hover:border-info/40 hover:shadow-md"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-[14px] font-semibold text-text-primary group-hover:text-info line-clamp-1">
-                              {isVietnamese && deck.name_vi
-                                ? deck.name_vi
-                                : deck.name}
-                            </h4>
-                            <span className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-tertiary">
-                              {deck.card_count || 0}{" "}
-                              {isVietnamese ? "từ" : "cards"}
-                            </span>
+                      return (
+                        <div
+                          key={deckId}
+                          className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-4 transition-all hover:border-info/40 hover:shadow-md"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <h4 className="text-[14px] font-semibold text-text-primary group-hover:text-info line-clamp-1">
+                                {isVietnamese && deck.name_vi
+                                  ? deck.name_vi
+                                  : deck.name}
+                              </h4>
+                              <span className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-tertiary">
+                                {deck.card_count || 0}{" "}
+                                {isVietnamese ? "từ" : "cards"}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-[12px] text-text-secondary line-clamp-2">
+                              {deck.description ||
+                                (isVietnamese
+                                  ? "Bộ thẻ chia sẻ bởi học viên"
+                                  : "Community shared flashcard deck")}
+                            </p>
                           </div>
-                          <p className="mt-1.5 text-[12px] text-text-secondary line-clamp-2">
-                            {deck.description ||
-                              (isVietnamese
-                                ? "Bộ thẻ chia sẻ bởi học viên"
-                                : "Community shared flashcard deck")}
-                          </p>
-                        </div>
 
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-                          <span className="flex items-center gap-1 text-[11px] text-text-tertiary">
-                            <Users size={12} />
-                            {(deck.total_users || 0).toLocaleString()}{" "}
-                            {isVietnamese ? "học viên" : "learners"}
-                          </span>
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-text-tertiary">
+                              <span className="flex items-center gap-1">
+                                <Users size={12} />
+                                {(deck.total_users || 0).toLocaleString()}{" "}
+                                {isVietnamese ? "học viên" : "learners"}
+                              </span>
+                              {createdDateLabel ? (
+                                <span className="flex items-center gap-1">
+                                  <Calendar size={11} />
+                                  {createdDateLabel}
+                                </span>
+                              ) : null}
+                            </div>
 
-                          <div className="flex items-center gap-1.5">
-                            {isOwner ? (
-                              <span className="rounded-md bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                                {isVietnamese ? "Bộ thẻ của bạn" : "Your Deck"}
-                              </span>
-                            ) : isEnrolled ? (
-                              <span className="flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-                                <Check size={12} />
-                                {isVietnamese ? "Đã lưu" : "Enrolled"}
-                              </span>
-                            ) : (
+                            <div className="flex items-center gap-1.5">
+                              {isOwner ? (
+                                <span className="rounded-md bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                  {isVietnamese ? "Bộ thẻ của bạn" : "Your Deck"}
+                                </span>
+                              ) : isEnrolled ? (
+                                <span className="flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                                  <Check size={12} />
+                                  {isVietnamese ? "Đã lưu" : "Enrolled"}
+                                </span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={isSaving}
+                                  className="h-7 gap-1 border-info/40 px-2 text-[11px] font-semibold text-info hover:bg-info/10"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEnrollCommunityDeck(deck);
+                                  }}
+                                >
+                                  {isSaving ? (
+                                    <Loader2 size={12} className="animate-spin" />
+                                  ) : (
+                                    <Bookmark size={12} />
+                                  )}
+                                  <span>{isVietnamese ? "Lưu" : "Save"}</span>
+                                </Button>
+                              )}
+
                               <Button
                                 size="sm"
-                                variant="outline"
-                                disabled={isSaving}
-                                className="h-7 gap-1 border-info/40 px-2 text-[11px] font-semibold text-info hover:bg-info/10"
+                                className="h-7 bg-info px-2.5 text-[11px] font-semibold text-white hover:bg-info/90"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleEnrollCommunityDeck(deck);
+                                  handleDeckClick(deck);
                                 }}
                               >
-                                {isSaving ? (
-                                  <Loader2 size={12} className="animate-spin" />
-                                ) : (
-                                  <Bookmark size={12} />
-                                )}
-                                <span>{isVietnamese ? "Lưu" : "Save"}</span>
+                                {isVietnamese ? "Học ngay" : "Study"}
                               </Button>
-                            )}
-
-                            <Button
-                              size="sm"
-                              className="h-7 bg-info px-2.5 text-[11px] font-semibold text-white hover:bg-info/90"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeckClick(deck);
-                              }}
-                            >
-                              {isVietnamese ? "Học ngay" : "Study"}
-                            </Button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="mt-5 flex flex-col items-center justify-center rounded-xl border border-dashed border-info/30 bg-surface px-4 py-6 text-center">
+                    <p className="text-[13px] font-medium text-text-secondary">
+                      {isVietnamese
+                        ? "Không có bộ thẻ cộng đồng nào phù hợp với bộ lọc đang chọn."
+                        : "No community decks match the selected creator filter."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCommunityCreatorFilter("ALL")}
+                      className="mt-2 text-[12px] font-semibold text-info hover:underline cursor-pointer"
+                    >
+                      {isVietnamese ? "Hiển thị tất cả bộ thẻ cộng đồng" : "Show all community decks"}
+                    </button>
+                  </div>
+                )
               ) : (
                 <div className="mt-5 flex items-center justify-between rounded-xl border border-dashed border-info/30 bg-info/5 px-4 py-3 text-[13px] text-text-secondary">
                   <span className="flex items-center gap-2">
@@ -1250,8 +1375,8 @@ export default function VocabularyAppPage() {
               </p>
               <p className="mt-2 text-[12.5px] leading-relaxed text-text-secondary">
                 {isVietnamese
-                  ? "Nếu chuyển sang Riêng tư, bộ thẻ sẽ rút khỏi kho cộng đồng. Những học viên đã lưu trước đó sẽ không còn xem hoặc học trực tiếp bộ thẻ này. Bản sao độc lập họ đã tạo trước đó vẫn được giữ."
-                  : "Making this deck private removes it from the community and revokes direct access for enrolled learners. Independent copies they previously created are retained."}
+                  ? "Nếu chuyển sang Riêng tư, bộ thẻ sẽ rút khỏi kho cộng đồng và người dùng mới sẽ không thể tìm thấy hoặc lưu thêm. Những học viên đã lưu trước đó vẫn giữ bộ thẻ này trong danh sách và tiếp tục học bình thường."
+                  : "Making this deck private removes it from the public community list for new users. Learners who already saved it will keep the deck in their library and can continue studying."}
               </p>
               <p className="mt-2 text-[13px] font-medium text-text-primary">
                 {isVietnamese
