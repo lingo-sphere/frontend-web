@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import { formatSkillName, formatDimensionName } from '@/features/progress/components/progress.helpers'
-import type { WeaknessAnalysis, ContextPerformanceItem } from '@/features/progress/services/progress.service'
+import type { ContextPerformanceItem } from '@/features/progress/services/progress.service'
 
 export interface HomeWeaknessItem {
   skill?: string
@@ -43,6 +43,16 @@ function resolveSkillPracticePath(skill: string): string {
   return '/practice/mistakes'
 }
 
+function getWeaknessIdentityKey(item: HomeWeaknessItem): string {
+  const skill = String(item.skill || item.weakness_type || 'general').trim().toLowerCase()
+  const dimension = String(
+    item.dimension_id || item.target_id || item.dimension_name || item.topic_name || '',
+  )
+    .trim()
+    .toLowerCase()
+  return `${skill}-${dimension}`
+}
+
 export function GogoWeaknessStatusCard({
   weaknesses = [],
   contextPerformance = [],
@@ -53,7 +63,26 @@ export function GogoWeaknessStatusCard({
   const isVi = isVietnamese
   const [mode, setMode] = useState<'skill' | 'topic'>('skill')
 
-  const sorted = [...weaknesses].sort((a, b) => {
+  const deduplicatedWeaknesses = Array.from(
+    weaknesses.reduce((map, item) => {
+      const key = getWeaknessIdentityKey(item)
+      const existing = map.get(key)
+      if (!existing) {
+        map.set(key, item)
+        return map
+      }
+      const existingAttempts = existing.total_attempts ?? existing.questions ?? 0
+      const nextAttempts = item.total_attempts ?? item.questions ?? 0
+      const existingHasRootCause = Boolean(existing.root_cause)
+      const nextHasRootCause = Boolean(item.root_cause)
+      if (nextAttempts > existingAttempts || (!existingHasRootCause && nextHasRootCause)) {
+        map.set(key, item)
+      }
+      return map
+    }, new Map<string, HomeWeaknessItem>()).values(),
+  )
+
+  const sorted = [...deduplicatedWeaknesses].sort((a, b) => {
     const accA = a.accuracy_rate ?? a.accuracy ?? 100
     const accB = b.accuracy_rate ?? b.accuracy ?? 100
     const attA = a.total_attempts ?? a.questions ?? 0
@@ -65,17 +94,24 @@ export function GogoWeaknessStatusCard({
   })
   const picked: HomeWeaknessItem[] = []
   const seenSkills = new Set<string>()
+  const pickedKeys = new Set<string>()
   for (const item of sorted) {
     const sk = String(item.skill || item.weakness_type || '').toLowerCase()
+    const identityKey = getWeaknessIdentityKey(item)
     if (sk && !seenSkills.has(sk)) {
       seenSkills.add(sk)
+      pickedKeys.add(identityKey)
       picked.push(item)
     }
     if (picked.length >= 6) break
   }
   for (const item of sorted) {
     if (picked.length >= 6) break
-    if (!picked.includes(item)) picked.push(item)
+    const identityKey = getWeaknessIdentityKey(item)
+    if (!pickedKeys.has(identityKey)) {
+      pickedKeys.add(identityKey)
+      picked.push(item)
+    }
   }
 
   const weakTopics = [...contextPerformance]
@@ -122,7 +158,7 @@ export function GogoWeaknessStatusCard({
         {mode === 'skill' ? (
           picked.length > 0 ? (
             <div className="divide-y divide-border/60 flex-1">
-              {picked.map((w, idx) => {
+              {picked.map((w) => {
                 const rawAcc = w.accuracy_rate ?? w.accuracy ?? 0
                 const accuracy = Math.round(rawAcc)
                 const errorRate = Math.max(0, 100 - accuracy)
@@ -133,8 +169,10 @@ export function GogoWeaknessStatusCard({
                 const attempts = w.total_attempts ?? w.questions ?? 0
                 const practicePath = resolveSkillPracticePath(rawSkill)
 
+                const itemKey = getWeaknessIdentityKey(w)
+
                 return (
-                  <div key={`${rawSkill}-${w.dimension_id || w.target_id || idx}`} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5">
+                  <div key={itemKey} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-subtle text-text-secondary border border-border/60 shrink-0">
