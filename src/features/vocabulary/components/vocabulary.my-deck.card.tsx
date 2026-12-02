@@ -13,6 +13,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
+import { formatDeckCreatedDate } from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface VocabularyMyDeckCardProps {
   deck: Deck
@@ -53,6 +54,7 @@ export function VocabularyMyDeckCard({
       : deck.description || (isVietnamese ? 'Bộ thẻ cá nhân ôn tập theo phương pháp lặp lại ngắt quãng' : 'Personal vocabulary flashcard deck')
 
   const deckCode = `#MY-${String(deck._id || deck.id || '001').slice(-3).toUpperCase()}`
+  const createdDateLabel = formatDeckCreatedDate(deck, isVietnamese)
 
   return (
     <div
@@ -149,7 +151,11 @@ export function VocabularyMyDeckCard({
             <span>Tiến độ: {progressPercent}%</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>Chu kỳ Spaced SRS</span>
+            <span>
+              {createdDateLabel
+                ? `${isVietnamese ? 'Tạo' : 'Created'}: ${createdDateLabel}`
+                : 'Chu kỳ Spaced SRS'}
+            </span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>{progressPercent >= 100 ? (isVietnamese ? 'Đã hoàn thành' : 'Mastered') : (isVietnamese ? 'Đang rèn luyện' : 'In Progress')}</span>

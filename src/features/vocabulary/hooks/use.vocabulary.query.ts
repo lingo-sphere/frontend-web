@@ -17,7 +17,8 @@ export function usePublicDecksQuery(params?: { cefr_level?: string; search?: str
     queryKey: vocabularyKeys.publicDecks(params),
     queryFn: () => vocabularyService.getPublicDecks(params),
     enabled,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchOnWindowFocus: true,
   })
 }
 
@@ -27,7 +28,8 @@ export function useMyVocabularyEnrollmentsQuery(enabled = true) {
     queryKey: [...vocabularyKeys.myEnrollments(), userId],
     queryFn: () => vocabularyService.getMyEnrollments(),
     enabled: enabled && Boolean(userId),
-    staleTime: 2 * 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchOnWindowFocus: true,
   })
 }
 
