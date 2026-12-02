@@ -11,7 +11,6 @@ interface ExamHistoryFiltersProps {
   counts: {
     all: number
     placement: number
-    toeic: number
     chapterTest: number
     finalTest: number
   }
@@ -48,17 +47,6 @@ export function ExamHistoryFilters({
           }`}
         >
           Test đầu vào ({counts.placement})
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectTab('TOEIC')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'TOEIC'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
-          }`}
-        >
-          Đề thi TOEIC ({counts.toeic})
         </button>
         <button
           type="button"
