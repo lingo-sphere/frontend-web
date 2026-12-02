@@ -136,11 +136,13 @@ export function GogoGrowthChartCard({
             ) : currentStats.passed === false ? (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                 <AlertCircle className="w-3.5 h-3.5" />
-                <span>{isVi ? 'Cần ôn thêm' : 'Needs Review'}</span>
+                <span>
+                  {isVi ? (isToeic ? 'Cần ôn thêm' : 'Cần học thêm') : (isToeic ? 'Needs Review' : 'Needs More Study')}
+                </span>
               </span>
             ) : (
-              <span className="text-xs text-text-tertiary">
-                {isVi ? 'Chưa thi' : 'Not Attempted'}
+              <span className="text-xs font-medium text-text-tertiary">
+                {isVi ? 'Chưa có dữ liệu' : 'No Data Yet'}
               </span>
             )}
           </div>

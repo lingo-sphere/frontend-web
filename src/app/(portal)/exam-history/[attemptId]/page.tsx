@@ -78,7 +78,17 @@ export default function ExamAttemptDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          {!isProfilePlacement && totalQ > correctQ && (
+            <Button
+              variant="outline"
+              onClick={() => navigate('/practice/mistakes')}
+              className="border-primary/30 text-primary hover:bg-primary/5 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
+            >
+              <BookOpen size={14} />
+              <span>Ôn câu sai (SRS)</span>
+            </Button>
+          )}
           {isCourseTest && courseId ? (
             <Button
               onClick={() =>

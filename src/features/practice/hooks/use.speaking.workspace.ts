@@ -375,6 +375,16 @@ export function useSpeakingWorkspace() {
         await writeSkillDraft(draftKey, { ...request, payload }).catch(() => { })
         setPendingSpeaking({ payload })
         backendResponse = await practiceService.submitSpeakingAttempt({ ...payload, request_id: request.id })
+        if (['PENDING', 'PROCESSING', 'FAILED'].includes(backendResponse?.status) && backendResponse?.request_id) {
+          await writeSkillDraft(draftKey, undefined).catch(() => {});
+          setPendingSpeaking(null);
+          speakingRequestRef.current = null;
+          void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
+          toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          setView('history');
+          navigate('/speaking/history');
+          return;
+        }
         const saved = backendResponse?.attempt || backendResponse
         if (!saved?._id || !Number.isFinite(saved.overall_score)) throw new Error('Chưa nhận được kết quả hợp lệ; bài đã lưu để thử lại.')
         await writeSkillDraft(draftKey, undefined).catch(() => { })

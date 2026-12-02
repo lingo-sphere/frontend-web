@@ -15,21 +15,17 @@ interface GogoCurrenciesCardProps {
 }
 
 export function GogoCurrenciesCard({
-  listeningScore = 0,
-  readingScore = 0,
-  speakingScore = 0,
-  writingScore = 0,
   skillsSummary,
   skillsDelta,
 }: GogoCurrenciesCardProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const listeningAcc = skillsSummary?.skills?.listening?.accuracy ?? listeningScore
-  const readingAcc = skillsSummary?.skills?.reading?.accuracy ?? readingScore
+  const listeningAcc = skillsSummary?.skills?.listening?.accuracy ?? 0
+  const readingAcc = skillsSummary?.skills?.reading?.accuracy ?? 0
   const grammarAcc = skillsSummary?.skills?.grammar?.accuracy ?? 0
-  const speakingAcc = skillsSummary?.skills?.speaking?.accuracy ?? speakingScore
-  const writingAcc = skillsSummary?.skills?.writing?.accuracy ?? writingScore
+  const speakingAcc = skillsSummary?.skills?.speaking?.accuracy ?? 0
+  const writingAcc = skillsSummary?.skills?.writing?.accuracy ?? 0
 
   const items = [
     {
@@ -37,6 +33,7 @@ export function GogoCurrenciesCard({
       name: isVi ? 'Nghe hiểu (Listening)' : 'Listening Comprehension',
       sub: 'TOEIC Part 1 - Part 4',
       val: Math.round(listeningAcc),
+      unit: '%' as const,
       attempts: skillsSummary?.skills?.listening?.total_attempts ?? 0,
       delta: skillsDelta?.listening,
       trend: skillsSummary?.skills?.listening?.trend,
@@ -46,6 +43,7 @@ export function GogoCurrenciesCard({
       name: isVi ? 'Đọc hiểu (Reading)' : 'Reading Comprehension',
       sub: 'TOEIC Part 5 - Part 7',
       val: Math.round(readingAcc),
+      unit: '%' as const,
       attempts: skillsSummary?.skills?.reading?.total_attempts ?? 0,
       delta: skillsDelta?.reading,
       trend: skillsSummary?.skills?.reading?.trend,
@@ -55,6 +53,7 @@ export function GogoCurrenciesCard({
       name: isVi ? 'Ngữ pháp & Cấu trúc' : 'Grammar & Syntax',
       sub: isVi ? 'Ngữ pháp thực hành & Nhận diện lỗi' : 'Applied Grammar & Error Identification',
       val: Math.round(grammarAcc),
+      unit: '%' as const,
       attempts: skillsSummary?.skills?.grammar?.total_attempts ?? 0,
       delta: skillsDelta?.grammar,
       trend: skillsSummary?.skills?.grammar?.trend,
@@ -64,6 +63,7 @@ export function GogoCurrenciesCard({
       name: isVi ? 'Luyện nói & Phát âm AI' : 'Speaking & AI Pronunciation',
       sub: 'Fluency, Pronunciation & Intonation',
       val: Math.round(speakingAcc),
+      unit: '/ 100' as const,
       attempts: skillsSummary?.skills?.speaking?.total_attempts ?? 0,
       delta: skillsDelta?.speaking,
       trend: skillsSummary?.skills?.speaking?.trend,
@@ -73,6 +73,7 @@ export function GogoCurrenciesCard({
       name: isVi ? 'Luyện viết câu & Đoạn văn' : 'Writing & Paragraph Formation',
       sub: 'Grammar Accuracy & Coherence',
       val: Math.round(writingAcc),
+      unit: '/ 100' as const,
       attempts: skillsSummary?.skills?.writing?.total_attempts ?? 0,
       delta: skillsDelta?.writing,
       trend: skillsSummary?.skills?.writing?.trend,
@@ -87,7 +88,8 @@ export function GogoCurrenciesCard({
       <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex-1 flex flex-col justify-between space-y-3">
         {items.map((item, index) => {
           const deltaVal = item.delta
-          const hasDelta = deltaVal !== undefined && deltaVal !== 0
+          const hasData = item.attempts > 0 || item.val > 0
+          const hasDelta = hasData && deltaVal !== undefined && deltaVal !== 0
           const isImproving = (deltaVal && deltaVal > 0) || item.trend === 'IMPROVING'
 
           return (
@@ -115,9 +117,10 @@ export function GogoCurrenciesCard({
                       ) : (
                         <ArrowDownRight className="w-3 h-3 stroke-[2.5]" />
                       )}
-                      {deltaVal > 0 ? `+${deltaVal}%` : `${deltaVal}%`}
+                      {deltaVal > 0 ? `+${deltaVal}` : `${deltaVal}`}
+                      {item.unit === '%' ? '%' : ''}
                     </span>
-                  ) : item.trend ? (
+                  ) : hasData && item.trend && item.trend !== 'INSUFFICIENT_DATA' ? (
                     <span className="flex items-center text-[10px] font-medium text-text-tertiary">
                       <Minus className="w-3 h-3 mr-0.5" />
                       <span>{isVi ? 'Ổn định' : 'Steady'}</span>
@@ -131,10 +134,12 @@ export function GogoCurrenciesCard({
 
               <div className="w-36 sm:w-44 flex flex-col items-end gap-1.5 shrink-0">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-base font-extrabold text-text-primary">
-                    {item.val > 0 ? `${item.val}%` : '--'}
+                  <span className="text-base font-extrabold text-text-primary tabular-nums">
+                    {hasData ? (item.unit === '%' ? `${item.val}%` : `${item.val}`) : '--'}
                   </span>
-                  <span className="text-[10px] text-text-tertiary">/ 100</span>
+                  {item.unit === '/ 100' && (
+                    <span className="text-[10px] text-text-tertiary">/ 100</span>
+                  )}
                 </div>
                 <div className="w-full h-2 rounded-full bg-surface-subtle border border-border/80 overflow-hidden">
                   <div

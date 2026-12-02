@@ -10,9 +10,7 @@ import type {
   TimePeriod,
 } from "@/features/progress/services/progress.service";
 import {
-  useWeaknessesQuery,
   usePracticeDashboardQuery,
-  useSkillsSummaryQuery,
 } from "@/features/progress/hooks/use.progress.query";
 import {
   OverviewTab,
@@ -62,21 +60,13 @@ export function ProgressSkillsTab({
   const [activeSkillTab, setActiveSkillTab] =
     useState<SkillTabType>("overview");
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("7d");
-  const { data: selectedSummary } = useSkillsSummaryQuery(userId, selectedPeriod, Boolean(userId));
-  const currentSummary = selectedSummary ?? (selectedPeriod === '7d' ? skillsSummary : null);
-  const { data: allWeaknessesData, isLoading: loadingWeaknesses } = useWeaknessesQuery(
-    userId,
-    10,
-    Boolean(userId)
-  );
-  const allWeaknesses = allWeaknessesData || [];
-
-  const { data: dashboardDataRes, isLoading: loadingDashboard } = usePracticeDashboardQuery(
-    userId,
-    selectedPeriod,
-    Boolean(userId)
+  const { data: dashboardDataRes, isLoading: loadingDashboard, isError: dashboardError } = usePracticeDashboardQuery(
+    userId, selectedPeriod, Boolean(userId)
   );
   const dashboardData = dashboardDataRes || null;
+  const currentSummary = dashboardData?.analytics ? { skills: dashboardData.analytics.skills } : null;
+  const allWeaknesses = dashboardData?.analytics?.weaknesses || [];
+  const loadingWeaknesses = loadingDashboard;
 
   const readingStats = currentSummary?.skills?.reading;
   const listeningStats = currentSummary?.skills?.listening;
@@ -86,24 +76,30 @@ export function ProgressSkillsTab({
   const rawPronStats = currentSummary?.skills?.pronunciation;
   const pronunciationStats = rawPronStats;
 
+  if (loadingDashboard) return <p role="status" className="text-sm text-text-secondary">Đang tải thống kê practice…</p>;
+  if (!dashboardData) return <p role="alert" className="text-sm text-text-secondary">Chưa tải được thống kê practice. Vui lòng thử lại; hệ thống chưa thể kết luận số liệu.</p>;
+
   return (
     <div className="space-y-4">
-      {/* Bộ lọc thời gian */}
+      {dashboardError && <p role="alert" className="text-xs text-amber-700">Chưa cập nhật được dữ liệu mới. Đang hiển thị bản thống kê lúc {dashboardData.as_of ? new Date(dashboardData.as_of).toLocaleString('vi-VN') : 'trước đó'}.</p>}
+      {/* Bộ lọc thời gian duy nhất (Giờ Việt Nam UTC+7) */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-text-secondary">{isVi ? "Thời gian:" : "Period:"}</span>
-          {(["7d", "30d", "90d", "all"] as TimePeriod[]).map((period) => (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-xs font-medium text-text-secondary mr-1">{isVi ? "Thời gian:" : "Period:"}</span>
+          {(["today", "7d", "30d", "90d", "all"] as TimePeriod[]).map((period) => (
             <button
               key={period}
               type="button"
               onClick={() => setSelectedPeriod(period)}
-              className={`px-3 py-1 text-xs rounded-lg transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
                 selectedPeriod === period
-                  ? "bg-primary text-white font-bold"
+                  ? "bg-primary text-white font-semibold"
                   : "bg-surface-subtle text-text-secondary hover:text-text-primary"
               }`}
             >
-              {period === "7d"
+              {period === "today"
+                ? (isVi ? "Hôm nay" : "Today")
+                : period === "7d"
                 ? (isVi ? "7 ngày" : "7 days")
                 : period === "30d"
                 ? (isVi ? "30 ngày" : "30 days")
@@ -113,6 +109,9 @@ export function ProgressSkillsTab({
             </button>
           ))}
         </div>
+        <span className="text-[11px] text-text-tertiary">
+          {isVi ? "Theo giờ Việt Nam (UTC+7)" : "Vietnam Time (UTC+7)"}
+        </span>
       </div>
 
       {/* Danh sách Tab Kỹ năng */}

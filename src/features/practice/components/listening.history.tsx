@@ -4,16 +4,21 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
-import { Pagination } from '@/components/pagination'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { listeningLifecycleService } from '@/features/practice/services/listening-lifecycle.service'
 import type { ListeningKind } from '@/features/practice/types/listening-lifecycle'
 import { ListeningSavedResult } from '@/features/practice/components/listening.saved.result'
+import {
+  PracticeHistorySection,
+  PracticeHistoryItemCard,
+  resolveHistoryScoreTone,
+} from '@/features/practice/components/practice.history.shared'
 
 const KINDS: ListeningKind[] = ['part1', 'part2', 'part3', 'part4', 'dictation']
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 
 export function ListeningHistory({ navigate }: {
   navigate: (patch: Record<string, string | null>) => void
@@ -65,41 +70,70 @@ export function ListeningHistory({ navigate }: {
   )
 
   return (
-    <section className="space-y-4" aria-label={vi ? 'Lịch sử Listening' : 'Listening history'}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">{vi ? 'Lịch sử Listening' : 'Listening history'}</h2>
-        <AppSelect ariaLabel={vi ? 'Lọc dạng bài nghe' : 'Filter listening type'} value={kind || 'all'}
+    <PracticeHistorySection
+      title={vi ? 'Lịch sử Listening' : 'Listening history'}
+      totalCount={history.data?.total}
+      countLabel={vi ? 'bài đã hoàn thành' : 'completed sessions'}
+      isVietnamese={vi}
+      isLoading={history.isPending}
+      errorMessage={history.error?.message}
+      onRetry={() => void history.refetch()}
+      isEmpty={!history.data?.items.length}
+      emptyMessage={vi ? 'Chưa có bài nghe đã hoàn thành phù hợp.' : 'No completed listening sessions match this filter.'}
+      emptyActionLabel={vi ? 'Chọn bài luyện nghe' : 'Choose a listening exercise'}
+      onEmptyAction={() => navigate({ view: null, result_id: null, result_kind: null, history_page: null })}
+      filters={
+        <AppSelect
+          ariaLabel={vi ? 'Lọc dạng bài nghe' : 'Filter listening type'}
+          value={kind || 'all'}
           onChange={value => navigate({ history_kind: value === 'all' ? null : value, history_page: null })}
-          options={[{ value: 'all', label: vi ? 'Tất cả dạng bài' : 'All practice types' }, ...KINDS.map(value => ({ value, label: value === 'dictation' ? (vi ? 'Nghe chép chính tả' : 'Dictation') : value.replace('part', 'TOEIC Part ') }))]} />
-      </div>
-      {history.isPending ? <p role="status">{vi ? 'Đang tải lịch sử…' : 'Loading history…'}</p>
-        : history.error ? <div role="alert" className="space-y-3 rounded-xl border border-border p-4"><p>{history.error.message}</p><Button variant="outline" onClick={() => void history.refetch()}>{vi ? 'Thử lại' : 'Retry'}</Button></div>
-        : !history.data?.items.length ? <p className="py-6 text-text-secondary">{vi ? 'Chưa có bài nghe đã hoàn thành phù hợp.' : 'No completed listening sessions match this filter.'}</p>
-        : <>
-          <p className="text-sm text-text-secondary">{history.data.total} {vi ? 'bài đã hoàn thành' : 'completed sessions'}</p>
-          <div className="space-y-3">
-            {history.data.items.map(row => (
-              <article key={`${row.kind}:${row.session_id}`} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-                <div className="min-w-0 space-y-1">
-                  <h3 className="font-semibold">{row.title === 'Dictation' && vi ? 'Nghe chép chính tả' : row.title}</h3>
-                  <p className="text-sm text-text-secondary">{new Date(row.completed_at).toLocaleString(vi ? 'vi-VN' : 'en-US')}</p>
-                  <p className="text-sm text-text-secondary">{row.correct_count}/{row.total} {vi ? 'câu/ô đúng' : 'correct'} · {Math.floor(row.total_time_seconds / 60)}:{String(Math.floor(row.total_time_seconds % 60)).padStart(2, '0')}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <strong className="text-lg text-primary">{row.score_percent}%</strong>
-                  <Button variant="outline" disabled={!row.result_available} onClick={() => navigate({ result_id: row.session_id, result_kind: row.kind })}>{vi ? 'Xem kết quả' : 'View result'}</Button>
-                </div>
-                {!row.result_available && <p className="w-full text-xs text-text-secondary">{vi ? 'Bài cũ chưa lưu chi tiết đáp án để xem lại.' : 'Answer details were not saved for this older session.'}</p>}
-              </article>
-            ))}
-          </div>
-          <nav aria-label={vi ? 'Phân trang lịch sử nghe' : 'Listening history pagination'} className="pt-4">
-            <Pagination currentPage={page} totalPages={history.data.total_pages} totalItems={history.data.total} itemsPerPage={PAGE_SIZE} onPageChange={next => {
-              navigate({ history_page: next > 1 ? String(next) : null })
-              window.scrollTo({ top: 120, behavior: 'smooth' })
-            }} />
-          </nav>
-        </>}
-    </section>
+          options={[
+            { value: 'all', label: vi ? 'Tất cả dạng bài' : 'All practice types' },
+            ...KINDS.map(value => ({
+              value,
+              label: value === 'dictation' ? (vi ? 'Nghe chép chính tả' : 'Dictation') : value.replace('part', 'TOEIC Part '),
+            })),
+          ]}
+        />
+      }
+      pagination={
+        history.data
+          ? {
+              currentPage: page,
+              totalPages: history.data.total_pages,
+              totalItems: history.data.total,
+              itemsPerPage: PAGE_SIZE,
+              onPageChange: next => navigate({ history_page: next > 1 ? String(next) : null }),
+            }
+          : undefined
+      }
+    >
+      {history.data?.items.map(row => (
+        <PracticeHistoryItemCard
+          key={`${row.kind}:${row.session_id}`}
+          title={row.title === 'Dictation' && vi ? 'Nghe chép chính tả' : row.title}
+          badges={[
+            {
+              label: row.kind === 'dictation' ? (vi ? 'Chép chính tả' : 'Dictation') : row.kind.toUpperCase(),
+            },
+          ]}
+          dateTime={row.completed_at}
+          durationSeconds={row.total_time_seconds}
+          metaItems={[
+            {
+              icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+              text: `${row.correct_count}/${row.total} ${vi ? 'câu/ô đúng' : 'correct'}`,
+            },
+          ]}
+          scoreText={`${row.score_percent}%`}
+          scoreToneClass={resolveHistoryScoreTone(row.score_percent)}
+          actionLabel={vi ? 'Xem kết quả' : 'View result'}
+          actionDisabled={!row.result_available}
+          onAction={() => navigate({ result_id: row.session_id, result_kind: row.kind })}
+          footerNote={!row.result_available ? (vi ? 'Bài cũ chưa lưu chi tiết đáp án để xem lại.' : 'Answer details were not saved for this older session.') : undefined}
+          isVietnamese={vi}
+        />
+      ))}
+    </PracticeHistorySection>
   )
 }

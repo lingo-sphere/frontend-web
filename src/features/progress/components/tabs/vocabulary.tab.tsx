@@ -4,7 +4,7 @@ import { VocabularyDashboardView } from "@/features/vocabulary/components/vocabu
 import type { VocabStatsSummary } from "@/features/progress/hooks/use.progress.data";
 
 export interface VocabularyDetailTabProps {
-  period?: '7d' | '30d' | '90d' | 'all';
+  period?: 'today' | '7d' | '30d' | '90d' | 'all';
   stats: VocabStatsSummary;
   onNavigate: (path: string) => void;
 }

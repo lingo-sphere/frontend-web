@@ -196,9 +196,6 @@ export function GogoStatsGrid({
         <h2 className="text-sm font-bold text-text-secondary uppercase tracking-wider">
           {isVi ? 'Chỉ Số Năng Lực Trọng Tâm' : 'Core Competency Indicators'}
         </h2>
-        <span className="text-xs text-text-tertiary">
-          {isVi ? 'Khung năng lực CEFR & Tỉ lệ chính xác' : 'CEFR Framework & Accuracy Rates'}
-        </span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 sm:gap-4">

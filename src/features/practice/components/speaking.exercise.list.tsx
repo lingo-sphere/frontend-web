@@ -157,7 +157,7 @@ export function SpeakingExerciseList({
           </div>
 
           {totalPages > 1 && (
-            <div className="mt-8">
+            <div className="mt-8 flex justify-center">
               <Pagination
                 currentPage={page}
                 totalPages={totalPages}

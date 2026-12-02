@@ -1,7 +1,9 @@
 "use client";
 
 import type { SkillEvaluation } from "@/features/courses/services/course.service";
-import { WritingTaskAssessmentView } from '@/features/practice/components/writing.task.assessment';
+import { WritingTaskAssessmentView } from "@/features/practice/components/writing.task.assessment";
+import { SpeakingLearningFeedback } from "@/features/practice/components/speaking.learning.feedback";
+import type { SpeakingLearningIssue } from "@/features/practice/types/speaking";
 
 const labels: Record<string, string> = {
   pronunciation: "Phát âm",
@@ -16,13 +18,36 @@ const labels: Record<string, string> = {
 
 export function SkillEvaluationFeedback({
   evaluation,
+  skill,
+  onPlayIssue,
 }: {
   evaluation?: SkillEvaluation;
+  skill?: "SPEAKING" | "WRITING";
+  onPlayIssue?: (issue: SpeakingLearningIssue) => void;
 }) {
   if (!evaluation) return null;
   return (
     <div className="space-y-4">
-      <WritingTaskAssessmentView assessment={evaluation.task_assessment} policy={evaluation.score_policy} skill={evaluation.task_policy_version === 'speaking-task-gate-v1' ? 'SPEAKING' : 'WRITING'} />
+      <WritingTaskAssessmentView
+        assessment={evaluation.task_assessment}
+        policy={evaluation.score_policy}
+        skill={
+          skill ||
+          (evaluation.task_policy_version === "speaking-task-gate-v1"
+            ? "SPEAKING"
+            : "WRITING")
+        }
+      />
+      {skill === "SPEAKING" &&
+        (!!evaluation.azure_assessments?.length ||
+          !!evaluation.learning_issues?.length) && (
+          <SpeakingLearningFeedback
+            readOnly
+            onPlay={onPlayIssue}
+            issues={evaluation.learning_issues || []}
+            assessments={evaluation.azure_assessments}
+          />
+        )}
       <p className="text-sm text-text-secondary">
         {evaluation.detailed_feedback}
       </p>

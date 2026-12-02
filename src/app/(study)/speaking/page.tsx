@@ -1,6 +1,7 @@
 // Trang luyện nói tiếng Anh với phòng thu âm và phản hồi đánh giá AI.
 'use client'
 
+import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { useState } from 'react'
 import { useSearchParams } from '@/lib/navigation'
 import { SpeakingExerciseList } from '@/features/practice/components/speaking.exercise.list'
@@ -66,6 +67,7 @@ export default function SpeakingAppPage() {
           <Button variant={history ? 'outline' : 'default'} aria-current={!history ? 'page' : undefined} onClick={handleGoList}>{vi ? 'Danh sách bài nói' : 'Speaking exercises'}</Button>
           <Button variant={history ? 'default' : 'outline'} aria-current={history ? 'page' : undefined} onClick={handleGoHistory}>{vi ? 'Lịch sử làm bài' : 'Submission history'}</Button>
         </nav>
+        <PracticeGradingJobs skill="SPEAKING" />
         <div aria-live="polite" aria-busy={loading}>
           {loading ? <p className="flex items-center gap-2 py-6 text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{vi ? 'Đang tải…' : 'Loading…'}</p> : error ? (
             <div role="alert" className="space-y-3 rounded-xl border border-border p-4">

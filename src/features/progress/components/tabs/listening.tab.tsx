@@ -53,7 +53,7 @@ export function ListeningDetailTab({
     if (!userId) return;
     let isMounted = true;
     Promise.all([
-      progressService.getSkillCEFR(userId, "listening"),
+      progressService.getSkillCEFR(userId, "listening", period),
       progressService.getSkillWeaknesses(userId, "listening", period),
       progressService.getListeningSessions(userId, 5),
     ])
@@ -114,11 +114,12 @@ export function ListeningDetailTab({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="p-3 rounded-xl bg-surface-subtle/50 border border-border text-center">
             <span className="text-[10px] text-text-tertiary block font-medium">
-              Độ chính xác theo câu và ô
+              Độ chính xác câu hỏi
             </span>
             <span className="text-lg font-black text-indigo-600">
-              {(stats?.total_questions || stats?.dictation_words) ? `${overallListening}%` : "--"}
+              {(stats?.total_questions || 0) > 0 ? `${overallListening}%` : "--"}
             </span>
+            {!!stats?.dictation_words && <p className="text-[10px] text-text-tertiary">Ô chính tả: {stats.dictation_accuracy ?? 0}%</p>}
           </div>
 
           <div className="p-3 rounded-xl bg-surface-subtle/50 border border-border text-center">

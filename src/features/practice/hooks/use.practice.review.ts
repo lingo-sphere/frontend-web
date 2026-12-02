@@ -15,7 +15,7 @@ export interface PracticeReviewResult {
   can_request: boolean;
   revision: number;
   review: {
-    status: "REQUESTED" | "RESOLVED";
+    status: "REQUESTED" | "CLAIMED" | "RESOLVED";
     reason?: string;
     feedback?: string;
     reviewer_name?: string;
@@ -43,7 +43,7 @@ export function usePracticeReview(
       api.get<PracticeReviewResult>(`/practice/review-results/${skill}/${id}`),
     refetchOnWindowFocus: true,
     refetchInterval: (query) =>
-      query.state.data?.review?.status === "REQUESTED" ? 30000 : false,
+      ["REQUESTED", "CLAIMED"].includes(query.state.data?.review?.status || "") ? 15000 : false,
     retry: 1,
   });
   const request = useMutation({

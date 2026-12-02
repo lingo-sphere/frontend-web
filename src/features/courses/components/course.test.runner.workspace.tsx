@@ -71,7 +71,7 @@ export function CourseTestRunnerWorkspace({
   onComplete,
 }: CourseTestRunnerWorkspaceProps) {
   const {
-    sessionId, skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills,
+    sessionId, skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles,
     is4Skills,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,
@@ -282,7 +282,7 @@ export function CourseTestRunnerWorkspace({
       )}
 
       {(awaitingGrading || Object.keys(skillScores).length > 0) && <div className="mx-4 mt-3 space-y-2 rounded-xl border border-border bg-surface p-4 text-sm" role="status">
-        {awaitingGrading && <><p className="font-semibold">Đã nộp bài — chưa đủ kết quả chấm</p><p>Chưa ghi nhận điểm tổng hoặc xét đạt. Hãy thử chấm lại bài Nói/Viết đã nộp, sau đó cập nhật kết quả.</p>{missingSkills.length > 0 && <p>Phần chưa có kết quả: {missingSkills.join(', ')}</p>}<Button disabled={isSaving} onClick={() => handleSubmitTest(false)}>Cập nhật kết quả tổng</Button><Button variant="outline" disabled={isSaving} onClick={handleRetry}>Làm lại lượt thi mới</Button></>}
+        {awaitingGrading && <><p className="font-semibold">Đã nộp bài — đang chờ kết quả chấm</p><p>Bài thi được giữ ở trạng thái chờ cho đến khi Speaking và Writing có điểm hợp lệ. Chưa kết luận đạt hoặc không đạt; kết quả tổng sẽ tự cập nhật khi đủ điểm.</p>{missingSkills.length > 0 && <p>Phần chưa có kết quả: {missingSkills.join(', ')}</p>}{skillSubmissions.some(item => ['REVIEW_REQUIRED', 'WAITING_TEACHER', 'TEACHER_GRADING'].includes(item.status)) && <p>Một phần bài nộp đã chuyển sang giáo viên chấm. Bạn có thể rời trang và sẽ nhận thông báo khi có đủ điểm.</p>}</>}
         <div className="flex flex-wrap gap-4">{Object.entries(skillScores).map(([skill, score]) => <span key={skill}>{skill}: <strong>{score}/100</strong></span>)}</div>
         <p className="text-text-secondary">Điểm đánh giá nội bộ khóa học, chưa quy đổi sang điểm TOEIC chính thức.</p>
       </div>}
@@ -337,13 +337,13 @@ export function CourseTestRunnerWorkspace({
 
           {is4Skills && sessionId && <>
             <div hidden={activeSection !== 'SPEAKING'}>
-              <TestRunnerSpeakingSection key={`speaking:${sessionId}`} courseId={courseId} sessionId={sessionId} moduleId={chapter?.id} testType={testType} prompt={effectiveSpeakingPrompt} fileUrl={effectiveSpeakingFileUrl}
+              <TestRunnerSpeakingSection key={`speaking:${sessionId}`} courseId={courseId} sessionId={sessionId} moduleId={chapter?.id} testType={testType} prompt={effectiveSpeakingPrompt} fileUrl={skillProfiles.speaking?.prompt_file_url || effectiveSpeakingFileUrl} profile={skillProfiles.speaking}
                 inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
                 initialResult={skillSubmissions.find(item => item.skill === 'SPEAKING')}
                 onResult={result => setSkillSubmissions(previous => [...previous.filter(item => item.skill !== 'SPEAKING'), result])} />
             </div>
             <div hidden={activeSection !== 'WRITING'}>
-              <TestRunnerWritingSection key={`writing:${sessionId}`} courseId={courseId} sessionId={sessionId} moduleId={chapter?.id} testType={testType} prompt={effectiveWritingPrompt} fileUrl={effectiveWritingFileUrl}
+              <TestRunnerWritingSection key={`writing:${sessionId}`} courseId={courseId} sessionId={sessionId} moduleId={chapter?.id} testType={testType} prompt={effectiveWritingPrompt} fileUrl={skillProfiles.writing?.prompt_file_url || effectiveWritingFileUrl} profile={skillProfiles.writing}
                 inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
                 initialResult={skillSubmissions.find(item => item.skill === 'WRITING')}
                 onResult={result => setSkillSubmissions(previous => [...previous.filter(item => item.skill !== 'WRITING'), result])} />
@@ -358,6 +358,7 @@ export function CourseTestRunnerWorkspace({
             selectedAnswers={selectedAnswers}
             isSubmitted={isSubmitted}
             isSaving={isSaving}
+            isWaiting={awaitingGrading}
             correctCount={scoreResult?.correctCount || 0}
             wrongCount={wrongQuestionsList.length}
             onQuestionClick={(idx: number) => {

@@ -39,14 +39,14 @@ export function PracticeReviewPanel({
           </button>
         </div>
       )}
-      {review?.status === "REQUESTED" && (
+      {["REQUESTED", "CLAIMED"].includes(review?.status || "") && (
         <>
           <span className="inline-block rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">
             {vi
-              ? "Đã yêu cầu phúc khảo — Chờ giáo viên"
+              ? review?.status === "CLAIMED" ? "Giáo viên đang xử lý phúc khảo" : "Đã yêu cầu phúc khảo — Chờ giáo viên"
               : "Review requested — Awaiting teacher"}
           </span>
-          <p className="whitespace-pre-wrap">{review.reason}</p>
+          <p className="whitespace-pre-wrap">{review?.reason}</p>
           <p className="text-text-secondary">
             {vi
               ? "Bài được ưu tiên kiểm tra. Điểm hiện tại được giữ trong khi chờ."
@@ -79,8 +79,9 @@ export function PracticeReviewPanel({
       )}
       {data?.can_request && !open && (
         <button
+          type="button"
           onClick={() => setOpen(true)}
-          className="rounded-lg border border-primary px-4 py-2 font-semibold text-primary"
+          className="rounded-lg border border-primary px-4 py-2 font-semibold text-primary transition-all duration-150 hover:bg-primary hover:text-white active:scale-[0.98] active:bg-primary-hover cursor-pointer"
         >
           {vi ? "Yêu cầu phúc khảo điểm" : "Request a score review"}
         </button>
@@ -125,7 +126,7 @@ export function PracticeReviewPanel({
             <button
               type="submit"
               disabled={state.request.isPending || reason.trim().length < 10}
-              className="rounded-lg bg-primary px-4 py-2 text-white disabled:opacity-50"
+              className="rounded-lg bg-primary px-4 py-2 font-semibold text-white transition-all duration-150 hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {state.request.isPending
                 ? vi
@@ -139,6 +140,7 @@ export function PracticeReviewPanel({
               type="button"
               disabled={state.request.isPending}
               onClick={() => setOpen(false)}
+              className="rounded-lg border border-border px-4 py-2 font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
               {vi ? "Hủy" : "Cancel"}
             </button>
