@@ -910,19 +910,11 @@ export default function VocabularyAppPage() {
                     <Globe size={26} />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-[17px] font-bold text-text-primary">
-                        {isVietnamese
-                          ? "Bộ thẻ chia sẻ từ cộng đồng"
-                          : "Community Shared Decks"}
-                      </h3>
-                      <span className="flex items-center gap-1 rounded-full bg-info/10 px-2.5 py-0.5 text-[11px] font-bold text-info">
-                        <Sparkles size={12} />
-                        {isVietnamese
-                          ? "Cộng đồng LingoSphere"
-                          : "Public Decks"}
-                      </span>
-                    </div>
+                    <h3 className="text-[17px] font-bold text-text-primary">
+                      {isVietnamese
+                        ? "Bộ thẻ chia sẻ từ cộng đồng"
+                        : "Community Shared Decks"}
+                    </h3>
                     <p className="mt-1 max-w-2xl text-[13px] text-text-secondary">
                       {isVietnamese
                         ? "Nơi tập hợp các bộ flashcard được học viên tự biên soạn và chia sẻ công khai. Bạn có thể tự do tham khảo, lưu về sổ tay hoặc luyện tập trực tiếp."

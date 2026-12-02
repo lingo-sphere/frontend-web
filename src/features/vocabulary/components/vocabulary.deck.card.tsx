@@ -23,7 +23,6 @@ interface VocabularyDeckCardProps {
 
 export function VocabularyDeckCard({
   pack,
-  packTopic,
   isEnrolled,
   isVietnamese,
   onDeckClick,
@@ -38,12 +37,15 @@ export function VocabularyDeckCard({
     isVietnamese && pack.description_vi
       ? pack.description_vi
       : pack.description || (isVietnamese ? 'Bộ thẻ từ vựng ôn luyện thông minh theo chuẩn SRS' : 'Vocabulary flashcard deck')
-  const topicName = packTopic
-    ? (isVietnamese ? packTopic.name_vi || packTopic.name_en : packTopic.name_en)
-    : null
 
   const ribbonTitle = targetBand ? `BAND ${targetBand}` : 'TOEIC VOCAB'
-  const ribbonSubtitle = examPart ? examPart.replace('_', ' ') : topicName || (isVietnamese ? 'TỪ VỰNG CHUẨN' : 'OFFICIAL PACK')
+  const ribbonSubtitle = examPart
+    ? examPart.replace('_', ' ')
+    : pack.cefr_level
+      ? `CEFR ${pack.cefr_level}`
+      : isVietnamese
+        ? 'TỪ VỰNG CHUẨN'
+        : 'OFFICIAL PACK'
   const deckCode = `#DK-${String(pack._id || pack.id || '001').slice(-3).toUpperCase()}`
 
   return (
@@ -63,7 +65,7 @@ export function VocabularyDeckCard({
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
           {ribbonTitle}
         </span>
-        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] max-w-[120px] truncate">
+        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 whitespace-nowrap sm:text-[11px]">
           {ribbonSubtitle}
         </span>
       </div>
@@ -134,13 +136,17 @@ export function VocabularyDeckCard({
         </span>
       </div>
 
-      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
-        <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
-          <span className="truncate max-w-[80px]">{targetBand ? `BAND ${targetBand}` : 'FLASHCARD'}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="truncate max-w-[70px]">{topicName ? topicName.toUpperCase() : 'TỪ VỰNG'}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="flex items-center gap-1 font-black shrink-0">
+      <div className="absolute right-0 bottom-0 left-[18%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
+        <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white sm:text-[10.5px]">
+          <span className="whitespace-nowrap shrink-0">
+            {targetBand ? `BAND ${targetBand}` : 'FLASHCARD'}
+          </span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="whitespace-nowrap shrink-0">
+            {pack.cefr_level ? `CEFR ${pack.cefr_level}` : `${cardCount} ${isVietnamese ? 'THẺ' : 'CARDS'}`}
+          </span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="flex items-center gap-1 font-black whitespace-nowrap shrink-0">
             <span>{isEnrolled ? (isVietnamese ? 'HỌC TIẾP' : 'CONTINUE') : (isVietnamese ? 'HỌC NGAY' : 'STUDY')}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>
