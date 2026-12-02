@@ -16,7 +16,7 @@ interface LandingFooterProps {
 export function LandingFooter({ t }: LandingFooterProps) {
   return (
     <footer id="stargazer" className="relative overflow-hidden bg-gradient-to-b from-[oklch(20%_0.08_280)] via-black/90 to-black px-6 sm:px-12 pt-16 pb-10 border-t border-white/10">
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-32 w-full max-w-4xl bg-[radial-gradient(ellipse_at_top,_rgba(72,201,176,0.18),_transparent_70%)]" />
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-32 w-full max-w-4xl bg-[radial-gradient(ellipse_at_top,_rgba(99,102,241,0.18),_transparent_70%)]" />
 
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 lg:grid-cols-12">
         <motion.div
@@ -26,8 +26,8 @@ export function LandingFooter({ t }: LandingFooterProps) {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-5 lg:col-span-5"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest text-indigo-400 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818CF8]" />
             {t.footer.tag}
           </div>
           <h2 className="heading-glow text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -38,7 +38,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link href="/home">
-              <button className="rounded-xl bg-emerald-500 px-7 py-3.5 text-[11px] font-black uppercase tracking-widest text-slate-950 hover:bg-emerald-400 transition-all cursor-pointer shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95">
+              <button className="rounded-xl bg-indigo-500 px-7 py-3.5 text-[11px] font-black uppercase tracking-widest text-white hover:bg-indigo-400 transition-all cursor-pointer shadow-lg shadow-indigo-500/30 hover:scale-105 active:scale-95">
                 {t.footer.btnEnter}
               </button>
             </Link>
@@ -58,7 +58,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
           className="grid grid-cols-2 sm:grid-cols-3 gap-8 lg:col-span-7 pt-2"
         >
           <div className="space-y-3">
-            <div className="text-[11px] uppercase tracking-[0.25em] text-[#48c9b0] font-bold">{t.footer.colCourses}</div>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#6366F1] font-bold">{t.footer.colCourses}</div>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li><Link href="/courses" className="hover:text-white transition-colors">{t.footer.course1}</Link></li>
               <li><Link href="/courses" className="hover:text-white transition-colors">{t.footer.course2}</Link></li>
@@ -68,7 +68,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
           </div>
 
           <div className="space-y-3">
-            <div className="text-[11px] uppercase tracking-[0.25em] text-[#48c9b0] font-bold">{t.footer.colPractice}</div>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#6366F1] font-bold">{t.footer.colPractice}</div>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li><Link href="/toeic" className="hover:text-white transition-colors">{t.footer.prac1}</Link></li>
               <li><Link href="/listening" className="hover:text-white transition-colors">{t.footer.prac2}</Link></li>
@@ -78,7 +78,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
           </div>
 
           <div className="space-y-3">
-            <div className="text-[11px] uppercase tracking-[0.25em] text-[#48c9b0] font-bold">{t.footer.colSystem}</div>
+            <div className="text-[11px] uppercase tracking-[0.25em] text-[#6366F1] font-bold">{t.footer.colSystem}</div>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li><Link href="/about" className="hover:text-white transition-colors">{t.footer.sys1}</Link></li>
               <li><Link href="/profile" className="hover:text-white transition-colors">{t.footer.sys3}</Link></li>

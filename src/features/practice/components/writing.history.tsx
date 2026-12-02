@@ -293,7 +293,7 @@ interface ScoreItemProps {
 function ScoreItem({ label, score }: ScoreItemProps) {
   const getScoreColor = (s?: number | null) => {
     if (s == null) return 'text-text-secondary'
-    if (s >= 80) return 'text-emerald-600'
+    if (s >= 80) return 'text-indigo-600'
     if (s >= 60) return 'text-amber-600'
     return 'text-red-600'
   }

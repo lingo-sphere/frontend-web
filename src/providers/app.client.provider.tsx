@@ -200,7 +200,7 @@ function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperP
     () => ({
       algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
       token: {
-        colorPrimary: '#10b981',
+        colorPrimary: isDark ? '#4F46E5' : '#2B35CE',
         borderRadius: 12,
         colorBgContainer: isDark ? '#0b1329' : '#ffffff',
         colorBgElevated: isDark ? '#131f37' : '#ffffff',
@@ -221,7 +221,7 @@ function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperP
         Select: {
           colorBgContainer: isDark ? '#0b1329' : '#ffffff',
           colorBgElevated: isDark ? '#131f37' : '#ffffff',
-          optionSelectedBg: isDark ? '#064e3b' : '#ecfdf5',
+          optionSelectedBg: isDark ? '#1e1b4b' : '#EEF2FF',
         },
         Dropdown: {
           colorBgElevated: isDark ? '#131f37' : '#ffffff',

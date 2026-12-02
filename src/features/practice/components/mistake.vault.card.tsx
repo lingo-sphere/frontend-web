@@ -74,21 +74,21 @@ export function MistakeVaultCard({
     : new Date(mistake.next_due_at).toLocaleDateString('vi-VN')
 
   return (
-    <div className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-xl hover:shadow-emerald-500/10 min-h-[380px]">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 min-h-[380px]">
       <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
 
-      <div className="pointer-events-none absolute top-8 right-0 h-20 w-2 rounded-l-md bg-gradient-to-b from-emerald-500 to-teal-600 shadow-xs" />
+      <div className="pointer-events-none absolute top-8 right-0 h-20 w-2 rounded-l-md bg-gradient-to-b from-indigo-500 to-blue-600 shadow-xs" />
 
       <div className="relative z-10 space-y-3.5">
         <div className="flex items-center justify-between gap-1.5 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
               <Target size={10} />
               <span className="max-w-[110px] truncate">{displayTopic}</span>
             </span>
 
             {mistake.status === MistakeStatus.MASTERED ? (
-              <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                 <Award size={10} />
                 <span>ĐÃ LÀM CHỦ</span>
               </span>
@@ -129,7 +129,7 @@ export function MistakeVaultCard({
           <h3 className="text-[14px] sm:text-[14.5px] font-black tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[40px]">
             {mistake.question_text}
           </h3>
-          <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1 truncate">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1 truncate">
             <span className="truncate">{displayTopic}</span>
             <span className="opacity-40">•</span>
             <span className="truncate">{mistake.source_context || 'LUYỆN TẬP SRS'}</span>
@@ -138,7 +138,7 @@ export function MistakeVaultCard({
 
         <div className="flex items-center gap-1.5 pt-0.5">
           <div className="h-[2.5px] w-20 rounded-l-full bg-slate-900 dark:bg-slate-700" />
-          <div className="h-[2.5px] w-6 -skew-x-25 rounded-xs bg-emerald-500" />
+          <div className="h-[2.5px] w-6 -skew-x-25 rounded-xs bg-indigo-500" />
           <div className="h-[1px] flex-1 bg-border/40" />
         </div>
 
@@ -197,7 +197,7 @@ export function MistakeVaultCard({
             <div className="flex flex-col items-center justify-center text-center">
               <svg
                 viewBox="0 0 64 52"
-                className="h-7 w-9 text-emerald-500 fill-current drop-shadow-xs"
+                className="h-7 w-9 text-indigo-500 fill-current drop-shadow-xs"
                 aria-hidden="true"
               >
                 <path d="M 8 6 L 56 6 L 40 18 L 52 18 L 18 46 L 56 46 L 46 54 L 8 54 L 28 34 L 14 34 Z" />
@@ -205,7 +205,7 @@ export function MistakeVaultCard({
               <span className="mt-0.5 text-[8.5px] font-black tracking-widest uppercase text-slate-900 dark:text-white">
                 LINGOSPHERE
               </span>
-              <span className="text-[7px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              <span className="text-[7px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 SRS VAULT
               </span>
             </div>
@@ -222,7 +222,7 @@ export function MistakeVaultCard({
           <button
             type="button"
             onClick={() => setShowAnswers(!showAnswers)}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer py-0.5"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer py-0.5"
           >
             {showAnswers ? (
               <>
@@ -245,7 +245,7 @@ export function MistakeVaultCard({
                 {(listeningReview.questions || []).map((q: { question_text: string; correct_answer: string; user_answer?: string; was_incorrect?: boolean }, index: number) => (
                   <div key={index} className="rounded-lg border border-border p-2">
                     <p>{q.question_text} {q.was_incorrect && <span className="text-rose-600">· Đã sai</span>}</p>
-                    <p className="text-emerald-700">Đáp án: {q.correct_answer}</p>
+                    <p className="text-indigo-700">Đáp án: {q.correct_answer}</p>
                   </div>
                 ))}
               </div>
@@ -264,9 +264,9 @@ export function MistakeVaultCard({
 
                     if (isCorrect) {
                       containerClass =
-                        'flex items-center justify-between p-2 rounded-lg border-2 border-emerald-500/60 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200 font-semibold shadow-xs'
+                        'flex items-center justify-between p-2 rounded-lg border-2 border-indigo-500/60 bg-indigo-500/10 text-indigo-950 dark:text-indigo-200 font-semibold shadow-xs'
                       badgeClass =
-                        'flex h-5 w-5 shrink-0 items-center justify-center rounded bg-emerald-600 text-white text-[10px] font-bold'
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded bg-indigo-600 text-white text-[10px] font-bold'
                     } else if (isUserChoice) {
                       containerClass =
                         'flex items-center justify-between p-2 rounded-lg border-2 border-rose-500/60 bg-rose-500/10 text-rose-950 dark:text-rose-200 font-medium'
@@ -283,8 +283,8 @@ export function MistakeVaultCard({
 
                         <div className="flex items-center gap-1 shrink-0 ml-1.5">
                           {isCorrect && (
-                            <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800">
-                              <CheckCircle size={10} className="text-emerald-600" />
+                            <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-800">
+                              <CheckCircle size={10} className="text-indigo-600" />
                               <span>Đúng</span>
                             </span>
                           )}
@@ -319,8 +319,8 @@ export function MistakeVaultCard({
                   <p className="pl-3.5 font-medium">{mistake.user_answer}</p>
                 </div>
 
-                <div className="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-200">
-                  <div className="flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300 text-[10px]">
+                <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/40 text-indigo-800 dark:text-indigo-200">
+                  <div className="flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300 text-[10px]">
                     <CheckCircle size={11} className="shrink-0" />
                     <span>Đáp án chính xác:</span>
                   </div>
@@ -334,16 +334,16 @@ export function MistakeVaultCard({
                 <button
                   type="button"
                   onClick={() => setShowExplanation(!showExplanation)}
-                  className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <span>{showExplanation ? 'Ẩn lời giải' : 'Xem giải thích chi tiết'}</span>
                   {showExplanation ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 </button>
 
                 {showExplanation && (
-                  <div className="mt-1.5 p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-[11px] text-emerald-950 dark:text-emerald-200 leading-relaxed animate-in fade-in duration-150">
+                  <div className="mt-1.5 p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/40 text-[11px] text-indigo-950 dark:text-indigo-200 leading-relaxed animate-in fade-in duration-150">
                     <div className="flex items-center gap-1 font-bold mb-0.5">
-                      <Sparkles size={11} className="text-emerald-600 dark:text-emerald-400" />
+                      <Sparkles size={11} className="text-indigo-600 dark:text-indigo-400" />
                       <span>Ghi nhớ:</span>
                     </div>
                     <p>{mistake.explanation}</p>
@@ -358,7 +358,7 @@ export function MistakeVaultCard({
       <div className="pt-3 mt-auto space-y-2.5">
         <div className="flex items-center gap-1.5">
           <div className="h-[2px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
-          <div className="h-[2px] w-5 -skew-x-25 rounded-xs bg-emerald-500" />
+          <div className="h-[2px] w-5 -skew-x-25 rounded-xs bg-indigo-500" />
           <div className="h-[1px] flex-1 bg-border/40" />
         </div>
 
@@ -373,16 +373,16 @@ export function MistakeVaultCard({
             }}
             variant="outline"
             size="sm"
-            className="w-full text-[11px] font-bold border-border/80 hover:border-emerald-500/50 hover:bg-emerald-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
+            className="w-full text-[11px] font-bold border-border/80 hover:border-indigo-500/50 hover:bg-indigo-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
           >
-            <Target size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Target size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span className="truncate">Luyện đề</span>
           </Button>
 
           <Button
             onClick={() => onReview(mistake)}
             size="sm"
-            className="w-full text-[11px] font-black bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white h-8.5 rounded-xl shadow-md shadow-emerald-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
+            className="w-full text-[11px] font-black bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white h-8.5 rounded-xl shadow-md shadow-indigo-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
           >
             <RotateCcw size={12} className="shrink-0" />
             <span className="truncate">{mistake.status === MistakeStatus.MASTERED ? 'Ôn lại' : 'Làm lại (SRS)'}</span>

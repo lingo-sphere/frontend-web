@@ -266,7 +266,7 @@ export function useProgressGrowthAnalytics({
       list.push({
         id: 'ch-2skills',
         name: 'Khóa 2 Kỹ Năng',
-        color: '#10b981',
+        color: '#4F46E5',
         colorTheme: 'emerald',
         data: chapter2SkillsPoints,
       })
@@ -275,14 +275,14 @@ export function useProgressGrowthAnalytics({
       list.push({
         id: 'ch-4skills',
         name: 'Khóa 4 Kỹ Năng',
-        color: '#0d9488',
+        color: '#2563EB',
         colorTheme: 'teal',
         data: chapter4SkillsPoints,
       })
     }
     return list.length > 0
       ? list
-      : [{ id: 'ch-all', name: 'Điểm chương', color: '#10b981', colorTheme: 'emerald', data: chapterTimelinePoints }]
+      : [{ id: 'ch-all', name: 'Điểm chương', color: '#4F46E5', colorTheme: 'emerald', data: chapterTimelinePoints }]
   }, [chapter2SkillsPoints, chapter4SkillsPoints, chapterTimelinePoints])
 
   const {

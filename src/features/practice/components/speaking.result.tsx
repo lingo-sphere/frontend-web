@@ -206,7 +206,7 @@ export function SpeakingResult({
     {
       label: isVietnamese ? 'Lưu loát' : 'Fluency',
       value: toScore100(submission.fluency_score || 0),
-      color: 'bg-emerald-500',
+      color: 'bg-indigo-500',
       visible: true,
     },
     {
@@ -269,7 +269,7 @@ export function SpeakingResult({
 
   const getScoreColor = (value: number) => {
     const val = toScore100(value)
-    if (val >= 80) return 'text-emerald-600 dark:text-emerald-400'
+    if (val >= 80) return 'text-indigo-600 dark:text-indigo-400'
     if (val >= 60) return 'text-amber-600 dark:text-amber-400'
     return 'text-rose-600 dark:text-rose-400'
   }
@@ -277,7 +277,7 @@ export function SpeakingResult({
   const getScoreBg = (value: number) => {
     const val = toScore100(value)
     if (val >= 80)
-      return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60'
+      return 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900/60'
     if (val >= 60)
       return 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/60'
     return 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/60'
@@ -347,7 +347,7 @@ export function SpeakingResult({
                   r="40"
                   className={`${
                     overallScore100 >= 80
-                      ? 'stroke-emerald-500'
+                      ? 'stroke-indigo-500'
                       : overallScore100 >= 60
                       ? 'stroke-blue-500'
                       : 'stroke-amber-500'
@@ -383,8 +383,8 @@ export function SpeakingResult({
                 )}
                 {/* Dynamic Motivational Badge */}
                 {overallScore100 >= 80 ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 size={12} className="text-emerald-500" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                    <CheckCircle2 size={12} className="text-indigo-500" />
                     {isVietnamese ? 'Xuất sắc' : 'Excellent'}
                   </span>
                 ) : overallScore100 >= 60 ? (
@@ -639,8 +639,8 @@ export function SpeakingResult({
                       >
                         {copiedTranscript ? (
                           <>
-                            <Check size={12} className="text-emerald-500" />
-                            <span className="text-emerald-600 font-medium">
+                            <Check size={12} className="text-indigo-500" />
+                            <span className="text-indigo-600 font-medium">
                               {isVietnamese ? 'Đã sao chép' : 'Copied'}
                             </span>
                           </>
@@ -714,7 +714,7 @@ export function SpeakingResult({
                           <span
                             className={`rounded-full px-2 py-0.5 font-bold ${
                               turnRes.goal_accomplished === 'YES'
-                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
                                 : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                             }`}
                           >
@@ -745,7 +745,7 @@ export function SpeakingResult({
 
                       {/* Better alternative */}
                       {turnRes.better_alternative && (
-                        <div className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-lg p-2.5 border border-emerald-200 dark:border-emerald-900/50">
+                        <div className="text-xs sm:text-sm text-indigo-800 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-lg p-2.5 border border-indigo-200 dark:border-indigo-900/50">
                           <span className="font-bold mr-1">
                             💡 {isVietnamese ? 'Diễn đạt tự nhiên hơn:' : 'Better phrasing:'}
                           </span>
@@ -929,9 +929,9 @@ export function SpeakingResult({
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 p-8 text-center">
-              <CheckCircle2 size={42} className="text-emerald-500 mb-3" />
-              <h3 className="text-base font-bold text-emerald-800 dark:text-emerald-300">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20 p-8 text-center">
+              <CheckCircle2 size={42} className="text-indigo-500 mb-3" />
+              <h3 className="text-base font-bold text-indigo-800 dark:text-indigo-300">
                 {isVietnamese ? 'Phát âm và diễn đạt bài nói rất tốt!' : 'Great pronunciation and fluency!'}
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md">
@@ -1083,13 +1083,13 @@ function AnalysisItem({
           )}
           {suggestions.length > 0 && (
             <div>
-              <p className="mb-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <p className="mb-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                 {isVietnamese ? 'Gợi ý cải thiện:' : 'Suggestions:'}
               </p>
               <ul className="space-y-1">
                 {suggestions.map((suggestion, i) => (
                   <li key={i} className="flex items-start gap-1.5 text-text-secondary">
-                    <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-500" />
+                    <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-indigo-500" />
                     <span>{suggestion}</span>
                   </li>
                 ))}

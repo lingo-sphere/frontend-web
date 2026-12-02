@@ -138,7 +138,7 @@ export function ListeningDetailTab({
             <span className="text-[10px] text-text-tertiary block font-medium">
               Xu hướng phong độ
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {formatTrendName(stats?.trend)}
             </span>
           </div>
@@ -173,7 +173,7 @@ export function ListeningDetailTab({
               <span
                 className={`text-xs font-black px-2 py-0.5 rounded-lg border ${
                   listeningImprovement > 0
-                    ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                    ? "bg-indigo-500/10 text-indigo-600 border-indigo-500/30"
                     : "bg-rose-500/10 text-rose-600 border-rose-500/30"
                 }`}
               >
@@ -254,7 +254,7 @@ export function ListeningDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Tổng lượt nghe hoàn thành
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {stats?.total_attempts ?? 0} bài
             </span>
             <span className="text-[10px] text-text-tertiary block">
@@ -328,7 +328,7 @@ export function ListeningDetailTab({
           </div>
         ) : (
           <div className="p-4 rounded-xl bg-surface-subtle/30 border border-border text-center text-xs text-text-tertiary">
-            <CheckCircle size={20} className="text-emerald-500 mx-auto mb-1" />
+            <CheckCircle size={20} className="text-indigo-500 mx-auto mb-1" />
             Tuyệt vời! Không phát hiện lỗ hổng nghiêm trọng trong kỹ năng nghe gần đây.
           </div>
         )}
@@ -360,7 +360,7 @@ export function ListeningDetailTab({
                   <span
                     className={`font-black ${
                       (ctxVal.accuracy ?? 0) >= 75
-                        ? "text-emerald-600"
+                        ? "text-indigo-600"
                         : (ctxVal.accuracy ?? 0) >= 55
                         ? "text-amber-600"
                         : "text-rose-600"
@@ -373,7 +373,7 @@ export function ListeningDetailTab({
                   <div
                     className={`h-full rounded-full ${
                       (ctxVal.accuracy ?? 0) >= 75
-                        ? "bg-emerald-500"
+                        ? "bg-indigo-500"
                         : (ctxVal.accuracy ?? 0) >= 55
                         ? "bg-amber-500"
                         : "bg-rose-500"
@@ -423,7 +423,7 @@ export function ListeningDetailTab({
                     <span
                       className={`text-sm font-black ${
                         acc >= 75
-                          ? "text-emerald-500"
+                          ? "text-indigo-500"
                           : acc >= 50
                           ? "text-amber-500"
                           : "text-rose-500"
@@ -435,7 +435,7 @@ export function ListeningDetailTab({
                       <div
                         className={`h-full rounded-full ${
                           acc >= 75
-                            ? "bg-emerald-500"
+                            ? "bg-indigo-500"
                             : acc >= 50
                             ? "bg-amber-500"
                             : "bg-rose-500"
@@ -499,7 +499,7 @@ export function ListeningDetailTab({
                   <span
                     className={`font-black text-sm ${
                       s.score_percent >= 80
-                        ? "text-emerald-600"
+                        ? "text-indigo-600"
                         : s.score_percent >= 60
                         ? "text-amber-600"
                         : "text-rose-600"

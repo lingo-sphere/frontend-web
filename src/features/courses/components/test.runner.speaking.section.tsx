@@ -198,11 +198,11 @@ export function TestRunnerSpeakingSection({
           {recorder.isRecording ? (
             <div className="relative p-5 rounded-xl bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white overflow-hidden space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold tracking-wider">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping inline-block" />
+                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold tracking-wider">
+                  <span className="h-2 w-2 rounded-full bg-indigo-500 animate-ping inline-block" />
                   <span>ĐANG GHI ÂM</span>
                 </div>
-                <div className="font-mono text-base font-bold text-emerald-400">
+                <div className="font-mono text-base font-bold text-indigo-400">
                   {Math.floor(recorder.recordingSeconds / 60)}:
                   {String(recorder.recordingSeconds % 60).padStart(2, "0")}s
                 </div>
@@ -224,7 +224,7 @@ export function TestRunnerSpeakingSection({
                       <span
                         key={idx}
                         style={{ height: `${dynamicHeight}%` }}
-                        className="w-1.5 rounded-full bg-gradient-to-t from-emerald-600 via-emerald-400 to-teal-200 transition-all duration-75 ease-out shadow-[0_0_8px_rgba(16,185,129,0.4)]"
+                        className="w-1.5 rounded-full bg-gradient-to-t from-indigo-600 via-indigo-400 to-blue-200 transition-all duration-75 ease-out shadow-[0_0_8px_rgba(79,70,229,0.4)]"
                       />
                     );
                   },
@@ -235,7 +235,7 @@ export function TestRunnerSpeakingSection({
                 <Button
                   type="button"
                   onClick={() => recorder.stopRecording()}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow-lg cursor-pointer"
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow-lg cursor-pointer"
                 >
                   <Square size={13} className="fill-white" />
                   Dừng & Lưu bản thu âm
@@ -326,7 +326,7 @@ export function TestRunnerSpeakingSection({
         </p>
       )}
       {graded && (
-        <div className="space-y-4 rounded-2xl border border-emerald-500 p-5">
+        <div className="space-y-4 rounded-2xl border border-indigo-500 p-5">
           <p className="font-semibold">
             Kết quả Speaking: {result?.final_score ?? result?.ai_score}/100
           </p>

@@ -92,7 +92,7 @@ export function CartItemCard({ item, isVi, onRemove, onNavigate }: CartItemCardP
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-0.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+            <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium">
               <CheckCircle2 size={13} />
               {isVi ? 'Truy cập trọn đời' : 'Lifetime access'}
             </span>

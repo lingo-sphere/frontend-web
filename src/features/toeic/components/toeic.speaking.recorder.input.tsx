@@ -74,8 +74,8 @@ export function ToeicSpeakingRecorderInput({
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300">
-          <Volume2 size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-800 dark:text-indigo-300">
+          <Volume2 size={15} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
           <span className="font-semibold">
             {isVietnamese ? 'Thời gian trả lời tối đa:' : 'Max Response Time:'}{' '}
             <span className="font-bold">{maxSpeakingTime}s</span>
@@ -152,7 +152,7 @@ export function ToeicSpeakingRecorderInput({
         ) : hasRecordedAudio ? (
           <div className="p-5 sm:p-6 space-y-4 bg-surface">
             <div className="flex items-center justify-between pb-3 border-b border-border">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-indigo-400 text-xs font-bold">
                 <CheckCircle2 size={14} />
                 {isVietnamese ? 'Bản thu âm đã sẵn sàng' : 'Audio recording ready'}
               </span>

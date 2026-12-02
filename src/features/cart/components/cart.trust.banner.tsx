@@ -11,7 +11,7 @@ export function CartTrustBanner({ isVi }: CartTrustBannerProps) {
   const perks = [
     {
       icon: ShieldCheck,
-      color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+      color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
       title: isVi ? 'Bảo đảm hoàn tiền 30 ngày' : '30-Day Money-Back Guarantee',
       description: isVi ? 'Hoàn 100% nếu không hài lòng' : '100% refund if not satisfied',
     },

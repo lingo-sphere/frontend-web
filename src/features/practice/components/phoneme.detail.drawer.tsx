@@ -42,7 +42,7 @@ export function PhonemeDetailDrawer({
   const getStatusBadge = () => {
     switch (status) {
       case 'MASTERED':
-        return <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-600">Mastered (Thành thạo)</span>
+        return <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-xs font-bold text-indigo-600">Mastered (Thành thạo)</span>
       case 'STRONG':
         return <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-xs font-bold text-blue-600">Strong (Vững vàng)</span>
       case 'DEVELOPING':
@@ -105,7 +105,7 @@ export function PhonemeDetailDrawer({
             <div
               className={`h-full transition-all duration-500 ${
                 masteryScore >= 85
-                  ? 'bg-emerald-500'
+                  ? 'bg-indigo-500'
                   : masteryScore >= 70
                     ? 'bg-blue-500'
                     : masteryScore >= 50
@@ -181,7 +181,7 @@ export function PhonemeDetailDrawer({
                   key={pos.id}
                   className={`flex-1 rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition ${
                     isCovered
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
                       : 'border-border/60 bg-surface text-text-tertiary'
                   }`}
                 >
@@ -213,7 +213,7 @@ export function PhonemeDetailDrawer({
                 >
                   <div className="flex items-center gap-2">
                     {evt.delta > 0 ? (
-                      <TrendingUp size={14} className="text-emerald-500" />
+                      <TrendingUp size={14} className="text-indigo-500" />
                     ) : (
                       <TrendingDown size={14} className="text-rose-500" />
                     )}
@@ -236,7 +236,7 @@ export function PhonemeDetailDrawer({
                   </div>
                   <span
                     className={`font-bold ${
-                      evt.delta > 0 ? 'text-emerald-600' : 'text-rose-600'
+                      evt.delta > 0 ? 'text-indigo-600' : 'text-rose-600'
                     }`}
                   >
                     {evt.delta > 0 ? `+${evt.delta}` : evt.delta}

@@ -30,13 +30,13 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
   const texts = landingLocales[lang]?.lanyard || landingLocales.vi.lanyard;
 
   const bgGrad = ctx.createLinearGradient(0, 0, 1024, 1440);
-  bgGrad.addColorStop(0, "#0a1a17");
-  bgGrad.addColorStop(0.4, "#061311");
-  bgGrad.addColorStop(1, "#020605");
+  bgGrad.addColorStop(0, "#0B102E");
+  bgGrad.addColorStop(0.4, "#070B22");
+  bgGrad.addColorStop(1, "#020617");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1024, 1440);
 
-  ctx.strokeStyle = "#5eead4";
+  ctx.strokeStyle = "#818CF8";
   ctx.lineWidth = 14;
   ctx.strokeRect(30, 30, 964, 1380);
 
@@ -46,11 +46,11 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
 
   ctx.fillStyle = "#000000";
   ctx.fillRect(412, 55, 200, 28);
-  ctx.strokeStyle = "#5eead4";
+  ctx.strokeStyle = "#818CF8";
   ctx.lineWidth = 4;
   ctx.strokeRect(412, 55, 200, 28);
 
-  ctx.fillStyle = "#5eead4";
+  ctx.fillStyle = "#818CF8";
   ctx.font = "bold 34px monospace";
   ctx.fillText(`● ${texts.vipPassport}`, 80, 150);
 
@@ -58,7 +58,7 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
   ctx.font = "900 64px system-ui, sans-serif";
   ctx.fillText("LINGOSPHERE", 80, 235);
 
-  ctx.fillStyle = "#48c9b0";
+  ctx.fillStyle = "#6366F1";
   ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText(texts.academy, 80, 280);
 
@@ -78,7 +78,7 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
   ctx.fillRect(300, 350, 644, 135);
-  ctx.strokeStyle = "rgba(94, 234, 212, 0.4)";
+  ctx.strokeStyle = "rgba(129, 140, 248, 0.4)";
   ctx.lineWidth = 3;
   ctx.strokeRect(300, 350, 644, 135);
 
@@ -86,13 +86,13 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
   ctx.font = "900 50px monospace";
   ctx.fillText(texts.targetBadge, 330, 415);
 
-  ctx.fillStyle = "#5eead4";
+  ctx.fillStyle = "#818CF8";
   ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText(texts.statusAuth, 330, 460);
 
   const holoGrad = ctx.createLinearGradient(80, 530, 944, 910);
-  holoGrad.addColorStop(0, "rgba(47, 127, 120, 0.45)");
-  holoGrad.addColorStop(0.5, "rgba(94, 234, 212, 0.2)");
+  holoGrad.addColorStop(0, "rgba(43, 53, 206, 0.45)");
+  holoGrad.addColorStop(0.5, "rgba(129, 140, 248, 0.2)");
   holoGrad.addColorStop(1, "rgba(192, 132, 252, 0.35)");
   ctx.fillStyle = holoGrad;
   ctx.fillRect(80, 530, 864, 380);
@@ -110,7 +110,7 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
     ctx.fillText('supercharged by AI."', 120, 725);
   }
 
-  ctx.fillStyle = "#5eead4";
+  ctx.fillStyle = "#818CF8";
   ctx.font = "bold 30px system-ui, sans-serif";
   ctx.fillText(texts.sparkEngine, 120, 830);
 
@@ -126,7 +126,7 @@ function drawCardCanvas(canvas: HTMLCanvasElement, lang: LandingLang) {
   ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText(texts.accessCodeLabel, 650, 990);
 
-  ctx.fillStyle = "#5eead4";
+  ctx.fillStyle = "#818CF8";
   ctx.font = "bold 46px monospace";
   ctx.fillText("LS-990-PRO", 650, 1055);
 
@@ -274,10 +274,10 @@ export function Lanyard({
     ribbonCanvas.height = 128;
     const rctx = ribbonCanvas.getContext("2d");
     if (rctx) {
-      rctx.fillStyle = "#113a36";
+      rctx.fillStyle = "#1E256E";
       rctx.fillRect(0, 0, 1024, 128);
 
-      rctx.strokeStyle = "#5eead4";
+      rctx.strokeStyle = "#818CF8";
       rctx.lineWidth = 6;
       rctx.strokeRect(0, 4, 1024, 120);
 
@@ -626,7 +626,7 @@ export function Lanyard({
           className="group relative cursor-pointer flex flex-col items-center transition-transform duration-300 hover:scale-105 active:scale-95"
         >
           {/* Lanyard Strap Visual */}
-          <div className="w-12 h-28 bg-gradient-to-b from-teal-500 to-emerald-600 rounded-b-md shadow-lg border border-teal-300/30 -mb-2 flex items-center justify-center">
+          <div className="w-12 h-28 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-b-md shadow-lg border border-blue-300/30 -mb-2 flex items-center justify-center">
             <span className="text-[10px] font-black tracking-widest text-white/70 -rotate-90 whitespace-nowrap">
               LINGOSPHERE
             </span>
@@ -636,11 +636,11 @@ export function Lanyard({
           <div className="w-6 h-4 bg-zinc-400 rounded-sm shadow-md border border-zinc-200 z-10 -mb-1" />
 
           {/* Student Pass Card 2D */}
-          <div className="w-[300px] sm:w-[340px] rounded-3xl p-6 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black border-2 border-emerald-400/40 shadow-[0_20px_50px_rgba(16,185,129,0.2)] text-white space-y-4 relative overflow-hidden backdrop-blur-xl">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="w-[300px] sm:w-[340px] rounded-3xl p-6 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black border-2 border-indigo-400/40 shadow-[0_20px_50px_rgba(79,70,229,0.2)] text-white space-y-4 relative overflow-hidden backdrop-blur-xl">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="text-xs font-mono font-bold text-emerald-400">
+              <span className="text-xs font-mono font-bold text-indigo-400">
                 ● {texts.vipPassport}
               </span>
               <span className="text-[10px] font-mono text-white/50">LS-990-PRO</span>
@@ -648,7 +648,7 @@ export function Lanyard({
 
             <div>
               <h3 className="text-xl font-black tracking-wider text-white">LINGOSPHERE</h3>
-              <p className="text-xs text-teal-300 font-semibold">{texts.academy}</p>
+              <p className="text-xs text-blue-300 font-semibold">{texts.academy}</p>
             </div>
 
             <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white/80 italic font-serif">
@@ -664,8 +664,8 @@ export function Lanyard({
                 </span>
                 <span className="text-sm font-bold text-white">{texts.studentName}</span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-400/30">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center border border-indigo-400/30">
+                <CheckCircle2 className="w-5 h-5 text-indigo-400" />
               </div>
             </div>
           </div>
@@ -673,14 +673,14 @@ export function Lanyard({
 
         <div className="mt-8 flex flex-col items-center gap-2">
           {isUnlockedState ? (
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-600 border border-emerald-400 px-6 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_35px_rgba(52,211,153,0.95)] animate-pulse">
-              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-indigo-600 border border-indigo-400 px-6 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_35px_rgba(129,140,248,0.95)] animate-pulse">
+              <CheckCircle2 className="w-4 h-4 text-indigo-300" />
               {texts.granted}
             </div>
           ) : (
             <button
               onClick={triggerAccess}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 transition-all text-zinc-950 font-black px-6 py-2.5 text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/25"
+              className="inline-flex items-center gap-2 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 transition-all text-zinc-950 font-black px-6 py-2.5 text-xs uppercase tracking-wider shadow-lg shadow-indigo-500/25"
             >
               <ArrowDown className="w-4 h-4 animate-bounce" />
               {texts.promptPull || "Nhấn để truy cập ngay"}
@@ -699,8 +699,8 @@ export function Lanyard({
 
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-[340px] text-center z-30 pointer-events-none px-4">
         {isUnlockedState ? (
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-600 border border-emerald-400 px-6 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_35px_rgba(52,211,153,0.95)] animate-pulse">
-            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-600 border border-indigo-400 px-6 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_35px_rgba(129,140,248,0.95)] animate-pulse">
+            <CheckCircle2 className="w-4 h-4 text-indigo-300" />
             {texts.granted}
           </div>
         ) : (
@@ -708,11 +708,11 @@ export function Lanyard({
             <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden border border-white/20 backdrop-blur-md">
               <div
                 ref={progressBarRef}
-                className="h-full w-0 bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-300 rounded-full shadow-[0_0_15px_#34d399]"
+                className="h-full w-0 bg-gradient-to-r from-indigo-600 via-indigo-400 to-blue-300 rounded-full shadow-[0_0_15px_#818CF8]"
               />
             </div>
 
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-300 drop-shadow-[0_0_12px_rgba(52,211,153,0.8)]">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-300 drop-shadow-[0_0_12px_rgba(129,140,248,0.8)]">
               <ArrowDown
                 className={`w-4 h-4 ${isHovered ? "animate-bounce" : ""}`}
               />

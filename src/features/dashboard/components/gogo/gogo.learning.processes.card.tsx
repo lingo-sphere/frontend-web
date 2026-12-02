@@ -40,7 +40,7 @@ function CircularProgress({ percentage }: { percentage: number }) {
         />
         {percentage > 0 && (
           <circle
-            stroke="#10b981"
+            stroke="#4F46E5"
             fill="transparent"
             strokeWidth={stroke}
             strokeDasharray={`${circumference} ${circumference}`}

@@ -73,8 +73,8 @@ function MiniCircularGauge({
 }
 
 function getCefrBadge(score: number): { label: string; bg: string } {
-  if (score >= 85) return { label: 'C1', bg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' }
-  if (score >= 70) return { label: 'B2', bg: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30' }
+  if (score >= 85) return { label: 'C1', bg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30' }
+  if (score >= 70) return { label: 'B2', bg: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30' }
   if (score >= 50) return { label: 'B1', bg: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30' }
   if (score >= 30) return { label: 'A2', bg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30' }
   if (score > 0) return { label: 'A1', bg: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30' }
@@ -108,12 +108,12 @@ export function GogoStatsGrid({
       value: readingAcc,
       displayValue: readingAcc > 0 ? `${Math.round(readingAcc)}%` : '0%',
       icon: BookOpen,
-      color: '#10b981',
-      textColor: 'text-emerald-600 dark:text-emerald-400',
-      iconBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+      color: '#4F46E5',
+      textColor: 'text-indigo-600 dark:text-indigo-400',
+      iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
       badge: getCefrBadge(readingAcc),
       sub: isVi ? `${skillsSummary?.skills?.reading?.total_questions ?? 0} câu đã làm` : `${skillsSummary?.skills?.reading?.total_questions ?? 0} questions completed`,
-      cardHover: 'hover:border-emerald-400/60 dark:hover:border-emerald-600/60',
+      cardHover: 'hover:border-indigo-400/60 dark:hover:border-indigo-600/60',
     },
     {
       id: 'listening',
@@ -141,11 +141,11 @@ export function GogoStatsGrid({
       displayValue: grammarAcc > 0 ? `${Math.round(grammarAcc)}%` : '0%',
       icon: FileText,
       color: '#84cc16',
-      textColor: 'text-lime-600 dark:text-lime-400',
-      iconBg: 'bg-lime-500/10 text-lime-600 dark:text-lime-400',
+      textColor: 'text-indigo-600 dark:text-indigo-400',
+      iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
       badge: getCefrBadge(grammarAcc),
       sub: isVi ? `${skillsSummary?.skills?.grammar?.total_questions ?? 0} câu đã làm` : `${skillsSummary?.skills?.grammar?.total_questions ?? 0} questions completed`,
-      cardHover: 'hover:border-lime-400/60 dark:hover:border-lime-600/60',
+      cardHover: 'hover:border-indigo-400/60 dark:hover:border-indigo-600/60',
     },
     {
       id: 'vocab',
@@ -181,12 +181,12 @@ export function GogoStatsGrid({
       value: writingPts,
       displayValue: writingPts > 0 ? `${Math.round(writingPts)}` : '0',
       icon: PenTool,
-      color: '#0d9488',
-      textColor: 'text-teal-600 dark:text-teal-400',
-      iconBg: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
+      color: '#2563EB',
+      textColor: 'text-blue-600 dark:text-blue-400',
+      iconBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
       badge: getCefrBadge(writingPts),
       sub: isVi ? `${skillsSummary?.skills?.writing?.total_attempts ?? 0} bài luận` : `${skillsSummary?.skills?.writing?.total_attempts ?? 0} essays written`,
-      cardHover: 'hover:border-teal-400/60 dark:hover:border-teal-600/60',
+      cardHover: 'hover:border-blue-400/60 dark:hover:border-blue-600/60',
     },
   ]
 

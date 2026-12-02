@@ -32,7 +32,7 @@ export function AuthOtpForm({
 
   return (
     <div className="space-y-5 text-center py-2">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-lg shadow-emerald-500/10">
+      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-lg shadow-indigo-500/10">
         <Mail size={26} className="animate-bounce" />
       </div>
       <div className="space-y-1">
@@ -58,7 +58,7 @@ export function AuthOtpForm({
             onChange={(e) => onOtpChange(idx, e.target.value)}
             onKeyDown={(e) => onOtpKeyDown(idx, e)}
             onPaste={onOtpPaste}
-            className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-emerald-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+            className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-indigo-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
           />
         ))}
       </div>
@@ -69,7 +69,7 @@ export function AuthOtpForm({
           type="button"
           disabled={resendCooldown > 0 || isLoading}
           onClick={onResendOtp}
-          className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300 hover:underline disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 font-semibold text-indigo-400 hover:text-indigo-300 hover:underline disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
           {resendCooldown > 0 ? (
             t('auth.resendOtpCountdown', { seconds: resendCooldown })

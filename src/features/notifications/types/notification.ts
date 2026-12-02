@@ -101,7 +101,7 @@ export function getCategoryColor(category: NotificationCategory): string {
     AUTH: 'bg-red-500',
     SUBSCRIPTION: 'bg-purple-500',
     USER: 'bg-blue-500',
-    VOCABULARY: 'bg-green-500',
+    VOCABULARY: 'bg-indigo-500',
     PRACTICE: 'bg-orange-500',
     EXAM: 'bg-yellow-500',
     COURSE: 'bg-cyan-500',

@@ -112,8 +112,8 @@ export function GogoSkillsRadarCard({
               {hasAnyData && (
                 <polygon
                   points={currentPoints}
-                  fill="rgba(16, 185, 129, 0.25)"
-                  stroke="#10b981"
+                  fill="rgba(79, 70, 229, 0.25)"
+                  stroke="#4F46E5"
                   strokeWidth="2.5"
                 />
               )}
@@ -129,7 +129,7 @@ export function GogoSkillsRadarCard({
                         cx={pointCoord.x}
                         cy={pointCoord.y}
                         r="3.5"
-                        fill="#10b981"
+                        fill="#4F46E5"
                         stroke="#ffffff"
                         strokeWidth="1.5"
                       />
@@ -160,7 +160,7 @@ export function GogoSkillsRadarCard({
 
         <div className="flex items-center justify-center gap-4 text-xs font-semibold text-text-secondary pt-3">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
             <span>{isVi ? 'Năng lực hiện tại' : 'Current Level'}</span>
           </div>
           <div className="flex items-center gap-1.5">

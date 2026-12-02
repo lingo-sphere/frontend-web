@@ -132,7 +132,7 @@ export function ProgressSkillsTab({
           onClick={() => setActiveSkillTab("reading")}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSkillTab === "reading"
-              ? "bg-emerald-600 text-white shadow-xs"
+              ? "bg-indigo-600 text-white shadow-xs"
               : "bg-surface-subtle text-text-secondary hover:text-text-primary"
           }`}
         >
@@ -198,7 +198,7 @@ export function ProgressSkillsTab({
           onClick={() => setActiveSkillTab("pronunciation")}
           className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
             activeSkillTab === "pronunciation"
-              ? "bg-teal-600 text-white shadow-xs"
+              ? "bg-blue-600 text-white shadow-xs"
               : "bg-surface-subtle text-text-secondary hover:text-text-primary"
           }`}
         >

@@ -31,7 +31,7 @@ export function WritingTaskAssessmentView({
 
   const outcomeTone =
     assessment.outcome === 'ON_TASK'
-      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+      ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25'
       : assessment.outcome === 'PARTIAL' || assessment.outcome === 'UNCERTAIN'
       ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'
       : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
@@ -44,7 +44,7 @@ export function WritingTaskAssessmentView({
   };
 
   const statusTone = (status: keyof typeof statuses) => {
-    if (status === 'MET') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+    if (status === 'MET') return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25';
     if (status === 'PARTIAL') return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25';
     if (status === 'MISSING') return 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25';
     return 'bg-surface-subtle text-text-secondary border-border';

@@ -83,7 +83,7 @@ export function ExamHistoryTable({
             badgeClass = 'bg-purple-600 text-white'
             badgeText = 'Tốt nghiệp Exit Test'
           } else {
-            badgeClass = 'bg-emerald-600 text-white'
+            badgeClass = 'bg-indigo-600 text-white'
             badgeText = 'Kiểm tra chương'
           }
         }
@@ -100,7 +100,7 @@ export function ExamHistoryTable({
                   {isToeic ? (
                     <Trophy size={20} className={isPlacement ? 'text-sky-600' : 'text-primary'} />
                   ) : (
-                    <BookOpen size={20} className="text-emerald-600" />
+                    <BookOpen size={20} className="text-indigo-600" />
                   )}
                 </div>
 
@@ -156,7 +156,7 @@ export function ExamHistoryTable({
                       Kết quả
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold">
-                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                      <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
                         <CheckCircle2 size={13} />
                         {item.correctCount}
                       </span>

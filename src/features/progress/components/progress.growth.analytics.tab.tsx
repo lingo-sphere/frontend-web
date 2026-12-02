@@ -237,7 +237,7 @@ export function ProgressGrowthAnalyticsTab({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div>
               <h3 className="text-base font-black text-text-primary tracking-tight flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse" />
                 Điểm kiểm tra chương - Khóa 2 Kỹ Năng
               </h3>
               <p className="text-xs text-text-tertiary">
@@ -253,7 +253,7 @@ export function ProgressGrowthAnalyticsTab({
                   allLabel="Tất cả khóa 2KN"
                 />
               )}
-              <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border-none text-[11px] px-2.5 py-1">
+              <Badge className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold border-none text-[11px] px-2.5 py-1">
                 {totalChapter2SkillsTests} bài kiểm tra
               </Badge>
             </div>
@@ -262,7 +262,7 @@ export function ProgressGrowthAnalyticsTab({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">Điểm gần nhất</span>
-              <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+              <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">
                 {latestChapter2SkillsScore > 0 ? `${latestChapter2SkillsScore}%` : '--'}
               </div>
             </div>
@@ -278,7 +278,7 @@ export function ProgressGrowthAnalyticsTab({
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">Đánh giá chung</span>
-              <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-1 truncate">
+              <div className="text-sm font-black text-indigo-600 dark:text-indigo-400 mt-1 truncate">
                 {avgChapter2SkillsScore >= 70
                   ? 'Đạt chuẩn'
                   : totalChapter2SkillsTests > 0
@@ -305,12 +305,12 @@ export function ProgressGrowthAnalyticsTab({
 
           <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-[11px] text-text-secondary">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <span className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
                 Điểm bài làm 2KN (%)
               </span>
-              <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="w-2.5 h-0.5 border-t-2 border-dashed border-emerald-500" />
+              <span className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="w-2.5 h-0.5 border-t-2 border-dashed border-indigo-500" />
                 Chuẩn đạt (70%)
               </span>
             </div>
@@ -330,7 +330,7 @@ export function ProgressGrowthAnalyticsTab({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div>
               <h3 className="text-base font-black text-text-primary tracking-tight flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" />
                 Điểm kiểm tra chương - Khóa 4 Kỹ Năng
               </h3>
               <p className="text-xs text-text-tertiary">
@@ -346,7 +346,7 @@ export function ProgressGrowthAnalyticsTab({
                   allLabel="Tất cả khóa 4KN"
                 />
               )}
-              <Badge className="bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold border-none text-[11px] px-2.5 py-1">
+              <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 font-bold border-none text-[11px] px-2.5 py-1">
                 {totalChapter4SkillsTests} bài kiểm tra
               </Badge>
             </div>
@@ -355,7 +355,7 @@ export function ProgressGrowthAnalyticsTab({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">Điểm gần nhất</span>
-              <div className="text-xl font-black text-teal-600 dark:text-teal-400">
+              <div className="text-xl font-black text-blue-600 dark:text-blue-400">
                 {latestChapter4SkillsScore > 0 ? `${latestChapter4SkillsScore}%` : '--'}
               </div>
             </div>
@@ -371,7 +371,7 @@ export function ProgressGrowthAnalyticsTab({
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">Đánh giá chung</span>
-              <div className="text-sm font-black text-teal-600 dark:text-teal-400 mt-1 truncate">
+              <div className="text-sm font-black text-blue-600 dark:text-blue-400 mt-1 truncate">
                 {avgChapter4SkillsScore >= 70
                   ? 'Đạt chuẩn'
                   : totalChapter4SkillsTests > 0
@@ -398,12 +398,12 @@ export function ProgressGrowthAnalyticsTab({
 
           <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-[11px] text-text-secondary">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="flex items-center gap-1 font-semibold text-teal-600 dark:text-teal-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+              <span className="flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
                 Điểm bài làm 4KN (%)
               </span>
-              <span className="flex items-center gap-1 font-semibold text-teal-600 dark:text-teal-400">
-                <span className="w-2.5 h-0.5 border-t-2 border-dashed border-teal-500" />
+              <span className="flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
+                <span className="w-2.5 h-0.5 border-t-2 border-dashed border-blue-500" />
                 Chuẩn đạt (70%)
               </span>
             </div>
@@ -447,7 +447,7 @@ export function ProgressGrowthAnalyticsTab({
               </div>
               <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
                 <span className="text-[10px] font-bold text-text-tertiary block">Tăng trưởng</span>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">
                   {netGrowthToeic2Skills >= 0 ? `+${netGrowthToeic2Skills}đ` : `${netGrowthToeic2Skills}đ`}
                 </div>
               </div>
@@ -534,7 +534,7 @@ export function ProgressGrowthAnalyticsTab({
               </div>
               <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
                 <span className="text-[10px] font-bold text-text-tertiary block">Tăng trưởng</span>
-                <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">
                   {netGrowthToeic4Skills >= 0 ? `+${netGrowthToeic4Skills}đ` : `${netGrowthToeic4Skills}đ`}
                 </div>
               </div>
@@ -610,7 +610,7 @@ export function ProgressGrowthAnalyticsTab({
                   onClick={() => setSelectedSkillsType('2SKILLS')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '2SKILLS'
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -621,7 +621,7 @@ export function ProgressGrowthAnalyticsTab({
                   onClick={() => setSelectedSkillsType('4SKILLS')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '4SKILLS'
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -691,14 +691,14 @@ export function ProgressGrowthAnalyticsTab({
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-bold text-text-primary">3. Speaking (Nói)</span>
-                      <span className="font-black text-teal-600 dark:text-teal-400">
+                      <span className="font-black text-blue-600 dark:text-blue-400">
                         {speakingScore > 0 ? `${speakingScore} / 200đ` : 'Chưa đánh giá'}
                       </span>
                     </div>
                     <p className="text-[11px] text-text-tertiary mb-1.5">Phát âm, trọng âm, ngữ điệu & miêu tả</p>
                     <div className="w-full bg-surface-subtle h-2 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-emerald-400 to-teal-600 rounded-full transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-indigo-400 to-blue-600 rounded-full transition-all duration-500"
                         style={{ width: `${Math.min(100, Math.max(5, ((speakingScore || 0) / 200) * 100))}%` }}
                       />
                     </div>
@@ -727,12 +727,12 @@ export function ProgressGrowthAnalyticsTab({
                   <span className="font-bold text-text-primary">
                     {selectedSkillsType === '4SKILLS' ? '5. Khóa học bài giảng' : '3. Khóa học bài giảng'}
                   </span>
-                  <span className="font-black text-teal-600 dark:text-teal-400">{avgCourseProgress}%</span>
+                  <span className="font-black text-blue-600 dark:text-blue-400">{avgCourseProgress}%</span>
                 </div>
                 <p className="text-[11px] text-text-tertiary mb-1.5">{totalCompletedLessons} bài học hoàn thành qua các chương</p>
                 <div className="w-full bg-surface-subtle h-2 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-teal-400 to-emerald-600 rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-blue-400 to-indigo-600 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, Math.max(5, avgCourseProgress))}%` }}
                   />
                 </div>
@@ -756,7 +756,7 @@ export function ProgressGrowthAnalyticsTab({
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-text-tertiary font-medium">Tỷ lệ đạt</span>
-                  <span className="font-black text-emerald-600 dark:text-emerald-400">{passRate}%</span>
+                  <span className="font-black text-indigo-600 dark:text-indigo-400">{passRate}%</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-text-tertiary font-medium">Số bài đạt</span>
@@ -797,7 +797,7 @@ export function ProgressGrowthAnalyticsTab({
                     <span
                       className={`font-black text-[11px] px-2 py-0.5 rounded-md shrink-0 ${
                         act.isPassed
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
                           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                       }`}
                     >
@@ -871,12 +871,12 @@ export function ProgressGrowthAnalyticsTab({
 
         <div className="rounded-2xl border border-border/80 bg-surface p-4 shadow-xs flex items-center justify-between gap-2">
           <div className="space-y-1">
-            <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
               Tăng trưởng TOEIC
             </span>
             <div
               className={`text-xl font-black ${
-                netGrowthToeic >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                netGrowthToeic >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {toeicTimelinePoints.length > 0 ? (netGrowthToeic >= 0 ? `+${netGrowthToeic}đ` : `${netGrowthToeic}đ`) : '--'}
@@ -886,11 +886,11 @@ export function ProgressGrowthAnalyticsTab({
           {toeicProgression.length >= 2 ? (
             <MiniSparkline
               data={toeicProgression}
-              color={netGrowthToeic >= 0 ? '#10b981' : '#f43f5e'}
+              color={netGrowthToeic >= 0 ? '#4F46E5' : '#f43f5e'}
               gradientId="sparkline-growth"
             />
           ) : (
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
               <TrendingUp size={20} />
             </div>
           )}

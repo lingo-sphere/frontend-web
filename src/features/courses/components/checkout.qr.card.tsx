@@ -59,11 +59,11 @@ export function CheckoutQrCard({
           <p className="text-xs font-semibold leading-relaxed">
             {isVi ? (
               <>
-                Hệ thống đã nhận được <span className="font-extrabold text-emerald-600 dark:text-emerald-400">₫{receivedAmount.toLocaleString('vi-VN')}</span> (còn thiếu <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Vui lòng quét mã QR mới bên dưới để chuyển nốt <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span> để kích hoạt ngay!
+                Hệ thống đã nhận được <span className="font-extrabold text-indigo-600 dark:text-indigo-400">₫{receivedAmount.toLocaleString('vi-VN')}</span> (còn thiếu <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Vui lòng quét mã QR mới bên dưới để chuyển nốt <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span> để kích hoạt ngay!
               </>
             ) : (
               <>
-                Received <span className="font-bold text-emerald-600">₫{receivedAmount.toLocaleString('vi-VN')}</span> (missing <span className="font-bold text-rose-600">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Please scan the updated QR below to pay the remaining balance!
+                Received <span className="font-bold text-indigo-600">₫{receivedAmount.toLocaleString('vi-VN')}</span> (missing <span className="font-bold text-rose-600">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Please scan the updated QR below to pay the remaining balance!
               </>
             )}
           </p>
@@ -140,7 +140,7 @@ export function CheckoutQrCard({
                     title={isVi ? 'Sao chép' : 'Copy'}
                   >
                     {copiedKey === 'bank' ? (
-                      <Check size={13} className="text-emerald-500" />
+                      <Check size={13} className="text-indigo-500" />
                     ) : (
                       <Copy size={13} />
                     )}
@@ -218,11 +218,11 @@ export function CheckoutQrCard({
 
               {isUnderpaid ? (
                 <>
-                  <div className="flex items-center justify-between gap-2 p-3 bg-emerald-500/5">
+                  <div className="flex items-center justify-between gap-2 p-3 bg-indigo-500/5">
                     <span className="text-text-secondary whitespace-nowrap shrink-0">
                       {isVi ? 'Số tiền đã nhận' : 'Amount Received'}
                     </span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm whitespace-nowrap">
+                    <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-sm whitespace-nowrap">
                       ₫{receivedAmount.toLocaleString('vi-VN')}
                     </span>
                   </div>
@@ -247,7 +247,7 @@ export function CheckoutQrCard({
                         title={isVi ? 'Sao chép số tiền còn thiếu' : 'Copy remaining amount'}
                       >
                         {copiedKey === 'amount' ? (
-                          <Check size={13} className="text-emerald-500" />
+                          <Check size={13} className="text-indigo-500" />
                         ) : (
                           <Copy size={13} />
                         )}
@@ -259,17 +259,17 @@ export function CheckoutQrCard({
                 <div className="flex items-center justify-between gap-2 p-3">
                   <span className="text-text-secondary whitespace-nowrap shrink-0">{isVi ? 'Số tiền thanh toán' : 'Amount'}</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-base sm:text-lg whitespace-nowrap">
+                    <span className="font-mono font-black text-indigo-600 dark:text-indigo-400 text-base sm:text-lg whitespace-nowrap">
                       {formattedTotal}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleLocalCopy(String(totalAmount), 'amount', 'Số tiền')}
-                      className="p-1.5 rounded-lg text-text-tertiary hover:text-emerald-600 hover:bg-surface transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-lg text-text-tertiary hover:text-indigo-600 hover:bg-surface transition-colors cursor-pointer shrink-0"
                       title={isVi ? 'Sao chép số tiền' : 'Copy amount'}
                     >
                       {copiedKey === 'amount' ? (
-                        <Check size={13} className="text-emerald-500" />
+                        <Check size={13} className="text-indigo-500" />
                       ) : (
                         <Copy size={13} />
                       )}
@@ -325,7 +325,7 @@ export function CheckoutQrCard({
 
             <div className="flex items-center justify-center gap-4 text-[11px] text-text-tertiary pt-0.5">
               <span className="flex items-center gap-1 whitespace-nowrap">
-                <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+                <ShieldCheck size={13} className="text-indigo-500 shrink-0" />
                 <span>{isVi ? 'Bảo mật chuẩn VietQR' : 'Secure VietQR Standard'}</span>
               </span>
               <span>•</span>

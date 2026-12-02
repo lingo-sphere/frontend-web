@@ -65,19 +65,19 @@ export function CourseLockedPlayer({
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left bg-slate-900/70 border border-slate-800 rounded-xl p-3 sm:p-3.5 w-full max-w-md my-0.5 text-xs text-slate-200">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+            <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
             <span className="truncate text-[11px] sm:text-xs">Xem toàn bộ video Full HD</span>
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+            <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
             <span className="truncate text-[11px] sm:text-xs">Mở khóa toàn bộ đề thi & bài tập</span>
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+            <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
             <span className="truncate text-[11px] sm:text-xs">Tải tài liệu & Ghi chú bài học</span>
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+            <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
             <span className="truncate text-[11px] sm:text-xs">Cấp chứng nhận hoàn thành</span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function CourseLockedPlayer({
               {isAlreadyInCart ? (
                 <button
                   onClick={onGoToCart}
-                  className="flex-1 min-w-[180px] h-10 sm:h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 cursor-pointer flex items-center justify-center gap-2"
+                  className="flex-1 min-w-[180px] h-10 sm:h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <ShoppingCart size={15} />
                   <span>Đến giỏ hàng thanh toán</span>

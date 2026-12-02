@@ -78,7 +78,7 @@ export function GogoVocabularyDonutCard({
                   cy="70"
                   r={radius}
                   fill="none"
-                  stroke="#10b981"
+                  stroke="#4F46E5"
                   strokeWidth="10"
                   strokeDasharray={`${(deepPct / 100) * circumference} ${circumference}`}
                   strokeLinecap="round"
@@ -128,8 +128,8 @@ export function GogoVocabularyDonutCard({
                 label: isVi ? 'Trí nhớ sâu (≥30d)' : 'Deep Memory (≥30d)',
                 count: deepMemCount,
                 pct: deepPct,
-                dotColor: 'bg-emerald-500',
-                barColor: 'bg-emerald-500',
+                dotColor: 'bg-indigo-500',
+                barColor: 'bg-indigo-500',
               },
               {
                 label: isVi ? 'Vững vàng (7-30d)' : 'Stable (7-30d)',

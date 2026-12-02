@@ -182,7 +182,7 @@ export function WritingResult({
   const insightGroups = [
     {
       title: vi ? "Điểm mạnh" : "Strengths",
-      tone: "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20",
+      tone: "border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20",
       items: evaluation?.strengths || [],
     },
     {
@@ -306,7 +306,7 @@ export function WritingResult({
               {writingScoreLabel(reviewState.query.data || submission)}
             </div>
             {exercise.cefr_level && (
-              <span className="mt-0.5 text-[11px] font-medium text-emerald-300">
+              <span className="mt-0.5 text-[11px] font-medium text-indigo-300">
                 CEFR {exercise.cefr_level}
               </span>
             )}
@@ -335,7 +335,7 @@ export function WritingResult({
                       <div
                         className={`h-full rounded-full ${
                           val >= 80
-                            ? "bg-emerald-500"
+                            ? "bg-indigo-500"
                             : val >= 60
                             ? "bg-primary"
                             : "bg-amber-500"
@@ -573,7 +573,7 @@ export function WritingResult({
               >
                 {copiedOriginal ? (
                   <>
-                    <Check size={13} className="mr-1 text-emerald-500" />
+                    <Check size={13} className="mr-1 text-indigo-500" />
                     {vi ? "Đã chép" : "Copied"}
                   </>
                 ) : (
@@ -626,7 +626,7 @@ export function WritingResult({
                   {vi ? "Số từ:" : "Words:"} <strong className="text-text-primary">{wordCount}</strong>
                 </span>
               </div>
-              <span className={minWordsMet ? "font-semibold text-emerald-600 dark:text-emerald-400" : "font-semibold text-amber-600 dark:text-amber-400"}>
+              <span className={minWordsMet ? "font-semibold text-indigo-600 dark:text-indigo-400" : "font-semibold text-amber-600 dark:text-amber-400"}>
                 {exercise.min_words
                   ? minWordsMet
                     ? vi
@@ -657,7 +657,7 @@ export function WritingResult({
                 >
                   {copiedSuggested ? (
                     <>
-                      <Check size={13} className="mr-1 text-emerald-500" />
+                      <Check size={13} className="mr-1 text-indigo-500" />
                       {vi ? "Đã chép" : "Copied"}
                     </>
                   ) : (

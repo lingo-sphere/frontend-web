@@ -83,7 +83,7 @@ export function TestRunnerSidebar({
                       ? 'bg-primary text-white shadow-xs scale-102 hover:bg-primary-hover'
                       : 'bg-surface border border-border text-text-secondary hover:border-primary/60 hover:text-text-primary'
                     : isCorrect
-                    ? 'bg-emerald-500 text-white shadow-xs'
+                    ? 'bg-indigo-500 text-white shadow-xs'
                     : isWrong
                     ? 'bg-rose-500 text-white shadow-xs'
                     : 'bg-rose-500/10 border border-rose-500/40 text-rose-600 dark:text-rose-400'
@@ -116,7 +116,7 @@ export function TestRunnerSidebar({
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <span className="h-3 w-3 rounded-md bg-emerald-500 shrink-0" />
+                <span className="h-3 w-3 rounded-md bg-indigo-500 shrink-0" />
                 <span>Đúng ({correctCount})</span>
               </div>
               <div className="flex items-center gap-2">

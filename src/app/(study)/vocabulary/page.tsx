@@ -230,8 +230,8 @@ export default function VocabularyAppPage() {
       label: isVietnamese ? "Mới học" : "New",
       sub: isVietnamese ? "Vừa nạp" : "Initial",
       count: masteryStats.newLearnedCount,
-      color: "bg-teal-500",
-      textColor: "text-teal-600 dark:text-teal-400",
+      color: "bg-blue-500",
+      textColor: "text-blue-600 dark:text-blue-400",
     },
     {
       key: "learning",
@@ -246,8 +246,8 @@ export default function VocabularyAppPage() {
       label: isVietnamese ? "Thành thạo" : "Mastered",
       sub: isVietnamese ? "Dài hạn" : "Long-term",
       count: masteryStats.masteredCount,
-      color: "bg-emerald-600",
-      textColor: "text-emerald-600 dark:text-emerald-400",
+      color: "bg-indigo-600",
+      textColor: "text-indigo-600 dark:text-indigo-400",
     },
   ];
 
@@ -436,7 +436,7 @@ export default function VocabularyAppPage() {
                       {completedToday} / {dailyGoal}{" "}
                       {isVietnamese ? "từ" : "words"}{" "}
                       {overflowWords > 0 && (
-                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                           (+{overflowWords}{" "}
                           {isVietnamese ? "vượt mức" : "extra"})
                         </span>
@@ -447,14 +447,14 @@ export default function VocabularyAppPage() {
                   <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-border/60">
                     <div
                       className={`h-full transition-all duration-700 ${
-                        isGoalReached ? "bg-emerald-500" : "bg-primary"
+                        isGoalReached ? "bg-indigo-500" : "bg-primary"
                       }`}
                       style={{ width: `${goalPercent}%` }}
                     />
                   </div>
 
                   {isGoalReached && (
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
                       <Trophy size={14} />
                       <span>
                         {isVietnamese
@@ -487,10 +487,10 @@ export default function VocabularyAppPage() {
 
                   <div className="flex flex-col justify-between rounded-xl border border-border/70 bg-surface p-2.5 text-center">
                     <span className="text-[10px] font-medium text-text-tertiary flex items-center justify-center gap-1">
-                      <Check size={11} className="text-emerald-500" />
+                      <Check size={11} className="text-indigo-500" />
                       {isVietnamese ? "Độ chính xác" : "Accuracy"}
                     </span>
-                    <span className="my-1 text-[18px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <span className="my-1 text-[18px] font-extrabold text-indigo-600 dark:text-indigo-400">
                       {masteryStats.totalReviews > 0
                         ? `${
                             masteryStats.reviewAccuracy === null
@@ -900,7 +900,7 @@ export default function VocabularyAppPage() {
                                 {isVietnamese ? "Bộ thẻ của bạn" : "Your Deck"}
                               </span>
                             ) : isEnrolled ? (
-                              <span className="flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <span className="flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
                                 <Check size={12} />
                                 {isVietnamese ? "Đã lưu" : "Enrolled"}
                               </span>

@@ -120,7 +120,7 @@ export function CourseLandingPurchaseCard({
               disabled={isAddingToCart || isInCart}
               className={`flex-1 py-3 px-4 rounded-2xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 isInCart
-                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400'
                   : 'border-slate-300 dark:border-slate-700 hover:border-indigo-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:text-indigo-600'
               }`}
             >
@@ -138,7 +138,7 @@ export function CourseLandingPurchaseCard({
             </button>
           </div>
           {isCopied && (
-            <p className="text-[11px] text-center text-emerald-600 dark:text-emerald-400 font-semibold">
+            <p className="text-[11px] text-center text-indigo-600 dark:text-indigo-400 font-semibold">
               Đã sao chép liên kết khóa học!
             </p>
           )}

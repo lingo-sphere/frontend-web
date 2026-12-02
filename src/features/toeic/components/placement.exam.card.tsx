@@ -63,9 +63,9 @@ export function PlacementExamCard({
           onStartExam(exam._id)
         }
       }}
-      className="group relative w-full overflow-hidden rounded-[32px] border border-emerald-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500/60 hover:shadow-2xl hover:shadow-emerald-950/20 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 cursor-pointer"
+      className="group relative w-full overflow-hidden rounded-[32px] border border-indigo-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/60 hover:shadow-2xl hover:shadow-indigo-950/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
     >
-      <div className="relative min-h-[190px] sm:min-h-[210px] w-full overflow-hidden bg-[#094936]">
+      <div className="relative min-h-[190px] sm:min-h-[210px] w-full overflow-hidden bg-[#151C6B]">
         <svg
           className="absolute inset-0 h-full w-full pointer-events-none"
           viewBox="0 0 900 450"
@@ -75,9 +75,9 @@ export function PlacementExamCard({
         >
           <defs>
             <linearGradient id={`greenGrad-${uniqueId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#063e2e" />
-              <stop offset="45%" stopColor="#08543f" />
-              <stop offset="100%" stopColor="#0a634a" />
+              <stop offset="0%" stopColor="#12185C" />
+              <stop offset="45%" stopColor="#1E25B8" />
+              <stop offset="100%" stopColor="#2B35CE" />
             </linearGradient>
             <linearGradient id={`goldGrad-${uniqueId}`} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#eab308" />
@@ -115,8 +115,8 @@ export function PlacementExamCard({
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 flex-1 min-w-0 pr-2 sm:pr-4">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-200 border border-emerald-400/30 backdrop-blur-xs">
-                  <ShieldCheck size={12} className="text-emerald-300" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/25 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-200 border border-indigo-400/30 backdrop-blur-xs">
+                  <ShieldCheck size={12} className="text-indigo-300" />
                   <span>{isVietnamese ? 'ĐỀ THI ĐẦU VÀO' : 'PLACEMENT TEST'}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300 border border-amber-400/30 backdrop-blur-xs">
@@ -128,7 +128,7 @@ export function PlacementExamCard({
               <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-2 break-words">
                 {exam.title}
               </h3>
-              <p className="text-xs sm:text-sm font-medium text-emerald-100/90 line-clamp-2 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-indigo-100/90 line-clamp-2 leading-relaxed">
                 {exam.description ||
                   (isVietnamese
                     ? 'Bộ đề thi chuẩn hóa ETS định vị chính xác năng lực và đề xuất lộ trình học tập AI'
@@ -221,7 +221,7 @@ export function PlacementExamCard({
                 e.stopPropagation()
                 onStartExam(exam._id)
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-emerald-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-indigo-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
             >
               <span>{isVietnamese ? 'Bắt đầu làm bài thi' : 'Start Placement Exam'}</span>
               <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />

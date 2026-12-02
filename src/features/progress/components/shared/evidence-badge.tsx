@@ -9,7 +9,7 @@ export function EvidenceBadge({ level, className = "" }: EvidenceBadgeProps) {
   if (norm === "HIGH") {
     return (
       <span
-        className={`text-[9px] px-1.5 py-0.5 rounded font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 ${className}`}
+        className={`text-[9px] px-1.5 py-0.5 rounded font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 ${className}`}
       >
         Độ tin cậy cao
       </span>

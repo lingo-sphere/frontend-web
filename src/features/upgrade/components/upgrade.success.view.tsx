@@ -14,8 +14,8 @@ interface UpgradeSuccessViewProps {
 export function UpgradeSuccessView({ isVietnamese }: UpgradeSuccessViewProps) {
   return (
     <div className="flex flex-col items-center justify-center py-8 text-center animate-in zoom-in-90 duration-300">
-      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 ring-8 ring-emerald-500/5">
-        <CheckCircle2 className="h-10 w-10 text-emerald-600 animate-bounce" />
+      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-600 ring-8 ring-indigo-500/5">
+        <CheckCircle2 className="h-10 w-10 text-indigo-600 animate-bounce" />
       </div>
       <h3 className="text-xl font-extrabold text-text-primary">
         {isVietnamese ? 'KÍCH HOẠT VIP THÀNH CÔNG!' : 'UPGRADE SUCCESSFUL!'}

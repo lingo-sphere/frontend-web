@@ -271,8 +271,8 @@ export function CourseTestRunnerWorkspace({
             onClick={() => setActiveSection('WRITING')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeSection === 'WRITING'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
             }`}
           >
             <PenTool size={14} />

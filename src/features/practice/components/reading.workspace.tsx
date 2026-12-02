@@ -980,7 +980,7 @@ function ReadingResultView({
   const isExcellent = score >= 80;
   const isGood = score >= 50 && score < 80;
   const scoreColor = isExcellent
-    ? "text-emerald-600 dark:text-emerald-400"
+    ? "text-indigo-600 dark:text-indigo-400"
     : isGood
     ? "text-amber-600 dark:text-amber-400"
     : "text-rose-600 dark:text-rose-400";
@@ -1016,8 +1016,8 @@ function ReadingResultView({
 
         <div className="flex items-center gap-2">
           {isPassed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <Sparkles size={12} className="text-emerald-500" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <Sparkles size={12} className="text-indigo-500" />
               Đạt yêu cầu
             </span>
           )}
@@ -1049,7 +1049,7 @@ function ReadingResultView({
                   cy="50"
                   r="40"
                   className={`${
-                    isExcellent ? "stroke-emerald-500" : isGood ? "stroke-amber-500" : "stroke-rose-500"
+                    isExcellent ? "stroke-indigo-500" : isGood ? "stroke-amber-500" : "stroke-rose-500"
                   } transition-all duration-1000 ease-out`}
                   strokeWidth="8"
                   strokeDasharray={2 * Math.PI * 40}
@@ -1099,7 +1099,7 @@ function ReadingResultView({
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                     isExcellent
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
                       : isGood
                       ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
                       : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
@@ -1162,10 +1162,10 @@ function ReadingResultView({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-border/60">
           <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <CheckCircle2 size={15} className="text-emerald-500" />
+              <CheckCircle2 size={15} className="text-indigo-500" />
               <span>Số câu đúng</span>
             </div>
-            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
               {result.correct_count}
               <span className="text-xs font-normal text-text-tertiary"> / {result.total_questions}</span>
             </div>
@@ -1252,9 +1252,9 @@ function ReadingResultView({
         {/* Tab 1: Wrong Answers & AI Explanation */}
         <TabsContent value="wrong_answers" className="space-y-4 outline-none">
           {wrongCount === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 p-8 text-center">
-              <CheckCircle2 size={42} className="text-emerald-500 mb-3" />
-              <h3 className="text-base font-bold text-emerald-800 dark:text-emerald-300">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20 p-8 text-center">
+              <CheckCircle2 size={42} className="text-indigo-500 mb-3" />
+              <h3 className="text-base font-bold text-indigo-800 dark:text-indigo-300">
                 Xuất sắc! Bạn không làm sai câu nào 🎉
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md">
@@ -1331,7 +1331,7 @@ function ReadingResultView({
                           </span>
                           <span className="text-text-secondary">➔</span>
                           <span className="text-text-secondary font-medium">Đáp án đúng:</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-bold">
+                          <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold">
                             {wrong.correct_answer}
                           </span>
                         </div>
@@ -1364,9 +1364,9 @@ function ReadingResultView({
 
                         {/* Callout: Hướng dẫn trọng tâm ôn tập */}
                         {(wrong.study_focus || wrong.recommended_topic) && (
-                          <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 space-y-1">
-                            <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-                              <Sparkles size={14} className="text-emerald-600 dark:text-emerald-400" />
+                          <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-indigo-950/20 p-3.5 space-y-1">
+                            <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
+                              <Sparkles size={14} className="text-indigo-600 dark:text-indigo-400" />
                               <span>Trọng tâm ôn luyện:</span>
                             </span>
                             <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
@@ -1425,7 +1425,7 @@ function ReadingResultView({
                     } ${
                       isWrong
                         ? "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-                        : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
                     }`}
                   >
                     {idx + 1}
@@ -1489,7 +1489,7 @@ function ReadingResultView({
                           key={opt.key}
                           className={`flex items-center justify-between p-2.5 rounded-lg border text-xs sm:text-sm ${
                             isCorrect
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 font-medium"
+                              ? "border-indigo-300 bg-indigo-50 text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200 font-medium"
                               : "border-border/70 bg-surface-subtle/40 text-text-secondary"
                           }`}
                         >
@@ -1498,7 +1498,7 @@ function ReadingResultView({
                             <span>{opt.text}</span>
                           </span>
                           {isCorrect && (
-                            <span className="text-emerald-600 font-bold text-xs">✓ Đáp án đúng</span>
+                            <span className="text-indigo-600 font-bold text-xs">✓ Đáp án đúng</span>
                           )}
                         </div>
                       );

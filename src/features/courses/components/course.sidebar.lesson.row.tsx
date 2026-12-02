@@ -46,7 +46,7 @@ export function CourseSidebarLessonRow({
         disabled={isChapterLocked}
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-all ${
           isDone
-            ? 'border-emerald-500 bg-emerald-500 text-white shadow-xs'
+            ? 'border-indigo-500 bg-indigo-500 text-white shadow-xs'
             : 'border-border/80 bg-surface hover:border-primary/60'
         }`}
         title={isDone ? 'Đã hoàn thành bài học' : 'Đánh dấu đã học xong'}
@@ -65,7 +65,7 @@ export function CourseSidebarLessonRow({
           </span>
 
           {Boolean(lesson.is_free_preview || lesson.is_preview) && !isEnrolled && (
-            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">
+            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 shrink-0">
               Học thử miễn phí
             </span>
           )}
@@ -82,7 +82,7 @@ export function CourseSidebarLessonRow({
                   isActive
                     ? 'text-primary'
                     : Boolean(lesson.is_free_preview || lesson.is_preview) && !isEnrolled
-                      ? 'text-emerald-600 dark:text-emerald-400'
+                      ? 'text-indigo-600 dark:text-indigo-400'
                       : ''
                 }
               />
@@ -150,10 +150,10 @@ export function CourseSidebarLessonRow({
                   e.stopPropagation()
                   onOpenPracticeQuiz?.()
                 }}
-                className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors border border-emerald-500/20 shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition-colors border border-indigo-500/20 shrink-0 cursor-pointer"
                 title={`Luyện tập trắc nghiệm bài học: ${lesson.questions.length} câu`}
               >
-                <HelpCircle size={10} className="text-emerald-600 dark:text-emerald-400" />
+                <HelpCircle size={10} className="text-indigo-600 dark:text-indigo-400" />
                 <span>Luyện tập ({lesson.questions.length})</span>
               </button>
             )

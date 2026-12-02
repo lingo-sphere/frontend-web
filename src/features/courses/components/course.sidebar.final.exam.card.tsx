@@ -55,8 +55,8 @@ export function CourseSidebarFinalExamCard({
             : !isUnlocked
               ? 'border-amber-500/25 bg-amber-500/5 opacity-80 cursor-pointer'
               : hasCompletedTest
-                ? 'border-emerald-500/50 bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-surface hover:border-emerald-500/70 shadow-xs cursor-pointer'
-                : 'border-emerald-500/40 bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-surface hover:border-emerald-500/60 shadow-xs cursor-pointer'
+                ? 'border-indigo-500/50 bg-gradient-to-r from-indigo-500/15 via-indigo-500/5 to-surface hover:border-indigo-500/70 shadow-xs cursor-pointer'
+                : 'border-indigo-500/40 bg-gradient-to-r from-indigo-500/15 via-indigo-500/5 to-surface hover:border-indigo-500/60 shadow-xs cursor-pointer'
         } flex items-center justify-between gap-3 group`}
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -65,8 +65,8 @@ export function CourseSidebarFinalExamCard({
               !isUnlocked
                 ? 'bg-amber-500/80'
                 : hasCompletedTest
-                  ? 'bg-emerald-600 shadow-emerald-600/30'
-                  : 'bg-emerald-600 shadow-emerald-600/30'
+                  ? 'bg-indigo-600 shadow-indigo-600/30'
+                  : 'bg-indigo-600 shadow-indigo-600/30'
             }`}
           >
             {!isUnlocked ? (
@@ -82,8 +82,8 @@ export function CourseSidebarFinalExamCard({
               <span
                 className={`text-xs font-bold transition-colors whitespace-nowrap ${
                   hasCompletedTest
-                    ? 'text-emerald-700 dark:text-emerald-300'
-                    : 'text-text-primary group-hover:text-emerald-600'
+                    ? 'text-indigo-700 dark:text-indigo-300'
+                    : 'text-text-primary group-hover:text-indigo-600'
                 }`}
               >
                 Bài thi tốt nghiệp cuối khóa (Exit Test)
@@ -94,7 +94,7 @@ export function CourseSidebarFinalExamCard({
                   Khóa
                 </span>
               ) : hasCompletedTest ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 shrink-0">
                   <Crown size={10} className="text-amber-500 shrink-0" />
                   <span>Kỷ lục: {displayScore}%</span>
                 </span>
@@ -136,12 +136,12 @@ export function CourseSidebarFinalExamCard({
               <Lock size={11} /> Khóa
             </span>
           ) : hasCompletedTest ? (
-            <span className="px-3.5 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-500/30 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
+            <span className="px-3.5 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-500/30 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
               <RotateCcw size={12} />
               <span>Thi lại</span>
             </span>
           ) : (
-            <span className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shadow-emerald-600/20 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
+            <span className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm shadow-indigo-600/20 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
               <Trophy size={12} />
               <span>Bắt đầu làm</span>
             </span>

@@ -87,12 +87,12 @@ export function ProgressCoursesTab({
                       {formatCategory(c.category, isVietnamese)}
                     </Badge>
                     {c.target_score ? (
-                      <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 rounded-md border-teal-500/30 text-teal-600 dark:text-teal-400 bg-teal-500/10">
+                      <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 rounded-md border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10">
                         🎯 {isVietnamese ? 'Mục tiêu' : 'Target'} {c.target_score}+
                       </Badge>
                     ) : null}
                     {isCompleted && (
-                      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                      <Badge className="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
                         <CheckCircle2 size={11} className="mr-1" /> {isVietnamese ? 'Đã hoàn thành' : 'Completed'}
                       </Badge>
                     )}

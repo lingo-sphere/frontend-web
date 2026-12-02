@@ -71,7 +71,7 @@ export function AuthResetPasswordForm({
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
               placeholder={t('auth.emailPlaceholder')}
-              className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+              className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
             />
           </div>
         </div>
@@ -82,7 +82,7 @@ export function AuthResetPasswordForm({
   return (
     <div className="space-y-4">
       <div className="text-center py-2 space-y-1">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-md">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-md">
           <KeyRound size={26} />
         </div>
         <h3 className="text-lg font-bold text-white tracking-tight">{t('auth.resetPasswordTitle')}</h3>
@@ -107,7 +107,7 @@ export function AuthResetPasswordForm({
             onChange={(e) => onOtpChange(idx, e.target.value)}
             onKeyDown={(e) => onOtpKeyDown(idx, e)}
             onPaste={onOtpPaste}
-            className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-emerald-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+            className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-indigo-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
           />
         ))}
       </div>
@@ -124,7 +124,7 @@ export function AuthResetPasswordForm({
             value={newPassword}
             onChange={(e) => onNewPasswordChange(e.target.value)}
             placeholder={t('auth.passwordPlaceholder')}
-            className="w-full h-11 pl-10 pr-11 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+            className="w-full h-11 pl-10 pr-11 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
           />
           <button
             type="button"
@@ -142,7 +142,7 @@ export function AuthResetPasswordForm({
           type="button"
           disabled={resendCooldown > 0 || isLoading}
           onClick={onResendOtp}
-          className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300 hover:underline disabled:opacity-50 cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 font-semibold text-indigo-400 hover:text-indigo-300 hover:underline disabled:opacity-50 cursor-pointer transition-colors"
         >
           {resendCooldown > 0 ? (
             t('auth.resendOtpCountdown', { seconds: resendCooldown })

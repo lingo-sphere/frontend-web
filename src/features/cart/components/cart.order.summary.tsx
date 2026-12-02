@@ -60,7 +60,7 @@ export function CartOrderSummary({
           </div>
 
           {savings > 0 && (
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+            <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 font-semibold">
               <span>{isVi ? 'Giảm giá ưu đãi:' : 'Direct Discount:'}</span>
               <span>-{formatCurrency(savings)}</span>
             </div>
@@ -81,7 +81,7 @@ export function CartOrderSummary({
           )}
 
           {totalSavings > 0 && (
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-between">
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold flex items-center justify-between">
               <span>{isVi ? 'Tổng bạn đã tiết kiệm:' : 'Total Savings:'}</span>
               <span>{formatCurrency(totalSavings)}</span>
             </div>
@@ -109,7 +109,7 @@ export function CartOrderSummary({
               <span>{isVi ? 'Thẻ ưu đãi học tập (Voucher)' : 'Learning Voucher'}</span>
             </span>
             {appliedVoucher && (
-              <span className="text-emerald-600 dark:text-emerald-400 lowercase font-medium flex items-center gap-1">
+              <span className="text-indigo-600 dark:text-indigo-400 lowercase font-medium flex items-center gap-1">
                 <Check size={12} />
                 <span>{isVi ? 'Đã áp dụng' : 'Applied'}</span>
               </span>

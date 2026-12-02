@@ -650,7 +650,7 @@ function SavedMeaningCard({
           {item.audio_uk && (
             <button
               onClick={() => onPlayAudio("uk", item)}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 transition-colors hover:bg-emerald-500/20"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-600 transition-colors hover:bg-indigo-500/20"
               title={isVietnamese ? "Phát âm UK" : "Play UK"}
             >
               <Volume2 size={13} />

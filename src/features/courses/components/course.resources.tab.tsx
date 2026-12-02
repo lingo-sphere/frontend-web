@@ -273,7 +273,7 @@ export function CourseResourcesTab({
           <button
             type="button"
             onClick={onOpenCheckout}
-            className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer shrink-0"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Mở khóa toàn bộ tài liệu</span>

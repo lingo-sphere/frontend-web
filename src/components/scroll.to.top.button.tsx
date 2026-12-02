@@ -110,7 +110,7 @@ export function ScrollToTopButton({ embedded = false }: ScrollToTopButtonProps) 
                     cy="23"
                     r={radius}
                     fill="none"
-                    className="stroke-primary dark:stroke-teal-400 transition-[stroke-dashoffset] duration-150 ease-out"
+                    className="stroke-primary dark:stroke-blue-400 transition-[stroke-dashoffset] duration-150 ease-out"
                     strokeWidth="2.5"
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeDashoffset}
@@ -119,7 +119,7 @@ export function ScrollToTopButton({ embedded = false }: ScrollToTopButtonProps) 
                   />
                 </svg>
 
-                <span className="absolute inset-[3.5px] flex items-center justify-center rounded-full border border-border/80 bg-surface/95 text-primary shadow-lg shadow-slate-900/10 backdrop-blur-md transition-all duration-200 group-hover:bg-primary group-hover:text-white dark:border-teal-500/30 dark:bg-slate-900/95 dark:text-teal-400 dark:shadow-[0_4px_20px_rgba(45,212,191,0.25)] dark:group-hover:bg-teal-500 dark:group-hover:text-slate-950">
+                <span className="absolute inset-[3.5px] flex items-center justify-center rounded-full border border-border/80 bg-surface/95 text-primary shadow-lg shadow-slate-900/10 backdrop-blur-md transition-all duration-200 group-hover:bg-primary group-hover:text-white dark:border-blue-500/30 dark:bg-slate-900/95 dark:text-blue-400 dark:shadow-[0_4px_20px_rgba(96,165,250,0.25)] dark:group-hover:bg-blue-500 dark:group-hover:text-white">
                   <ArrowUp className="h-4.5 w-4.5 stroke-[2.4] transition-transform duration-200 group-hover:-translate-y-0.5" />
                 </span>
               </button>

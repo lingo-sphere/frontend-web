@@ -25,7 +25,7 @@ interface Spark {
 }
 
 export function ClickSpark({
-  sparkColor = '#5eead4',
+  sparkColor = '#818CF8',
   sparkSize = 12,
   sparkRadius = 24,
   sparkCount = 8,

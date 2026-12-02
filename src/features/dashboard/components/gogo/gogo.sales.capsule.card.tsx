@@ -67,11 +67,11 @@ export function GogoSalesCapsuleCard({ dailyBreakdown = [] }: GogoSalesCapsuleCa
         </div>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5 text-text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full border border-emerald-500 bg-emerald-500/80" />
+            <span className="w-2.5 h-2.5 rounded-full border border-indigo-500 bg-indigo-500/80" />
             <span>{isVi ? 'Câu đúng' : 'Correct'}</span>
           </div>
           <div className="flex items-center gap-1.5 text-text-secondary">
-            <span className="w-2.5 h-2.5 rounded-full border border-teal-500 bg-teal-500/25" />
+            <span className="w-2.5 h-2.5 rounded-full border border-blue-500 bg-blue-500/25" />
             <span>{isVi ? 'Chưa chính xác / Cần ôn' : 'Incorrect / Review'}</span>
           </div>
         </div>
@@ -105,7 +105,7 @@ export function GogoSalesCapsuleCard({ dailyBreakdown = [] }: GogoSalesCapsuleCa
                 {isHovered && (
                   <div className="absolute -top-12 z-20 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold whitespace-nowrap shadow-md pointer-events-none text-center">
                     <div>{d.dayLabel}: {d.totalValue} {isVi ? 'câu hỏi' : 'questions'}</div>
-                    <div className="text-[10px] text-emerald-300">
+                    <div className="text-[10px] text-indigo-300">
                       {d.correctValue} {isVi ? 'đúng' : 'correct'} • {d.accuracy}% {isVi ? 'chính xác' : 'accuracy'}
                     </div>
                   </div>
@@ -118,14 +118,14 @@ export function GogoSalesCapsuleCard({ dailyBreakdown = [] }: GogoSalesCapsuleCa
                   >
                     {d.incorrectValue > 0 && (
                       <div
-                        className={`w-full rounded-t-full border border-teal-500/50 bg-teal-500/25 transition-all ${
-                          isHovered ? 'bg-teal-500/40' : ''
+                        className={`w-full rounded-t-full border border-blue-500/50 bg-blue-500/25 transition-all ${
+                          isHovered ? 'bg-blue-500/40' : ''
                         }`}
                         style={{ height: `${100 - correctPercent}%` }}
                       />
                     )}
                     <div
-                      className={`w-full ${d.incorrectValue > 0 ? 'rounded-b-full' : 'rounded-full'} border border-emerald-500 bg-emerald-500/80 transition-all ${
+                      className={`w-full ${d.incorrectValue > 0 ? 'rounded-b-full' : 'rounded-full'} border border-indigo-500 bg-indigo-500/80 transition-all ${
                         isHovered ? 'brightness-110' : ''
                       }`}
                       style={{ height: `${d.incorrectValue > 0 ? correctPercent : 100}%` }}

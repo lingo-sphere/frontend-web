@@ -271,7 +271,7 @@ export function CourseCard({
           </div>
         ) : course.targetScore ? (
           <div className="pointer-events-none absolute right-3.5 top-3.5 z-10">
-            <span className="inline-flex items-center rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10.5px] font-bold shadow-xs">
+            <span className="inline-flex items-center rounded-full bg-indigo-600 text-white px-2.5 py-0.5 text-[10.5px] font-bold shadow-xs">
               Target {course.targetScore}+
             </span>
           </div>
@@ -426,8 +426,8 @@ export function CourseCard({
 
         <div className="mt-2 pt-3.5 border-t border-border/50 flex items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <Check size={12} className="text-emerald-600 dark:text-emerald-400 stroke-[3] flex-shrink-0" />
+            <div className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+              <Check size={12} className="text-indigo-600 dark:text-indigo-400 stroke-[3] flex-shrink-0" />
               <span className="whitespace-nowrap">
                 {isAlreadyEnrolled
                   ? isPremiumUser
@@ -440,7 +440,7 @@ export function CourseCard({
             <div className="flex items-baseline gap-1.5">
               {isAlreadyEnrolled ? (
                 <div className="flex items-baseline gap-2">
-                  <span className="text-base font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                  <span className="text-base font-black text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
                     {isVi ? 'Đã kích hoạt' : 'Activated'}
                   </span>
                   {course.price > 0 && (
@@ -468,7 +468,7 @@ export function CourseCard({
             <button
               type="button"
               onClick={handleAddToCart}
-              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:shadow-emerald-500/25 whitespace-nowrap flex-shrink-0 cursor-pointer active:scale-95"
+              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm hover:shadow-indigo-500/25 whitespace-nowrap flex-shrink-0 cursor-pointer active:scale-95"
             >
               <Play size={11} className="fill-white flex-shrink-0" />
               <span>{isVi ? 'Vào học' : 'Learn'}</span>

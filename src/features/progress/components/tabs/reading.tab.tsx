@@ -59,7 +59,7 @@ export function ReadingDetailTab({
       <Card className="dashboard-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-xl shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-xl shrink-0">
               📖
             </div>
             <div>
@@ -74,7 +74,7 @@ export function ReadingDetailTab({
           </div>
           <Button
             onClick={() => onNavigate("/reading")}
-            className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs shrink-0"
+            className="text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shrink-0"
           >
             Vào Luyện Đọc
           </Button>
@@ -85,7 +85,7 @@ export function ReadingDetailTab({
             <span className="text-[10px] text-text-tertiary block font-medium">
               Độ chính xác trung bình
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {totalQuestions > 0 ? `${overallReading}%` : "--"}
             </span>
           </div>
@@ -165,7 +165,7 @@ export function ReadingDetailTab({
                     <span
                       className={`font-bold ${
                         acc >= 75
-                          ? "text-emerald-600"
+                          ? "text-indigo-600"
                           : acc >= 60
                           ? "text-amber-600"
                           : "text-rose-600"
@@ -178,7 +178,7 @@ export function ReadingDetailTab({
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         acc >= 75
-                          ? "bg-emerald-500"
+                          ? "bg-indigo-500"
                           : acc >= 60
                           ? "bg-amber-500"
                           : "bg-rose-500"
@@ -231,7 +231,7 @@ export function ReadingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Tốc độ đọc trung bình
             </span>
-            <span className="text-xl font-black text-emerald-600 block">
+            <span className="text-xl font-black text-indigo-600 block">
               {readingWpm > 0 ? `${readingWpm}` : "--"}{" "}
               <span className="text-xs font-semibold text-text-tertiary">
                 WPM

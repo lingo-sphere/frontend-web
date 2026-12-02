@@ -115,12 +115,12 @@ export function SpecularButton({
   children = 'Get Started',
   size = 'lg',
   radius = 18,
-  tint = '#48c9b0',
+  tint = '#6366F1',
   tintOpacity = 0.15,
   blur = 12,
   textColor = '#ffffff',
-  lineColor = '#5eead4',
-  baseColor = '#10b981',
+  lineColor = '#818CF8',
+  baseColor = '#4F46E5',
   intensity = 1.2,
   shineSize = 12,
   shineFade = 45,
@@ -320,7 +320,7 @@ export function SpecularButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`relative m-0 inline-flex cursor-pointer items-center justify-center border-none font-bold uppercase tracking-[0.25em] outline-none transition-transform duration-200 active:scale-[0.97] hover:scale-105 disabled:cursor-default disabled:opacity-55 disabled:active:scale-100 [color:var(--sb-text-color)] [border-radius:var(--sb-radius)] [background:color-mix(in_srgb,var(--sb-tint)_calc(var(--sb-tint-opacity)*100%),transparent)] [backdrop-filter:blur(var(--sb-blur))] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(72,201,176,0.3)] focus-visible:outline-2 focus-visible:outline-offset-[3px] ${SIZES[size] || SIZES.md}${className ? ` ${className}` : ''}`}
+      className={`relative m-0 inline-flex cursor-pointer items-center justify-center border-none font-bold uppercase tracking-[0.25em] outline-none transition-transform duration-200 active:scale-[0.97] hover:scale-105 disabled:cursor-default disabled:opacity-55 disabled:active:scale-100 [color:var(--sb-text-color)] [border-radius:var(--sb-radius)] [background:color-mix(in_srgb,var(--sb-tint)_calc(var(--sb-tint-opacity)*100%),transparent)] [backdrop-filter:blur(var(--sb-blur))] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(99,102,241,0.3)] focus-visible:outline-2 focus-visible:outline-offset-[3px] ${SIZES[size] || SIZES.md}${className ? ` ${className}` : ''}`}
       style={
         {
           '--sb-radius': `${radius}px`,

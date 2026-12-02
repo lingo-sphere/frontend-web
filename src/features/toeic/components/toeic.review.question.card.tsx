@@ -95,7 +95,7 @@ export function ToeicReviewQuestionCard({
         isWriting || isSpeaking
           ? 'border-indigo-200/60 dark:border-indigo-900/40 bg-surface'
           : isCorrect
-          ? 'border-emerald-500/30 bg-emerald-50/5 dark:bg-emerald-950/10'
+          ? 'border-indigo-500/30 bg-indigo-50/5 dark:bg-indigo-950/10'
           : isAnswered
           ? 'border-rose-500/30 bg-rose-50/5 dark:bg-rose-950/10'
           : 'border-amber-500/30 bg-amber-50/5 dark:bg-amber-950/10'
@@ -110,7 +110,7 @@ export function ToeicReviewQuestionCard({
                 : isWriting
                 ? 'bg-indigo-600 text-white'
                 : isCorrect
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-indigo-600 text-white'
                 : isAnswered
                 ? 'bg-rose-600 text-white'
                 : 'bg-amber-500 text-white'
@@ -150,7 +150,7 @@ export function ToeicReviewQuestionCard({
             aiScore !== undefined ? (
               <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
                 aiScore >= 50
-                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30'
+                  ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30'
                   : 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border border-rose-500/30'
               }`}>
                 <Mic size={12} /> {aiScore >= 50 ? 'Đạt chuẩn' : 'Cần cải thiện'} • {aiScore}/100
@@ -164,7 +164,7 @@ export function ToeicReviewQuestionCard({
             aiScore !== undefined ? (
               <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
                 aiScore >= 50
-                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30'
+                  ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30'
                   : 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border border-rose-500/30'
               }`}>
                 <PenTool size={12} /> {aiScore >= 50 ? 'Đạt chuẩn' : 'Cần cải thiện'} • {aiScore}/100
@@ -175,7 +175,7 @@ export function ToeicReviewQuestionCard({
               </span>
             )
           ) : isCorrect ? (
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
               <CheckCircle2 className="w-4 h-4" />
               <span className="hidden sm:inline">Chính xác</span>
             </span>
@@ -244,7 +244,7 @@ export function ToeicReviewQuestionCard({
                 key={opt.key}
                 className={`flex items-center justify-between p-2.5 rounded-xl text-xs transition-colors ${
                   isCorrectOption
-                    ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-950 dark:text-emerald-200 font-bold'
+                    ? 'bg-indigo-500/15 border border-indigo-500/40 text-indigo-950 dark:text-indigo-200 font-bold'
                     : isUserSelected
                     ? 'bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 font-semibold'
                     : 'bg-surface-subtle text-text-secondary border border-transparent'
@@ -254,7 +254,7 @@ export function ToeicReviewQuestionCard({
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                       isCorrectOption
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-indigo-600 text-white'
                         : isUserSelected
                         ? 'bg-rose-600 text-white'
                         : 'bg-surface text-text-tertiary border border-border'
@@ -267,7 +267,7 @@ export function ToeicReviewQuestionCard({
 
                 <div className="shrink-0 flex items-center gap-1.5 text-[10px] font-bold">
                   {isCorrectOption && (
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300">
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300">
                       Đáp án đúng
                     </span>
                   )}
@@ -355,7 +355,7 @@ export function ToeicReviewQuestionCard({
                 {aiFeedback.vocabulary_score !== undefined && (
                   <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
                     <span className="text-[10px] font-bold text-text-tertiary uppercase block">Từ vựng</span>
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                       {aiFeedback.vocabulary_score}/100
                     </span>
                   </div>

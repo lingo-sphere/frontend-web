@@ -97,8 +97,8 @@ export function CourseSidebarChapterItem({
                 Đang khóa
               </span>
             ) : isChapterCompleted ? (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                <CheckCircle2 size={10} className="text-emerald-500" />
+              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1">
+                <CheckCircle2 size={10} className="text-indigo-500" />
                 Đã hoàn thành{challengeScore >= passingScore ? ` (${challengeScore}%)` : ''}
               </span>
             ) : hasTakenChallenge ? (

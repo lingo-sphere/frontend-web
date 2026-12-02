@@ -266,7 +266,7 @@ export default function AiTranslationAppPage() {
               <ArrowRightLeft size={13} />
             </button>
 
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-2xs text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-2xs text-xs font-bold text-indigo-600 dark:text-indigo-400">
               <span className="text-sm">{targetLang === 'vi' ? '🇻🇳' : '🇺🇸'}</span>
               <span>{targetLang === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}</span>
             </div>
@@ -287,7 +287,7 @@ export default function AiTranslationAppPage() {
                     onClick={() => setRequestedTone(t.id)}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-emerald-600 text-white shadow-2xs'
+                        ? 'bg-indigo-600 text-white shadow-2xs'
                         : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                     }`}
                     title={t.desc}
@@ -320,7 +320,7 @@ export default function AiTranslationAppPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
                 <span className="text-[11px] font-bold text-text-tertiary uppercase tracking-wider flex items-center gap-1.5">
-                  <BookOpen size={12} className="text-emerald-500" />
+                  <BookOpen size={12} className="text-indigo-500" />
                   <span>Văn bản gốc</span>
                 </span>
                 <div className="flex items-center gap-1">
@@ -338,7 +338,7 @@ export default function AiTranslationAppPage() {
                         type="button"
                         onClick={() => handleSpeak(sourceText, sourceLang, 'source')}
                         className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                          isSpeakingSource ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface-subtle'
+                          isSpeakingSource ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface-subtle'
                         }`}
                         title="Nghe phát âm"
                       >
@@ -385,11 +385,11 @@ export default function AiTranslationAppPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles size={12} />
                     <span>Bản dịch AI</span>
                   </span>
-                  <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+                  <span className="px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-800">
                     Contextual AI
                   </span>
                 </div>
@@ -400,7 +400,7 @@ export default function AiTranslationAppPage() {
                       type="button"
                       onClick={() => handleSpeak(result.translated_text, targetLang, 'target')}
                       className={`p-1 rounded-lg transition-colors cursor-pointer ${
-                        isSpeakingTarget ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface'
+                        isSpeakingTarget ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40' : 'text-text-tertiary hover:text-primary hover:bg-surface'
                       }`}
                       title="Nghe phát âm bản dịch"
                     >
@@ -409,10 +409,10 @@ export default function AiTranslationAppPage() {
                     <button
                       type="button"
                       onClick={() => handleCopy(result.translated_text)}
-                      className="p-1 rounded-lg text-text-tertiary hover:text-emerald-600 hover:bg-surface transition-colors cursor-pointer"
+                      className="p-1 rounded-lg text-text-tertiary hover:text-indigo-600 hover:bg-surface transition-colors cursor-pointer"
                       title="Sao chép bản dịch"
                     >
-                      {hasCopied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                      {hasCopied ? <Check size={13} className="text-indigo-500" /> : <Copy size={13} />}
                     </button>
                   </div>
                 )}
@@ -420,10 +420,10 @@ export default function AiTranslationAppPage() {
 
               {isLoading ? (
                 <div className="space-y-2.5 py-4 animate-pulse">
-                  <div className="h-3.5 bg-emerald-500/20 rounded-md w-3/4" />
-                  <div className="h-3.5 bg-emerald-500/15 rounded-md w-full" />
-                  <div className="h-3.5 bg-emerald-500/10 rounded-md w-5/6" />
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium pt-1 flex items-center gap-1.5">
+                  <div className="h-3.5 bg-indigo-500/20 rounded-md w-3/4" />
+                  <div className="h-3.5 bg-indigo-500/15 rounded-md w-full" />
+                  <div className="h-3.5 bg-indigo-500/10 rounded-md w-5/6" />
+                  <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium pt-1 flex items-center gap-1.5">
                     <Sparkles size={11} className="animate-spin" />
                     <span>AI đang phân tích ngữ cảnh và biên dịch thông minh...</span>
                   </p>
@@ -434,7 +434,7 @@ export default function AiTranslationAppPage() {
                 </p>
               ) : (
                 <div className="py-6 text-center space-y-2">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
+                  <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto">
                     <LanguagesIcon className="w-4 h-4" />
                   </div>
                   <p className="text-xs text-text-tertiary max-w-xs mx-auto leading-relaxed">
@@ -450,7 +450,7 @@ export default function AiTranslationAppPage() {
                 <span>Mô hình LingoSphere Contextual Core</span>
               </span>
               {result && (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
+                <span className="text-indigo-600 dark:text-indigo-400 font-bold text-[10px]">
                   ✓ Hoàn tất
                 </span>
               )}
@@ -473,7 +473,7 @@ export default function AiTranslationAppPage() {
                   setSourceLang('en')
                   setTargetLang('vi')
                 }}
-                className="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-surface border border-border hover:border-emerald-500 hover:text-emerald-600 transition-colors cursor-pointer text-text-secondary"
+                className="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-surface border border-border hover:border-indigo-500 hover:text-indigo-600 transition-colors cursor-pointer text-text-secondary"
               >
                 {p.tag}
               </button>
@@ -484,7 +484,7 @@ export default function AiTranslationAppPage() {
             onClick={() => handleTranslate()}
             disabled={isLoading || !sourceText.trim() || isOutOfQuota}
             size="sm"
-            className="rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-xs px-5 py-2 shadow-md shadow-emerald-900/20 transition-all cursor-pointer group shrink-0 disabled:opacity-50"
+            className="rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-extrabold text-xs px-5 py-2 shadow-md shadow-indigo-900/20 transition-all cursor-pointer group shrink-0 disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -504,8 +504,8 @@ export default function AiTranslationAppPage() {
       {result && (
         <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {result.context_explanation && (
-            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-surface to-teal-500/10 p-4 shadow-sm space-y-1.5">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 via-surface to-blue-500/10 p-4 shadow-sm space-y-1.5">
+              <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
                 <Lightbulb size={16} />
                 <h3 className="text-xs font-bold uppercase tracking-wider">
                   Ngữ cảnh & Dụng ý câu dịch
@@ -522,10 +522,10 @@ export default function AiTranslationAppPage() {
               <div className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between border-b border-border/70 pb-2">
                   <h4 className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-emerald-500" />
+                    <BookOpen size={14} className="text-indigo-500" />
                     <span>Từ Vựng Trọng Tâm Trong Câu</span>
                   </h4>
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-800">
                     {result.key_vocabulary.length} từ
                   </span>
                 </div>
@@ -534,13 +534,13 @@ export default function AiTranslationAppPage() {
                   {result.key_vocabulary.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-xl bg-surface-subtle/80 border border-border/80 flex items-start justify-between gap-2 hover:border-emerald-500/40 transition-colors"
+                      className="p-2.5 rounded-xl bg-surface-subtle/80 border border-border/80 flex items-start justify-between gap-2 hover:border-indigo-500/40 transition-colors"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-black text-text-primary">{item.word}</span>
                           {item.part_of_speech && (
-                            <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                               {item.part_of_speech}
                             </span>
                           )}
@@ -550,7 +550,7 @@ export default function AiTranslationAppPage() {
                       <button
                         type="button"
                         onClick={() => handleSpeak(item.word, 'en', 'source')}
-                        className="p-1 text-text-tertiary hover:text-emerald-600 transition-colors cursor-pointer shrink-0"
+                        className="p-1 text-text-tertiary hover:text-indigo-600 transition-colors cursor-pointer shrink-0"
                         title="Phát âm từ vựng"
                       >
                         <Volume2 size={12} />
@@ -565,10 +565,10 @@ export default function AiTranslationAppPage() {
               <div className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
                 <div className="flex items-center justify-between border-b border-border/70 pb-2">
                   <h4 className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-teal-500" />
+                    <ShieldCheck size={14} className="text-blue-500" />
                     <span>Phân Tích Cấu Trúc Ngữ Pháp</span>
                   </h4>
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-300/60 dark:border-teal-800">
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300/60 dark:border-blue-800">
                     Ngữ pháp bài thi
                   </span>
                 </div>
@@ -579,7 +579,7 @@ export default function AiTranslationAppPage() {
                       key={idx}
                       className="p-2.5 rounded-xl bg-surface-subtle/80 border border-border/80 text-[11px] text-text-secondary flex items-start gap-2 leading-relaxed"
                     >
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-400 font-bold text-[10px] mt-0.5">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-[10px] mt-0.5">
                         {idx + 1}
                       </span>
                       <span className="text-text-primary font-medium">{note}</span>
@@ -600,7 +600,7 @@ export default function AiTranslationAppPage() {
             className="w-full flex items-center justify-between text-left cursor-pointer transition-colors"
           >
             <div className="flex items-center gap-2">
-              <Clock size={14} className="text-emerald-500" />
+              <Clock size={14} className="text-indigo-500" />
               <h3 className="text-xs font-bold text-text-primary">
                 Lịch Sử Dịch Gần Đây ({translationHistory.length})
               </h3>
@@ -617,10 +617,10 @@ export default function AiTranslationAppPage() {
                 <div
                   key={item._id}
                   onClick={() => handleSelectHistory(item)}
-                  className="group p-2.5 rounded-xl border border-border bg-surface-subtle hover:border-emerald-500/60 hover:bg-surface transition-all cursor-pointer space-y-1.5 shadow-2xs"
+                  className="group p-2.5 rounded-xl border border-border bg-surface-subtle hover:border-indigo-500/60 hover:bg-surface transition-all cursor-pointer space-y-1.5 shadow-2xs"
                 >
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span className="px-1.5 py-0.2 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">
                       {item.source_language?.toUpperCase() || 'EN'} → {item.target_language?.toUpperCase() || 'VI'}
                     </span>
                     <span className="text-text-tertiary">
@@ -635,7 +635,7 @@ export default function AiTranslationAppPage() {
                     {item.translated_text}
                   </p>
 
-                  <div className="pt-0.5 flex items-center justify-end text-[10px] font-bold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="pt-0.5 flex items-center justify-end text-[10px] font-bold text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">
                     <span>Dùng lại →</span>
                   </div>
                 </div>

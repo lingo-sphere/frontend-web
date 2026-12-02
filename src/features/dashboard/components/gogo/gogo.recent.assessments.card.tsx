@@ -79,7 +79,7 @@ export function GogoRecentAssessmentsCard({ activities }: GogoRecentAssessmentsC
                     </span>
                     <div className="flex items-center justify-end gap-1 mt-0.5">
                       {isPassed ? (
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                        <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>{isVi ? 'Đạt' : 'Passed'}</span>
                         </span>

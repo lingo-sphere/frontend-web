@@ -70,8 +70,8 @@ function getNotificationMeta(notif: Notification, isVi: boolean) {
   if (cat === 'COURSE' || type.includes('COURSE') || type.includes('LESSON')) {
     return {
       icon: BookOpen,
-      colorClass: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/25',
-      tagClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+      colorClass: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/25',
+      tagClass: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/25',
       tagLabel: isVi ? 'Khóa học' : 'Course',
     }
   }
@@ -153,7 +153,7 @@ export function HeaderNotificationDropdown({
         aria-label={isVi ? 'Thông báo' : 'Notifications'}
         className={`relative h-9 w-9 rounded-xl border transition-all cursor-pointer ${
           isOpen
-            ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 shadow-xs'
+            ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-600 shadow-xs'
             : 'border-border hover:bg-surface-subtle text-text-primary'
         }`}
         onClick={onToggle}
@@ -162,7 +162,7 @@ export function HeaderNotificationDropdown({
       >
         <Bell size={17} />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-black text-white shadow-sm ring-2 ring-surface">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-black text-white shadow-sm ring-2 ring-surface">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -179,14 +179,14 @@ export function HeaderNotificationDropdown({
           <div className="border-b border-border/60 bg-surface-subtle/50 px-4.5 pt-3.5 pb-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   <BellRing size={15} />
                 </div>
                 <span suppressHydrationWarning className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
                   {isVi ? 'Thông báo' : 'Notifications'}
                 </span>
                 {unreadCount > 0 && (
-                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10.5px] font-extrabold text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
                     {unreadCount} {isVi ? 'mới' : 'new'}
                   </span>
                 )}
@@ -196,7 +196,7 @@ export function HeaderNotificationDropdown({
                 <button
                   type="button"
                   onClick={onMarkAllAsRead}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-emerald-500/10"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-indigo-500/10"
                   title={isVi ? 'Đánh dấu tất cả là đã đọc' : 'Mark all as read'}
                 >
                   <CheckCheck size={14} className="stroke-[2.2]" />
@@ -267,7 +267,7 @@ export function HeaderNotificationDropdown({
                     key={notifId}
                     className={`group relative flex cursor-pointer items-start gap-3 p-3.5 transition-all duration-200 ${
                       !notif.is_read
-                        ? 'bg-emerald-500/[0.04] dark:bg-emerald-500/[0.08] hover:bg-emerald-500/[0.08]'
+                        ? 'bg-indigo-500/[0.04] dark:bg-indigo-500/[0.08] hover:bg-indigo-500/[0.08]'
                         : 'bg-transparent hover:bg-surface-subtle/80'
                     }`}
                     onClick={() => {
@@ -290,14 +290,14 @@ export function HeaderNotificationDropdown({
                           </span>
                           {!notif.is_read && (
                             <span
-                              className="h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20 shrink-0"
+                              className="h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-indigo-500/20 shrink-0"
                               title={isVi ? 'Chưa đọc' : 'Unread'}
                             />
                           )}
                         </div>
                       </div>
 
-                      <h4 className={`text-[12.5px] leading-snug line-clamp-2 ${notif.is_read ? 'font-medium text-text-secondary' : 'font-extrabold text-slate-900 dark:text-white'} group-hover:text-emerald-600 transition-colors`}>
+                      <h4 className={`text-[12.5px] leading-snug line-clamp-2 ${notif.is_read ? 'font-medium text-text-secondary' : 'font-extrabold text-slate-900 dark:text-white'} group-hover:text-indigo-600 transition-colors`}>
                         {isVi && notif.title_vi ? notif.title_vi : notif.title}
                       </h4>
 
@@ -313,7 +313,7 @@ export function HeaderNotificationDropdown({
                           e.stopPropagation()
                           onMarkAsRead(notifId)
                         }}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-md text-slate-400 hover:text-emerald-600 shrink-0 self-center"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-md text-slate-400 hover:text-indigo-600 shrink-0 self-center"
                         title={isVi ? 'Đánh dấu đã đọc' : 'Mark as read'}
                       >
                         <Check size={13} strokeWidth={2.5} />
@@ -328,7 +328,7 @@ export function HeaderNotificationDropdown({
           <div className="border-t border-border/60 p-2 bg-surface-subtle/50">
             <Button
               variant="ghost"
-              className="group/btn w-full flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10 rounded-xl py-2 cursor-pointer transition-all"
+              className="group/btn w-full flex items-center justify-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:bg-indigo-500/10 rounded-xl py-2 cursor-pointer transition-all"
               onClick={() => {
                 onClose()
                 navigate('/notifications')

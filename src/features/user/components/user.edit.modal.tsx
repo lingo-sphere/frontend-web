@@ -134,9 +134,9 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden animate-in zoom-in-95 duration-150"
       >
-        <div className="relative px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent flex items-center justify-between shrink-0">
+        <div className="relative px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-500/10 via-blue-500/5 to-transparent flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -173,7 +173,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                 className="relative group cursor-pointer shrink-0"
                 title="Bấm để tải ảnh đại diện mới"
               >
-                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full p-0.5 bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 shadow-md shadow-emerald-500/15 transition-transform duration-150 group-hover:scale-105">
+                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 via-blue-400 to-indigo-500 shadow-md shadow-indigo-500/15 transition-transform duration-150 group-hover:scale-105">
                   <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 dark:bg-slate-800 flex items-center justify-center text-white relative">
                     {currentAvatarSrc ? (
                       <img
@@ -193,8 +193,8 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
 
                     {isUploading && (
                       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center text-white z-10">
-                        <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                        <span className="text-[9px] font-medium text-emerald-200">Đang tải...</span>
+                        <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
+                        <span className="text-[9px] font-medium text-indigo-200">Đang tải...</span>
                       </div>
                     )}
                   </div>
@@ -207,7 +207,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     fileInputRef.current?.click()
                   }}
                   disabled={isUploading}
-                  className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-md border-2 border-white dark:border-slate-900 transition transform hover:scale-110 active:scale-95"
+                  className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-md border-2 border-white dark:border-slate-900 transition transform hover:scale-110 active:scale-95"
                 >
                   <Camera className="w-3 h-3" />
                 </button>
@@ -225,7 +225,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20 transition-all cursor-pointer"
                   >
                     <Upload className="w-3 h-3" />
                     {currentAvatarSrc ? 'Thay ảnh khác' : 'Tải ảnh lên'}
@@ -260,7 +260,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     value={form.full_name}
                     onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                     placeholder="Nhập họ và tên đầy đủ của bạn"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
@@ -270,7 +270,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     Email tài khoản
                   </label>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-500/20">
                     <ShieldCheck className="w-3 h-3" />
                     Đã xác thực
                   </span>
@@ -304,7 +304,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     value={form.phone_number}
                     onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
                     placeholder="Ví dụ: 0912 345 678"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
@@ -321,7 +321,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     type="date"
                     value={form.date_of_birth}
                     onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
                   />
                 </div>
               </div>
@@ -340,7 +340,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                       gender: e.target.value as EditProfileForm['gender'],
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
                 >
                   <option value="">Chọn giới tính</option>
                   <option value="MALE">Nam</option>
@@ -362,7 +362,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
                     placeholder="Ví dụ: TP. Hồ Chí Minh"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
               </div>
@@ -382,7 +382,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                 maxLength={200}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
                 placeholder="Chia sẻ vài dòng về bản thân, mục tiêu điểm số TOEIC hoặc châm ngôn học tập..."
-                className="w-full h-16 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all leading-normal"
+                className="w-full h-16 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all leading-normal"
               />
             </div>
           </div>
@@ -399,7 +399,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             <button
               type="submit"
               disabled={isSubmitting || isUploading}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-semibold shadow-sm shadow-emerald-500/20 flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/20 flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <>

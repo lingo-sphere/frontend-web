@@ -38,7 +38,7 @@ export function SpeakingLearningFeedback({
   const categoryBadges: Record<string, string> = {
     PRONUNCIATION: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200 dark:border-blue-900/60',
     GRAMMAR: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900/60',
-    VOCABULARY: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60',
+    VOCABULARY: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900/60',
   }
 
   return (
@@ -160,7 +160,7 @@ export function SpeakingLearningFeedback({
                     {issue.kind !== 'PRONUNCIATION' && issue.corrected && (
                       <>
                         {' '}→{' '}
-                        <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
+                        <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
                           “{issue.corrected}”
                         </span>
                       </>

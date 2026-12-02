@@ -1125,7 +1125,7 @@ export function SpeakingDialogueWorkspace({
                   {scenario?.user_role || "Customer"}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700 font-medium">
+              <div className="flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 font-medium">
                 <span>🤖 {isVietnamese ? "AI Bot:" : "AI Bot:"}</span>
                 <span className="font-bold">
                   {scenario?.ai_role || "Assistant"}
@@ -1166,15 +1166,15 @@ export function SpeakingDialogueWorkspace({
                 onClick={() => setSelectedDifficulty("EASY")}
                 className={`relative flex flex-col rounded-xl border p-3.5 text-left transition cursor-pointer ${
                   selectedDifficulty === "EASY"
-                    ? "border-emerald-500 bg-emerald-50/50 shadow-sm ring-2 ring-emerald-500/20"
+                    ? "border-indigo-500 bg-indigo-50/50 shadow-sm ring-2 ring-indigo-500/20"
                     : "border-border bg-surface hover:bg-surface-subtle"
                 }`}
               >
-                <div className="flex items-center justify-between font-bold text-[13px] text-emerald-700">
+                <div className="flex items-center justify-between font-bold text-[13px] text-indigo-700">
                   <span>🟢 {isVietnamese ? "Dễ" : "Easy"}</span>
                   {selectedDifficulty === "EASY" && <Check size={16} />}
                 </div>
-                <p className="mt-1 text-[11px] font-medium text-emerald-900">
+                <p className="mt-1 text-[11px] font-medium text-indigo-900">
                   {isVietnamese
                     ? "Nhìn câu mẫu & Đọc theo"
                     : "Assisted Read-Along"}
@@ -1344,7 +1344,7 @@ export function SpeakingDialogueWorkspace({
                 <span>{turn.speaker_name}</span>
                 <span>• Turn {turn.turn_number}</span>
                 {isCurrent && isBotSpeaking && !isUserTurn && (
-                  <span className="flex items-center gap-1 text-emerald-600 font-bold">
+                  <span className="flex items-center gap-1 text-indigo-600 font-bold">
                     <Volume2 size={12} className="animate-pulse" />
                     {isVietnamese ? "Đang nói..." : "Speaking..."}
                   </span>
@@ -1373,7 +1373,7 @@ export function SpeakingDialogueWorkspace({
                       ? "border-2 border-primary bg-primary text-white"
                       : "border border-primary/30 bg-primary/10 text-text-primary"
                     : isCurrent && isBotSpeaking
-                    ? "border-2 border-emerald-500 bg-emerald-50/90 text-text-primary"
+                    ? "border-2 border-indigo-500 bg-indigo-50/90 text-text-primary"
                     : "border border-border/70 bg-surface text-text-primary"
                 }`}
               >
@@ -1386,7 +1386,7 @@ export function SpeakingDialogueWorkspace({
                       <p
                         className={`mt-1 text-[11px] italic ${
                           isCurrent && isBotSpeaking
-                            ? "text-emerald-800"
+                            ? "text-indigo-800"
                             : "text-text-tertiary"
                         }`}
                       >
@@ -1602,7 +1602,7 @@ export function SpeakingDialogueWorkspace({
             // Trạng thái: BOT ĐANG NÓI
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
                   <Volume2 size={20} className="animate-bounce" />
                 </div>
                 <div>
@@ -1789,7 +1789,7 @@ export function SpeakingDialogueWorkspace({
                   type="button"
                   data-practice-action="record" onClick={() => handleCompleteUserTurn()}
                   disabled={isStopping}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-[14px] font-bold text-white shadow-md transition-all cursor-pointer active:scale-95"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-6 py-3 text-[14px] font-bold text-white shadow-md transition-all cursor-pointer active:scale-95"
                 >
                   <CheckCircle2 size={18} />
                   <span>
@@ -1803,9 +1803,9 @@ export function SpeakingDialogueWorkspace({
         </div>
       ) : (
         // Trạng thái: ĐÃ HOÀN THÀNH TẤT CẢ CÁC LƯỢT THOẠI -> THANH THÔNG BÁO TỔNG KẾT GỌN GÀNG DƯỚI ĐÁY
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/70 p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-50/70 p-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
               <CheckCircle2 size={22} />
             </div>
             <div>
@@ -1862,7 +1862,7 @@ export function SpeakingDialogueWorkspace({
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-border/80 px-5 py-4 bg-surface-subtle/50">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
                   <CheckCircle2 size={22} />
                 </div>
                 <div>
@@ -1935,7 +1935,7 @@ export function SpeakingDialogueWorkspace({
                           className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             isUser
                               ? "bg-primary/10 text-primary"
-                              : "bg-emerald-100 text-emerald-700"
+                              : "bg-indigo-100 text-indigo-700"
                           }`}
                         >
                           {turn.speaker_name}

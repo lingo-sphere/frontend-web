@@ -34,7 +34,7 @@ export function CourseNoteItemCard({ note, onDelete, isDeleting = false }: Cours
     <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-surface/90 p-4 sm:p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all duration-200 group">
       <div>
         <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-          <div className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary dark:text-emerald-400 max-w-[70%] truncate">
+          <div className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary dark:text-indigo-400 max-w-[70%] truncate">
             <GraduationCap className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{note.course_title || 'Khóa học'}</span>
           </div>
@@ -42,7 +42,7 @@ export function CourseNoteItemCard({ note, onDelete, isDeleting = false }: Cours
           <Link
             href={courseUrl}
             title="Nhảy đến mốc thời gian này trên video bài giảng"
-            className="flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+            className="flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors"
           >
             <Clock className="h-3 w-3 shrink-0" />
             <span>{note.formatted_time || '00:00'}</span>

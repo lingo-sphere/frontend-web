@@ -105,7 +105,7 @@ export function ToeicCourseRecommendations({
                       <span className="absolute top-2 right-2 flex items-center gap-1 rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
                         {course.target_score ? (
                           <>
-                            <Target className="w-3 h-3 text-teal-400" />
+                            <Target className="w-3 h-3 text-blue-400" />
                             <span>{course.target_score}+</span>
                           </>
                         ) : (
@@ -130,7 +130,7 @@ export function ToeicCourseRecommendations({
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                       {course.price && course.price > 0
                         ? `${course.price.toLocaleString('vi-VN')} đ`
                         : isVietnamese

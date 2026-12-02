@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from 'motion/react'
 function ToastIcon({ type }: { type: ToastType }) {
   switch (type) {
     case 'success':
-      return <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+      return <CheckCircle2 className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
     case 'error':
       return <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
     case 'warning':
@@ -25,7 +25,7 @@ function ToastIcon({ type }: { type: ToastType }) {
 
 const typeStyles: Record<ToastType, string> = {
   success:
-    'border-emerald-500/30 bg-surface/95 text-text-primary shadow-lg dark:bg-zinc-900/95 dark:border-emerald-500/30',
+    'border-indigo-500/30 bg-surface/95 text-text-primary shadow-lg dark:bg-zinc-900/95 dark:border-indigo-500/30',
   error:
     'border-rose-500/30 bg-surface/95 text-text-primary shadow-lg dark:bg-zinc-900/95 dark:border-rose-500/30',
   warning:
@@ -35,7 +35,7 @@ const typeStyles: Record<ToastType, string> = {
 }
 
 const badgeStyles: Record<ToastType, string> = {
-  success: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  success: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
   error: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
   warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
   info: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',

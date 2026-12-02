@@ -223,7 +223,7 @@ export default function WrongWordsPage() {
               {isVietnamese ? "Cơ chế thích ứng" : "Adaptive Recovery"}
             </span>
             <div className="my-2 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                 <ShieldCheck size={22} />
               </div>
               <div>
@@ -270,7 +270,7 @@ export default function WrongWordsPage() {
             }}
             className={`rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition ${
               activeTab === "RECOVERED"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-indigo-600 text-white shadow-sm"
                 : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             }`}
           >
@@ -321,7 +321,7 @@ export default function WrongWordsPage() {
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center p-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-3">
             <CheckCircle2 size={30} />
           </div>
           <h3 className="text-[16px] font-bold text-text-primary">
@@ -416,7 +416,7 @@ export default function WrongWordsPage() {
                       {/* Trạng thái Phục hồi / Cần sửa */}
                       <div className="flex flex-col items-end gap-1">
                         {isRecovered ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
                             <CheckCircle2 size={10} />
                             {isVietnamese ? "Đã phục hồi" : "Recovered"}
                           </span>
@@ -466,14 +466,14 @@ export default function WrongWordsPage() {
                       <div
                         className={`h-1.5 rounded-full transition ${
                           consecutiveCorrect >= 1
-                            ? "bg-emerald-500"
+                            ? "bg-indigo-500"
                             : "bg-border"
                         }`}
                       />
                       <div
                         className={`h-1.5 rounded-full transition ${
                           consecutiveCorrect >= 2
-                            ? "bg-emerald-500"
+                            ? "bg-indigo-500"
                             : "bg-border"
                         }`}
                       />

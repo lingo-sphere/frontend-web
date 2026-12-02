@@ -89,7 +89,7 @@ export function CommunityChatInputBar({
       {!isAuthenticated ? (
         <Link
           href="/login"
-          className="flex w-full items-center justify-center rounded-full border border-border dark:border-white/15 bg-surface dark:bg-[#1c2b2b] py-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-xs hover:bg-surface-hover dark:hover:bg-white/10 transition-colors"
+          className="flex w-full items-center justify-center rounded-full border border-border dark:border-white/15 bg-surface dark:bg-[#171C3A] py-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-xs hover:bg-surface-hover dark:hover:bg-white/10 transition-colors"
         >
           Vui lòng đăng nhập để tham gia chat
         </Link>
@@ -186,7 +186,7 @@ export function CommunityChatInputBar({
               }}
               onKeyDown={handleKeyDown}
               placeholder="Nhập tin nhắn..."
-              className="flex-1 rounded-full border border-border/80 dark:border-white/20 bg-surface dark:bg-[#1a2828] px-3.5 py-2 text-xs text-text-primary outline-none transition-all placeholder:text-text-tertiary focus:border-primary dark:focus:border-teal-400 focus:ring-1 focus:ring-primary/30 dark:focus:ring-teal-400/30 shadow-inner"
+              className="flex-1 rounded-full border border-border/80 dark:border-white/20 bg-surface dark:bg-[#1a2828] px-3.5 py-2 text-xs text-text-primary outline-none transition-all placeholder:text-text-tertiary focus:border-primary dark:focus:border-blue-400 focus:ring-1 focus:ring-primary/30 dark:focus:ring-blue-400/30 shadow-inner"
             />
 
             <button
@@ -194,7 +194,7 @@ export function CommunityChatInputBar({
               title="Gửi"
               onClick={handleSend}
               disabled={!inputContent.trim() && !attachedImage}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary hover:bg-primary-hover dark:bg-teal-500 dark:hover:bg-teal-400 text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer shadow-md shadow-primary/20 dark:shadow-teal-500/20"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary hover:bg-primary-hover dark:bg-blue-500 dark:hover:bg-blue-400 text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer shadow-md shadow-primary/20 dark:shadow-blue-500/20"
             >
               <Send className="h-3.5 w-3.5" />
             </button>

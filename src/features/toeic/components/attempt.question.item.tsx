@@ -93,7 +93,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
     <Card
       className={`p-5 rounded-2xl border text-xs space-y-3 transition-all ${
         isCorrect
-          ? 'border-emerald-500/30 bg-emerald-500/5'
+          ? 'border-indigo-500/30 bg-indigo-500/5'
           : isSkipped
           ? 'border-amber-500/30 bg-amber-500/5'
           : 'border-rose-500/30 bg-rose-500/5'
@@ -104,7 +104,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
           Câu {answer.question_number}:
         </span>
         {isCorrect ? (
-          <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full text-xs">
+          <span className="inline-flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-full text-xs">
             <CheckCircle size={13} /> Làm đúng
           </span>
         ) : isSkipped ? (
@@ -157,7 +157,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
             <span
               className={`text-sm font-black ${
                 isCorrect
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-indigo-600 dark:text-indigo-400'
                   : isSkipped
                   ? 'text-amber-600 dark:text-amber-400'
                   : 'text-rose-600 dark:text-rose-400 line-through'
@@ -170,7 +170,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
             <span className="font-semibold text-text-secondary block">
               Đáp án chuẩn xác:
             </span>
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-sm font-black text-indigo-600 dark:text-indigo-400">
               {correctKey}
             </span>
           </div>
@@ -189,7 +189,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                 key={oIdx}
                 className={`p-3 rounded-xl border flex items-center gap-2.5 transition-all ${
                   isOptCorrect
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold'
+                    ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 font-semibold'
                     : isUserChoice
                     ? 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold'
                     : 'border-border bg-surface-subtle/50 text-text-secondary'
@@ -198,7 +198,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                     isOptCorrect
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : isUserChoice
                       ? 'bg-rose-600 text-white'
                       : 'bg-border text-text-tertiary'
@@ -210,7 +210,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                   {opt.text_en || opt.text_vi}
                 </span>
                 {isOptCorrect && (
-                  <CheckCircle size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <CheckCircle size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                 )}
                 {!isOptCorrect && isUserChoice && (
                   <XCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0" />
@@ -289,7 +289,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                 {answer.ai_feedback.vocabulary_score !== undefined && (
                   <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
                     <span className="text-[10px] font-bold text-text-tertiary uppercase block">Từ vựng</span>
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                       {answer.ai_feedback.vocabulary_score}/100
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export function CourseQuestionCard({
     <Card
       className={`p-5 rounded-2xl border text-xs space-y-3 transition-all ${
         isCorrect
-          ? 'border-emerald-500/30 bg-emerald-500/5'
+          ? 'border-indigo-500/30 bg-indigo-500/5'
           : isSkipped
           ? 'border-amber-500/30 bg-amber-500/5'
           : 'border-rose-500/30 bg-rose-500/5'
@@ -397,7 +397,7 @@ export function CourseQuestionCard({
             Câu {question.question_number}:
           </span>
           {isCorrect ? (
-            <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full text-xs">
+            <span className="inline-flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-full text-xs">
               <CheckCircle size={13} /> Làm đúng (+1 điểm)
             </span>
           ) : isSkipped ? (
@@ -456,7 +456,7 @@ export function CourseQuestionCard({
             <span
               className={`text-sm font-black ${
                 isCorrect
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-indigo-600 dark:text-indigo-400'
                   : isSkipped
                   ? 'text-amber-600 dark:text-amber-400'
                   : 'text-rose-600 dark:text-rose-400 line-through'
@@ -469,7 +469,7 @@ export function CourseQuestionCard({
             <span className="font-semibold text-text-secondary block">
               Đáp án chuẩn xác:
             </span>
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-sm font-black text-indigo-600 dark:text-indigo-400">
               {correctLabel}
             </span>
           </div>
@@ -497,7 +497,7 @@ export function CourseQuestionCard({
                 key={oIdx}
                 className={`p-3 rounded-xl border flex items-center gap-2.5 transition-all ${
                   isOptCorrect
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-semibold'
+                    ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 font-semibold'
                     : isOptSelected
                     ? 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold'
                     : 'border-border bg-surface-subtle/50 text-text-secondary'
@@ -506,7 +506,7 @@ export function CourseQuestionCard({
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                     isOptCorrect
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : isOptSelected
                       ? 'bg-rose-600 text-white'
                       : 'bg-border text-text-tertiary'
@@ -518,7 +518,7 @@ export function CourseQuestionCard({
                   {opt}
                 </span>
                 {isOptCorrect && (
-                  <CheckCircle size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <CheckCircle size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                 )}
                 {!isOptCorrect && isOptSelected && (
                   <XCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0" />

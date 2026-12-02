@@ -53,8 +53,8 @@ export function ExamHistoryFilters({
           onClick={() => onSelectTab('CHAPTER_TEST')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'CHAPTER_TEST'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
           }`}
         >
           Kiểm tra chương ({counts.chapterTest})

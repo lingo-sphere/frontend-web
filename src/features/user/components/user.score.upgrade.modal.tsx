@@ -137,7 +137,7 @@ export function UserScoreUpgradeModal({
                 <>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1">
-                      <Mic size={11} className="text-teal-500" /> Nói:
+                      <Mic size={11} className="text-blue-500" /> Nói:
                     </span>
                     <span className="font-bold text-text-primary">
                       {currentScores.speaking ?? 0}đ
@@ -162,7 +162,7 @@ export function UserScoreUpgradeModal({
                 Điểm bài thi mới
               </span>
               {diff > 0 && (
-                <span className="inline-flex items-center text-[10px] font-black text-emerald-600 bg-emerald-500/10 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-md">
+                <span className="inline-flex items-center text-[10px] font-black text-indigo-600 bg-indigo-500/10 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded-md">
                   <ArrowUpRight size={11} />+{diff}đ
                 </span>
               )}
@@ -191,9 +191,9 @@ export function UserScoreUpgradeModal({
                 <>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1 text-text-secondary">
-                      <Mic size={11} className="text-teal-500" /> Nói:
+                      <Mic size={11} className="text-blue-500" /> Nói:
                     </span>
-                    <span className="font-black text-teal-600 dark:text-teal-400">
+                    <span className="font-black text-blue-600 dark:text-blue-400">
                       {newScores.speaking ?? 0}đ
                     </span>
                   </div>

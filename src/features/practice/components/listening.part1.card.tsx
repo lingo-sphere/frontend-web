@@ -37,7 +37,7 @@ export function ListeningPart1Card({
           onStartPractice(item)
         }
       }}
-      className="group relative h-[350px] w-full cursor-pointer select-none overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 shadow-md transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+      className="group relative h-[350px] w-full cursor-pointer select-none overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 shadow-md transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
     >
       <div className="absolute inset-0 bg-slate-900 overflow-hidden">
         {imageUrl && !hasImageError ? (
@@ -69,7 +69,7 @@ export function ListeningPart1Card({
 
       <div className="absolute top-3 right-3 z-20">
         <span className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-950 shadow-lg backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
           <span>{cefr} • {difficulty}</span>
         </span>
       </div>
@@ -101,7 +101,7 @@ export function ListeningPart1Card({
             e.stopPropagation()
             onStartPractice(item)
           }}
-          className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-black text-slate-950 shadow-xl transition-all duration-300 hover:bg-emerald-500 hover:text-white hover:scale-105 group-hover:shadow-white/20"
+          className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-black text-slate-950 shadow-xl transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-105 group-hover:shadow-white/20"
         >
           <Play size={12} className="fill-current" />
           <span>{isVietnamese ? 'Luyện tập ngay' : 'Practice Now'}</span>

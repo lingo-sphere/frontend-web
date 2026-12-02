@@ -97,7 +97,7 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
           <div className="border-b border-border bg-surface-subtle/40 px-4 py-3 space-y-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80 shadow-xs">
-                <div className="rounded-lg px-3 py-1.5 text-xs bg-emerald-600 text-white font-bold shadow-xs">
+                <div className="rounded-lg px-3 py-1.5 text-xs bg-indigo-600 text-white font-bold shadow-xs">
                   Nội dung khóa học
                 </div>
                 <div className="rounded-lg px-3 py-1.5 text-xs flex items-center gap-1.5 text-text-secondary font-medium">
@@ -113,18 +113,18 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
 
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <span className="text-[11px] font-bold text-text-secondary">Tiến độ bài học</span>
-              <div className="h-4 w-20 rounded-full bg-emerald-500/15 border border-emerald-500/30 animate-pulse" />
+              <div className="h-4 w-20 rounded-full bg-indigo-500/15 border border-indigo-500/30 animate-pulse" />
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
-            <div className="rounded-2xl border border-emerald-500/30 bg-surface shadow-xs p-3 space-y-2.5">
+            <div className="rounded-2xl border border-indigo-500/30 bg-surface shadow-xs p-3 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
                     CHƯƠNG 1
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600">
                     Đang học
                   </span>
                 </div>
@@ -134,23 +134,23 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
               <div className="h-3 w-28 rounded bg-surface-subtle/70 animate-pulse" />
 
               <div className="space-y-2 pt-1">
-                <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-500/30">
-                  <div className="w-4 h-4 rounded-full border-2 border-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-500/30">
+                  <div className="w-4 h-4 rounded-full border-2 border-indigo-600 shrink-0" />
                   <div className="space-y-1 flex-1 min-w-0">
                     <div className="h-3.5 w-4/5 rounded bg-surface-subtle animate-pulse" />
                     <div className="h-2.5 w-20 rounded bg-surface-subtle/70 animate-pulse" />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/10">
+                <div className="flex items-center justify-between p-2.5 rounded-xl border border-indigo-500/30 bg-indigo-50/30 dark:bg-indigo-950/10">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Trophy size={14} className="text-emerald-600 shrink-0" />
+                    <Trophy size={14} className="text-indigo-600 shrink-0" />
                     <div className="space-y-1">
                       <div className="h-3.5 w-32 rounded bg-surface-subtle animate-pulse" />
                       <div className="h-2.5 w-16 rounded bg-surface-subtle/70 animate-pulse" />
                     </div>
                   </div>
-                  <div className="h-6 w-24 rounded-lg bg-emerald-600/80 animate-pulse shrink-0" />
+                  <div className="h-6 w-24 rounded-lg bg-indigo-600/80 animate-pulse shrink-0" />
                 </div>
               </div>
             </div>

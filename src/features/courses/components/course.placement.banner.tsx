@@ -83,7 +83,7 @@ export function CoursePlacementBannerSkeleton() {
         </div>
       </div>
       <div className="hidden sm:flex items-center gap-2">
-        <div className="h-8 w-28 rounded-xl bg-emerald-500/20" />
+        <div className="h-8 w-28 rounded-xl bg-indigo-500/20" />
         <div className="h-8 w-28 rounded-xl bg-white/10" />
       </div>
     </div>
@@ -142,7 +142,7 @@ export function CoursePlacementBanner() {
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-4 sm:px-5 py-2.5 sm:py-3 border border-indigo-500/30 shadow-md shadow-indigo-950/20 animate-in fade-in duration-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold">
                 <CheckCircle2 size={12} />
                 <span>Baseline</span>
               </span>
@@ -152,7 +152,7 @@ export function CoursePlacementBanner() {
                   onClick={() => setSelectedSkillsType('2SKILLS')}
                   className={`px-2.5 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '2SKILLS'
-                      ? 'bg-emerald-500 text-white shadow-xs'
+                      ? 'bg-indigo-500 text-white shadow-xs'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -163,7 +163,7 @@ export function CoursePlacementBanner() {
                   onClick={() => setSelectedSkillsType('4SKILLS')}
                   className={`px-2.5 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '4SKILLS'
-                      ? 'bg-emerald-500 text-white shadow-xs'
+                      ? 'bg-indigo-500 text-white shadow-xs'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -171,7 +171,7 @@ export function CoursePlacementBanner() {
                 </button>
               </div>
               <span className="text-xs sm:text-sm font-bold text-white">
-                Trình độ: <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 font-extrabold">{placementData.score} / {is4Skills ? '1390' : '990'} TOEIC</span>
+                Trình độ: <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-blue-300 font-extrabold">{placementData.score} / {is4Skills ? '1390' : '990'} TOEIC</span>
               </span>
               <span className="text-slate-400 text-xs hidden md:inline">•</span>
               <div className="hidden md:flex items-center gap-2 text-xs text-slate-300">
@@ -181,9 +181,9 @@ export function CoursePlacementBanner() {
                 {is4Skills && (
                   <>
                     <span>•</span>
-                    <span className="text-teal-300">🗣️ Nói: <strong>{placementData.speaking ?? '--'}đ</strong></span>
+                    <span className="text-blue-300">🗣️ Nói: <strong>{placementData.speaking ?? '--'}đ</strong></span>
                     <span>•</span>
-                    <span className="text-teal-300">✍️ Viết: <strong>{placementData.writing ?? '--'}đ</strong></span>
+                    <span className="text-blue-300">✍️ Viết: <strong>{placementData.writing ?? '--'}đ</strong></span>
                   </>
                 )}
               </div>
@@ -193,7 +193,7 @@ export function CoursePlacementBanner() {
               <Button
                 type="button"
                 onClick={() => navigate('/toeic')}
-                className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs px-3.5 py-1.5 h-8 shadow-sm cursor-pointer flex items-center gap-1.5 transition-all hover:scale-102"
+                className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-bold text-xs px-3.5 py-1.5 h-8 shadow-sm cursor-pointer flex items-center gap-1.5 transition-all hover:scale-102"
               >
                 <Compass size={14} />
                 <span>Luyện đề TOEIC</span>
@@ -270,7 +270,7 @@ export function CoursePlacementBanner() {
                 <h2 className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
                   Chưa Rõ Trình Độ Của Mình?
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold border border-indigo-500/30">
                   Miễn phí
                 </span>
               </div>
@@ -285,7 +285,7 @@ export function CoursePlacementBanner() {
               <button
                 type="button"
                 onClick={() => navigate('/toeic/exam/placement_2skills')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all hover:scale-102 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition-all hover:scale-102 cursor-pointer"
               >
                 <Headphones size={14} />
                 <span>Test 2 Kỹ Năng</span>

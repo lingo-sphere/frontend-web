@@ -84,7 +84,7 @@ export function ToeicQuestionCard({
       badgeClass = 'bg-indigo-600 text-white'
     } else {
       badgeLabel = isVietnamese ? 'Kỹ năng Đọc (Reading)' : 'Reading Section'
-      badgeClass = 'bg-emerald-600 text-white'
+      badgeClass = 'bg-indigo-600 text-white'
     }
   }
 

@@ -189,7 +189,7 @@ export function CourseLandingPreviewModal({
               <div className="p-4 rounded-2xl bg-slate-950/50 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap text-xs text-slate-400">
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 text-[11px] font-bold">
                       Bài học mẫu miễn phí
                     </span>
                     <span className="flex items-center gap-1 font-mono">
@@ -212,7 +212,7 @@ export function CourseLandingPreviewModal({
                   <PlayCircle className="w-4 h-4 text-indigo-400" />
                   <span>Bài học xem trước ({previewItems.length})</span>
                 </h4>
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">
                   Miễn phí
                 </span>
               </div>
@@ -255,8 +255,8 @@ export function CourseLandingPreviewModal({
                           {item.lesson.title}
                         </p>
                         {isActive && (
-                          <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-emerald-400 mt-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-indigo-400 mt-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
                             Đang phát
                           </div>
                         )}
@@ -273,15 +273,15 @@ export function CourseLandingPreviewModal({
                 </div>
                 <div className="space-y-1.5 text-[11px] text-slate-300">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span>Toàn bộ bài giảng & tài liệu độc quyền</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span>Bài tập trắc nghiệm & ngân hàng đề thi</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span>Cấp chứng nhận hoàn thành khóa học</span>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ export function CourseLandingPreviewModal({
                 disabled={isAddingToCart || isInCart}
                 className={`flex-1 sm:flex-initial px-4 py-3 rounded-2xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   isInCart
-                    ? 'border-emerald-500 bg-emerald-950/40 text-emerald-400'
+                    ? 'border-indigo-500 bg-indigo-950/40 text-indigo-400'
                     : 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200'
                 }`}
               >

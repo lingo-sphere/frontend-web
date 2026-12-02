@@ -367,7 +367,7 @@ export function IpaPracticeModal({
                   <span className="text-[11px] font-medium text-text-tertiary">
                     {isVietnamese ? "Số câu đúng" : "Correct"}
                   </span>
-                  <p className="mt-0.5 text-xl font-extrabold text-emerald-600">
+                  <p className="mt-0.5 text-xl font-extrabold text-indigo-600">
                     {correctCount}/{exercises.length}
                   </p>
                 </div>
@@ -472,7 +472,7 @@ export function IpaPracticeModal({
                     if (isAnswered) {
                       if (isTheCorrect) {
                         btnClass =
-                          "border-emerald-500 bg-emerald-500/10 ring-2 ring-emerald-500/20";
+                          "border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/20";
                       } else if (isSelected && !isTheCorrect) {
                         btnClass =
                           "border-rose-500 bg-rose-500/10 ring-2 ring-rose-500/20";
@@ -550,7 +550,7 @@ export function IpaPracticeModal({
                     if (isAnswered) {
                       if (isTheCorrect) {
                         btnClass =
-                          "border-emerald-500 bg-emerald-500/10 ring-2 ring-emerald-500/20 font-bold";
+                          "border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/20 font-bold";
                       } else if (isSelected && !isTheCorrect) {
                         btnClass =
                           "border-rose-500 bg-rose-500/10 ring-2 ring-rose-500/20";
@@ -579,14 +579,14 @@ export function IpaPracticeModal({
                 <div
                   className={`mt-5 flex items-center justify-between rounded-xl border p-3.5 animate-in slide-in-from-bottom-2 duration-150 ${
                     isCorrect
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400"
                       : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     {isCorrect ? (
                       <>
-                        <CheckCircle2 size={18} className="text-emerald-500" />
+                        <CheckCircle2 size={18} className="text-indigo-500" />
                         <span>
                           {isVietnamese
                             ? "Chính xác! Làm tốt lắm 🎉"

@@ -195,7 +195,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
           <p className="mt-2 text-2xl font-black text-text-primary">
             {masteredCount + strongCount} <span className="text-sm font-normal text-text-tertiary">/ 44 âm</span>
           </p>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-600 font-semibold">
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-indigo-600 font-semibold">
             <span>{masteredPercent}% bảng âm</span>
             <span className="text-text-tertiary font-normal">({masteredCount} Mastered)</span>
           </div>
@@ -229,7 +229,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
 
         <Card className="p-4 bg-surface border-border">
           <div className="flex items-center gap-2 text-xs font-semibold text-text-tertiary">
-            <TrendingUp size={15} className="text-emerald-500" />
+            <TrendingUp size={15} className="text-indigo-500" />
             <span>Lượt luyện trong khoảng đã chọn</span>
           </div>
           <p className="mt-2 text-2xl font-black text-text-primary">
@@ -261,7 +261,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
         <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-surface-subtle border border-border/80">
           <div
             title={`Mastered: ${masteredCount} âm`}
-            className="bg-emerald-500 transition-all duration-300"
+            className="bg-indigo-500 transition-all duration-300"
             style={{ width: `${(masteredCount / 44) * 100}%` }}
           />
           <div
@@ -289,7 +289,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
         {/* Legend */}
         <div className="mt-3.5 flex flex-wrap items-center gap-4 text-xs font-medium">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
             <span className="text-text-secondary">Mastered ({masteredCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -335,7 +335,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
 
             let bgClass = 'border-border/60 bg-surface-subtle/50 text-text-tertiary hover:border-primary/50'
             if (score >= 85 || status === 'MASTERED') {
-              bgClass = 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold'
+              bgClass = 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold'
             } else if (score >= 70 || status === 'STRONG') {
               bgClass = 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold'
             } else if (score >= 30 || status === 'DEVELOPING') {
@@ -406,7 +406,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="flex items-center gap-1.5 font-mono text-sm">
-                      <span className="rounded-lg bg-emerald-500/10 px-2 py-1 font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="rounded-lg bg-indigo-500/10 px-2 py-1 font-bold text-indigo-600 dark:text-indigo-400">
                         /{cleanExp}/
                       </span>
                       <span className="text-xs text-text-tertiary font-sans font-medium">hay nhầm sang</span>
@@ -433,7 +433,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-6 text-center">
-            <CheckCircle2 size={28} className="text-emerald-500 mb-2" />
+            <CheckCircle2 size={28} className="text-indigo-500 mb-2" />
             <p className="text-xs font-semibold text-text-primary">
               Năng lực phân biệt âm rất tốt!
             </p>
@@ -497,7 +497,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
           <div className="rounded-xl border border-border bg-surface-subtle p-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text-tertiary">
               <span>Chuẩn xác lần nghe đầu</span>
-              <Award size={15} className="text-emerald-500" />
+              <Award size={15} className="text-indigo-500" />
             </div>
             <p className="mt-2 text-2xl font-black text-text-primary">
               {(analytics?.behavior_stats?.total_attempts ?? 0) > 0 ? `${analytics?.behavior_stats?.first_listen_accuracy ?? 0}%` : '--'}
@@ -625,7 +625,7 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
                       </td>
                       <td className="py-3 text-center">
                         {att.is_correct ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                             <CheckCircle2 size={12} />
                             Đúng
                           </span>

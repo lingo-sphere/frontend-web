@@ -148,7 +148,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             Về trang cẩm nang
           </Link>
           <Link href="/" className="flex items-center gap-2 text-lg font-black tracking-tight text-primary">
-            <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_#34d399]" />
+            <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_#818CF8]" />
             LINGO<span className="font-light text-text-primary">SPHERE</span>
           </Link>
         </div>

@@ -49,7 +49,7 @@ export function PlayerEndscreen({
             Kết thúc bài học thử
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-bold text-indigo-400 border border-indigo-500/30">
             <Sparkles size={14} />
             Đã hoàn thành bài học!
           </span>
@@ -66,7 +66,7 @@ export function PlayerEndscreen({
                 <button
                   type="button"
                   onClick={onOpenCheckout}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white shadow-lg transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg transition-colors cursor-pointer"
                 >
                   <span>Đăng ký khóa học</span>
                   <ChevronRight size={15} />

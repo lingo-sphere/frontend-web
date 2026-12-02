@@ -72,12 +72,12 @@ export function TestRunnerHistoryModal({
             <span className="text-xl font-black text-primary">{attemptsList.length}</span>
           </div>
 
-          <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center text-center">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-0.5">
-              <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />
+          <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex flex-col items-center justify-center text-center">
+            <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 mb-0.5">
+              <CheckCircle2 size={13} className="text-indigo-500 shrink-0" />
               <span>Lượt đạt chuẩn</span>
             </div>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">
               {attemptsList.filter((a) => a.is_passed || a.score >= passingScore).length}
             </span>
           </div>
@@ -132,7 +132,7 @@ export function TestRunnerHistoryModal({
                           isRecord
                             ? 'bg-amber-500 text-white shadow-amber-500/30'
                             : isPassedAttempt
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
                             : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                         }`}
                       >
@@ -151,7 +151,7 @@ export function TestRunnerHistoryModal({
                             </span>
                           )}
                           {isPassedAttempt ? (
-                            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                               Đạt chuẩn
                             </span>
                           ) : (
@@ -180,7 +180,7 @@ export function TestRunnerHistoryModal({
                           isRecord
                             ? 'text-amber-600 dark:text-amber-400'
                             : isPassedAttempt
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-indigo-600 dark:text-indigo-400'
                             : 'text-text-secondary'
                         }`}
                       >

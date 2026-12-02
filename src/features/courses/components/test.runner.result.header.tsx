@@ -49,7 +49,7 @@ export function TestRunnerResultHeader({
       <div
         className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in duration-300 ${
           scoreResult.isPassed
-            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-950 dark:text-emerald-200'
+            ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-950 dark:text-indigo-200'
             : 'bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-200'
         }`}
       >
@@ -57,7 +57,7 @@ export function TestRunnerResultHeader({
           <div
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
               scoreResult.isPassed
-                ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/20'
                 : 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
             }`}
           >
@@ -109,7 +109,7 @@ export function TestRunnerResultHeader({
             size="sm"
             className={`rounded-xl shrink-0 flex items-center gap-1.5 cursor-pointer text-xs font-bold ${
               scoreResult.isPassed
-                ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10'
+                ? 'border-indigo-500/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10'
                 : 'border-amber-500/60 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 ring-1 ring-amber-500/30'
             }`}
           >
@@ -120,21 +120,21 @@ export function TestRunnerResultHeader({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 shadow-xs flex flex-col justify-between">
+        <div className="p-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-950/20 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Câu đúng</span>
-            <div className="p-1 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">Câu đúng</span>
+            <div className="p-1 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400">
               <CheckCircle2 size={16} />
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
+            <div className="text-2xl font-black text-indigo-700 dark:text-indigo-300">
               {scoreResult.correctCount}
-              <span className="text-xs font-semibold text-emerald-600/80 dark:text-emerald-400/80 ml-1">
+              <span className="text-xs font-semibold text-indigo-600/80 dark:text-indigo-400/80 ml-1">
                 / {scoreResult.totalQuestions} câu
               </span>
             </div>
-            <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
               {scoreResult.totalQuestions > 0 ? Math.round((scoreResult.correctCount / scoreResult.totalQuestions) * 100) : 0}% chính xác
             </p>
           </div>
@@ -223,7 +223,7 @@ export function TestRunnerResultHeader({
                 Đánh giá tiến độ giai đoạn:
               </span>
               {growthDiff && (
-                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
                   {growthDiff.scoreDiff >= 0 ? `+${growthDiff.scoreDiff}` : growthDiff.scoreDiff}{' '}
                   điểm ({growthDiff.percent >= 0 ? `+${growthDiff.percent}` : growthDiff.percent}%)
                 </span>

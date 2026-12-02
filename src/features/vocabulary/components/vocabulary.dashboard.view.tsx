@@ -125,7 +125,7 @@ export function VocabularyDashboardView({
       : (periodAccuracy ?? 0) >= 85
       ? {
           text: isVietnamese ? "Xuất sắc" : "Excellent",
-          color: "text-emerald-500 bg-emerald-500/10",
+          color: "text-indigo-500 bg-indigo-500/10",
         }
       : (periodAccuracy ?? 0) >= 70
       ? {
@@ -255,7 +255,7 @@ export function VocabularyDashboardView({
               />
             </div>
             <p className="text-[11px] text-text-secondary pt-0.5">
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="font-bold text-indigo-600 dark:text-indigo-400">
                 {summary.mastered_count}
               </span>{" "}
               {isVietnamese ? "từ đã ăn sâu (>21 ngày)" : "mastered long-term"}
@@ -265,13 +265,13 @@ export function VocabularyDashboardView({
 
         {/* KPI 2: TỶ LỆ LƯU GIỮ 30 NGÀY (30-DAY TRUE RETENTION RATE) */}
         <Card className="dashboard-card border-border/80 shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/10 blur-xl pointer-events-none" />
+          <div className="absolute top-0 right-0 h-24 w-24 translate-x-6 -translate-y-6 rounded-full bg-indigo-500/10 blur-xl pointer-events-none" />
           <CardContent className="p-5 space-y-2">
             <div className="flex items-center justify-between text-text-tertiary">
               <span className="text-xs font-bold uppercase tracking-wider">
                 {isVietnamese ? `Độ chính xác ôn tập · ${periodLabel}` : `Review accuracy · ${periodLabel}`}
               </span>
-              <Award size={18} className="text-emerald-500" />
+              <Award size={18} className="text-indigo-500" />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black text-text-primary">
@@ -287,7 +287,7 @@ export function VocabularyDashboardView({
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-700"
+                className="h-full rounded-full bg-indigo-500 transition-all duration-700"
                 style={{ width: `${periodAccuracy ?? 0}%` }}
               />
             </div>
@@ -349,7 +349,7 @@ export function VocabularyDashboardView({
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-text-secondary pt-2">
-              <CheckCircle2 size={13} className="text-emerald-500" />
+              <CheckCircle2 size={13} className="text-indigo-500" />
               <span>
                 {isVietnamese
                   ? `Đã cứu thành công ${summary.recovered_weak_count} từ`
@@ -395,7 +395,7 @@ export function VocabularyDashboardView({
                     style={{
                       width: `${memory_strength.deep_memory.percentage}%`,
                     }}
-                    className="h-full bg-emerald-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
+                    className="h-full bg-indigo-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
                     title={`Bền vững: ${memory_strength.deep_memory.count} từ (${memory_strength.deep_memory.percentage}%)`}
                   />
                 )}
@@ -428,12 +428,12 @@ export function VocabularyDashboardView({
               {/* STAGE 1: BỀN VỮNG */}
               <div className="rounded-xl border border-border/80 bg-surface p-3 space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" />
                   <span className="text-xs font-bold text-text-primary">
                     {isVietnamese ? "Bền vững" : "Deep"}
                   </span>
                 </div>
-                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                <p className="text-lg font-black text-indigo-600 dark:text-indigo-400">
                   {memory_strength.deep_memory.count}{" "}
                   <span className="text-[10px] font-normal text-text-tertiary">
                     ({memory_strength.deep_memory.percentage}%)
@@ -555,7 +555,7 @@ export function VocabularyDashboardView({
                         {lvl}
                       </span>
                       <span className="text-text-secondary font-medium">
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-bold text-indigo-600 dark:text-indigo-400">
                           {item.mastered}{" "}
                           {isVietnamese ? "đã thuộc" : "mastered"}
                         </span>{" "}
@@ -571,7 +571,7 @@ export function VocabularyDashboardView({
                               : 0
                           }%`,
                         }}
-                        className="h-full bg-emerald-500 transition-all duration-500"
+                        className="h-full bg-indigo-500 transition-all duration-500"
                         title={`${lvl} Mastered: ${item.mastered}`}
                       />
                       <div
@@ -632,7 +632,7 @@ export function VocabularyDashboardView({
 
           {top_weak_words.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border py-8 text-center space-y-2">
-              <CheckCircle2 size={32} className="mx-auto text-emerald-500" />
+              <CheckCircle2 size={32} className="mx-auto text-indigo-500" />
               <h4 className="text-sm font-bold text-text-primary">
                 {isVietnamese
                   ? "Không có từ vựng nào gặp nguy cấp!"
@@ -722,7 +722,7 @@ export function VocabularyDashboardView({
                       </td>
 
                       <td className="py-3 px-2 text-center">
-                        <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-black text-emerald-600 dark:text-emerald-400">
+                        <span className="rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-black text-indigo-600 dark:text-indigo-400">
                           {w.consecutive_correct}
                         </span>
                       </td>
