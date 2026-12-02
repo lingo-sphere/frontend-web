@@ -115,7 +115,7 @@ export function SettingsAccountTab({
                 <h2 className="text-lg font-bold text-text-primary">
                   {authUser?.full_name}
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold border border-indigo-500/20">
                   <CheckCircle2 size={11} />
                   {isVi ? 'Đã xác thực' : 'Verified'}
                 </span>
@@ -168,7 +168,7 @@ export function SettingsAccountTab({
                 disabled
                 className="h-10 rounded-xl bg-surface-subtle border-border text-xs sm:text-sm font-medium text-text-tertiary cursor-not-allowed pr-10"
               />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-500" title="Email chính thức">
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-indigo-500" title="Email chính thức">
                 <CheckCircle2 size={16} />
               </div>
             </div>

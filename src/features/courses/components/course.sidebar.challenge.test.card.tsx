@@ -37,7 +37,7 @@ export function CourseSidebarChallengeTestCard({
         isChapterLocked
           ? 'border-amber-500/25 bg-amber-500/5 opacity-80'
           : isPassedChallenge
-            ? 'border-emerald-500/50 bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-surface hover:border-emerald-500/70 shadow-xs'
+            ? 'border-indigo-500/50 bg-gradient-to-r from-indigo-500/15 via-indigo-500/5 to-surface hover:border-indigo-500/70 shadow-xs'
             : hasTakenChallenge
               ? 'border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-surface hover:border-amber-500/60 shadow-xs'
               : 'border-primary/40 bg-gradient-to-r from-primary/15 via-primary/5 to-surface hover:border-primary/60 hover:shadow-xs'
@@ -49,7 +49,7 @@ export function CourseSidebarChallengeTestCard({
             isChapterLocked
               ? 'bg-amber-500/80'
               : isPassedChallenge
-                ? 'bg-emerald-600 shadow-emerald-600/30'
+                ? 'bg-indigo-600 shadow-indigo-600/30'
                 : hasTakenChallenge
                   ? 'bg-amber-500 shadow-amber-500/30'
                   : 'bg-primary shadow-primary/30'
@@ -72,7 +72,7 @@ export function CourseSidebarChallengeTestCard({
             <span
               className={`text-xs font-bold transition-colors whitespace-nowrap ${
                 isPassedChallenge
-                  ? 'text-emerald-700 dark:text-emerald-300'
+                  ? 'text-indigo-700 dark:text-indigo-300'
                   : hasTakenChallenge
                     ? 'text-amber-700 dark:text-amber-300'
                     : 'text-text-primary group-hover:text-primary'
@@ -81,12 +81,12 @@ export function CourseSidebarChallengeTestCard({
               Bài test thử thách cuối chương
             </span>
             {isPassedChallenge ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 shrink-0">
                 <Crown size={10} className="text-amber-500 shrink-0" />
                 <span>Đạt {challengeScore}%</span>
               </span>
             ) : hasTakenChallenge ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-emerald-500/30 shrink-0">
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-indigo-500/30 shrink-0">
                 <RotateCcw size={10} className="text-amber-500 shrink-0" />
                 <span>Chưa đạt ({challengeScore}%)</span>
               </span>
@@ -138,7 +138,7 @@ export function CourseSidebarChallengeTestCard({
         </span>
       ) : isEnrolled ? (
         isPassedChallenge ? (
-          <span className="px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] border border-emerald-500/30 transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-2xs">
+          <span className="px-3 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] border border-indigo-500/30 transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-2xs">
             <RotateCcw size={11} />
             <span>Luyện lại</span>
           </span>

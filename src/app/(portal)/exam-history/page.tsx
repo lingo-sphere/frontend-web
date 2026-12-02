@@ -145,7 +145,6 @@ export default function ExamHistoryPage() {
   const counts = {
     all: unifiedList.length,
     placement: unifiedList.filter((i) => i.testType === 'PLACEMENT').length,
-    toeic: unifiedList.filter((i) => i.sourceType === 'TOEIC' && i.testType !== 'PLACEMENT').length,
     chapterTest: courseAttempts.filter((c) => c.test_type === 'challenge' || c.test_type === 'post-mini').length,
     finalTest: courseAttempts.filter((c) => c.test_type === 'final-test').length,
   }
@@ -163,21 +162,14 @@ export default function ExamHistoryPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <SectionHeading
           eyebrow={isVi ? 'Đánh Giá Năng Lực' : 'Competency Evaluation'}
-          title={isVi ? 'Lịch Sử Bài Kiểm Tra & Thi Thử' : 'Test & Exam History'}
+          title={isVi ? 'Lịch Sử Bài Kiểm Tra' : 'Test & Assessment History'}
           description={
             isVi
-              ? 'Tổng hợp toàn diện kết quả các bài test đầu vào, bài thi thử TOEIC và biểu đồ miền tăng trưởng năng lực.'
-              : 'Comprehensive summary of diagnostic placement tests, TOEIC practice exams, and score growth charts.'
+              ? 'Tổng hợp toàn diện kết quả các bài test đầu vào, kiểm tra khóa học và biểu đồ miền tăng trưởng năng lực.'
+              : 'Comprehensive summary of placement tests, course assessments, and score growth charts.'
           }
         />
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <Button
-            onClick={() => navigate('/toeic')}
-            className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl gap-1.5 shadow-xs cursor-pointer"
-          >
-            <BookOpen size={14} />
-            <span>{isVi ? 'Luyện đề TOEIC mới' : 'New TOEIC Test'}</span>
-          </Button>
           <Button
             variant="outline"
             onClick={() => loadAllHistory()}
@@ -274,8 +266,7 @@ export default function ExamHistoryPage() {
                 activeTab={activeTab}
                 onNavigateDetail={handleNavigateDetail}
                 onRetake={handleRetake}
-                onNavigateToeic={() => navigate('/toeic')}
-                onNavigatePlacement={() => navigate('/toeic/exam/placement_2skills')}
+                onNavigatePlacement={() => navigate('/placement-test')}
                 formatDate={formatDate}
                 formatDuration={formatDuration}
               />

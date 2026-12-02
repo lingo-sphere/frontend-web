@@ -79,20 +79,20 @@ export function SpeakingMistakesView() {
     <SpeakingVocabularySaving targets={[...(data?.learning_issues || []).filter(issue => issue.kind === 'PRONUNCIATION').map(issue => speakingIssueWordTarget(issue)), ...mispronouncedWords.map(word => ({ attempt_id: word.last_attempt_id || '', turn_number: word.last_turn_number ?? 0, word: word.word }))]}>{actions => <div className="space-y-6">
       {!!data?.learning_issues?.length && <SpeakingLearningFeedback issues={data.learning_issues} renderSaveAction={issue => actions.renderSaveButton(speakingIssueWordTarget(issue))} onPractice={issue => navigate(`/speaking?exercise_id=${encodeURIComponent(issue.exercise_id || '')}&focus=${encodeURIComponent(issue.practice)}`)} />}
       {/* Banner SRS Speaking */}
-      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-emerald-950/90 via-teal-900/90 to-slate-900 text-white shadow-xl">
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-indigo-950/90 via-blue-900/90 to-slate-900 text-white shadow-xl">
         <div className="space-y-2 max-w-3xl">
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <span className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
               <Mic size={20} />
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
               Adaptive Speaking Remedial & Spaced Repetition (SRS SM-2)
             </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
             Sổ tay sửa lỗi phát âm & Luyện nói thích ứng
           </h2>
-          <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
             Hệ thống tự động bóc tách các hạt nhân lỗi khi bạn nói: từ phát âm sai, lỗi âm vị IPA, lỗi ngữ pháp giao tiếp và lên lịch ôn tập SM-2 ngắt quãng theo từng bài nói cụ thể.
           </p>
         </div>
@@ -107,7 +107,7 @@ export function SpeakingMistakesView() {
               <Button
                 onClick={() => navigate(`/speaking?exercise_id=${dueExercises[0].exercise_id}`)}
                 size="lg"
-                className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/30 gap-2 cursor-pointer"
+                className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-2xl shadow-lg shadow-indigo-500/30 gap-2 cursor-pointer"
               >
                 <RotateCcw size={16} />
                 <span>Bắt đầu luyện ngay ({summary.total_due_today})</span>
@@ -160,11 +160,11 @@ export function SpeakingMistakesView() {
         </div>
 
         <div className="p-4 rounded-2xl bg-surface border border-border space-y-1 col-span-2 sm:col-span-1">
-          <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+          <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
             <Award size={14} />
             <span>Điểm nói TB</span>
           </div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+          <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
             {summary.overall_speaking_score > 0 ? `${summary.overall_speaking_score}/100` : '--'}
           </div>
         </div>
@@ -177,7 +177,7 @@ export function SpeakingMistakesView() {
           onClick={() => setActiveSubTab('DUE')}
           className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeSubTab === 'DUE'
-              ? 'bg-emerald-600 text-white shadow-xs'
+              ? 'bg-indigo-600 text-white shadow-xs'
               : 'bg-surface-secondary text-text-secondary hover:bg-surface-hover'
           }`}
         >
@@ -230,7 +230,7 @@ export function SpeakingMistakesView() {
             onClick={() => setActiveSubTab('CONTEXT')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeSubTab === 'CONTEXT'
-                ? 'bg-teal-600 text-white shadow-xs'
+                ? 'bg-blue-600 text-white shadow-xs'
                 : 'bg-surface-secondary text-text-secondary hover:bg-surface-hover'
             }`}
           >
@@ -252,7 +252,7 @@ export function SpeakingMistakesView() {
               <button
                 type="button"
                 onClick={() => setShowAllScheduled(!showAllScheduled)}
-                className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 {showAllScheduled ? 'Chỉ xem bài đến hạn hôm nay' : `Xem tất cả bài có lịch (${allScheduledExercises.length})`}
               </button>
@@ -260,7 +260,7 @@ export function SpeakingMistakesView() {
 
             {displayedExercises.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center space-y-3 p-8 rounded-3xl bg-surface border border-border">
-                <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   <CheckCircle2 size={32} />
                 </div>
                 <h3 className="text-base font-bold text-text-primary">
@@ -273,7 +273,7 @@ export function SpeakingMistakesView() {
                 </p>
                 <Button
                   onClick={() => navigate('/speaking')}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl gap-2 font-bold mt-2 cursor-pointer"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl gap-2 font-bold mt-2 cursor-pointer"
                 >
                   <Mic size={16} />
                   <span>Đến phòng Luyện nói</span>
@@ -284,11 +284,11 @@ export function SpeakingMistakesView() {
                 {displayedExercises.map((ex) => (
                   <div
                     key={ex.srs_id}
-                    className="p-5 rounded-2xl bg-surface border border-border hover:border-emerald-500/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+                    className="p-5 rounded-2xl bg-surface border border-border hover:border-indigo-500/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
                   >
                     <div className="space-y-2 max-w-2xl">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold">
                           {ex.exercise_type}
                         </span>
                         <span className="px-2 py-0.5 rounded-lg bg-surface-secondary text-text-tertiary text-[11px] font-bold">
@@ -319,7 +319,7 @@ export function SpeakingMistakesView() {
                         {ex.last_score != null && (
                           <span className="flex items-center gap-1 font-semibold text-text-secondary">
                             Điểm lần trước:{' '}
-                            <strong className={(ex.last_score ?? 0) >= 75 ? 'text-emerald-600' : 'text-amber-600'}>
+                            <strong className={(ex.last_score ?? 0) >= 75 ? 'text-indigo-600' : 'text-amber-600'}>
                               {ex.last_score}/100
                             </strong>
                           </span>
@@ -331,7 +331,7 @@ export function SpeakingMistakesView() {
                     <div className="shrink-0 flex items-center gap-2">
                       <Button
                         onClick={() => navigate(`/speaking?exercise_id=${ex.exercise_id}`)}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl gap-2 cursor-pointer shadow-md shadow-emerald-600/20"
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl gap-2 cursor-pointer shadow-md shadow-indigo-600/20"
                       >
                         <Mic size={16} />
                         <span>Luyện nói lại</span>
@@ -358,7 +358,7 @@ export function SpeakingMistakesView() {
                   placeholder="Tìm từ phát âm sai..."
                   value={wordSearch}
                   onChange={(e) => setWordSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-surface-secondary border border-border text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-surface-secondary border border-border text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -393,8 +393,8 @@ export function SpeakingMistakesView() {
                           onClick={() => handlePlayWord(item.word)}
                           className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                             playingWord === item.word
-                              ? 'bg-emerald-600 text-white animate-pulse'
-                              : 'bg-surface-secondary text-text-secondary hover:text-emerald-600'
+                              ? 'bg-indigo-600 text-white animate-pulse'
+                              : 'bg-surface-secondary text-text-secondary hover:text-indigo-600'
                           }`}
                           title="Nghe phát âm chuẩn US"
                         >
@@ -411,7 +411,7 @@ export function SpeakingMistakesView() {
                       {item.phonetic_expected && (
                         <div className="flex items-center gap-2 text-text-secondary">
                           <span className="text-text-tertiary">Chuẩn:</span>
-                          <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
                             {item.phonetic_expected}
                           </span>
                         </div>
@@ -435,7 +435,7 @@ export function SpeakingMistakesView() {
                       <button
                         type="button"
                         onClick={() => navigate('/practice/ipa')}
-                        className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>Luyện trong Bảng IPA</span>
                         <ChevronRight size={12} />
@@ -599,12 +599,12 @@ export function SpeakingMistakesView() {
                         </p>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                      <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
                           <Sparkles size={11} />
                           <span>Câu sửa mẫu chuẩn:</span>
                         </span>
-                        <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                        <p className="font-semibold text-indigo-700 dark:text-indigo-300">
                           &ldquo;{ge.corrected_phrase}&rdquo;
                         </p>
                       </div>
@@ -634,7 +634,7 @@ export function SpeakingMistakesView() {
               {contextImprovements.map((ci) => (
                 <div
                   key={ci.context_id}
-                  className="p-4 rounded-2xl bg-surface border border-border space-y-3 hover:border-teal-500/40 transition-all shadow-xs"
+                  className="p-4 rounded-2xl bg-surface border border-border space-y-3 hover:border-blue-500/40 transition-all shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-sm text-text-primary">
@@ -652,7 +652,7 @@ export function SpeakingMistakesView() {
                   <Button
                     onClick={() => navigate(`/speaking`)}
                     size="sm"
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold gap-1 cursor-pointer"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold gap-1 cursor-pointer"
                   >
                     <span>Luyện chủ đề này</span>
                     <ArrowRight size={12} />

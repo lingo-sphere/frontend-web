@@ -72,7 +72,7 @@ export function CourseCheckoutModal({
                   <h2 className="text-lg font-extrabold tracking-tight text-text-primary truncate">
                     {totalAmount <= 0 ? (isVi ? 'Đăng ký khóa học miễn phí' : 'Free course enrollment') : (isVi ? 'Thanh toán Khóa học' : 'Course Checkout')}
                   </h2>
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">
                     <ShieldCheck size={12} />
                     <span>{totalAmount <= 0 ? (isVi ? 'Miễn phí' : 'Free') : 'VietQR 24/7'}</span>
                   </span>

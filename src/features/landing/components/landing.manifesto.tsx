@@ -37,7 +37,7 @@ interface LandingManifestoProps {
 export function LandingManifesto({ t }: LandingManifestoProps) {
   return (
     <section id="manifesto" className="relative overflow-hidden py-40">
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,_rgba(47,127,120,0.12)_0%,_transparent_70%)]" />
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,_rgba(43,53,206,0.12)_0%,_transparent_70%)]" />
       <div className="relative z-10 mx-auto max-w-5xl px-6 text-center">
         <motion.h2
           initial={{ opacity: 0, y: 40, filter: "blur(4px)" }}
@@ -46,7 +46,7 @@ export function LandingManifesto({ t }: LandingManifestoProps) {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="heading-glow mb-16 font-serif text-4xl sm:text-6xl md:text-7xl font-light leading-tight tracking-tighter italic text-white/95"
         >
-          {t.manifesto.title} <span className="text-[#48c9b0] teal-glow font-normal not-italic">{t.manifesto.titleHighlight}</span>.
+          {t.manifesto.title} <span className="text-[#6366F1] teal-glow font-normal not-italic">{t.manifesto.titleHighlight}</span>.
         </motion.h2>
 
         <motion.div
@@ -68,7 +68,7 @@ export function LandingManifesto({ t }: LandingManifestoProps) {
               <div className="mb-2 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white heading-glow tracking-tight">
                 <StatCounter target={stat.target} suffix={stat.suffix} decimals={stat.decimals} />
               </div>
-              <div className="text-[11px] uppercase tracking-widest text-white/50 font-medium group-hover:text-[#48c9b0] transition-colors">
+              <div className="text-[11px] uppercase tracking-widest text-white/50 font-medium group-hover:text-[#6366F1] transition-colors">
                 {stat.label}
               </div>
             </motion.div>

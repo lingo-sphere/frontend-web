@@ -63,7 +63,7 @@ export function GlobalRouteGuard({ children }: { children: ReactNode }) {
     return (
       <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background text-text-primary">
         <div className="relative flex items-center justify-center mb-5">
-          <div className="h-16 w-16 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-2xl shadow-xl shadow-emerald-500/20 ring-4 ring-emerald-500/10 animate-pulse">
+          <div className="h-16 w-16 rounded-3xl bg-gradient-to-tr from-indigo-500 to-blue-400 flex items-center justify-center text-slate-950 font-black text-2xl shadow-xl shadow-indigo-500/20 ring-4 ring-indigo-500/10 animate-pulse">
             L
           </div>
           <div className="absolute -inset-3 rounded-3xl border-2 border-primary/30 border-t-primary animate-spin" />

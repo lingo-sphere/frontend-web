@@ -116,10 +116,10 @@ export function GrowthAreaChart({
       dotBg: '#ffffff',
     },
     emerald: {
-      line: '#10b981',
-      startFill: 'rgba(16, 185, 129, 0.22)',
-      endFill: 'rgba(16, 185, 129, 0.00)',
-      dotBorder: '#059669',
+      line: '#4F46E5',
+      startFill: 'rgba(79, 70, 229, 0.22)',
+      endFill: 'rgba(79, 70, 229, 0.00)',
+      dotBorder: '#2B35CE',
       dotBg: '#ffffff',
     },
     purple: {
@@ -130,10 +130,10 @@ export function GrowthAreaChart({
       dotBg: '#ffffff',
     },
     teal: {
-      line: '#0d9488',
-      startFill: 'rgba(13, 148, 136, 0.22)',
-      endFill: 'rgba(13, 148, 136, 0.00)',
-      dotBorder: '#0f766e',
+      line: '#2563EB',
+      startFill: 'rgba(37, 99, 235, 0.22)',
+      endFill: 'rgba(37, 99, 235, 0.00)',
+      dotBorder: '#1D4ED8',
       dotBg: '#ffffff',
     },
   }[colorTheme]
@@ -442,8 +442,8 @@ export function GrowthAreaChart({
     }
   }
 
-  const targetStroke = colorTheme === 'emerald' ? '#10b981' : '#f59e0b'
-  const targetTextClass = colorTheme === 'emerald' ? 'fill-emerald-600 dark:fill-emerald-400' : 'fill-amber-600 dark:fill-amber-400'
+  const targetStroke = colorTheme === 'emerald' ? '#4F46E5' : '#f59e0b'
+  const targetTextClass = colorTheme === 'emerald' ? 'fill-indigo-600 dark:fill-indigo-400' : 'fill-amber-600 dark:fill-amber-400'
 
   return (
     <div className="relative w-full overflow-visible select-none">

@@ -59,7 +59,7 @@ function SemiCircleGauge({
     y: cy - (radius + 10) * Math.sin((lifetimeAngle * Math.PI) / 180),
   }
 
-  const gaugeColor = safeRecent >= 75 ? '#10b981' : safeRecent >= 50 ? '#06b6d4' : safeRecent >= 30 ? '#f59e0b' : '#f43f5e'
+  const gaugeColor = safeRecent >= 75 ? '#4F46E5' : safeRecent >= 50 ? '#06b6d4' : safeRecent >= 30 ? '#f59e0b' : '#f43f5e'
 
   return (
     <div className="relative flex flex-col items-center justify-center">
@@ -69,7 +69,7 @@ function SemiCircleGauge({
             <stop offset="0%" stopColor="#f43f5e" />
             <stop offset="35%" stopColor="#f59e0b" />
             <stop offset="70%" stopColor="#06b6d4" />
-            <stop offset="100%" stopColor="#10b981" />
+            <stop offset="100%" stopColor="#4F46E5" />
           </linearGradient>
         </defs>
 
@@ -148,7 +148,7 @@ export function GogoRollingPerformanceCard({
           <span
             className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
               momentum > 0
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                 : momentum < 0
                 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                 : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
@@ -186,7 +186,7 @@ export function GogoRollingPerformanceCard({
               </div>
               <div className="w-full h-1.5 rounded-full bg-border/50 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                  className="h-full rounded-full bg-indigo-500 transition-all duration-500"
                   style={{ width: `${Math.min(100, recentAcc)}%` }}
                 />
               </div>
@@ -215,7 +215,7 @@ export function GogoRollingPerformanceCard({
               <span
                 className={`font-black flex items-center gap-1 ${
                   momentum > 0
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-indigo-600 dark:text-indigo-400'
                     : momentum < 0
                     ? 'text-rose-600 dark:text-rose-400'
                     : 'text-text-secondary'
@@ -256,7 +256,7 @@ export function GogoRollingPerformanceCard({
                       isHovered ? 'scale-y-125 brightness-125 ring-1 ring-primary z-10' : ''
                     } ${
                       isCorrect
-                        ? 'bg-emerald-500 hover:brightness-110'
+                        ? 'bg-indigo-500 hover:brightness-110'
                         : 'bg-rose-400 dark:bg-rose-500 hover:brightness-110'
                     }`}
                     title={`${isVi ? 'Câu' : 'Q'} ${idx + 1}: ${isCorrect ? (isVi ? 'Đúng' : 'Correct') : (isVi ? 'Sai' : 'Incorrect')}`}
@@ -293,7 +293,7 @@ export function GogoRollingPerformanceCard({
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                               isCorrect
-                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                                ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
                                 : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                             }`}
                           >

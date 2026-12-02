@@ -224,7 +224,7 @@ export function AddSavedWordsToDeckModal({
     >
       {createdSuccess ? (
         <div className="space-y-4 py-1 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
             <CheckCircle2 size={32} />
           </div>
 
@@ -241,7 +241,7 @@ export function AddSavedWordsToDeckModal({
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
                   createdSuccess.visibility === 'PUBLIC'
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
                     : 'bg-primary/10 text-primary'
                 }`}
               >

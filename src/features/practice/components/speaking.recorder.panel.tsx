@@ -163,22 +163,22 @@ export function SpeakingRecorderPanel({
                     onClick={() => onSelectTier('EASY')}
                     className={`relative flex flex-col rounded-xl border-2 p-3 text-left transition cursor-pointer ${
                       selectedTier === 'EASY'
-                        ? 'border-transparent bg-green-500 text-white shadow-md'
-                        : 'border-green-200 bg-green-50 text-green-950 hover:scale-[1.02] hover:shadow-xs dark:bg-green-950/20 dark:border-green-900/40 dark:text-green-200'
+                        ? 'border-transparent bg-indigo-500 text-white shadow-md'
+                        : 'border-indigo-200 bg-indigo-50 text-indigo-950 hover:scale-[1.02] hover:shadow-xs dark:bg-indigo-950/20 dark:border-indigo-900/40 dark:text-indigo-200'
                     }`}
                   >
                     {selectedTier === 'EASY' && (
                       <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-xs">
-                        <div className="flex h-full w-full items-center justify-center rounded-full bg-green-500 text-white">
+                        <div className="flex h-full w-full items-center justify-center rounded-full bg-indigo-500 text-white">
                           <Check className="h-3 w-3 stroke-[3]" />
                         </div>
                       </div>
                     )}
                     <div className="flex items-center gap-2 mb-1.5">
-                      <div className={`rounded-full p-1.5 ${selectedTier === 'EASY' ? 'bg-white/20 text-white' : 'bg-green-100 text-green-600 dark:bg-green-900/40'}`}>
+                      <div className={`rounded-full p-1.5 ${selectedTier === 'EASY' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40'}`}>
                         <Trophy className="h-4 w-4" />
                       </div>
-                      <span className={`text-[13px] font-bold ${selectedTier === 'EASY' ? 'text-white' : 'text-green-900 dark:text-green-300'}`}>
+                      <span className={`text-[13px] font-bold ${selectedTier === 'EASY' ? 'text-white' : 'text-indigo-900 dark:text-indigo-300'}`}>
                         {isVietnamese ? 'Thư thả' : 'Relaxed'}
                       </span>
                     </div>
@@ -325,8 +325,8 @@ export function SpeakingRecorderPanel({
           <div className="text-center">
             <div data-practice-media tabIndex={0} aria-label={isVietnamese ? "Nghe lại bản ghi · Space để phát/tạm dừng" : "Recording player · Space to play/pause"} className="mb-6 rounded-lg focus-visible:outline-2 focus-visible:outline-primary">
               <audio ref={audioRef} src={audioUrl} />
-              <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100">
-                <Play className="h-12 w-12 text-emerald-600" />
+              <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-indigo-100">
+                <Play className="h-12 w-12 text-indigo-600" />
               </div>
 
               <div className="mb-4 flex items-center justify-center gap-4">

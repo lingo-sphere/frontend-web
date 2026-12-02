@@ -108,7 +108,7 @@ export function GogoCurrenciesCard({
                     <span
                       className={`flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                         isImproving
-                          ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
+                          ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10'
                           : 'text-rose-600 dark:text-rose-400 bg-rose-500/10'
                       }`}
                     >
@@ -145,9 +145,9 @@ export function GogoCurrenciesCard({
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       item.val >= 75
-                        ? 'bg-emerald-500'
+                        ? 'bg-indigo-500'
                         : item.val >= 50
-                        ? 'bg-teal-500'
+                        ? 'bg-blue-500'
                         : item.val > 0
                         ? 'bg-amber-400 dark:bg-amber-500'
                         : 'bg-transparent'

@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
       <header className="border-b border-border bg-surface/50 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-xl font-black tracking-tight text-primary">
-            <span className="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_12px_#34d399]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_12px_#818CF8]" />
             LINGO<span className="font-light text-text-primary">SPHERE</span>
           </Link>
           <Link href="/" className="text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">

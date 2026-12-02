@@ -65,7 +65,7 @@ export interface UnifiedTestAttempt {
   isBestAttempt?: boolean
 }
 
-export type ExamHistoryTab = 'ALL' | 'PLACEMENT' | 'TOEIC' | 'CHAPTER_TEST' | 'FINAL_TEST'
+export type ExamHistoryTab = 'ALL' | 'PLACEMENT' | 'CHAPTER_TEST' | 'FINAL_TEST'
 
 export function useExamHistory() {
   const queryClient = useQueryClient()
@@ -190,8 +190,6 @@ export function useExamHistory() {
 
     if (activeTab === 'PLACEMENT') {
       result = result.filter((i) => i.testType === 'PLACEMENT')
-    } else if (activeTab === 'TOEIC') {
-      result = result.filter((i) => i.sourceType === 'TOEIC' && i.testType !== 'PLACEMENT')
     } else if (activeTab === 'CHAPTER_TEST') {
       result = result.filter(
         (i) => i.sourceType === 'COURSE' && (i.testType === 'challenge' || i.testType === 'post-mini')

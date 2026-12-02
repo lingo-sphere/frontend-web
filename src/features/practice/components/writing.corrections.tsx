@@ -33,8 +33,8 @@ const categoryStyles: Record<
     labelEn: "Grammar",
   },
   VOCABULARY: {
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300",
-    dot: "bg-emerald-500",
+    badge: "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300",
+    dot: "bg-indigo-500",
     labelVi: "Từ vựng",
     labelEn: "Vocabulary",
   },
@@ -188,7 +188,7 @@ export function WritingCorrections({
                         {error.original}
                       </span>
                       <ArrowRight size={13} className="text-text-secondary" />
-                      <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded font-semibold">
+                      <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded font-semibold">
                         {error.correction}
                       </span>
                     </div>
@@ -336,7 +336,7 @@ export function WritingCorrections({
           <div className="space-y-2.5">
             {filteredErrorsWithIndex.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-8 text-center">
-                <CheckCircle2 size={36} className="text-emerald-500 mb-2" />
+                <CheckCircle2 size={36} className="text-indigo-500 mb-2" />
                 <p className="text-sm font-semibold text-text-primary">
                   {vi ? "Không có lỗi trong phân loại này" : "No errors in this category"}
                 </p>
@@ -386,7 +386,7 @@ export function WritingCorrections({
                             size={14}
                             className="text-text-secondary shrink-0"
                           />
-                          <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
+                          <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
                             {error.correction}
                           </span>
                         </div>

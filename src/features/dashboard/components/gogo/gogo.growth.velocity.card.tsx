@@ -84,7 +84,7 @@ export function GogoGrowthVelocityCard({
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <span className="flex items-center gap-1 whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
                 {isVi ? 'Chính xác ≥70%' : 'Acc ≥70%'}
               </span>
               <span className="flex items-center gap-1 whitespace-nowrap">
@@ -118,7 +118,7 @@ export function GogoGrowthVelocityCard({
                       <div>
                         {d.day_name || d.date}: {questions > 0 ? `${questions} ${isVi ? 'câu' : 'Qs'}` : `${exercises} ${isVi ? 'bài' : 'ex'}`}
                       </div>
-                      <div className="text-[10px] text-emerald-300">
+                      <div className="text-[10px] text-indigo-300">
                         {acc > 0 ? `${acc}% ${isVi ? 'chính xác' : 'acc'} • ` : ''}
                         {d.time_spent_formatted || '0m'}
                       </div>
@@ -129,7 +129,7 @@ export function GogoGrowthVelocityCard({
                     <div
                       className={`w-full max-w-[30px] rounded-t-lg transition-all duration-300 ${
                         isHighAcc
-                          ? 'bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-2xs'
+                          ? 'bg-gradient-to-t from-indigo-600 to-indigo-400 shadow-2xs'
                           : 'bg-gradient-to-t from-sky-600 to-sky-400 shadow-2xs'
                       } ${isHovered ? 'brightness-110 scale-x-105' : ''} ${
                         isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface' : ''

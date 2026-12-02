@@ -144,7 +144,7 @@ export const CurvedLoop: FC<CurvedLoopProps> = ({
             xmlSpace="preserve"
             fontSize={fontSize}
             fontWeight="800"
-            className={`fill-white uppercase tracking-wider drop-shadow-[0_0_30px_rgba(94,234,212,0.7)] ${className}`}
+            className={`fill-white uppercase tracking-wider drop-shadow-[0_0_30px_rgba(129,140,248,0.7)] ${className}`}
           >
             <textPath
               ref={textPathRef}

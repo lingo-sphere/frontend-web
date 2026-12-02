@@ -71,7 +71,7 @@ export function SpeakingDetailTab({
             <span className="text-[10px] text-text-tertiary block">
               Xu hướng
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {formatTrendName(stats?.trend)}
             </span>
           </div>

@@ -74,7 +74,7 @@ export function CourseLandingLoadingState({ onBack }: CourseLandingLoadingStateP
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 shrink-0 mt-0.5 animate-pulse" />
+                    <div className="w-5 h-5 rounded-full bg-indigo-500/20 shrink-0 mt-0.5 animate-pulse" />
                     <div className="h-4 w-full rounded bg-slate-200 dark:bg-slate-800/80 animate-pulse" />
                   </div>
                 ))}

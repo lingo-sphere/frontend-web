@@ -528,7 +528,7 @@ export function VocabularyDetailContent({
                               {meaning.synonyms.slice(0, 5).map((syn, i) => (
                                 <span
                                   key={i}
-                                  className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+                                  className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-400"
                                 >
                                   {syn}
                                 </span>

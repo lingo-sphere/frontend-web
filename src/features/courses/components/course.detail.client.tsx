@@ -309,7 +309,7 @@ export function CourseDetailClient({
           {hasFullAccess || Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) ? (
             <div className="flex flex-col">
               {!hasFullAccess && Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) && (
-                <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 shadow-md">
+                <div className="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 text-white px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 shadow-md">
                   <div className="flex items-center gap-2">
                     <span className="text-sm">✨</span>
                     <span>{t('courses.trialBanner', { title: currentLesson?.title })}</span>
@@ -317,7 +317,7 @@ export function CourseDetailClient({
                   <button
                     type="button"
                     onClick={handleInitiateEnrollOrBuy}
-                    className="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800 text-[11px] font-extrabold shadow-xs transition-all cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-800 text-[11px] font-extrabold shadow-xs transition-all cursor-pointer"
                   >
                     {t('courses.buyToUnlockAll')}
                   </button>
@@ -428,8 +428,8 @@ export function CourseDetailClient({
                               onClick={() => handleOpenPracticeQuiz()}
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs border ${
                                 activeBottomTab === 'quiz'
-                                  ? 'bg-emerald-600 text-white border-emerald-600'
-                                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                  ? 'bg-indigo-600 text-white border-indigo-600'
+                                  : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
                               }`}
                             >
                               <HelpCircle
@@ -437,7 +437,7 @@ export function CourseDetailClient({
                                 className={
                                   activeBottomTab === 'quiz'
                                     ? 'text-white'
-                                    : 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-indigo-600 dark:text-indigo-400'
                                 }
                               />
                               <span>

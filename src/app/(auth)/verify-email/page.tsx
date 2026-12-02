@@ -239,8 +239,8 @@ function VerifyEmailContent() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 relative overflow-hidden font-sans text-slate-100">
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-500/15 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/15 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-500/15 rounded-full blur-[140px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -249,19 +249,19 @@ function VerifyEmailContent() {
         className="relative w-full max-w-md overflow-hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-2xl z-10 space-y-6"
       >
         <div className="flex items-center justify-center gap-2.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-xl shadow-lg shadow-emerald-500/25">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-blue-400 text-white font-black text-xl shadow-lg shadow-indigo-500/25">
             L
           </div>
           <span className="text-2xl font-black text-white tracking-tight">
-            Lingo<span className="text-emerald-400">Sphere</span>
+            Lingo<span className="text-indigo-400">Sphere</span>
           </span>
         </div>
 
         {state === 'VERIFYING' && (
           <div className="py-8 space-y-5 text-center">
             <div className="relative mx-auto w-16 h-16 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-emerald-500/20 animate-ping" />
-              <div className="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin" />
+              <div className="absolute inset-0 rounded-full border-4 border-indigo-500/20 animate-ping" />
+              <div className="w-12 h-12 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin" />
             </div>
             <div className="space-y-1.5">
               <h3 className="text-lg font-bold text-white tracking-tight">
@@ -275,7 +275,7 @@ function VerifyEmailContent() {
               <button
                 type="button"
                 onClick={() => setState('OTP_ENTRY')}
-                className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline font-semibold cursor-pointer transition-colors"
+                className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline font-semibold cursor-pointer transition-colors"
               >
                 Nhập mã OTP thay thế →
               </button>
@@ -285,7 +285,7 @@ function VerifyEmailContent() {
 
         {state === 'SUCCESS' && (
           <div className="py-4 space-y-5 text-center">
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-indigo-500/20">
               <CheckCircle2 size={36} />
             </div>
             <div className="space-y-1.5">
@@ -308,7 +308,7 @@ function VerifyEmailContent() {
                   window.location.replace('/home')
                 }
               }}
-              className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/25 cursor-pointer transition-all active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-500/25 cursor-pointer transition-all active:scale-[0.99]"
             >
               <span>{t('auth.verifyEmailStartLearning')}</span>
               <ArrowRight size={16} />
@@ -319,7 +319,7 @@ function VerifyEmailContent() {
         {state === 'OTP_ENTRY' && (
           <form onSubmit={handleVerifyOtpSubmit} className="space-y-5">
             <div className="text-center space-y-1">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-sm mb-2">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-sm mb-2">
                 <ShieldCheck size={24} />
               </div>
               <h3 className="text-lg font-bold text-white tracking-tight">
@@ -338,8 +338,8 @@ function VerifyEmailContent() {
             )}
 
             {successInfoMessage && (
-              <div className="rounded-xl bg-emerald-950/40 border border-emerald-900/50 p-3 text-xs text-emerald-300 flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-400" />
+              <div className="rounded-xl bg-indigo-950/40 border border-indigo-900/50 p-3 text-xs text-indigo-300 flex items-start gap-2.5">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-indigo-400" />
                 <span className="font-medium leading-relaxed">{successInfoMessage}</span>
               </div>
             )}
@@ -356,7 +356,7 @@ function VerifyEmailContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('auth.emailPlaceholder')}
-                  className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                  className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-800 bg-slate-950/70 text-white text-sm placeholder:text-slate-500 focus:bg-slate-950 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                 />
               </div>
             </div>
@@ -379,7 +379,7 @@ function VerifyEmailContent() {
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                     onPaste={handleOtpPaste}
-                    className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-emerald-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    className="h-12 w-11 sm:h-13 sm:w-12 rounded-xl border border-slate-800 bg-slate-950/70 text-center text-xl font-extrabold text-white shadow-sm focus:border-indigo-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
                   />
                 ))}
               </div>
@@ -391,7 +391,7 @@ function VerifyEmailContent() {
                 type="button"
                 disabled={resendCooldown > 0 || isSubmittingOtp || !email.trim()}
                 onClick={handleResendOtp}
-                className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300 hover:underline disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 font-semibold text-indigo-400 hover:text-indigo-300 hover:underline disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 {resendCooldown > 0 ? (
                   t('auth.resendOtpCountdown', { seconds: resendCooldown })
@@ -407,7 +407,7 @@ function VerifyEmailContent() {
             <button
               type="submit"
               disabled={isSubmittingOtp || otpDigits.join('').length < 6}
-              className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl shadow-lg shadow-emerald-500/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-500/25 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.99]"
             >
               {isSubmittingOtp ? (
                 <>
@@ -441,7 +441,7 @@ function VerifyEmailContent() {
                     window.location.replace('/login')
                   }
                 }}
-                className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer"
+                className="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors cursor-pointer"
               >
                 {t('auth.backToLogin')} →
               </button>

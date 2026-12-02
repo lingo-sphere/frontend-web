@@ -71,7 +71,7 @@ export default function PublicDecksAppPage() {
         id: (d._id || (d as any).deck_id || `deck-${i}`) as string,
         title: (isVietnamese && d.name_vi) ? d.name_vi : (d.name || 'Community Deck'),
         author: authorName,
-        authorAvatar: ['#6b5ce7', '#00b894', '#0984e3', '#fdcb6e', '#e17055'][i % 5],
+        authorAvatar: ['#6b5ce7', '#4F46E5', '#0984e3', '#fdcb6e', '#e17055'][i % 5],
         wordCount: d.card_count || 0,
         views: d.total_users || 0,
         saves: d.save_count || 0,
@@ -314,7 +314,7 @@ export default function PublicDecksAppPage() {
                           {isVietnamese ? "👑 Bộ thẻ của bạn" : "👑 Your Deck"}
                         </div>
                       ) : enrolledDeckIdSet.has(deck.id) ? (
-                        <div className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-500/10 py-1.5 text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <div className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-indigo-500/10 py-1.5 text-[12px] font-semibold text-indigo-600 dark:text-indigo-400">
                           <Check size={13} />
                           <span>{isVietnamese ? "Đã lưu" : "Enrolled"}</span>
                         </div>

@@ -64,7 +64,7 @@ export const getPlans = (): Plan[] => [
 export const getBenefits = (isVietnamese: boolean) => [
   {
     icon: BookOpen,
-    color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+    color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
     title: isVietnamese ? 'Mở khóa toàn bộ khóa học' : 'All Courses Unlocked',
     desc: isVietnamese ? 'Học không giới hạn mọi bài giảng' : 'Unlimited access to all curriculum',
   },

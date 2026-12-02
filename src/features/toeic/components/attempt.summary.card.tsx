@@ -49,7 +49,7 @@ export function AttemptSummaryCard({
             <div className="text-2xl font-black text-primary">{scoreDisplay}</div>
             <div className="mt-1 flex items-center gap-2">
               {isPassed ? (
-                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                <Badge className="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
                   <CheckCircle size={10} className="mr-1" /> Đạt chuẩn
                 </Badge>
               ) : (
@@ -66,12 +66,12 @@ export function AttemptSummaryCard({
             <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">
               Số câu chính xác
             </span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600">
+            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600">
               <CheckCircle2 size={18} />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
               {correctQ} / {totalQ} câu
             </div>
             <p className="text-[11px] font-semibold text-text-tertiary mt-1">
@@ -142,14 +142,14 @@ export function AttemptSummaryCard({
           <Card className="p-4 rounded-2xl border border-border bg-surface">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-text-secondary">Điểm phần Đọc (Reading)</span>
-              <span className="text-xs font-semibold text-emerald-600">ETS Scaled</span>
+              <span className="text-xs font-semibold text-indigo-600">ETS Scaled</span>
             </div>
-            <div className="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <div className="mt-2 text-2xl font-black text-indigo-600 dark:text-indigo-400">
               {readingScore ?? 0} / 495 điểm
             </div>
             <div className="w-full bg-surface-subtle h-2 rounded-full mt-2 overflow-hidden">
               <div
-                className="bg-emerald-600 h-full rounded-full transition-all"
+                className="bg-indigo-600 h-full rounded-full transition-all"
                 style={{
                   width: `${Math.min(100, Math.round(((readingScore ?? 0) / 495) * 100))}%`,
                 }}

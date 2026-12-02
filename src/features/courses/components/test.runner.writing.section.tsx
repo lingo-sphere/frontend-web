@@ -227,7 +227,7 @@ export function TestRunnerWritingSection({
         </p>
       )}
       {graded && (
-        <div className="space-y-4 rounded-2xl border border-emerald-500 p-5">
+        <div className="space-y-4 rounded-2xl border border-indigo-500 p-5">
           <p className="font-semibold">
             Kết quả Writing: {result?.final_score ?? result?.ai_score}/100
           </p>

@@ -13,7 +13,7 @@ const badgeVariants = cva(
       variant: {
         default: 'border-transparent bg-primary text-white',
         secondary: 'border-transparent bg-surface-subtle text-text-secondary',
-        success: 'border-transparent bg-emerald-100 text-emerald-700',
+        success: 'border-transparent bg-indigo-100 text-indigo-700',
         warning: 'border-transparent bg-amber-100 text-amber-700',
         danger: 'border-transparent bg-red-100 text-red-700',
         outline: 'text-text-primary border-border',

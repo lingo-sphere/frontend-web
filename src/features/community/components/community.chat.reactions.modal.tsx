@@ -85,7 +85,7 @@ export function CommunityChatReactionsModal({
               onClick={() => setSelectedTab('ALL')}
               className={`flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 selectedTab === 'ALL'
-                  ? 'bg-surface dark:bg-[#1c2c2c] text-primary dark:text-teal-300 border-l-3 border-primary dark:border-teal-400 shadow-xs'
+                  ? 'bg-surface dark:bg-[#171C3A] text-primary dark:text-blue-300 border-l-3 border-primary dark:border-blue-400 shadow-xs'
                   : 'text-text-secondary dark:text-slate-400 hover:bg-surface-hover dark:hover:bg-white/5 hover:text-text-primary dark:hover:text-white'
               }`}
             >
@@ -102,7 +102,7 @@ export function CommunityChatReactionsModal({
                 onClick={() => setSelectedTab(r.emoji)}
                 className={`flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   selectedTab === r.emoji
-                    ? 'bg-surface dark:bg-[#1c2c2c] text-primary dark:text-teal-300 border-l-3 border-primary dark:border-teal-400 shadow-xs'
+                    ? 'bg-surface dark:bg-[#171C3A] text-primary dark:text-blue-300 border-l-3 border-primary dark:border-blue-400 shadow-xs'
                     : 'text-text-secondary dark:text-slate-400 hover:bg-surface-hover dark:hover:bg-white/5 hover:text-text-primary dark:hover:text-white'
                 }`}
               >
@@ -145,7 +145,7 @@ export function CommunityChatReactionsModal({
                             {user.user_name}
                           </span>
                           {isMe && (
-                            <span className="shrink-0 rounded bg-primary/10 dark:bg-teal-400/15 px-1 py-0.2 text-[9px] font-medium text-primary dark:text-teal-300">
+                            <span className="shrink-0 rounded bg-primary/10 dark:bg-blue-400/15 px-1 py-0.2 text-[9px] font-medium text-primary dark:text-blue-300">
                               Bạn
                             </span>
                           )}

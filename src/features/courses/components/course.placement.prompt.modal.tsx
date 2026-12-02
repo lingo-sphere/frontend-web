@@ -276,7 +276,7 @@ export function CoursePlacementPromptModal({
                   ? 'Lựa chọn bài kiểm tra năng lực phù hợp:'
                   : 'Select suitable placement test:'}
               </span>
-              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                 {isVietnamese ? 'Miễn phí 100%' : '100% Free'}
               </span>
             </div>
@@ -388,7 +388,7 @@ export function CoursePlacementPromptModal({
                   <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                        <Mic className="w-3.5 h-3.5 text-teal-500" />
+                        <Mic className="w-3.5 h-3.5 text-blue-500" />
                         <span>
                           {isVietnamese
                             ? 'Bạn muốn kiểm tra trọn gói cả Nói & Viết?'
@@ -404,7 +404,7 @@ export function CoursePlacementPromptModal({
                     <button
                       type="button"
                       onClick={() => handleGoToPlacementTest('4skills')}
-                      className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-teal-500 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-blue-500 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer whitespace-nowrap"
                     >
                       {isVietnamese ? 'Thi Test 4 Kỹ Năng' : 'Take 4-Skills Test'}
                     </button>

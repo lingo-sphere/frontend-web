@@ -95,7 +95,7 @@ export function LandingWorkbench({ t }: LandingWorkbenchProps) {
           <h2 className="heading-glow mb-8 text-4xl sm:text-5xl font-bold tracking-tighter leading-tight text-white">
             {t.method.title}
             <br />
-            <span className="font-serif font-light italic text-[#48c9b0] teal-glow">{t.method.highlight}</span> {t.method.suffix}
+            <span className="font-serif font-light italic text-[#6366F1] teal-glow">{t.method.highlight}</span> {t.method.suffix}
           </h2>
           <p className="mb-12 max-w-md text-base sm:text-lg leading-relaxed text-white/60">
             {t.method.desc}
@@ -109,10 +109,10 @@ export function LandingWorkbench({ t }: LandingWorkbenchProps) {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="group flex cursor-help items-center gap-6"
             >
-              <div className="glass-card flex h-12 w-12 items-center justify-center rounded-2xl transition-colors group-hover:text-emerald-400 font-bold text-sm">
+              <div className="glass-card flex h-12 w-12 items-center justify-center rounded-2xl transition-colors group-hover:text-indigo-400 font-bold text-sm">
                 01
               </div>
-              <div className="h-px flex-1 bg-white/10 transition-all group-hover:bg-emerald-500/40" />
+              <div className="h-px flex-1 bg-white/10 transition-all group-hover:bg-indigo-500/40" />
               <span className="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold group-hover:opacity-100 transition-opacity">
                 {t.method.step1}
               </span>
@@ -125,10 +125,10 @@ export function LandingWorkbench({ t }: LandingWorkbenchProps) {
               transition={{ duration: 0.6, delay: 0.35 }}
               className="group flex cursor-help items-center gap-6"
             >
-              <div className="glass-card flex h-12 w-12 items-center justify-center rounded-2xl transition-colors group-hover:text-emerald-400 font-bold text-sm">
+              <div className="glass-card flex h-12 w-12 items-center justify-center rounded-2xl transition-colors group-hover:text-indigo-400 font-bold text-sm">
                 02
               </div>
-              <div className="h-px flex-1 bg-white/10 transition-all group-hover:bg-emerald-500/40" />
+              <div className="h-px flex-1 bg-white/10 transition-all group-hover:bg-indigo-500/40" />
               <span className="text-[11px] uppercase tracking-[0.2em] opacity-60 font-semibold group-hover:opacity-100 transition-opacity">
                 {t.method.step2}
               </span>
@@ -143,7 +143,7 @@ export function LandingWorkbench({ t }: LandingWorkbenchProps) {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           className="relative flex items-center justify-center"
         >
-          <div className="relative h-[360px] w-[360px] sm:h-[420px] sm:w-[420px] aspect-square rounded-full overflow-hidden border border-[#48c9b0]/30 shadow-[0_0_50px_rgba(72,201,176,0.35),0_0_90px_rgba(47,127,120,0.2),0_16px_40px_rgba(0,0,0,0.7)]">
+          <div className="relative h-[360px] w-[360px] sm:h-[420px] sm:w-[420px] aspect-square rounded-full overflow-hidden border border-[#6366F1]/30 shadow-[0_0_50px_rgba(99,102,241,0.35),0_0_90px_rgba(43,53,206,0.2),0_16px_40px_rgba(0,0,0,0.7)]">
             <SeamlessCircleVideo />
             <div className="absolute inset-0 rounded-full bg-white/[0.04] pointer-events-none" />
           </div>
@@ -153,9 +153,9 @@ export function LandingWorkbench({ t }: LandingWorkbenchProps) {
             whileInView={{ opacity: 1, y: 0, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="vellum-overlay absolute bottom-2 right-0 sm:right-4 max-w-[210px] rounded-2xl border border-[#48c9b0]/30 p-5 backdrop-blur-xl bg-black/60 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_25px_rgba(72,201,176,0.25)]"
+            className="vellum-overlay absolute bottom-2 right-0 sm:right-4 max-w-[210px] rounded-2xl border border-[#6366F1]/30 p-5 backdrop-blur-xl bg-black/60 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_25px_rgba(99,102,241,0.25)]"
           >
-            <span className="font-serif font-medium mb-1.5 block text-lg italic text-[#5eead4] drop-shadow-[0_0_12px_rgba(94,234,212,0.85)]">
+            <span className="font-serif font-medium mb-1.5 block text-lg italic text-[#818CF8] drop-shadow-[0_0_12px_rgba(129,140,248,0.85)]">
               {t.method.deepFocus}
             </span>
             <p className="text-[10px] uppercase tracking-wider text-white/90 font-bold leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">

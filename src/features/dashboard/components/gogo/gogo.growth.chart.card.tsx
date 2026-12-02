@@ -44,7 +44,7 @@ export function GogoGrowthChartCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400">
+            <span className="p-1.5 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
               <TrendingUp className="w-4 h-4" />
             </span>
             <h3 className="text-base font-bold text-text-primary">
@@ -75,7 +75,7 @@ export function GogoGrowthChartCard({
             onClick={() => setActiveTab('4KN')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === '4KN'
-                ? 'bg-surface text-emerald-600 dark:text-emerald-400 shadow-xs'
+                ? 'bg-surface text-indigo-600 dark:text-indigo-400 shadow-xs'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -109,7 +109,7 @@ export function GogoGrowthChartCard({
           <span className="text-[11px] font-medium text-text-secondary">
             {isVi ? 'Trung bình' : 'Average'}
           </span>
-          <div className="text-base font-extrabold text-teal-600 dark:text-teal-400">
+          <div className="text-base font-extrabold text-blue-600 dark:text-blue-400">
             {currentStats.avgScore !== null ? `${currentStats.avgScore}${isToeic ? 'đ' : '%'}` : '---'}
           </div>
         </div>
@@ -129,7 +129,7 @@ export function GogoGrowthChartCard({
           </span>
           <div className="flex items-center gap-1.5">
             {currentStats.passed ? (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{isVi ? 'Đạt chuẩn' : 'Passed'}</span>
               </span>

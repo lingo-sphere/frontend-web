@@ -37,12 +37,12 @@ const THEME_CONFIG = {
     badgeBg: 'bg-pink-500/10 text-pink-600 border-pink-500/20',
   },
   emerald: {
-    stroke: '#10b981',
-    fill: 'rgba(16, 185, 129, 0.25)',
-    pointFill: '#059669',
-    ringStroke: 'rgba(16, 185, 129, 0.15)',
-    accentText: 'text-emerald-600 dark:text-emerald-400',
-    badgeBg: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+    stroke: '#4F46E5',
+    fill: 'rgba(79, 70, 229, 0.25)',
+    pointFill: '#2B35CE',
+    ringStroke: 'rgba(79, 70, 229, 0.15)',
+    accentText: 'text-indigo-600 dark:text-indigo-400',
+    badgeBg: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20',
   },
   blue: {
     stroke: '#3b82f6',

@@ -157,7 +157,7 @@ export function CourseLandingView({
                   </span>
                 ) : null}
                 {course.target_score ? (
-                  <span className="text-teal-300 font-bold hidden sm:inline">
+                  <span className="text-blue-300 font-bold hidden sm:inline">
                     🎯 Mục tiêu: {course.target_score}+ TOEIC
                   </span>
                 ) : null}
@@ -200,7 +200,7 @@ export function CourseLandingView({
           >
             <ShoppingCart className="w-5 h-5" />
             {isInCart && (
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-slate-900" />
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-slate-900" />
             )}
           </button>
 
@@ -210,10 +210,10 @@ export function CourseLandingView({
                 <img
                   src={userAvatar}
                   alt={userName || 'User'}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/30"
+                  className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-500/30"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs">
+                <div className="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-xs">
                   {(userName || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
@@ -248,7 +248,7 @@ export function CourseLandingView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {learningOutcomes.map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3">
-                    <div className="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="mt-0.5 w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                     <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">

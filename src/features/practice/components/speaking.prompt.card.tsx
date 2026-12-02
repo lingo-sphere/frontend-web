@@ -491,7 +491,7 @@ export function SpeakingPromptCard({
                     {exercise.dialogue_scenario.user_role} (Bạn)
                   </span>
                   <span className="text-text-tertiary">vs</span>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-700">
+                  <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-medium text-indigo-700">
                     {exercise.dialogue_scenario.ai_role} (AI)
                   </span>
                 </div>
@@ -511,7 +511,7 @@ export function SpeakingPromptCard({
                       <span
                         className={
                           turn.speaker === "AI"
-                            ? "text-emerald-700"
+                            ? "text-indigo-700"
                             : "text-primary"
                         }
                       >

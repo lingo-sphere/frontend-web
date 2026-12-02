@@ -119,7 +119,7 @@ export function LessonPracticeQuizView({
               className={`p-5 sm:p-6 rounded-2xl border transition-all bg-surface ${
                 isSubmitted
                   ? isQuestionCorrect
-                    ? 'border-emerald-500/40 dark:border-emerald-500/30 ring-1 ring-emerald-500/10'
+                    ? 'border-indigo-500/40 dark:border-indigo-500/30 ring-1 ring-indigo-500/10'
                     : 'border-rose-500/40 dark:border-rose-500/30 ring-1 ring-rose-500/10'
                   : 'border-border hover:border-primary/40 shadow-xs'
               }`}
@@ -132,7 +132,7 @@ export function LessonPracticeQuizView({
                   {isSubmitted && (
                     <>
                       {isQuestionCorrect && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                           <CheckCircle2 className="w-4 h-4" /> Chính xác
                         </span>
                       )}
@@ -187,7 +187,7 @@ export function LessonPracticeQuizView({
                     if (isSubmitted) {
                       if (isThisCorrect) {
                         cardStyle =
-                          'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold'
+                          'border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold'
                       } else if (isChosen && !isThisCorrect) {
                         cardStyle =
                           'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300 line-through'
@@ -210,7 +210,7 @@ export function LessonPracticeQuizView({
                         <span
                           className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 transition-colors ${
                             isSubmitted && isThisCorrect
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-indigo-600 text-white'
                               : isSubmitted && isChosen && !isThisCorrect
                               ? 'bg-rose-600 text-white'
                               : isChosen

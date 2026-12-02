@@ -90,7 +90,7 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
       className="relative z-20 w-full max-w-full overflow-x-hidden bg-[oklch(20%_0.08_280)] pt-[62px] pb-24"
     >
       
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[900px] rounded-full bg-[radial-gradient(circle,_rgba(72,201,176,0.15)_0%,_transparent_70%)] blur-[140px]" />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[500px] w-[900px] rounded-full bg-[radial-gradient(circle,_rgba(99,102,241,0.15)_0%,_transparent_70%)] blur-[140px]" />
 
       
       <div className="mx-auto max-w-7xl px-6 text-center mb-14">
@@ -99,9 +99,9 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="inline-flex items-center gap-2 rounded-full border border-[#48c9b0]/30 bg-black/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#5eead4] backdrop-blur-md shadow-[0_0_20px_rgba(72,201,176,0.2)] mb-4"
+          className="inline-flex items-center gap-2 rounded-full border border-[#6366F1]/30 bg-black/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#818CF8] backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.2)] mb-4"
         >
-          <Cpu className="h-3.5 w-3.5 text-[#5eead4] animate-pulse" />
+          <Cpu className="h-3.5 w-3.5 text-[#818CF8] animate-pulse" />
           {t.tag}
         </motion.div>
 
@@ -182,7 +182,7 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
           
           <div className="lg:col-span-7 space-y-6 text-left">
             <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight">
-              {t.heading} <span className="text-[#5eead4]">{t.headingHighlight}</span>
+              {t.heading} <span className="text-[#818CF8]">{t.headingHighlight}</span>
             </h3>
             <p className="text-base sm:text-lg text-white/70 leading-relaxed font-light">
               {t.desc}
@@ -190,15 +190,15 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
 
             <ul className="space-y-3.5 pt-2 text-sm sm:text-base text-white/80">
               <li className="flex items-center gap-3">
-                <CheckCircle2 className="h-5 w-5 text-[#48c9b0] shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-[#6366F1] shrink-0" />
                 <span>{t.bullet1}</span>
               </li>
               <li className="flex items-center gap-3">
-                <CheckCircle2 className="h-5 w-5 text-[#48c9b0] shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-[#6366F1] shrink-0" />
                 <span>{t.bullet2}</span>
               </li>
               <li className="flex items-center gap-3">
-                <CheckCircle2 className="h-5 w-5 text-[#48c9b0] shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-[#6366F1] shrink-0" />
                 <span>{t.bullet3}</span>
               </li>
             </ul>
@@ -206,7 +206,7 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
             <div className="pt-4">
               <Link
                 href="/home"
-                className="inline-flex items-center gap-3 rounded-2xl border border-emerald-400/50 bg-emerald-500/25 px-8 py-4 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:scale-105 hover:bg-emerald-400 hover:text-slate-950 transition-all cursor-pointer"
+                className="inline-flex items-center gap-3 rounded-2xl border border-indigo-400/50 bg-indigo-500/25 px-8 py-4 text-xs font-black uppercase tracking-widest text-white shadow-[0_0_25px_rgba(79,70,229,0.3)] hover:scale-105 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer"
               >
                 {t.btnTry} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -215,32 +215,32 @@ export function LingoShowcase({ lang = "vi" }: LingoShowcaseProps) {
 
           
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-emerald-400/40 transition-colors">
-              <div className="flex items-center gap-2 text-emerald-400 mb-3 font-mono text-xs font-bold">
+            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-indigo-400/40 transition-colors">
+              <div className="flex items-center gap-2 text-indigo-400 mb-3 font-mono text-xs font-bold">
                 <Brain className="h-4 w-4" /> {lang === "vi" ? "TRÍ NHỚ SRS" : "SRS RETENTION"}
               </div>
               <div className="text-3xl sm:text-4xl font-black text-white">4.2x</div>
               <div className="text-xs text-white/60 mt-1.5">{lang === "vi" ? "Tăng tốc độ nhớ dài hạn" : "Faster memory consolidation"}</div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#48c9b0]/40 transition-colors">
-              <div className="flex items-center gap-2 text-[#48c9b0] mb-3 font-mono text-xs font-bold">
+            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#6366F1]/40 transition-colors">
+              <div className="flex items-center gap-2 text-[#6366F1] mb-3 font-mono text-xs font-bold">
                 <Cpu className="h-4 w-4" /> GROQ LPU
               </div>
               <div className="text-3xl sm:text-4xl font-black text-white">0.3s</div>
               <div className="text-xs text-white/60 mt-1.5">{lang === "vi" ? "Tốc độ phản hồi Gia sư AI" : "AI Tutor response latency"}</div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#48c9b0]/40 transition-colors">
-              <div className="flex items-center gap-2 text-[#48c9b0] mb-3 font-mono text-xs font-bold">
+            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#6366F1]/40 transition-colors">
+              <div className="flex items-center gap-2 text-[#6366F1] mb-3 font-mono text-xs font-bold">
                 <Sparkles className="h-4 w-4" /> WHISPER STT
               </div>
               <div className="text-3xl sm:text-4xl font-black text-white">99.2%</div>
               <div className="text-xs text-white/60 mt-1.5">{lang === "vi" ? "Độ chuẩn xác âm vị" : "Phoneme recognition accuracy"}</div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#48c9b0]/40 transition-colors">
-              <div className="flex items-center gap-2 text-[#48c9b0] mb-3 font-mono text-xs font-bold">
+            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-6 text-left shadow-lg hover:border-[#6366F1]/40 transition-colors">
+              <div className="flex items-center gap-2 text-[#6366F1] mb-3 font-mono text-xs font-bold">
                 <Brain className="h-4 w-4" /> ETS 990
               </div>
               <div className="text-3xl sm:text-4xl font-black text-white">+240</div>

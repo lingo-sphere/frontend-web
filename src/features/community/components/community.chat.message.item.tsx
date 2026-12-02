@@ -99,7 +99,7 @@ export function CommunityChatMessageItem({
           )}
           {msg.sender_badge === 'PRO' && (
             <span title="Thành viên PRO">
-              <Star className="h-3 w-3 text-emerald-500 fill-emerald-500" />
+              <Star className="h-3 w-3 text-indigo-500 fill-indigo-500" />
             </span>
           )}
           <span className="text-[10px] text-text-tertiary">

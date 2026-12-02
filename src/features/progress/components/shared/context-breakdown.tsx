@@ -24,7 +24,7 @@ export function ContextBreakdown({
   }
 
   const getAccuracyColor = (acc: number) => {
-    if (acc >= 80) return "bg-emerald-500 text-emerald-600";
+    if (acc >= 80) return "bg-indigo-500 text-indigo-600";
     if (acc >= 60) return "bg-amber-500 text-amber-600";
     return "bg-rose-500 text-rose-600";
   };

@@ -69,12 +69,12 @@ const modeConfig: Record<TimerPresetMode, {
   INTENSIVE: {
     icon: Trophy,
     colors: {
-      bg: 'bg-green-50',
-      border: 'border-green-200',
-      selectedBg: 'bg-green-500',
+      bg: 'bg-indigo-50',
+      border: 'border-indigo-200',
+      selectedBg: 'bg-indigo-500',
       selectedText: 'text-white',
-      text: 'text-green-700',
-      iconBg: 'bg-green-100',
+      text: 'text-indigo-700',
+      iconBg: 'bg-indigo-100',
     },
     labelVi: 'Cẩn thận',
     labelEn: 'Intensive',

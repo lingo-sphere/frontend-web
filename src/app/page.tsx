@@ -61,14 +61,14 @@ export default function RootLandingPage() {
 
   const islandsData = useMemo(() => {
     const accents = [
-      { color: "#48c9b0", offset: "lg:translate-y-0" },
-      { color: "#34d399", offset: "lg:translate-y-12 sm:translate-y-6" },
+      { color: "#6366F1", offset: "lg:translate-y-0" },
+      { color: "#818CF8", offset: "lg:translate-y-12 sm:translate-y-6" },
       { color: "#c084fc", offset: "lg:translate-y-3" },
       { color: "#38bdf8", offset: "lg:translate-y-16 sm:translate-y-6" },
     ]
     return t.pillars.items.map((item, idx) => ({
       ...item,
-      electricColor: accents[idx]?.color || "#48c9b0",
+      electricColor: accents[idx]?.color || "#6366F1",
       topOffset: accents[idx]?.offset || "",
     }))
   }, [t.pillars.items])
@@ -190,7 +190,7 @@ export default function RootLandingPage() {
     <main className="relative overflow-x-hidden bg-[oklch(20%_0.08_280)] text-white antialiased">
       <JsonLd data={organizationSchema} />
       <JsonLd data={websiteSchema} />
-      <ClickSpark sparkColor="#5eead4" sparkSize={14} sparkRadius={26} sparkCount={8} duration={450}>
+      <ClickSpark sparkColor="#818CF8" sparkSize={14} sparkRadius={26} sparkCount={8} duration={450}>
         <div className="noise pointer-events-none fixed inset-0 z-[9999]" />
 
         <LandingHeader
@@ -236,7 +236,7 @@ export default function RootLandingPage() {
               whileTap={{ scale: 0.95 }}
               onClick={scrollToTop}
               aria-label="Cuộn lên đầu trang"
-              className="fixed bottom-8 right-8 z-[100] flex h-12 w-12 items-center justify-center rounded-none border border-[#2f7f78]/50 bg-black/80 backdrop-blur-xl text-white shadow-[0_0_20px_rgba(47,127,120,0.4),0_0_40px_rgba(47,127,120,0.2),inset_0_0_12px_rgba(47,127,120,0.15)] transition-colors duration-300 hover:border-[#48c9b0] hover:bg-[#2f7f78] hover:text-white hover:shadow-[0_0_30px_rgba(47,127,120,0.8),0_0_60px_rgba(47,127,120,0.4)] cursor-pointer"
+              className="fixed bottom-8 right-8 z-[100] flex h-12 w-12 items-center justify-center rounded-none border border-[#2B35CE]/50 bg-black/80 backdrop-blur-xl text-white shadow-[0_0_20px_rgba(43,53,206,0.4),0_0_40px_rgba(43,53,206,0.2),inset_0_0_12px_rgba(43,53,206,0.15)] transition-colors duration-300 hover:border-[#6366F1] hover:bg-[#2B35CE] hover:text-white hover:shadow-[0_0_30px_rgba(43,53,206,0.8),0_0_60px_rgba(43,53,206,0.4)] cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

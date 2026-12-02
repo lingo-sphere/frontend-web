@@ -104,8 +104,8 @@ export function CourseMiniPlayer({
             }}
           />
           {isPlaying && (
-            <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-[9px] font-bold text-emerald-400 border border-emerald-500/40">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+            <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-[9px] font-bold text-indigo-400 border border-indigo-500/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-ping" />
               <span>LIVE</span>
             </div>
           )}

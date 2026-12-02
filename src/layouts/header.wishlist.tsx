@@ -169,7 +169,7 @@ export function HeaderWishlistHover({ isOpen }: HeaderWishlistHoverProps) {
                               e.stopPropagation()
                               navigate('/cart')
                             }}
-                            className="h-7 px-2.5 text-[11px] font-bold rounded-lg border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-500/10 transition-all cursor-pointer flex items-center gap-1"
+                            className="h-7 px-2.5 text-[11px] font-bold rounded-lg border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-500/10 transition-all cursor-pointer flex items-center gap-1"
                           >
                             <Check size={12} className="stroke-[3]" />
                             <span>{isVi ? 'Đã trong giỏ' : 'In Cart'}</span>

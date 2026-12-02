@@ -592,7 +592,7 @@ function GrammarResultView({
   };
 
   const scoreColor = isPassed
-    ? "text-emerald-600 dark:text-emerald-400"
+    ? "text-indigo-600 dark:text-indigo-400"
     : isGood
     ? "text-amber-600 dark:text-amber-400"
     : "text-rose-600 dark:text-rose-400";
@@ -643,8 +643,8 @@ function GrammarResultView({
 
         <div className="flex items-center gap-2">
           {isPassed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <Sparkles size={12} className="text-emerald-500" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <Sparkles size={12} className="text-indigo-500" />
               Đạt yêu cầu
             </span>
           )}
@@ -676,7 +676,7 @@ function GrammarResultView({
                   cy="50"
                   r="40"
                   className={`${
-                    isPassed ? "stroke-emerald-500" : isGood ? "stroke-amber-500" : "stroke-rose-500"
+                    isPassed ? "stroke-indigo-500" : isGood ? "stroke-amber-500" : "stroke-rose-500"
                   } transition-all duration-1000 ease-out`}
                   strokeWidth="8"
                   strokeDasharray={2 * Math.PI * 40}
@@ -720,7 +720,7 @@ function GrammarResultView({
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
                     isPassed
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
                       : isGood
                       ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
                       : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
@@ -787,10 +787,10 @@ function GrammarResultView({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-border/60">
           <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <CheckCircle2 size={15} className="text-emerald-500" />
+              <CheckCircle2 size={15} className="text-indigo-500" />
               <span>Số câu đúng</span>
             </div>
-            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
               {result.correct_count}
               <span className="text-xs font-normal text-text-tertiary"> / {result.total_questions}</span>
             </div>
@@ -898,9 +898,9 @@ function GrammarResultView({
         {/* Tab 1: Mistakes & Explanations */}
         <TabsContent value="mistakes" className="space-y-4 outline-none">
           {wrongCount === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 p-8 text-center">
-              <CheckCircle2 size={42} className="text-emerald-500 mb-3" />
-              <h3 className="text-base font-bold text-emerald-800 dark:text-emerald-300">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20 p-8 text-center">
+              <CheckCircle2 size={42} className="text-indigo-500 mb-3" />
+              <h3 className="text-base font-bold text-indigo-800 dark:text-indigo-300">
                 Xuất sắc! Bạn không làm sai câu nào 🎉
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md">
@@ -991,7 +991,7 @@ function GrammarResultView({
                         </span>
                         <span className="text-text-secondary">➔</span>
                         <span className="text-text-secondary font-medium">Đáp án đúng:</span>
-                        <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-bold">
+                        <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold">
                           {detail.correct_answer}
                         </span>
                       </div>
@@ -1031,7 +1031,7 @@ function GrammarResultView({
                   onClick={() => toggleExpand(d.question_index)}
                   className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold transition cursor-pointer ${
                     d.is_correct
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 hover:bg-emerald-200"
+                      ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 hover:bg-indigo-200"
                       : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 hover:bg-rose-200"
                   }`}
                 >
@@ -1070,7 +1070,7 @@ function GrammarResultView({
               onClick={() => setActiveFilter("CORRECT")}
               className={`rounded-full px-3 py-1 font-semibold transition cursor-pointer ${
                 activeFilter === "CORRECT"
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-indigo-600 text-white"
                   : "bg-surface-subtle text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -1090,7 +1090,7 @@ function GrammarResultView({
                   key={detail.question_index}
                   className={`rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
                     detail.is_correct
-                      ? "border-emerald-200/80 dark:border-emerald-900/40 bg-surface"
+                      ? "border-indigo-200/80 dark:border-indigo-900/40 bg-surface"
                       : "border-rose-200/90 dark:border-rose-900/50 bg-surface"
                   }`}
                 >
@@ -1098,7 +1098,7 @@ function GrammarResultView({
                     onClick={() => toggleExpand(detail.question_index)}
                     className={`flex cursor-pointer items-center justify-between px-5 py-3.5 border-b ${
                       detail.is_correct
-                        ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30"
+                        ? "bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/30"
                         : "bg-rose-50/50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/30"
                     }`}
                   >
@@ -1110,7 +1110,7 @@ function GrammarResultView({
 
                     <div className="flex items-center gap-2">
                       {detail.is_correct ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">
                           <Check size={13} strokeWidth={3} />
                           <span>Đúng</span>
                         </span>
@@ -1149,7 +1149,7 @@ function GrammarResultView({
                       <span
                         className={`px-2 py-0.5 rounded font-medium ${
                           detail.is_correct
-                            ? "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40"
+                            ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40"
                             : "line-through decoration-rose-400 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40"
                         }`}
                       >
@@ -1159,7 +1159,7 @@ function GrammarResultView({
                         <>
                           <span className="text-text-secondary">➔</span>
                           <span className="text-text-secondary font-medium">Đáp án đúng:</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-bold">
+                          <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold">
                             {detail.correct_answer}
                           </span>
                         </>
@@ -1201,7 +1201,7 @@ function GrammarResultView({
                 <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      isPassed ? "bg-emerald-500" : "bg-amber-500"
+                      isPassed ? "bg-indigo-500" : "bg-amber-500"
                     }`}
                     style={{ width: `${result.accuracy_rate}%` }}
                   />

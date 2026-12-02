@@ -563,7 +563,7 @@ export function WritingMistakesView() {
                     </p>
                   )}
                   {detail.data.item.writing.corrected && (
-                    <p className="whitespace-pre-wrap text-sm font-medium text-emerald-700">
+                    <p className="whitespace-pre-wrap text-sm font-medium text-indigo-700">
                       → {detail.data.item.writing.corrected}
                     </p>
                   )}

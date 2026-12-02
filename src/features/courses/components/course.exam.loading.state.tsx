@@ -54,7 +54,7 @@ export function CourseExamLoadingState({ onBack }: CourseExamLoadingStateProps) 
 
           <div className="rounded-3xl bg-surface border border-border p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-black text-sm flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-black text-sm flex items-center justify-center shrink-0">
                 1
               </div>
               <div className="space-y-2 flex-1 pt-1">
@@ -85,7 +85,7 @@ export function CourseExamLoadingState({ onBack }: CourseExamLoadingStateProps) 
 
           <div className="rounded-3xl bg-surface border border-border p-6 sm:p-8 space-y-6 shadow-xs opacity-60">
             <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-black text-sm flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-black text-sm flex items-center justify-center shrink-0">
                 2
               </div>
               <div className="space-y-2 flex-1 pt-1">

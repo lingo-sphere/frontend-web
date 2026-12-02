@@ -139,7 +139,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
 
   return (
     <div
-      className={`fixed bottom-[88px] right-4 sm:right-[88px] z-50 flex flex-col overflow-hidden rounded-[28px] border-2 border-border/80 dark:border-teal-400/50 bg-surface/98 dark:bg-[#131e1e]/98 text-text-primary shadow-2xl shadow-slate-900/15 dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(85,175,165,0.25)] ring-1 ring-black/5 dark:ring-white/15 backdrop-blur-xl transition-all duration-300 ease-out origin-bottom-right ${containerSizeClasses} ${
+      className={`fixed bottom-[88px] right-4 sm:right-[88px] z-50 flex flex-col overflow-hidden rounded-[28px] border-2 border-border/80 dark:border-blue-400/50 bg-surface/98 dark:bg-[#131e1e]/98 text-text-primary shadow-2xl shadow-slate-900/15 dark:shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(99,102,241,0.25)] ring-1 ring-black/5 dark:ring-white/15 backdrop-blur-xl transition-all duration-300 ease-out origin-bottom-right ${containerSizeClasses} ${
         isOpen
           ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 scale-95 translate-y-2 pointer-events-none'
@@ -147,7 +147,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
     >
       <div className="flex items-center justify-between border-b border-border/80 bg-surface/90 px-4 py-3 dark:bg-[#101818]/90 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-emerald-400 text-white shadow-sm shrink-0">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-indigo-400 text-white shadow-sm shrink-0">
             <img
               src="/assets/ai-bot-mascot.png"
               alt="Gia Sư AI LingoSphere"
@@ -157,8 +157,8 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-text-primary">Gia Sư AI LingoSphere</span>
-              <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="flex items-center gap-1 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
                 24/7
               </span>
             </div>
@@ -221,7 +221,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'assistant' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-primary to-emerald-400 text-white shadow-xs mt-0.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-primary to-indigo-400 text-white shadow-xs mt-0.5">
                 <img
                   src="/assets/ai-bot-mascot.png"
                   alt="AI"
@@ -244,7 +244,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
                   <ReactMarkdown
                     components={{
                       p: ({ children }) => <p className="mb-2 leading-relaxed last:mb-0">{children}</p>,
-                      strong: ({ children }) => <strong className="font-bold text-text-primary dark:text-emerald-300">{children}</strong>,
+                      strong: ({ children }) => <strong className="font-bold text-text-primary dark:text-indigo-300">{children}</strong>,
                       em: ({ children }) => <em className="italic">{children}</em>,
                       h1: ({ children }) => <h1 className="text-sm font-extrabold text-primary mt-2.5 mb-1">{children}</h1>,
                       h2: ({ children }) => <h2 className="text-[13px] font-bold text-primary mt-2 mb-1">{children}</h2>,
@@ -281,7 +281,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
 
         {isLoading && (
           <div className="flex gap-2.5 items-start">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-primary to-emerald-400 text-white shadow-xs mt-0.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-primary to-indigo-400 text-white shadow-xs mt-0.5">
               <img
                 src="/assets/ai-bot-mascot.png"
                 alt="AI"

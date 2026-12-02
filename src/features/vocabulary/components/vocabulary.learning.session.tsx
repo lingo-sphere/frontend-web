@@ -1004,7 +1004,7 @@ export function VocabularyLearningSession({
     if (!feedback)
       return "border-border focus:border-primary text-text-primary";
     if (feedback.result === "CORRECT")
-      return "border-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200";
+      return "border-indigo-500 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200";
     if (feedback.result === "NEAR_CORRECT")
       return "border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-200";
     return "border-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-200";
@@ -1231,7 +1231,7 @@ export function VocabularyLearningSession({
             </span>
 
             <span
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
+              className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
               title={
                 isVietnamese
                   ? "Số từ đã thuộc trong phiên"
@@ -1720,13 +1720,13 @@ export function VocabularyLearningSession({
                           aria-keyshortcuts="3"
                           disabled={isSubmitting || isLoading || !isFlipped}
                           onClick={() => handleSubmitAnswer("good")}
-                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-emerald-300 bg-emerald-50/90 text-emerald-800 shadow-xs transition hover:bg-emerald-100 hover:border-emerald-400 active:scale-95 disabled:opacity-50 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-indigo-300 bg-indigo-50/90 text-indigo-800 shadow-xs transition hover:bg-indigo-100 hover:border-indigo-400 active:scale-95 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200"
                         >
                           <span className="text-[14px] sm:text-[15px] font-extrabold uppercase tracking-wide">
                             {isVietnamese ? "Tốt" : "Good"}{" "}
                             <kbd className="ml-1 text-[10px] opacity-70">3</kbd>
                           </span>
-                          <span className="mt-0.5 text-[11px] sm:text-[12px] font-semibold text-emerald-600/90 dark:text-emerald-300/80">
+                          <span className="mt-0.5 text-[11px] sm:text-[12px] font-semibold text-indigo-600/90 dark:text-indigo-300/80">
                             {isVietnamese ? "1-4 ngày" : "1-4 days"}
                           </span>
                         </button>
@@ -1894,7 +1894,7 @@ export function VocabularyLearningSession({
                       if (feedback) {
                         if (isCorrectOption) {
                           buttonStyle =
-                            "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold";
+                            "border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold";
                         } else if (isWrongPick) {
                           buttonStyle =
                             "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold";
@@ -1931,7 +1931,7 @@ export function VocabularyLearningSession({
                             {opt.text}
                           </span>
                           {feedback && isCorrectOption && (
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-white">
                               <Check size={14} />
                             </div>
                           )}
@@ -2183,10 +2183,10 @@ export function VocabularyLearningSession({
                   className={`vocabulary-study-feedback mt-4 rounded-xl p-3 sm:p-4 border ${
                     mode === "FLASHCARD"
                       ? feedback.is_correct
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                        ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
                         : "border-primary/40 bg-primary/10 text-primary dark:text-primary-foreground"
                       : feedback.result === "CORRECT"
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                        ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
                         : feedback.result === "NEAR_CORRECT"
                           ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200"
                           : "border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-200"
@@ -2198,10 +2198,10 @@ export function VocabularyLearningSession({
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-bold ${
                           mode === "FLASHCARD"
                             ? feedback.is_correct
-                              ? "bg-emerald-500 text-white"
+                              ? "bg-indigo-500 text-white"
                               : "bg-primary text-white"
                             : feedback.result === "CORRECT"
-                              ? "bg-emerald-500 text-white"
+                              ? "bg-indigo-500 text-white"
                               : feedback.result === "NEAR_CORRECT"
                                 ? "bg-amber-500 text-white"
                                 : "bg-rose-500 text-white"

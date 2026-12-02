@@ -96,7 +96,7 @@ export function ToeicScoreOverview({
           </div>
 
           <div className="rounded-2xl border-2 border-primary/40 bg-surface p-6 flex flex-col justify-between items-center text-center shadow-md relative overflow-hidden group">
-            <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 via-primary to-emerald-500" />
+            <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 via-primary to-indigo-500" />
 
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-2">
               <Trophy className="w-6 h-6" />
@@ -131,10 +131,10 @@ export function ToeicScoreOverview({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-5 flex flex-col justify-between text-left shadow-2xs">
+          <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-5 flex flex-col justify-between text-left shadow-2xs">
             <div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                   <BookOpen className="w-4 h-4" />
                   <span>{isVietnamese ? 'KỸ NĂNG ĐỌC' : 'READING'}</span>
                 </span>
@@ -142,7 +142,7 @@ export function ToeicScoreOverview({
               </div>
 
               <div className="mt-3 flex items-baseline gap-1.5">
-                <span className="text-4xl font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-4xl font-black text-indigo-600 dark:text-indigo-400">
                   {results.estimatedReading}
                 </span>
                 <span className="text-xs font-bold text-text-tertiary">/ 495</span>
@@ -159,11 +159,11 @@ export function ToeicScoreOverview({
             <div className="mt-4">
               <div className="flex items-center justify-between text-[11px] font-medium text-text-tertiary mb-1">
                 <span>{isVietnamese ? 'Độ chính xác' : 'Accuracy'}</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">{readingPercentage}%</span>
+                <span className="font-bold text-indigo-600 dark:text-indigo-400">{readingPercentage}%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-500"
+                  className="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-500"
                   style={{ width: `${readingPercentage}%` }}
                 />
               </div>

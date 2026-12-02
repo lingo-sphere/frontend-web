@@ -57,7 +57,7 @@ function SemiCircleTargetGauge({
       <svg width={width} height={height} className="overflow-visible">
         <defs>
           <linearGradient id="cubaTargetGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#10b981" />
+            <stop offset="0%" stopColor="#4F46E5" />
             <stop offset="50%" stopColor="#06b6d4" />
             <stop offset="100%" stopColor="#6366f1" />
           </linearGradient>
@@ -85,14 +85,14 @@ function SemiCircleTargetGauge({
           />
         )}
 
-        <circle cx={cx} cy={cy} r={7} fill="#10b981" />
+        <circle cx={cx} cy={cy} r={7} fill="#4F46E5" />
         <circle cx={cx} cy={cy} r={3} fill="#ffffff" />
         <line
           x1={cx}
           y1={cy}
           x2={needleEnd.x}
           y2={needleEnd.y}
-          stroke="#10b981"
+          stroke="#4F46E5"
           strokeWidth="3"
           strokeLinecap="round"
         />
@@ -177,7 +177,7 @@ export function GogoConfigurationCard({
             <span className="text-[10px] font-semibold text-text-tertiary uppercase">
               {isVi ? 'Mục tiêu' : 'Target'}
             </span>
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 block">
               {targetScore > 0 ? `${targetScore}${isVi ? 'đ' : ' pts'}` : '--'}
             </span>
           </div>
@@ -206,7 +206,7 @@ export function GogoConfigurationCard({
             <span className="text-[10px] font-semibold text-text-tertiary uppercase">
               {isVi ? 'Mục tiêu' : 'Target'}
             </span>
-            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-sm font-black text-indigo-600 dark:text-indigo-400 block">
               {targetScore > 0 ? `${targetScore}${isVi ? 'đ' : ' pts'}` : '--'}
             </span>
           </div>

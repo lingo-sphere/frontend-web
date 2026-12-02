@@ -29,7 +29,7 @@ export function UserSkillScoreGrid({
         </h4>
         <span className="text-[11px] text-slate-500 dark:text-slate-400">
           Đang xem:{' '}
-          <strong className="text-teal-700 dark:text-teal-300">
+          <strong className="text-blue-700 dark:text-blue-300">
             {is4Skills ? 'TOEIC 4 Kỹ Năng' : 'TOEIC 2 Kỹ Năng'}
           </strong>
         </span>
@@ -64,18 +64,18 @@ export function UserSkillScoreGrid({
         <div
           className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
             is4Skills
-              ? 'border-teal-200 dark:border-teal-900/50 bg-teal-50/40 dark:bg-teal-950/30'
+              ? 'border-blue-200 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/30'
               : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 opacity-85'
           }`}
         >
           <div className="flex items-center gap-2">
             <Mic
-              className={`w-4 h-4 ${is4Skills ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400'}`}
+              className={`w-4 h-4 ${is4Skills ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
             />
             <div>
               <div className="flex items-center gap-1">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Speaking</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 font-bold">
+                <span className="text-[9px] px-1 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
                   4KN
                 </span>
               </div>
@@ -84,7 +84,7 @@ export function UserSkillScoreGrid({
           </div>
           <span
             className={`text-xs font-bold ${
-              is4Skills ? 'text-teal-700 dark:text-teal-300' : 'text-slate-500 dark:text-slate-400'
+              is4Skills ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             {hasTested && speakingScore > 0
@@ -98,18 +98,18 @@ export function UserSkillScoreGrid({
         <div
           className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
             is4Skills
-              ? 'border-teal-200 dark:border-teal-900/50 bg-teal-50/40 dark:bg-teal-950/30'
+              ? 'border-blue-200 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/30'
               : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 opacity-85'
           }`}
         >
           <div className="flex items-center gap-2">
             <FileEdit
-              className={`w-4 h-4 ${is4Skills ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400'}`}
+              className={`w-4 h-4 ${is4Skills ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
             />
             <div>
               <div className="flex items-center gap-1">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Writing</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 font-bold">
+                <span className="text-[9px] px-1 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
                   4KN
                 </span>
               </div>
@@ -118,7 +118,7 @@ export function UserSkillScoreGrid({
           </div>
           <span
             className={`text-xs font-bold ${
-              is4Skills ? 'text-teal-700 dark:text-teal-300' : 'text-slate-500 dark:text-slate-400'
+              is4Skills ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             {hasTested && writingScore > 0

@@ -74,7 +74,7 @@ export function UpgradePaymentQrStep({
               className="rounded-lg p-1.5 text-text-secondary hover:bg-surface hover:text-text-primary transition-colors cursor-pointer"
               title={isVi ? 'Sao chép STK' : 'Copy account number'}
             >
-              {copiedField === 'stk' ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+              {copiedField === 'stk' ? <Check size={14} className="text-indigo-600" /> : <Copy size={14} />}
             </button>
           </div>
         </div>
@@ -95,7 +95,7 @@ export function UpgradePaymentQrStep({
               className="rounded-lg p-1.5 text-text-secondary hover:bg-surface hover:text-text-primary transition-colors cursor-pointer"
               title={isVi ? 'Sao chép số tiền' : 'Copy amount'}
             >
-              {copiedField === 'amount' ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+              {copiedField === 'amount' ? <Check size={14} className="text-indigo-600" /> : <Copy size={14} />}
             </button>
           </div>
         </div>

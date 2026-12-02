@@ -65,13 +65,13 @@ export function VocabularyMyDeckCard({
           onDeckClick(deck)
         }
       }}
-      className="group relative h-[270px] w-full cursor-pointer select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 hover:shadow-emerald-500/10"
+      className="group relative h-[270px] w-full cursor-pointer select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 hover:shadow-indigo-500/10"
     >
-      <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-[36px] bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-4 py-2.5 pr-7 shadow-xs">
+      <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-[36px] bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-4 py-2.5 pr-7 shadow-xs">
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
           {isVietnamese ? 'BỘ THẺ CỦA TÔI' : 'MY DECK'}
         </span>
-        <span className="text-[10px] font-extrabold uppercase tracking-wide text-emerald-100 sm:text-[11px]">
+        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px]">
           {isVietnamese ? `TIẾN ĐỘ ${progressPercent}%` : `PROGRESS ${progressPercent}%`}
         </span>
       </div>
@@ -88,7 +88,7 @@ export function VocabularyMyDeckCard({
               title={isPublic ? 'Công khai - Bấm để chuyển Riêng tư' : 'Riêng tư - Bấm để chuyển Công khai'}
               className={`p-1.5 rounded-xl border backdrop-blur-xs transition-colors cursor-pointer ${
                 isPublic
-                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
                   : 'bg-surface-subtle/80 border-border/60 text-text-tertiary'
               }`}
             >
@@ -119,7 +119,7 @@ export function VocabularyMyDeckCard({
       </div>
 
       <div className="relative z-10 space-y-1.5 pt-16 pr-16 pl-4 sm:pt-17 sm:pr-20 sm:pl-4.5">
-        <h3 className="line-clamp-2 text-sm font-black leading-snug text-text-primary transition-colors duration-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 sm:text-[15px]">
+        <h3 className="line-clamp-2 text-sm font-black leading-snug text-text-primary transition-colors duration-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 sm:text-[15px]">
           {title}
         </h3>
         <p className="line-clamp-2 text-[11px] leading-relaxed text-text-tertiary">
@@ -151,16 +151,16 @@ export function VocabularyMyDeckCard({
           <div className="flex items-center justify-end gap-1.5">
             <span>Chu kỳ Spaced SRS</span>
           </div>
-          <div className="flex items-center justify-end gap-1.5 text-emerald-400 font-bold">
+          <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>{progressPercent >= 100 ? (isVietnamese ? 'Đã hoàn thành' : 'Mastered') : (isVietnamese ? 'Đang rèn luyện' : 'In Progress')}</span>
           </div>
         </div>
 
-        <div className="my-auto flex w-7 shrink-0 flex-col items-center justify-between gap-1.5 rounded-full bg-white py-2 shadow-md transition-all duration-300 group-hover:shadow-emerald-500/25 sm:w-7.5 dark:bg-slate-100">
+        <div className="my-auto flex w-7 shrink-0 flex-col items-center justify-between gap-1.5 rounded-full bg-white py-2 shadow-md transition-all duration-300 group-hover:shadow-indigo-500/25 sm:w-7.5 dark:bg-slate-100">
           <Layers3 size={11} className="text-slate-900" />
           <BookOpen size={11} className="text-slate-900" />
           <Sparkles size={11} className="text-slate-900" />
-          <Play size={11} className="fill-emerald-600 text-emerald-600 transition-transform duration-200 group-hover:scale-115" />
+          <Play size={11} className="fill-indigo-600 text-indigo-600 transition-transform duration-200 group-hover:scale-115" />
         </div>
       </div>
 
@@ -170,12 +170,12 @@ export function VocabularyMyDeckCard({
         </span>
       </div>
 
-      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-3.5 shadow-xs">
+      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
         <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
           <span className="truncate max-w-[90px]">{isVietnamese ? `TIẾN ĐỘ ${progressPercent}%` : `PROGRESS ${progressPercent}%`}</span>
-          <span className="text-emerald-100/60">|</span>
+          <span className="text-indigo-100/60">|</span>
           <span>{isPublic ? (isVietnamese ? 'CÔNG KHAI' : 'PUBLIC') : (isVietnamese ? 'RIÊNG TƯ' : 'PRIVATE')}</span>
-          <span className="text-emerald-100/60">|</span>
+          <span className="text-indigo-100/60">|</span>
           <span className="flex items-center gap-1 font-black shrink-0">
             <span>{isVietnamese ? 'HỌC TIẾP' : 'STUDY'}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />

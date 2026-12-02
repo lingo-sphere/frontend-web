@@ -46,7 +46,7 @@ interface ExamCardProps {
 
 export function ExamCard({ exam, onClick, isVietnamese }: ExamCardProps) {
   const difficultyColors = {
-    EASY: 'bg-emerald-100 text-emerald-700',
+    EASY: 'bg-indigo-100 text-indigo-700',
     MEDIUM: 'bg-amber-100 text-amber-700',
     HARD: 'bg-red-100 text-red-700',
   }

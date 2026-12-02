@@ -93,7 +93,7 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
       className="relative z-20 w-full max-w-full overflow-hidden bg-[oklch(20%_0.08_280)] pt-14 pb-28 px-4 sm:px-6"
     >
       
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[800px] w-[1200px] rounded-full bg-[radial-gradient(circle,_rgba(72,201,176,0.16)_0%,_transparent_70%)] blur-[160px]" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[800px] w-[1200px] rounded-full bg-[radial-gradient(circle,_rgba(99,102,241,0.16)_0%,_transparent_70%)] blur-[160px]" />
 
       <div className="mx-auto max-w-[1500px]">
         
@@ -103,9 +103,9 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#48c9b0]/30 bg-black/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#5eead4] backdrop-blur-md shadow-[0_0_20px_rgba(72,201,176,0.2)] mb-3"
+            className="inline-flex items-center gap-2 rounded-full border border-[#6366F1]/30 bg-black/60 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-[#818CF8] backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.2)] mb-3"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#5eead4] animate-pulse" />
+            <Sparkles className="h-3.5 w-3.5 text-[#818CF8] animate-pulse" />
             {t.tag}
           </motion.div>
 
@@ -117,7 +117,7 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
             className="heading-glow text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white max-w-4xl mx-auto leading-tight"
           >
             {t.title1}{" "}
-            <span className="font-serif font-light italic text-[#48c9b0]">{t.title2}</span>
+            <span className="font-serif font-light italic text-[#6366F1]">{t.title2}</span>
           </motion.h2>
         </div>
 
@@ -126,19 +126,19 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
           
           <motion.div
             style={{ scale: centerScale }}
-            className="relative z-10 flex flex-col items-center justify-center h-72 w-72 sm:h-88 sm:w-88 rounded-full border border-[#48c9b0]/50 bg-black/75 backdrop-blur-3xl shadow-[0_0_80px_rgba(72,201,176,0.45),inset_0_0_40px_rgba(72,201,176,0.25)] text-center p-8"
+            className="relative z-10 flex flex-col items-center justify-center h-72 w-72 sm:h-88 sm:w-88 rounded-full border border-[#6366F1]/50 bg-black/75 backdrop-blur-3xl shadow-[0_0_80px_rgba(99,102,241,0.45),inset_0_0_40px_rgba(99,102,241,0.25)] text-center p-8"
           >
-            <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-300 flex items-center justify-center shadow-[0_0_40px_rgba(16,185,129,0.7)] mb-5 animate-pulse">
+            <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl bg-gradient-to-tr from-indigo-500 to-blue-300 flex items-center justify-center shadow-[0_0_40px_rgba(79,70,229,0.7)] mb-5 animate-pulse">
               <Brain className="h-10 w-10 sm:h-12 sm:w-12 text-white" />
             </div>
             <h4 className="text-xl sm:text-2xl font-black text-white tracking-wider">
               LINGO CORE AI
             </h4>
-            <p className="text-[12px] uppercase tracking-widest text-[#5eead4] font-bold mt-1">
+            <p className="text-[12px] uppercase tracking-widest text-[#818CF8] font-bold mt-1">
               {t.coreEngine}
             </p>
             <div className="mt-4 flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-[10px] font-mono text-white/90 shadow-inner">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
               {t.coreActive}
             </div>
           </motion.div>
@@ -152,24 +152,24 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p1Scale,
               opacity: p1Opacity,
             }}
-            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-3">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Brain className="h-4 w-4" /> {t.card1Title}
               </span>
-              <span className="text-[10px] font-mono bg-emerald-500/25 text-emerald-300 px-2.5 py-1 rounded-full font-semibold">
+              <span className="text-[10px] font-mono bg-indigo-500/25 text-indigo-300 px-2.5 py-1 rounded-full font-semibold">
                 {t.card1Badge}
               </span>
             </div>
             <div className="text-2xl font-black text-white">{t.card1Word}</div>
-            <div className="text-sm font-mono text-[#5eead4] mt-0.5">{t.card1Phonetic}</div>
+            <div className="text-sm font-mono text-[#818CF8] mt-0.5">{t.card1Phonetic}</div>
             <p className="text-xs text-white/75 mt-2 leading-relaxed">
               {t.card1Desc}
             </p>
             <div className="mt-4 flex items-center justify-between text-xs text-white/60 border-t border-white/10 pt-3 font-mono">
               <span>{t.card1Retention}</span>
-              <span className="text-[#48c9b0] font-bold">{t.card1Review}</span>
+              <span className="text-[#6366F1] font-bold">{t.card1Review}</span>
             </div>
           </motion.div>
 
@@ -182,10 +182,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p2Scale,
               opacity: p2Opacity,
             }}
-            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-3">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Mic className="h-4 w-4" /> {t.card2Title}
               </span>
               <span className="text-[10px] font-mono bg-cyan-500/25 text-cyan-300 px-2.5 py-1 rounded-full font-semibold">
@@ -193,18 +193,18 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               </span>
             </div>
             <div className="flex items-center gap-3 my-3">
-              <Volume2 className="h-5 w-5 text-[#5eead4] shrink-0" />
+              <Volume2 className="h-5 w-5 text-[#818CF8] shrink-0" />
               <div className="flex-1 flex items-center gap-1.5 h-7">
                 {[40, 80, 55, 95, 70, 100, 60, 85, 45, 90, 65, 35, 75, 90].map((h, i) => (
                   <div
                     key={i}
                     style={{ height: `${h}%` }}
-                    className="w-1.5 rounded-full bg-gradient-to-t from-emerald-500 to-teal-300"
+                    className="w-1.5 rounded-full bg-gradient-to-t from-indigo-500 to-blue-300"
                   />
                 ))}
               </div>
             </div>
-            <div className="text-xs text-emerald-400 font-medium flex items-center gap-2">
+            <div className="text-xs text-indigo-400 font-medium flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4" /> {t.card2Desc}
             </div>
           </motion.div>
@@ -218,10 +218,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p3Scale,
               opacity: p3Opacity,
             }}
-            className="absolute z-20 w-68 sm:w-76 md:w-[330px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-68 sm:w-76 md:w-[330px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-3">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Award className="h-4 w-4" /> {t.card3Title}
               </span>
             </div>
@@ -231,10 +231,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-mono">
               <div className="rounded-xl bg-white/5 p-2.5">
-                <span className="text-[#5eead4] font-bold text-xs">{t.card3Listening}</span>
+                <span className="text-[#818CF8] font-bold text-xs">{t.card3Listening}</span>
               </div>
               <div className="rounded-xl bg-white/5 p-2.5">
-                <span className="text-[#5eead4] font-bold text-xs">{t.card3Reading}</span>
+                <span className="text-[#818CF8] font-bold text-xs">{t.card3Reading}</span>
               </div>
             </div>
           </motion.div>
@@ -248,10 +248,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p4Scale,
               opacity: p4Opacity,
             }}
-            className="absolute z-20 w-68 sm:w-76 md:w-[330px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-68 sm:w-76 md:w-[330px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-3">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Cpu className="h-4 w-4" /> {t.card4Title}
               </span>
               <span className="text-[10px] font-mono text-amber-300 bg-amber-500/25 px-2.5 py-1 rounded-full font-semibold">
@@ -261,7 +261,7 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
             <div className="text-xs text-white/85 leading-relaxed font-sans">
               &quot;{t.card4Question}&quot;
             </div>
-            <div className="mt-2 text-[11px] text-[#5eead4] leading-relaxed italic">
+            <div className="mt-2 text-[11px] text-[#818CF8] leading-relaxed italic">
               &quot;{t.card4Answer}&quot;
             </div>
           </motion.div>
@@ -275,10 +275,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p5Scale,
               opacity: p5Opacity,
             }}
-            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-72 sm:w-80 md:w-[350px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-3">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Layers className="h-4 w-4" /> {t.card5Title}
               </span>
               <span className="text-[10px] font-mono bg-purple-500/25 text-purple-300 px-2 py-0.5 rounded-full font-semibold">
@@ -293,7 +293,7 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
                 <span className="text-amber-400 font-bold">[V]</span> successfully launched
               </div>
               <div>
-                <span className="text-emerald-400 font-bold">[O]</span> the new campaign.
+                <span className="text-indigo-400 font-bold">[O]</span> the new campaign.
               </div>
             </div>
             <p className="text-[11px] text-white/60 mt-2">
@@ -310,10 +310,10 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               scale: p6Scale,
               opacity: p6Opacity,
             }}
-            className="absolute z-20 w-64 sm:w-72 md:w-[310px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(72,201,176,0.15)] hover:border-[#48c9b0]/60 transition-all"
+            className="absolute z-20 w-64 sm:w-72 md:w-[310px] rounded-3xl border border-white/20 bg-black/70 backdrop-blur-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7),0_0_30px_rgba(99,102,241,0.15)] hover:border-[#6366F1]/60 transition-all"
           >
             <div className="flex items-center justify-between text-xs text-white/70 mb-2">
-              <span className="flex items-center gap-2 font-bold text-[#48c9b0]">
+              <span className="flex items-center gap-2 font-bold text-[#6366F1]">
                 <Flame className="h-4 w-4 text-orange-400 fill-orange-400 animate-bounce" /> {t.card6Title}
               </span>
             </div>
@@ -321,8 +321,8 @@ export function LingoPerformance({ lang = "vi" }: LingoPerformanceProps) {
               {t.card6Streak}
             </div>
             <div className="mt-3 flex items-center justify-between text-xs font-mono text-white/70 bg-white/5 p-2 rounded-xl">
-              <span className="text-[#5eead4] font-bold">{t.card6XP}</span>
-              <span className="text-emerald-400 font-bold">Top 1%</span>
+              <span className="text-[#818CF8] font-bold">{t.card6XP}</span>
+              <span className="text-indigo-400 font-bold">Top 1%</span>
             </div>
           </motion.div>
         </div>

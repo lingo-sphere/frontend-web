@@ -188,11 +188,11 @@ export default function PlacementTestPage() {
           }
         />
 
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-7 border border-emerald-500/30 shadow-xl shadow-emerald-950/20">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-7 border border-indigo-500/30 shadow-xl shadow-indigo-950/20">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-4 max-w-2xl">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                   <Sparkles size={14} className="text-amber-400" />
                   <span>{isVietnamese ? 'Hồ Sơ Năng Lực Baseline' : 'Baseline Profile'}</span>
                 </span>
@@ -210,8 +210,8 @@ export default function PlacementTestPage() {
                   onClick={() => handleTabChange('2SKILLS')}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                     activeTab === '2SKILLS'
-                      ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 ring-1 ring-emerald-300/40'
-                      : 'text-emerald-100/70 hover:text-white hover:bg-white/10'
+                      ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40'
+                      : 'text-indigo-100/70 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <BookOpen size={15} />
@@ -220,7 +220,7 @@ export default function PlacementTestPage() {
                     className={`text-[11px] px-2 py-0.5 rounded-lg font-black ${
                       activeTab === '2SKILLS'
                         ? 'bg-black/25 text-white'
-                        : 'bg-white/10 text-emerald-200'
+                        : 'bg-white/10 text-indigo-200'
                     }`}
                   >
                     {score2K > 0 ? `${score2K} / 990` : '990đ'}
@@ -232,8 +232,8 @@ export default function PlacementTestPage() {
                   onClick={() => handleTabChange('4SKILLS')}
                   className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
                     activeTab === '4SKILLS'
-                      ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 ring-1 ring-emerald-300/40'
-                      : 'text-emerald-100/70 hover:text-white hover:bg-white/10'
+                      ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40'
+                      : 'text-indigo-100/70 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <Mic size={15} />
@@ -242,7 +242,7 @@ export default function PlacementTestPage() {
                     className={`text-[11px] px-2 py-0.5 rounded-lg font-black ${
                       activeTab === '4SKILLS'
                         ? 'bg-black/25 text-white'
-                        : 'bg-white/10 text-emerald-200'
+                        : 'bg-white/10 text-indigo-200'
                     }`}
                   >
                     {score4K > 0 ? `${score4K} / 1390` : '1390đ'}
@@ -262,7 +262,7 @@ export default function PlacementTestPage() {
                       : 'Bạn chưa có điểm đánh giá TOEIC 4 kỹ năng'
                     : 'You have not taken this entrance test yet'}
                 </h3>
-                <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed mt-1">
+                <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mt-1">
                   {currentHasTested
                     ? currentLevelInfo.desc
                     : isVietnamese
@@ -283,7 +283,7 @@ export default function PlacementTestPage() {
                     </span>
                   </div>
                   <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                    <BookOpen size={14} className="text-emerald-300" />
+                    <BookOpen size={14} className="text-indigo-300" />
                     <span>
                       {isVietnamese ? 'Đọc:' : 'Reading:'}{' '}
                       <strong className="text-white">
@@ -294,7 +294,7 @@ export default function PlacementTestPage() {
                   {is4Skills && (
                     <>
                       <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                        <Mic size={14} className="text-teal-300" />
+                        <Mic size={14} className="text-blue-300" />
                         <span>
                           {isVietnamese ? 'Nói:' : 'Speaking:'}{' '}
                           <strong className="text-white">
@@ -325,7 +325,7 @@ export default function PlacementTestPage() {
                     </div>
                   )}
                   {user?.placement_tested_at && (
-                    <span className="text-[11px] text-emerald-300/80">
+                    <span className="text-[11px] text-indigo-300/80">
                       {isVietnamese ? 'Cập nhật:' : 'Updated:'}{' '}
                       {formatDate(user.placement_tested_at, isVietnamese)}
                     </span>

@@ -190,8 +190,8 @@ export function TestRunnerAiTutor({
                       </div>
                       <p className="leading-relaxed opacity-95 pl-4">{item.why_wrong}</p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-200 space-y-0.5">
-                      <div className="flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300">
+                    <div className="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 text-indigo-800 dark:text-indigo-200 space-y-0.5">
+                      <div className="flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300">
                         <CheckCircle size={12} className="shrink-0" />
                         <span>✅ Đáp án đúng: {item.correct_answer}</span>
                       </div>

@@ -151,7 +151,7 @@ export function CourseSidebarDocuments({
             onClick={() => setFilterType('quiz')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
               filterType === 'quiz'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -234,16 +234,16 @@ export function CourseSidebarDocuments({
             )}
 
             {Array.isArray(currentLesson.questions) && currentLesson.questions.length > 0 ? (
-              <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-900 dark:text-indigo-200 flex items-center justify-between gap-2 shadow-2xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                     <HelpCircle size={15} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold truncate">
                       {isVi ? 'Đề bài luyện tập củng cố' : 'Reinforcement Practice Quiz'}
                     </div>
-                    <div className="text-[10.5px] text-emerald-700 dark:text-emerald-300 opacity-90">
+                    <div className="text-[10.5px] text-indigo-700 dark:text-indigo-300 opacity-90">
                       {isVi ? `Gồm ${currentLesson.questions.length} câu trắc nghiệm ôn tập` : `Includes ${currentLesson.questions.length} review questions`}
                     </div>
                   </div>
@@ -252,7 +252,7 @@ export function CourseSidebarDocuments({
                   <button
                     type="button"
                     onClick={() => onOpenPracticeQuiz?.(currentChapter, currentLesson)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1 shrink-0"
                   >
                     <BookOpen size={12} />
                     <span>{isVi ? 'Làm ngay' : 'Start now'}</span>
@@ -553,10 +553,10 @@ export function CourseSidebarDocuments({
                                   onSelectLesson(ch, les)
                                   onOpenPracticeQuiz?.(ch, les)
                                 }}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10.5px] font-bold cursor-pointer transition-all"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[10.5px] font-bold cursor-pointer transition-all"
                                 title={isVi ? `Làm bài tập trắc nghiệm củng cố: ${les.questions!.length} câu` : `Take reinforcement quiz: ${les.questions!.length} questions`}
                               >
-                                <HelpCircle size={11} className="text-emerald-600 dark:text-emerald-400" />
+                                <HelpCircle size={11} className="text-indigo-600 dark:text-indigo-400" />
                                 <span>{isVi ? `Đề luyện tập (${les.questions!.length} câu)` : `Quiz (${les.questions!.length} questions)`}</span>
                               </button>
                             )

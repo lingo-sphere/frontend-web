@@ -135,7 +135,7 @@ export function CourseResourceItemCard({
             className="p-2 rounded-xl bg-background hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border/60 transition-colors cursor-pointer"
           >
             {isCopied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-500" />
+              <Check className="w-3.5 h-3.5 text-indigo-500" />
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}

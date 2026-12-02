@@ -283,7 +283,7 @@ function IpaPageContent() {
             <div className="flex w-full items-center justify-between text-[10px] font-bold">
               <span className={
                 masteryScore >= 70
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-indigo-600 dark:text-indigo-400'
                   : masteryScore >= 45
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-text-tertiary'
@@ -322,7 +322,7 @@ function IpaPageContent() {
               <div
                 className={`h-full transition-all duration-300 ${
                   masteryScore >= 85
-                    ? 'bg-emerald-500'
+                    ? 'bg-indigo-500'
                     : masteryScore >= 70
                       ? 'bg-blue-500'
                       : masteryScore >= 45

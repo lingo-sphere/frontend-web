@@ -94,7 +94,7 @@ export default function ProgressAppPage() {
           onClick={() => setActiveTab('SKILLS')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'SKILLS'
-              ? 'bg-emerald-600 text-white shadow-xs'
+              ? 'bg-indigo-600 text-white shadow-xs'
               : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
           }`}
         >

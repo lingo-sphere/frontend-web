@@ -41,7 +41,7 @@ export function CourseLandingInstructor({
         
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+            <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
               {currentInstructor.name}
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm mt-0.5">{currentInstructor.title}</p>
@@ -52,10 +52,10 @@ export function CourseLandingInstructor({
               <img
                 src={instructorAvatar}
                 alt={currentInstructor.name}
-                className="w-24 h-24 rounded-full object-cover ring-4 ring-emerald-500/20 shadow-md"
+                className="w-24 h-24 rounded-full object-cover ring-4 ring-indigo-500/20 shadow-md"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-2xl ring-4 ring-emerald-500/20 shadow-md">
+              <div className="w-24 h-24 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center text-2xl ring-4 ring-indigo-500/20 shadow-md">
                 {(currentInstructor.name || 'L').charAt(0).toUpperCase()}
               </div>
             )}
@@ -65,7 +65,7 @@ export function CourseLandingInstructor({
                 <span><strong className="font-semibold">{currentInstructor.rating}</strong> xếp hạng giảng viên</span>
               </div>
               <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-emerald-500" />
+                <Award className="w-4 h-4 text-indigo-500" />
                 <span><strong className="font-semibold">{currentInstructor.ratingCount !== undefined && currentInstructor.ratingCount > 0 ? currentInstructor.ratingCount.toLocaleString() : ratingCount > 0 ? ratingCount.toLocaleString() : '0'}</strong> đánh giá</span>
               </div>
               <div className="flex items-center gap-2">
@@ -113,14 +113,14 @@ export function CourseLandingInstructor({
                       className="w-10 h-10 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-sm">
+                    <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center text-sm">
                       {rev.author.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div>
                     <h4 className="font-semibold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
                       {rev.author}
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500" />
                     </h4>
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                       <div className="flex text-amber-500">

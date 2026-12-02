@@ -55,7 +55,7 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
               </span>
             ) : null}
             {course.target_score ? (
-              <span className="px-2.5 py-1 rounded-md bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-bold">
                 🎯 Mục tiêu: {course.target_score}+ TOEIC
               </span>
             ) : null}

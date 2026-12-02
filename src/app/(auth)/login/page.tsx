@@ -123,9 +123,9 @@ function LoginPageContent() {
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full bg-emerald-500/20 blur-[150px]" />
-        <div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] rounded-full bg-teal-500/20 blur-[150px]" />
-        <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full bg-emerald-400/10 blur-[120px]" />
+        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full bg-indigo-500/20 blur-[150px]" />
+        <div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
+        <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full bg-indigo-400/10 blur-[120px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-10" />
       </div>
 
@@ -133,21 +133,21 @@ function LoginPageContent() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors py-1.5 px-3 rounded-xl bg-emerald-950/40 border border-emerald-800/40 mb-8"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors py-1.5 px-3 rounded-xl bg-indigo-950/40 border border-indigo-800/40 mb-8"
           >
             <ArrowLeft size={14} />
             <span>{t('nav.home')}</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-300 text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-300/40">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-blue-300 text-slate-950 font-black text-2xl shadow-lg shadow-indigo-500/30 ring-2 ring-indigo-300/40">
               L
             </div>
             <div>
               <span className="text-2xl font-black text-white tracking-tight">
-                Lingo<span className="text-emerald-400">Sphere</span>
+                Lingo<span className="text-indigo-400">Sphere</span>
               </span>
-              <span className="block text-[10px] uppercase font-bold tracking-widest text-emerald-300/80">
+              <span className="block text-[10px] uppercase font-bold tracking-widest text-indigo-300/80">
                 Next-Gen Language AI
               </span>
             </div>
@@ -155,14 +155,14 @@ function LoginPageContent() {
         </div>
 
         <div className="py-10 lg:py-16 space-y-6 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-md">
-            <Sparkles size={15} className="text-emerald-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold backdrop-blur-md">
+            <Sparkles size={15} className="text-indigo-400" />
             <span>{t('auth.heroBadge')}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.2]">
             {t('auth.heroTitle1')} <br />
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-indigo-400 via-blue-300 to-cyan-400 bg-clip-text text-transparent">
               {t('auth.heroTitle2')}
             </span>
           </h1>
@@ -173,19 +173,19 @@ function LoginPageContent() {
 
           <div className="space-y-3.5 pt-2">
             <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
-              <div className="h-7 w-7 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="h-7 w-7 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shrink-0">
                 <CheckCircle2 size={16} />
               </div>
               <span>{t('auth.heroFeaturePronunciation')}</span>
             </div>
             <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
-              <div className="h-7 w-7 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="h-7 w-7 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shrink-0">
                 <CheckCircle2 size={16} />
               </div>
               <span>{t('auth.heroFeatureRoadmap')}</span>
             </div>
             <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200">
-              <div className="h-7 w-7 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <div className="h-7 w-7 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shrink-0">
                 <CheckCircle2 size={16} />
               </div>
               <span>{t('auth.heroFeatureSync')}</span>
@@ -202,10 +202,10 @@ function LoginPageContent() {
               <span className="inline-flex h-8 w-8 rounded-full ring-2 ring-slate-950 bg-gradient-to-tr from-blue-400 to-indigo-400 items-center justify-center text-[10px] font-bold text-white">
                 HL
               </span>
-              <span className="inline-flex h-8 w-8 rounded-full ring-2 ring-slate-950 bg-gradient-to-tr from-emerald-400 to-teal-400 items-center justify-center text-[10px] font-bold text-slate-950">
+              <span className="inline-flex h-8 w-8 rounded-full ring-2 ring-slate-950 bg-gradient-to-tr from-indigo-400 to-blue-400 items-center justify-center text-[10px] font-bold text-slate-950">
                 AN
               </span>
-              <span className="inline-flex h-8 w-8 rounded-full ring-2 ring-slate-950 bg-slate-800 text-emerald-300 items-center justify-center text-[10px] font-bold">
+              <span className="inline-flex h-8 w-8 rounded-full ring-2 ring-slate-950 bg-slate-800 text-indigo-300 items-center justify-center text-[10px] font-bold">
                 +50k
               </span>
             </div>
@@ -215,7 +215,7 @@ function LoginPageContent() {
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-semibold">
             <Award size={15} />
             <span>{t('auth.commitmentOutput')}</span>
           </div>
@@ -227,9 +227,9 @@ function LoginPageContent() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="w-full max-w-md bg-slate-900/85 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl shadow-emerald-950/40 text-slate-100 relative overflow-hidden"
+          className="w-full max-w-md bg-slate-900/85 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl shadow-indigo-950/40 text-slate-100 relative overflow-hidden"
         >
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400" />
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-400 to-cyan-400" />
 
           <div className="space-y-1.5 mb-6">
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -257,7 +257,7 @@ function LoginPageContent() {
                 onClick={() => switchMode('login')}
                 className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-slate-800 text-emerald-400 shadow-sm'
+                    ? 'bg-slate-800 text-indigo-400 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -268,7 +268,7 @@ function LoginPageContent() {
                 onClick={() => switchMode('register')}
                 className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                   mode === 'register'
-                    ? 'bg-slate-800 text-emerald-400 shadow-sm'
+                    ? 'bg-slate-800 text-indigo-400 shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -293,8 +293,8 @@ function LoginPageContent() {
             )}
 
             {successMessage && (
-              <div className="rounded-xl bg-emerald-950/40 border border-emerald-900/50 p-3 text-xs text-emerald-300 flex items-start gap-2.5 animate-in fade-in">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-400" />
+              <div className="rounded-xl bg-indigo-950/40 border border-indigo-900/50 p-3 text-xs text-indigo-300 flex items-start gap-2.5 animate-in fade-in">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-indigo-400" />
                 <span className="font-medium leading-relaxed">{successMessage}</span>
               </div>
             )}
@@ -355,7 +355,7 @@ function LoginPageContent() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full h-11 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-emerald-500/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer mt-3"
+              className="w-full h-11 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-400 hover:from-indigo-400 hover:to-blue-300 text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-indigo-500/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer mt-3"
             >
               {isLoading ? (
                 <div className="flex items-center gap-2">
@@ -386,7 +386,7 @@ function LoginPageContent() {
                   <button
                     type="button"
                     onClick={() => switchMode('verify_email_otp')}
-                    className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer inline-flex items-center gap-1"
                   >
                     <span>Bạn đã có mã OTP? Nhập mã kích hoạt tài khoản</span>
                     <ArrowRight size={13} />
@@ -437,7 +437,7 @@ function LoginPageContent() {
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="w-full text-center text-xs font-semibold text-slate-400 hover:text-emerald-400 transition-colors py-2 cursor-pointer"
+                className="w-full text-center text-xs font-semibold text-slate-400 hover:text-indigo-400 transition-colors py-2 cursor-pointer"
               >
                 ← {t('auth.backToLogin')}
               </button>
@@ -446,7 +446,7 @@ function LoginPageContent() {
 
           <div className="pt-5 mt-5 border-t border-slate-800/80 text-center space-y-1.5">
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-              <ShieldCheck size={13} className="text-emerald-400" />
+              <ShieldCheck size={13} className="text-indigo-400" />
               <span>{t('auth.securityBadge')}</span>
             </div>
             <p className="text-[10px] text-slate-500 leading-relaxed">

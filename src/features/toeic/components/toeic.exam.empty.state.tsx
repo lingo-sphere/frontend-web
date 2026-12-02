@@ -46,8 +46,8 @@ export function ToeicExamEmptyState({
         </div>
 
         <div className="rounded-3xl border border-border bg-surface shadow-sm p-6 sm:p-8 lg:p-10 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-80 h-80 bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-gradient-to-tr from-teal-500/10 via-indigo-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 w-80 h-80 bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-gradient-to-tr from-blue-500/10 via-indigo-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-3xl space-y-4">
@@ -92,7 +92,7 @@ export function ToeicExamEmptyState({
                   onClick={() => onNavigate('/courses')}
                   className="px-4 py-2.5 rounded-xl bg-surface-subtle hover:bg-border text-text-primary text-xs font-bold transition-all flex items-center gap-2 cursor-pointer border border-border hover:scale-[1.02]"
                 >
-                  <Target className="w-4 h-4 text-teal-500" />
+                  <Target className="w-4 h-4 text-blue-500" />
                   <span>{isVietnamese ? 'Khám phá khóa học' : 'Explore Courses'}</span>
                 </button>
 
@@ -127,7 +127,7 @@ export function ToeicExamEmptyState({
                 </div>
                 <div className="flex items-center justify-between">
                   <span>{isVietnamese ? 'Phân tích kết quả:' : 'AI Analytics:'}</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{isVietnamese ? 'Tức thì' : 'Instant'}</span>
+                  <span className="font-bold text-indigo-600 dark:text-indigo-400">{isVietnamese ? 'Tức thì' : 'Instant'}</span>
                 </div>
               </div>
             </div>
@@ -183,9 +183,9 @@ export function ToeicExamEmptyState({
               </button>
             </div>
 
-            <div className="p-6 rounded-2xl bg-surface border border-border shadow-sm hover:shadow-md hover:border-teal-400 dark:hover:border-teal-600 transition-all flex flex-col justify-between space-y-5">
+            <div className="p-6 rounded-2xl bg-surface border border-border shadow-sm hover:shadow-md hover:border-blue-400 dark:hover:border-blue-600 transition-all flex flex-col justify-between space-y-5">
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                   <Layers className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export function ToeicExamEmptyState({
               <button
                 type="button"
                 onClick={() => onNavigate('/toeic')}
-                className="w-full py-2.5 px-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 px-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>{isVietnamese ? 'Chọn đề thi 4 kỹ năng' : 'Select 4-skill exam'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ export function ToeicExamEmptyState({
           </div>
 
           <div className="p-5 rounded-2xl bg-surface-subtle/50 border border-border flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
               <BarChart3 className="w-5 h-5" />
             </div>
             <div className="space-y-1">

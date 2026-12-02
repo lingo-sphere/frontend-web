@@ -80,16 +80,16 @@ export function ProgressCourseFilterDropdown({
         onClick={() => setIsOpen((prev) => !prev)}
         className={`h-9 px-3.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-2xs select-none ${
           isOpen
-            ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-500/20'
+            ? 'border-indigo-500/60 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/20'
             : 'border-border bg-surface-subtle/80 hover:bg-surface-subtle text-text-primary hover:border-border-hover'
         }`}
       >
-        <BookOpen size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <BookOpen size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
         <span className="max-w-[160px] sm:max-w-[240px] truncate text-left">{displayLabel}</span>
         <ChevronDown
           size={13}
           className={`text-text-tertiary transition-transform duration-200 shrink-0 ${
-            isOpen ? 'rotate-180 text-emerald-600 dark:text-emerald-400' : ''
+            isOpen ? 'rotate-180 text-indigo-600 dark:text-indigo-400' : ''
           }`}
         />
       </button>
@@ -105,12 +105,12 @@ export function ProgressCourseFilterDropdown({
               }}
               className={`w-full p-2.5 rounded-xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer text-xs ${
                 selectedCourseId === 'all'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                  ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold'
                   : 'hover:bg-surface-subtle text-text-primary'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <Layers size={14} />
                 </div>
                 <div className="min-w-0 text-left">
@@ -121,7 +121,7 @@ export function ProgressCourseFilterDropdown({
                 </div>
               </div>
               {selectedCourseId === 'all' && (
-                <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Check size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               )}
             </button>
 
@@ -135,7 +135,7 @@ export function ProgressCourseFilterDropdown({
                   }}
                   className={`w-full p-2 rounded-xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer text-xs ${
                     selectedCourseId === 'group-2skills'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                      ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold'
                       : 'hover:bg-surface-subtle text-text-primary'
                   }`}
                 >
@@ -151,7 +151,7 @@ export function ProgressCourseFilterDropdown({
                     </div>
                   </div>
                   {selectedCourseId === 'group-2skills' && (
-                    <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Check size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   )}
                 </button>
 
@@ -163,12 +163,12 @@ export function ProgressCourseFilterDropdown({
                   }}
                   className={`w-full p-2 rounded-xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer text-xs ${
                     selectedCourseId === 'group-4skills'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                      ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold'
                       : 'hover:bg-surface-subtle text-text-primary'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                       <Sparkles size={14} />
                     </div>
                     <div className="min-w-0 text-left">
@@ -179,7 +179,7 @@ export function ProgressCourseFilterDropdown({
                     </div>
                   </div>
                   {selectedCourseId === 'group-4skills' && (
-                    <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Check size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   )}
                 </button>
               </>
@@ -203,12 +203,12 @@ export function ProgressCourseFilterDropdown({
                   }}
                   className={`w-full p-2.5 rounded-xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer text-xs ${
                     isSelected
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                      ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold'
                       : 'hover:bg-surface-subtle text-text-primary'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-xs shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-black text-xs shrink-0">
                       <GraduationCap size={14} />
                     </div>
                     <div className="min-w-0 text-left">
@@ -219,7 +219,7 @@ export function ProgressCourseFilterDropdown({
                     </div>
                   </div>
                   {isSelected && (
-                    <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <Check size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                   )}
                 </button>
               )

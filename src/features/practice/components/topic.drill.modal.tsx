@@ -220,7 +220,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                     optionStyle = 'bg-purple-500/10 border-purple-600 text-purple-700 dark:text-purple-300 font-semibold'
                   } else if (isAnswerRevealed) {
                     if (isCorrectAnswer) {
-                      optionStyle = 'bg-emerald-500/15 border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold'
+                      optionStyle = 'bg-indigo-500/15 border-indigo-600 text-indigo-700 dark:text-indigo-300 font-semibold'
                     } else if (isSelected && !isCorrectAnswer) {
                       optionStyle = 'bg-rose-500/15 border-rose-600 text-rose-700 dark:text-rose-300 line-through'
                     } else {
@@ -243,7 +243,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                         <span className="text-text-primary">{opt}</span>
                       </div>
                       {isAnswerRevealed && isCorrectAnswer && (
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                        <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
                       )}
                       {isAnswerRevealed && isSelected && !isCorrectAnswer && (
                         <XCircle size={16} className="text-rose-600 shrink-0" />

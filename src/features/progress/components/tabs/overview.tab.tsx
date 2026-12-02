@@ -299,7 +299,7 @@ export function OverviewTab({
                 deltaAccuracy === null
                   ? "text-text-tertiary"
                   : deltaAccuracy > 0
-                  ? "text-emerald-600"
+                  ? "text-indigo-600"
                   : deltaAccuracy < 0
                   ? "text-rose-600"
                   : "text-text-tertiary"
@@ -360,7 +360,7 @@ export function OverviewTab({
                   onMouseLeave={() => setHoveredSparklineIndex(null)}
                   className={`flex-1 h-2.5 rounded-xs transition-transform cursor-pointer ${
                     hoveredSparklineIndex === idx ? "scale-y-150 ring-1 ring-primary" : ""
-                  } ${val === 100 ? "bg-emerald-500" : "bg-rose-400"}`}
+                  } ${val === 100 ? "bg-indigo-500" : "bg-rose-400"}`}
                   title={isVi ? `Câu ${idx + 1}: ${val === 100 ? "Đúng" : "Sai"}` : `Q${idx + 1}: ${val === 100 ? "Correct" : "Wrong"}`}
                 />
               ))}
@@ -368,7 +368,7 @@ export function OverviewTab({
             {hoveredSparklineIndex !== null && (
               <p className="text-[11px] text-text-secondary">
                 {isVi ? `Câu ${hoveredSparklineIndex + 1}:` : `Q${hoveredSparklineIndex + 1}:`}{" "}
-                <span className={sparkline[hoveredSparklineIndex] === 100 ? "text-emerald-600 font-semibold" : "text-rose-600 font-semibold"}>
+                <span className={sparkline[hoveredSparklineIndex] === 100 ? "text-indigo-600 font-semibold" : "text-rose-600 font-semibold"}>
                   {sparkline[hoveredSparklineIndex] === 100 ? (isVi ? "Đúng" : "Correct") : (isVi ? "Sai" : "Incorrect")}
                 </span>
               </p>

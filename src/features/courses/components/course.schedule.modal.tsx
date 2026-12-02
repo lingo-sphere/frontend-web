@@ -265,7 +265,7 @@ export function CourseScheduleModal({
             </div>
             <div className="truncate font-mono text-primary font-bold">{user?.email || 'user@example.com'}</div>
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
             <Check size={14} />
             <span>{isVi ? 'Đã xác thực' : 'Verified'}</span>
           </div>

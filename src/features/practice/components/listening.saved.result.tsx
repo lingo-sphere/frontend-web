@@ -55,13 +55,13 @@ export function ListeningSavedResult({
   const isExcellent = score >= 80
   const isGood = score >= 50 && score < 80
   const scoreColor = isExcellent
-    ? 'text-emerald-600 dark:text-emerald-400'
+    ? 'text-indigo-600 dark:text-indigo-400'
     : isGood
     ? 'text-amber-600 dark:text-amber-400'
     : 'text-rose-600 dark:text-rose-400'
 
   const scoreBgGradient = isExcellent
-    ? 'from-emerald-500/10 via-emerald-500/5 to-transparent border-emerald-500/20'
+    ? 'from-indigo-500/10 via-indigo-500/5 to-transparent border-indigo-500/20'
     : isGood
     ? 'from-amber-500/10 via-amber-500/5 to-transparent border-amber-500/20'
     : 'from-rose-500/10 via-rose-500/5 to-transparent border-rose-500/20'
@@ -112,7 +112,7 @@ export function ListeningSavedResult({
   const radius = 42
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (score / 100) * circumference
-  const strokeColor = isExcellent ? '#10b981' : isGood ? '#f59e0b' : '#f43f5e'
+  const strokeColor = isExcellent ? '#4F46E5' : isGood ? '#f59e0b' : '#f43f5e'
 
   return (
     <div className="space-y-6 w-full max-w-4xl mx-auto pb-12 animate-in fade-in duration-300">
@@ -208,10 +208,10 @@ export function ListeningSavedResult({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 mt-6 border-t border-border/60">
           <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <CheckCircle2 size={15} className="text-emerald-500" />
+              <CheckCircle2 size={15} className="text-indigo-500" />
               <span>{vi ? 'Số câu đúng' : 'Correct'}</span>
             </div>
-            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
               {correctCount}
               <span className="text-xs font-normal text-text-tertiary"> / {total}</span>
             </div>
@@ -313,7 +313,7 @@ export function ListeningSavedResult({
         <div className="space-y-4">
           {filteredDetails.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-surface">
-              <CheckCircle2 size={40} className="text-emerald-500 mb-2" />
+              <CheckCircle2 size={40} className="text-indigo-500 mb-2" />
               <p className="font-bold text-text-primary">
                 {vi ? 'Tuyệt vời! Bạn không làm sai câu nào.' : 'Great job! You made zero mistakes.'}
               </p>
@@ -334,7 +334,7 @@ export function ListeningSavedResult({
                   key={`${detail.question_id || index}-${qNum}`}
                   className={`rounded-2xl border transition-all overflow-hidden shadow-2xs ${
                     isCorrect
-                      ? 'border-emerald-200/80 dark:border-emerald-900/40 bg-surface'
+                      ? 'border-indigo-200/80 dark:border-indigo-900/40 bg-surface'
                       : 'border-rose-200/80 dark:border-rose-900/40 bg-surface'
                   }`}
                 >
@@ -342,7 +342,7 @@ export function ListeningSavedResult({
                   <div
                     className={`flex items-center justify-between px-5 py-3.5 border-b ${
                       isCorrect
-                        ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30'
+                        ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-100 dark:border-indigo-900/30'
                         : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/30'
                     }`}
                   >
@@ -359,7 +359,7 @@ export function ListeningSavedResult({
 
                     <div className="flex items-center gap-2">
                       {isCorrect ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">
                           <Check size={13} strokeWidth={3} />
                           <span>{vi ? 'Đúng' : 'Correct'}</span>
                         </span>
@@ -436,7 +436,7 @@ export function ListeningSavedResult({
                       <span
                         className={`px-2 py-0.5 rounded font-medium ${
                           isCorrect
-                            ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
+                            ? 'text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
                             : 'line-through decoration-rose-400 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40'
                         }`}
                       >
@@ -446,12 +446,12 @@ export function ListeningSavedResult({
                         <>
                           <span className="text-text-secondary">➔</span>
                           <span className="text-text-secondary font-medium">{vi ? 'Đáp án đúng:' : 'Correct answer:'}</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-bold inline-flex items-center gap-1.5">
+                          <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold inline-flex items-center gap-1.5">
                             <span>{detail.correct_answer}</span>
                             <button
                               type="button"
                               onClick={() => speakText(detail.correct_answer, `ans_${qNum}`)}
-                              className="p-0.5 rounded text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer"
+                              className="p-0.5 rounded text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors cursor-pointer"
                               title={vi ? 'Nghe phát âm đáp án' : 'Listen to answer'}
                             >
                               <Volume2 size={13} className={playingKey === `ans_${qNum}` ? 'animate-pulse' : ''} />
@@ -505,7 +505,7 @@ export function ListeningSavedResult({
         <div className="space-y-4">
           {filteredSegments.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-surface">
-              <CheckCircle2 size={40} className="text-emerald-500 mb-2" />
+              <CheckCircle2 size={40} className="text-indigo-500 mb-2" />
               <p className="font-bold text-text-primary">
                 {vi ? 'Tuyệt vời! Bạn không chép sai ô trống nào.' : 'Great! All blanks filled accurately.'}
               </p>
@@ -556,7 +556,7 @@ export function ListeningSavedResult({
                           key={`b-${blank.blank_index}`}
                           className={`rounded-xl border p-3 text-xs sm:text-sm space-y-2 ${
                             isCorrect
-                              ? 'bg-emerald-50/30 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900/30'
+                              ? 'bg-indigo-50/30 dark:bg-indigo-950/10 border-indigo-100 dark:border-indigo-900/30'
                               : 'bg-rose-50/30 dark:bg-rose-950/10 border-rose-100 dark:border-rose-900/30'
                           }`}
                         >
@@ -569,21 +569,21 @@ export function ListeningSavedResult({
                               <span
                                 className={`font-semibold ${
                                   isCorrect
-                                    ? 'text-emerald-700 dark:text-emerald-300'
+                                    ? 'text-indigo-700 dark:text-indigo-300'
                                     : 'text-rose-600 dark:text-rose-400 line-through'
                                 }`}
                               >
                                 {blank.user_answer || (vi ? '(Chưa điền)' : '(Blank)')}
                               </span>
                               <span className="text-text-secondary">➔</span>
-                              <span className="font-bold text-emerald-800 dark:text-emerald-200">
+                              <span className="font-bold text-indigo-800 dark:text-indigo-200">
                                 {blank.correct_answer}
                               </span>
                             </div>
 
                             <div className="flex items-center gap-2">
                               {isCorrect ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                                   <Check size={14} />
                                   <span>{vi ? 'Đúng' : 'Correct'}</span>
                                 </span>

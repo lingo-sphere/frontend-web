@@ -119,7 +119,7 @@ export function CourseQnAThreadItem({
                 className={`rounded-2xl p-4 border space-y-2 ${
                   isAI
                     ? 'border-indigo-500/20 bg-indigo-500/[0.03]'
-                    : 'border-emerald-500/30 bg-emerald-500/[0.03] border-l-4 border-l-emerald-500'
+                    : 'border-indigo-500/30 bg-indigo-500/[0.03] border-l-4 border-l-indigo-500'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -135,7 +135,7 @@ export function CourseQnAThreadItem({
                         className="h-5 w-5 rounded-full object-cover border border-border/60"
                       />
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg text-[10px]">
+                      <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-lg text-[10px]">
                         <CheckCircle2 size={12} /> {ans.authorRole || 'Giảng viên'}
                       </span>
                     )}
@@ -155,8 +155,8 @@ export function CourseQnAThreadItem({
       <div className="pl-0 sm:pl-13 pt-1">
         {isTeacher ? (
           replyingQnaId === item.id ? (
-            <div className="space-y-3 p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.03] animate-in fade-in duration-200">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="space-y-3 p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/[0.03] animate-in fade-in duration-200">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                 <GraduationCap size={15} />
                 <span>Giải đáp thắc mắc với tư cách Giảng viên</span>
               </div>
@@ -165,7 +165,7 @@ export function CourseQnAThreadItem({
                 placeholder="Nhập nội dung giải đáp chuyên môn cho học viên..."
                 value={replyText}
                 onChange={(e) => onReplyTextChange(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-tertiary focus:border-emerald-500 focus:outline-hidden resize-none"
+                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-tertiary focus:border-indigo-500 focus:outline-hidden resize-none"
               />
               <div className="flex justify-end gap-2">
                 <Button
@@ -182,7 +182,7 @@ export function CourseQnAThreadItem({
                   size="sm"
                   disabled={isSubmitting || !replyText.trim()}
                   onClick={() => onSendReply(item.id)}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 rounded-xl cursor-pointer shadow-xs"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold gap-1.5 rounded-xl cursor-pointer shadow-xs"
                 >
                   <Send size={13} />
                   <span>Gửi giải đáp</span>
@@ -193,7 +193,7 @@ export function CourseQnAThreadItem({
             <button
               type="button"
               onClick={() => onStartReply(item.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition-colors cursor-pointer"
             >
               <GraduationCap size={14} />
               <span>Phản hồi với tư cách Giảng viên</span>

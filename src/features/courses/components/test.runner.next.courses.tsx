@@ -87,7 +87,7 @@ export function TestRunnerNextCourses({
                   </div>
                 </div>
                 <div className="flex items-center justify-between border-t border-border/60 pt-2">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
                     {c.price && c.price > 0 ? `${c.price.toLocaleString('vi-VN')} đ` : 'Miễn phí'}
                   </span>
                   <Button
@@ -109,17 +109,17 @@ export function TestRunnerNextCourses({
 
   if (isPassed && (!recommendedNextCourses || recommendedNextCourses.length === 0)) {
     return (
-      <div className="p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/70 dark:from-emerald-950/40 dark:via-slate-900 dark:to-teal-950/30 shadow-sm space-y-4 animate-in fade-in duration-200">
+      <div className="p-5 rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-50/80 via-white to-blue-50/70 dark:from-indigo-950/40 dark:via-slate-900 dark:to-blue-950/30 shadow-sm space-y-4 animate-in fade-in duration-200">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
             <Trophy size={20} />
           </div>
           <div className="space-y-1.5 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-600 text-white shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white shadow-2xs">
                 Chinh Phục Xuất Sắc
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
                 Đạt chuẩn ≥ {passingScore}%
               </span>
             </div>
@@ -132,12 +132,12 @@ export function TestRunnerNextCourses({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 pl-0 sm:pl-13 border-t border-emerald-200/50 dark:border-emerald-800/50 pt-3">
+        <div className="flex flex-wrap items-center gap-2.5 pl-0 sm:pl-13 border-t border-indigo-200/50 dark:border-indigo-800/50 pt-3">
           <Button
             type="button"
             size="sm"
             onClick={() => onNavigateCourse ? onNavigateCourse('/toeic') : (window.location.href = '/toeic')}
-            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 shadow-xs"
+            className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 shadow-xs"
           >
             <Sparkles size={14} />
             <span>Thực chiến tại Phòng thi thử TOEIC</span>
@@ -148,7 +148,7 @@ export function TestRunnerNextCourses({
             variant="outline"
             size="sm"
             onClick={() => onNavigateCourse ? onNavigateCourse('/courses') : (window.location.href = '/courses')}
-            className="rounded-xl border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/10 font-bold text-xs px-3.5 py-2 cursor-pointer flex items-center gap-1.5"
+            className="rounded-xl border-indigo-500/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-500/10 font-bold text-xs px-3.5 py-2 cursor-pointer flex items-center gap-1.5"
           >
             <Compass size={14} />
             <span>Khám phá thêm các khóa học khác</span>

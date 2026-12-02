@@ -29,7 +29,7 @@ export function ToeicWritingEssayInput({
         <span
           className={`font-bold px-2.5 py-0.5 rounded-full text-xs transition-colors ${
             wordCount >= minWords
-              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+              ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300'
               : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
           }`}
         >

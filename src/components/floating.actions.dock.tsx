@@ -73,7 +73,7 @@ export function FloatingActionsDock({ readingMode = false }: { readingMode?: boo
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="flex h-5.5 w-9 items-center justify-center rounded-full border border-border/80 bg-surface/95 text-text-tertiary shadow-sm backdrop-blur-md transition-all hover:border-emerald-500/50 hover:text-emerald-600 hover:shadow-md dark:bg-card/95 dark:hover:text-emerald-400 cursor-grab active:cursor-grabbing touch-none select-none"
+            className="flex h-5.5 w-9 items-center justify-center rounded-full border border-border/80 bg-surface/95 text-text-tertiary shadow-sm backdrop-blur-md transition-all hover:border-indigo-500/50 hover:text-indigo-600 hover:shadow-md dark:bg-card/95 dark:hover:text-indigo-400 cursor-grab active:cursor-grabbing touch-none select-none"
             aria-label="Kéo thả để chỉnh vị trí hiển thị"
           >
             <GripHorizontal className="h-3.5 w-3.5 stroke-[2.2]" />

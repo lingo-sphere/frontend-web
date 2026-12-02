@@ -21,7 +21,6 @@ interface ExamHistoryTableProps {
   activeTab: ExamHistoryTab
   onNavigateDetail: (item: UnifiedTestAttempt) => void
   onRetake: (item: UnifiedTestAttempt) => void
-  onNavigateToeic: () => void
   onNavigatePlacement: () => void
   formatDate: (dateStr?: string) => string
   formatDuration: (seconds?: number) => string
@@ -32,7 +31,6 @@ export function ExamHistoryTable({
   activeTab,
   onNavigateDetail,
   onRetake,
-  onNavigateToeic,
   onNavigatePlacement,
   formatDate,
   formatDuration,
@@ -53,33 +51,15 @@ export function ExamHistoryTable({
         <p className="text-xs text-text-secondary max-w-sm mx-auto">
           {activeTab === 'PLACEMENT'
             ? 'Bạn chưa hoàn thành bài test đánh giá năng lực đầu vào. Hãy làm bài test nhanh để hệ thống gợi ý lộ trình phù hợp nhất nhé!'
-            : 'Bạn chưa hoàn thành bài thi nào trong mục này. Hãy thử sức với các đề thi TOEIC hoặc bài tập khóa học để ghi nhận kết quả nhé!'}
+            : 'Bạn chưa hoàn thành bài kiểm tra nào trong mục này. Hãy làm bài test đầu vào hoặc bài kiểm tra trong khóa học để ghi nhận kết quả nhé!'}
         </p>
         <div className="pt-2 flex items-center justify-center gap-3">
-          {activeTab === 'PLACEMENT' ? (
-            <Button
-              onClick={onNavigatePlacement}
-              className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl cursor-pointer"
-            >
-              Làm bài Test đầu vào ngay
-            </Button>
-          ) : (
-            <>
-              <Button
-                onClick={onNavigateToeic}
-                className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl cursor-pointer"
-              >
-                Làm đề thi TOEIC
-              </Button>
-              <Button
-                onClick={onNavigatePlacement}
-                variant="outline"
-                className="text-xs font-semibold rounded-xl cursor-pointer"
-              >
-                Test đầu vào
-              </Button>
-            </>
-          )}
+          <Button
+            onClick={onNavigatePlacement}
+            className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl cursor-pointer"
+          >
+            Làm bài Test đầu vào ngay
+          </Button>
         </div>
       </div>
     )
@@ -103,7 +83,7 @@ export function ExamHistoryTable({
             badgeClass = 'bg-purple-600 text-white'
             badgeText = 'Tốt nghiệp Exit Test'
           } else {
-            badgeClass = 'bg-emerald-600 text-white'
+            badgeClass = 'bg-indigo-600 text-white'
             badgeText = 'Kiểm tra chương'
           }
         }
@@ -120,7 +100,7 @@ export function ExamHistoryTable({
                   {isToeic ? (
                     <Trophy size={20} className={isPlacement ? 'text-sky-600' : 'text-primary'} />
                   ) : (
-                    <BookOpen size={20} className="text-emerald-600" />
+                    <BookOpen size={20} className="text-indigo-600" />
                   )}
                 </div>
 
@@ -176,7 +156,7 @@ export function ExamHistoryTable({
                       Kết quả
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold">
-                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                      <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
                         <CheckCircle2 size={13} />
                         {item.correctCount}
                       </span>

@@ -33,7 +33,7 @@ export function LandingIslands({ t, islandsData }: LandingIslandsProps) {
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="mb-14 text-center relative z-20"
       >
-        <span className="teal-glow mb-2 block text-[11px] uppercase tracking-[0.5em] text-[#48c9b0] font-bold">
+        <span className="teal-glow mb-2 block text-[11px] uppercase tracking-[0.5em] text-[#6366F1] font-bold">
           {t.pillars.tag}
         </span>
 
@@ -44,7 +44,7 @@ export function LandingIslands({ t, islandsData }: LandingIslandsProps) {
           curveAmount={140}
           direction="left"
           interactive
-          className="tracking-wider fill-white drop-shadow-[0_0_35px_rgba(94,234,212,0.8)]"
+          className="tracking-wider fill-white drop-shadow-[0_0_35px_rgba(129,140,248,0.8)]"
           wrapperClassName="my-[-10px] max-w-7xl mx-auto"
         />
       </motion.div>

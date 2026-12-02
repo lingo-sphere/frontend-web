@@ -164,8 +164,8 @@ export default function ExamAttemptDetailPage() {
             onClick={() => setFilterAnswerStatus('CORRECT')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterAnswerStatus === 'CORRECT'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
             }`}
           >
             Làm đúng ({courseQuestions.filter((q) => q.is_correct === true).length})
@@ -229,8 +229,8 @@ export default function ExamAttemptDetailPage() {
             onClick={() => setFilterAnswerStatus('CORRECT')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               filterAnswerStatus === 'CORRECT'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
             }`}
           >
             Làm đúng ({detailData.answers.filter((a) => a.is_correct).length})

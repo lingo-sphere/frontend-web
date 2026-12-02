@@ -61,11 +61,11 @@ export function AiTutorFloatingButton({ embedded = false }: AiTutorFloatingButto
             type="button"
             onClick={handleToggle}
             aria-label="Mở Gia sư AI LingoSphere"
-            className="group relative flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 via-primary to-teal-400 text-white shadow-2xl transition-transform duration-200 hover:scale-105 active:scale-95 border-2 border-white/30 dark:border-teal-400/50 dark:shadow-[0_8px_30px_rgba(85,175,165,0.4)] cursor-pointer select-none"
+            className="group relative flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 via-primary to-blue-400 text-white shadow-2xl transition-transform duration-200 hover:scale-105 active:scale-95 border-2 border-white/30 dark:border-blue-400/50 dark:shadow-[0_8px_30px_rgba(99,102,241,0.4)] cursor-pointer select-none"
           >
             {!isOpen && (
               <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3 pointer-events-none z-10">
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-400 border-2 border-emerald-600 dark:border-emerald-950" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-400 border-2 border-indigo-600 dark:border-indigo-950" />
               </span>
             )}
 

@@ -107,11 +107,11 @@ export function ProgressRecentTestsTab({
         </div>
 
         <div className="rounded-2xl border border-border/60 bg-surface/70 backdrop-blur-xs p-4 flex items-center gap-3.5 shadow-xs transition-all hover:border-border">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
             <TrendingUp size={22} />
           </div>
           <div className="min-w-0">
-            <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
               {passRate}%
             </div>
             <div className="text-[11px] font-semibold text-text-secondary truncate">
@@ -209,7 +209,7 @@ export function ProgressRecentTestsTab({
                       isPlacement
                         ? 'bg-gradient-to-br from-violet-600 to-indigo-700 shadow-indigo-600/20'
                         : isCourse
-                        ? 'bg-gradient-to-br from-emerald-600 to-teal-700 shadow-emerald-600/20'
+                        ? 'bg-gradient-to-br from-indigo-600 to-blue-700 shadow-indigo-600/20'
                         : 'bg-gradient-to-br from-blue-600 to-indigo-700 shadow-blue-600/20'
                     }`}
                   >
@@ -243,7 +243,7 @@ export function ProgressRecentTestsTab({
                       <Badge
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 border-none ${
                           item.isPassed
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
                             : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                         }`}
                       >
@@ -323,7 +323,7 @@ export function ProgressRecentTestsTab({
                     <div className="w-full bg-border/40 h-1.5 rounded-full overflow-hidden mt-1.5">
                       <div
                         className={`h-full rounded-full transition-all ${
-                          item.isPassed ? 'bg-emerald-500' : 'bg-primary'
+                          item.isPassed ? 'bg-indigo-500' : 'bg-primary'
                         }`}
                         style={{
                           width: `${Math.min(100, Math.max(5, (item.scoreValue / item.maxScore) * 100))}%`,

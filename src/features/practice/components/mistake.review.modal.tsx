@@ -85,7 +85,7 @@ function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeRe
       )}
       {questions.map((q, i) => <fieldset key={i} className="rounded-xl border border-border p-4 space-y-2"><legend className="px-1 font-semibold">Câu {i + 1}{q.was_incorrect ? ' · Đã sai lần trước' : ''}</legend><p>{q.question_text}</p>
         {q.options?.length ? q.options.map(o => <label key={o.key} className="flex gap-2 p-2"><input type="radio" name={`review-${i}`} value={o.key} checked={answers[i] === o.key} disabled={revealed} onChange={() => setAnswers(v => ({ ...v, [i]: o.key }))} />{o.key}. {o.text}</label>) : <input className="w-full rounded-xl border border-border p-2" value={answers[i] || ''} disabled={revealed} onChange={e => setAnswers(v => ({ ...v, [i]: e.target.value }))} placeholder="Nhập từ nghe được" />}
-        {revealed && <p className="text-sm text-emerald-600">Đáp án: {q.correct_answer}</p>}
+        {revealed && <p className="text-sm text-indigo-600">Đáp án: {q.correct_answer}</p>}
       </fieldset>)}
       {error && <p role="alert" className="text-red-600">{error}</p>}
       {!revealed && <Button onClick={submit} disabled={mutation.isPending || questions.length === 0 || questions.some((_, i) => !answers[i]?.trim())}>Kiểm tra và lưu kết quả</Button>}
@@ -325,7 +325,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                   optionStyle = 'bg-rose-500/10 border-rose-600 text-rose-700 dark:text-rose-300 font-semibold'
                 } else if (isAnswerRevealed) {
                   if (isCorrectAnswer) {
-                    optionStyle = 'bg-emerald-500/15 border-emerald-600 text-emerald-700 dark:text-emerald-300 font-semibold'
+                    optionStyle = 'bg-indigo-500/15 border-indigo-600 text-indigo-700 dark:text-indigo-300 font-semibold'
                   } else if (isSelected && !isCorrectAnswer) {
                     optionStyle = 'bg-rose-500/15 border-rose-600 text-rose-700 dark:text-rose-300 line-through'
                   } else {
@@ -348,7 +348,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                       <span className="text-text-primary">{opt}</span>
                     </div>
                     {isAnswerRevealed && isCorrectAnswer && (
-                      <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                      <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
                     )}
                     {isAnswerRevealed && isSelected && !isCorrectAnswer && (
                       <XCircle size={16} className="text-rose-600 shrink-0" />
@@ -380,7 +380,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                 className={`w-full rounded-2xl border px-4 py-3 text-sm font-medium text-text-primary placeholder:text-text-tertiary transition-all ${
                   isAnswerRevealed
                     ? reviewResult?.is_correct
-                      ? 'border-emerald-500 bg-emerald-500/10'
+                      ? 'border-indigo-500 bg-indigo-500/10'
                       : 'border-rose-500 bg-rose-500/10'
                     : 'border-border bg-surface focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20'
                 }`}
@@ -474,21 +474,21 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
             <div
               className={`p-4 rounded-2xl border text-xs space-y-2 animate-in fade-in duration-200 ${
                 reviewResult.is_correct
-                  ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-200'
+                  ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800/60 text-indigo-950 dark:text-indigo-200'
                   : 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-950 dark:text-rose-200'
               }`}
             >
               <div className="flex items-center justify-between font-bold">
                 <div className="flex items-center gap-1.5">
                   {reviewResult.is_correct ? (
-                    <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                    <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
                   ) : (
                     <XCircle size={16} className="text-rose-600 shrink-0" />
                   )}
                   <span>{reviewResult.message}</span>
                 </div>
                 {reviewResult.status === MistakeStatus.MASTERED ? (
-                  <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">
+                  <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-bold text-[10px]">
                     <Award size={12} />
                     <span>Đã làm chủ hoàn toàn!</span>
                   </span>

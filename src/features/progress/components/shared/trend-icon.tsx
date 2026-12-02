@@ -8,7 +8,7 @@ export interface TrendIconProps {
 export function TrendIcon({ trend, size = 14 }: TrendIconProps) {
   const norm = (trend || "").toUpperCase();
   if (norm === "IMPROVING" || norm === "ACCELERATING") {
-    return <TrendingUp size={size} className="text-emerald-500 inline" />;
+    return <TrendingUp size={size} className="text-indigo-500 inline" />;
   }
   if (norm === "DECLINING") {
     return <TrendingDown size={size} className="text-rose-500 inline" />;

@@ -59,13 +59,13 @@ export function LearningResultView({
   }, [safeTotalWords, safeAccuracy])
 
   const getAccuracyColor = (acc: number) => {
-    if (acc >= 80) return 'text-emerald-600 dark:text-emerald-400'
+    if (acc >= 80) return 'text-indigo-600 dark:text-indigo-400'
     if (acc >= 60) return 'text-amber-600 dark:text-amber-400'
     return 'text-rose-600 dark:text-rose-400'
   }
 
   const getAccuracyBorder = (acc: number) => {
-    if (acc >= 80) return 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20'
+    if (acc >= 80) return 'border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20'
     if (acc >= 60) return 'border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20'
     return 'border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20'
   }
@@ -100,8 +100,8 @@ export function LearningResultView({
 
         <div className="flex items-center gap-2">
           {isPassed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <Sparkles size={12} className="text-emerald-500" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <Sparkles size={12} className="text-indigo-500" />
               {isVietnamese ? 'Đạt mục tiêu' : 'Goal Met'}
             </span>
           )}
@@ -156,8 +156,8 @@ export function LearningResultView({
                   <BookOpen size={12} className="text-primary" />
                   <strong className="text-text-primary">{safeTotalWords}</strong> {isVietnamese ? 'từ đã luyện' : 'words'}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 border border-emerald-200 dark:border-emerald-900/50">
-                  <CheckCircle2 size={12} className="text-emerald-500" />
+                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 border border-indigo-200 dark:border-indigo-900/50">
+                  <CheckCircle2 size={12} className="text-indigo-500" />
                   <strong>{result.firstTryCorrectCount ?? safeCorrectAnswers}</strong> {isVietnamese ? 'thuộc ngay lần 1' : 'first-try recall'}
                 </span>
                 {(result.recoveredCount ?? 0) > 0 && (
@@ -172,8 +172,8 @@ export function LearningResultView({
                     <strong>{weakWords.length}</strong> {isVietnamese ? 'từ cần củng cố' : 'need review'}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 border border-emerald-200 dark:border-emerald-900/50">
-                    <Sparkles size={12} className="text-emerald-500" />
+                  <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 border border-indigo-200 dark:border-indigo-900/50">
+                    <Sparkles size={12} className="text-indigo-500" />
                     {isVietnamese ? 'Nhớ trọn vẹn 100%' : '100% Mastered'}
                   </span>
                 )}
@@ -251,7 +251,7 @@ export function LearningResultView({
                 key={word.id}
                 className={`rounded-xl border bg-surface p-3.5 space-y-2 shadow-xs transition ${
                   word.recovered
-                    ? 'border-emerald-200 dark:border-emerald-900/50 hover:border-emerald-300 dark:hover:border-emerald-800'
+                    ? 'border-indigo-200 dark:border-indigo-900/50 hover:border-indigo-300 dark:hover:border-indigo-800'
                     : 'border-rose-200 dark:border-rose-900/50 hover:border-rose-300 dark:hover:border-rose-800'
                 }`}
               >
@@ -271,8 +271,8 @@ export function LearningResultView({
                         </Badge>
                       )}
                       {word.recovered ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                          <CheckCircle2 size={10} className="text-emerald-500" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                          <CheckCircle2 size={10} className="text-indigo-500" />
                           {isVietnamese ? 'Đã phục hồi' : 'Recovered'}
                         </span>
                       ) : (
@@ -327,9 +327,9 @@ export function LearningResultView({
           </div>
         </section>
       ) : (
-        <section className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20 p-8 text-center">
-          <CheckCircle2 size={42} className="text-emerald-500 mb-3" />
-          <h2 className="text-base font-bold text-emerald-800 dark:text-emerald-300">
+        <section className="flex flex-col items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20 p-8 text-center">
+          <CheckCircle2 size={42} className="text-indigo-500 mb-3" />
+          <h2 className="text-base font-bold text-indigo-800 dark:text-indigo-300">
             {isVietnamese ? 'Tuyệt đối 100%! Bạn đã nắm vững toàn bộ từ' : '100% Perfect! All words mastered'}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md">
@@ -423,13 +423,13 @@ function SkillCard({
   isVietnamese: boolean
 }) {
   const getColor = (val: number) => {
-    if (val >= 80) return 'bg-emerald-500'
+    if (val >= 80) return 'bg-indigo-500'
     if (val >= 60) return 'bg-amber-500'
     return 'bg-rose-500'
   }
 
   const getTextColor = (val: number) => {
-    if (val >= 80) return 'text-emerald-600 dark:text-emerald-400'
+    if (val >= 80) return 'text-indigo-600 dark:text-indigo-400'
     if (val >= 60) return 'text-amber-600 dark:text-amber-400'
     return 'text-rose-600 dark:text-rose-400'
   }

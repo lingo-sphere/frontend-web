@@ -145,8 +145,8 @@ export function ToeicQuestionsReview({
               onClick={() => setReviewFilter('CORRECT')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 reviewFilter === 'CORRECT'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
               }`}
             >
               Làm đúng ({correctList.length})

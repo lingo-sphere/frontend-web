@@ -30,7 +30,7 @@ export interface ElectricBorderProps {
 
 export function ElectricBorder({
   children,
-  color = '#48c9b0',
+  color = '#6366F1',
   speed = 1,
   chaos = 0.12,
   borderRadius = 32,

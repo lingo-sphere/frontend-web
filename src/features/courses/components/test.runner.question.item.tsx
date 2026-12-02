@@ -44,7 +44,7 @@ export function TestRunnerQuestionItem({
       className={`p-5 rounded-2xl border transition-all scroll-mt-20 ${
         isSubmitted
           ? chosenIdx === correctIdx
-            ? 'border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-950/10'
+            ? 'border-indigo-500/40 bg-indigo-500/5 dark:bg-indigo-950/10'
             : 'border-rose-500/40 bg-rose-500/5 dark:bg-rose-950/10'
           : chosenIdx !== undefined
           ? 'border-primary/40 bg-surface shadow-xs'
@@ -68,8 +68,8 @@ export function TestRunnerQuestionItem({
           {isSubmitted && (
             <div className="mt-2">
               {chosenIdx === correctIdx ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-2xs">
-                  <CheckCircle size={14} className="text-emerald-600 dark:text-emerald-400" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold shadow-2xs">
+                  <CheckCircle size={14} className="text-indigo-600 dark:text-indigo-400" />
                   <span>Làm đúng (+1 điểm)</span>
                 </div>
               ) : chosenIdx !== undefined ? (
@@ -123,7 +123,7 @@ export function TestRunnerQuestionItem({
               onClick={() => onSelectOption(index, optIdx)}
               className={`w-full p-3 rounded-xl border text-left text-xs font-medium transition-all flex items-center gap-3 cursor-pointer ${
                 isCorrectAnswer
-                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-bold'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 font-bold'
                   : isWrongSelected
                   ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 line-through'
                   : isSelected
@@ -134,7 +134,7 @@ export function TestRunnerQuestionItem({
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                   isCorrectAnswer
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-indigo-500 text-white'
                     : isWrongSelected
                     ? 'bg-rose-500 text-white'
                     : isSelected
@@ -146,7 +146,7 @@ export function TestRunnerQuestionItem({
               </span>
               <span className="flex-1">{opt}</span>
               {isCorrectAnswer && (
-                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
+                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">
                   Đáp án đúng
                 </span>
               )}
@@ -201,12 +201,12 @@ export function TestRunnerQuestionItem({
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50 space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                  <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-indigo-800 dark:text-indigo-300">
                       <CheckCircle size={13} className="shrink-0" />
                       <span>✅ Đáp án chính xác ({correctLetter}):</span>
                     </div>
-                    <p className="text-[11.5px] text-emerald-950 dark:text-emerald-200 leading-relaxed font-medium pl-4.5">
+                    <p className="text-[11.5px] text-indigo-950 dark:text-indigo-200 leading-relaxed font-medium pl-4.5">
                       {matchingAiExp?.why_correct ||
                         `"${correctLetter}. ${correctText}" là phương án đúng.`}
                     </p>
@@ -264,20 +264,20 @@ export function TestRunnerQuestionItem({
           }
 
           return (
-            <div className="mt-4 ml-0 sm:ml-9 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 shadow-xs space-y-2.5 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between gap-2 border-b border-emerald-500/20 pb-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 dark:text-emerald-200">
-                  <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400" />
+            <div className="mt-4 ml-0 sm:ml-9 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 shadow-xs space-y-2.5 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between gap-2 border-b border-indigo-500/20 pb-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                  <CheckCircle size={15} className="text-indigo-600 dark:text-indigo-400" />
                   <span>Đáp án chi tiết & Lời giải thích</span>
                 </div>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-200">
                   Bạn đã chọn đúng: {correctLetter}
                 </span>
               </div>
 
               <div className="text-xs space-y-1.5">
-                <div className="p-2.5 rounded-xl bg-surface border border-emerald-500/20 text-emerald-950 dark:text-emerald-200">
-                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="p-2.5 rounded-xl bg-surface border border-indigo-500/20 text-indigo-950 dark:text-indigo-200">
+                  <span className="font-bold text-indigo-700 dark:text-indigo-300">
                     ✅ Lựa chọn chính xác: {correctLetter}. {correctText}
                   </span>
                 </div>

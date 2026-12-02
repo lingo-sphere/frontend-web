@@ -400,7 +400,7 @@ export function UserScoreEditModal({
                 onClick={() => handleSkillsTypeChange('4SKILLS')}
                 className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   skillsType === '4SKILLS'
-                    ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 text-teal-700 dark:text-teal-300 ring-1 ring-teal-500/20'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/20'
                     : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -447,7 +447,7 @@ export function UserScoreEditModal({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
-                    <Headphones className="w-3.5 h-3.5 text-teal-500" />
+                    <Headphones className="w-3.5 h-3.5 text-blue-500" />
                     <span>Điểm Nghe 4KN (0 - 495):</span>
                   </label>
                   <input
@@ -456,13 +456,13 @@ export function UserScoreEditModal({
                     max={495}
                     value={listening4K}
                     onChange={(e) => handleListening4KChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-teal-500" />
+                    <BookOpen className="w-3.5 h-3.5 text-blue-500" />
                     <span>Điểm Đọc 4KN (0 - 495):</span>
                   </label>
                   <input
@@ -471,7 +471,7 @@ export function UserScoreEditModal({
                     max={495}
                     value={reading4K}
                     onChange={(e) => handleReading4KChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
               </div>
@@ -479,7 +479,7 @@ export function UserScoreEditModal({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5 text-teal-500" />
+                    <Mic className="w-3.5 h-3.5 text-blue-500" />
                     <span>Điểm Nói (0 - 200):</span>
                   </label>
                   <input
@@ -488,13 +488,13 @@ export function UserScoreEditModal({
                     max={200}
                     value={speaking4K}
                     onChange={(e) => handleSpeaking4KChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
-                    <FileEdit className="w-3.5 h-3.5 text-teal-500" />
+                    <FileEdit className="w-3.5 h-3.5 text-blue-500" />
                     <span>Điểm Viết (0 - 200):</span>
                   </label>
                   <input
@@ -503,7 +503,7 @@ export function UserScoreEditModal({
                     max={200}
                     value={writing4K}
                     onChange={(e) => handleWriting4KChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
               </div>

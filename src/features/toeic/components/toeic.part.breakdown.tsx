@@ -28,11 +28,11 @@ export function ToeicPartBreakdown({
   return (
     <div className="p-6 sm:p-8 space-y-6">
       <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 dark:bg-emerald-950/20">
-          <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block">
+        <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20">
+          <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400 block">
             {isVietnamese ? 'Số câu đúng' : 'Correct'}
           </span>
-          <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+          <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5 block">
             {results.correct}
             <span className="text-xs font-medium text-text-tertiary"> / {results.total}</span>
           </span>
@@ -89,14 +89,14 @@ export function ToeicPartBreakdown({
                   isWeak
                     ? 'border-red-200/80 bg-red-50/40 dark:border-red-900/40 dark:bg-red-950/20'
                     : isGood
-                      ? 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20'
+                      ? 'border-indigo-200/80 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20'
                       : 'border-slate-200/80 bg-surface-subtle dark:border-slate-800'
                 }`}
               >
                 <span className="text-xs font-bold text-text-primary">{label}</span>
                 <span
                   className={`my-1 text-lg font-black ${
-                    isWeak ? 'text-red-600' : isGood ? 'text-emerald-600' : 'text-amber-600'
+                    isWeak ? 'text-red-600' : isGood ? 'text-indigo-600' : 'text-amber-600'
                   }`}
                 >
                   {acc}%
@@ -109,7 +109,7 @@ export function ToeicPartBreakdown({
                     isWeak
                       ? 'bg-red-100 text-red-700 dark:bg-red-900/60 dark:text-red-300'
                       : isGood
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300'
+                        ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300'
                         : 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
                   }`}
                 >

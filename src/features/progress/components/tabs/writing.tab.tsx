@@ -72,7 +72,7 @@ export function WritingDetailTab({
             <span className="text-[10px] text-text-tertiary block">
               Xu hướng
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {formatTrendName(stats?.trend)}
             </span>
           </div>
@@ -129,7 +129,7 @@ export function WritingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Tốc độ gõ phím
             </span>
-            <span className="text-lg font-black text-emerald-600">
+            <span className="text-lg font-black text-indigo-600">
               {writingBehavior?.words_per_minute || 0} WPM
             </span>
             <span className="text-[10px] text-text-tertiary block">

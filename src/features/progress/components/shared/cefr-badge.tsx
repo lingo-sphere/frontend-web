@@ -6,8 +6,8 @@ export interface CefrBadgeProps {
 }
 
 const CEFR_COLORS: Record<string, string> = {
-  A1: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
-  A2: "bg-teal-500/10 text-teal-600 border-teal-500/20",
+  A1: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+  A2: "bg-blue-500/10 text-blue-600 border-blue-500/20",
   B1: "bg-blue-500/10 text-blue-600 border-blue-500/20",
   B2: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
   C1: "bg-purple-500/10 text-purple-600 border-purple-500/20",

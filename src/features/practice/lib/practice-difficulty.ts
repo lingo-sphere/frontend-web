@@ -16,7 +16,7 @@ export function practiceDifficultyLabel(level: PracticeDifficulty, vi: boolean):
 }
 
 export const PRACTICE_DIFFICULTY_COLORS: Record<PracticeDifficulty, string> = {
-  EASY: 'bg-emerald-100 text-emerald-700',
+  EASY: 'bg-indigo-100 text-indigo-700',
   MEDIUM: 'bg-amber-100 text-amber-700',
   HARD: 'bg-red-100 text-red-700',
 }

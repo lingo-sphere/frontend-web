@@ -157,7 +157,7 @@ export function UpgradeSelectPlanStep({
                     </div>
 
                     {plan.discount && (
-                      <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                      <span className="rounded-md bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-indigo-600 dark:text-indigo-400">
                         {plan.discount}
                       </span>
                     )}
@@ -194,7 +194,7 @@ export function UpgradeSelectPlanStep({
       <div className="space-y-3">
         <Button
           disabled={isSubmitting}
-          className="h-11 w-full rounded-xl bg-gradient-to-r from-primary via-[#286f68] to-[#1f5d58] text-sm font-bold text-white shadow-lg shadow-primary/20 hover:brightness-105 transition-all cursor-pointer"
+          className="h-11 w-full rounded-xl bg-gradient-to-r from-primary via-[#1E25B8] to-[#19209E] text-sm font-bold text-white shadow-lg shadow-primary/20 hover:brightness-105 transition-all cursor-pointer"
           onClick={onSubmitOrder}
         >
           {isSubmitting ? (
@@ -213,7 +213,7 @@ export function UpgradeSelectPlanStep({
         </Button>
 
         <div className="flex items-center justify-center gap-5 text-xs text-text-secondary">
-          <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="flex items-center gap-1.5 font-medium text-indigo-600 dark:text-indigo-400">
             <Shield className="h-3.5 w-3.5" />
             {isVi ? 'Tự động 100%' : '100% Automated'}
           </span>

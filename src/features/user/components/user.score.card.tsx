@@ -157,7 +157,7 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
   return (
     <>
       <Card className="dashboard-card overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-lg relative">
-        <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-teal-500/10 dark:from-indigo-950/40 dark:via-purple-950/40 dark:to-teal-950/40 p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-blue-500/10 dark:from-indigo-950/40 dark:via-purple-950/40 dark:to-blue-950/40 p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800/80">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
@@ -179,8 +179,8 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
                       <span>Học viên tự cập nhật</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                      <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                      <ShieldCheck className="w-3 h-3 text-indigo-500" />
                       <span>Đã kiểm chứng bài test hệ thống</span>
                     </span>
                   )}
@@ -251,22 +251,22 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/50 space-y-2">
+            <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Hình thức đánh giá:
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
                   {selectedSkillsType === '4SKILLS' ? '4 Kỹ Năng' : '2 Kỹ Năng'}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-white/90 dark:bg-slate-900/80 rounded-xl border border-teal-200/60 dark:border-teal-800/50">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-white/90 dark:bg-slate-900/80 rounded-xl border border-blue-200/60 dark:border-blue-800/50">
                 <button
                   type="button"
                   onClick={() => handleSelectSkillsType('2SKILLS')}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     selectedSkillsType === '2SKILLS'
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -278,7 +278,7 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
                   onClick={() => handleSelectSkillsType('4SKILLS')}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     selectedSkillsType === '4SKILLS'
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -328,7 +328,7 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
                   <button
                     type="button"
                     onClick={() => router.push('/toeic/exam/placement_4skills')}
-                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
                   >
                     Test 4 Kỹ Năng
                   </button>

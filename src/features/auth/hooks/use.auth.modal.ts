@@ -15,10 +15,17 @@ interface UseAuthModalOptions {
   initialEmail?: string
 }
 
+const DEFAULT_STUDENT_EMAIL = 'nguyennamtinh9999@gmail.com'
+const DEFAULT_STUDENT_PASSWORD = '12345678'
+
 export function useAuthModal({ onClose, initialMode = 'login', initialEmail = '' }: UseAuthModalOptions) {
   const [mode, setMode] = useState<AuthMode>(initialMode)
-  const [email, setEmail] = useState(initialEmail)
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(
+    initialEmail || (initialMode === 'login' ? DEFAULT_STUDENT_EMAIL : ''),
+  )
+  const [password, setPassword] = useState(
+    initialMode === 'login' && !initialEmail ? DEFAULT_STUDENT_PASSWORD : '',
+  )
   const [newPassword, setNewPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -171,6 +178,13 @@ export function useAuthModal({ onClose, initialMode = 'login', initialEmail = ''
 
   const switchMode = (newMode: AuthMode) => {
     setMode(newMode)
+    if (newMode === 'register' && email === DEFAULT_STUDENT_EMAIL && password === DEFAULT_STUDENT_PASSWORD) {
+      setEmail('')
+      setPassword('')
+    } else if (newMode === 'login' && !email && !password) {
+      setEmail(DEFAULT_STUDENT_EMAIL)
+      setPassword(DEFAULT_STUDENT_PASSWORD)
+    }
     clearError()
     setSuccessMessage(null)
   }

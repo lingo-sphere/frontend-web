@@ -22,7 +22,7 @@ const newsreader = Newsreader({
 })
 
 export const viewport: Viewport = {
-  themeColor: '#10b981',
+  themeColor: '#2B35CE',
   width: 'device-width',
   initialScale: 1,
 }
