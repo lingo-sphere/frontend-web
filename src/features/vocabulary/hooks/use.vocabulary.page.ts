@@ -37,7 +37,13 @@ export function useVocabularyPage() {
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer) }, [])
   const [activeTag, setActiveTag] = useState('all')
   const [activeBand, setActiveBand] = useState('all')
-  const [activeTopic, setActiveTopic] = useState('all')
+  const [activeTopics, setActiveTopics] = useState<string[]>([])
+
+  const toggleTopic = (topicId: string) => {
+    setActiveTopics((prev) =>
+      prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId]
+    )
+  }
 
   const { data: serverSettings, isError: settingsError } = useQuery({
     queryKey: ['vocabulary', 'settings', currentUser?.user_id],
@@ -84,7 +90,13 @@ export function useVocabularyPage() {
     const paramTopic = searchParams.get('topic')
     const paramPart = searchParams.get('part')
     if (paramBand) setActiveBand(paramBand)
-    if (paramTopic) setActiveTopic(paramTopic)
+    if (paramTopic && paramTopic !== 'all') {
+      const parsedTopics = paramTopic
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+      setActiveTopics(parsedTopics)
+    }
     if (paramPart) setActiveTag(paramPart)
   }, [searchParams])
 
@@ -252,9 +264,9 @@ export function useVocabularyPage() {
         if (deckBand !== activeBand) return false
       }
 
-      if (activeTopic !== 'all') {
+      if (activeTopics.length > 0) {
         const deckTopicId = String(d.topic_id || '')
-        if (deckTopicId !== activeTopic) return false
+        if (!activeTopics.includes(deckTopicId)) return false
       }
 
       if (activeTag !== 'all') {
@@ -270,7 +282,7 @@ export function useVocabularyPage() {
 
       return true
     })
-  }, [systemDecks, activeBand, activeTopic, activeTag])
+  }, [systemDecks, activeBand, activeTopics, activeTag])
 
   const totalCards = publicDecks.reduce(
     (sum: number, d: Deck) => sum + (d.card_count || 0),
@@ -421,8 +433,9 @@ export function useVocabularyPage() {
     setActiveTag,
     activeBand,
     setActiveBand,
-    activeTopic,
-    setActiveTopic,
+    activeTopics,
+    setActiveTopics,
+    toggleTopic,
     targetBands: TARGET_BANDS,
     availableTopics,
     topicMap,

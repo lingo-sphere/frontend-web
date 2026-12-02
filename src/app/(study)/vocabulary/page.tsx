@@ -4,6 +4,7 @@
 import { VocabularyResumeSessions } from "@/features/vocabulary/components/vocabulary.resume.sessions";
 import { VocabularyDeckCard } from "@/features/vocabulary/components/vocabulary.deck.card";
 import { VocabularyMyDeckCard } from "@/features/vocabulary/components/vocabulary.my-deck.card";
+import { VocabularyTopicMultiSelect } from "@/features/vocabulary/components/vocabulary.topic.multi.select";
 import { DeckSortFilterBar } from "@/features/vocabulary/components/deck.sort.filter.bar";
 import {
   filterAndSortCommunityDecks,
@@ -74,8 +75,9 @@ export default function VocabularyAppPage() {
     setActiveTag,
     activeBand,
     setActiveBand,
-    activeTopic,
-    setActiveTopic,
+    activeTopics,
+    setActiveTopics,
+    toggleTopic,
     targetBands,
     availableTopics,
     topicMap,
@@ -257,7 +259,7 @@ export default function VocabularyAppPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTag, activeBand, activeTopic]);
+  }, [activeTag, activeBand, activeTopics]);
 
   const totalPages = Math.ceil(filteredPacks.length / PAGE_SIZE);
 
@@ -1106,12 +1108,12 @@ export default function VocabularyAppPage() {
                 {isVietnamese ? "bộ thẻ phù hợp" : "matching decks"}
               </span>
               {(activeBand !== "all" ||
-                activeTopic !== "all" ||
+                activeTopics.length > 0 ||
                 activeTag !== "all") && (
                 <button
                   onClick={() => {
                     setActiveBand("all");
-                    setActiveTopic("all");
+                    setActiveTopics([]);
                     setActiveTag("all");
                   }}
                   className="flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1 text-[11px] font-medium text-text-tertiary transition hover:text-text-primary"
@@ -1155,7 +1157,7 @@ export default function VocabularyAppPage() {
             </div>
 
             <div className="border-t border-border/60 pt-3">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary">
                   🏷️{" "}
                   {isVietnamese
@@ -1163,15 +1165,18 @@ export default function VocabularyAppPage() {
                     : "Vocabulary Topic:"}
                 </span>
                 <span className="text-[11px] text-text-tertiary">
+                  {activeTopics.length > 0
+                    ? `${isVietnamese ? "Đã chọn" : "Selected"} ${activeTopics.length} • `
+                    : ""}
                   {availableTopics.length}{" "}
                   {isVietnamese ? "chủ đề có sẵn" : "topics available"}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => setActiveTopic("all")}
+                  onClick={() => setActiveTopics([])}
                   className={`rounded-xl px-3 py-1.5 text-[12px] font-medium transition-all ${
-                    activeTopic === "all"
+                    activeTopics.length === 0
                       ? "bg-text-primary text-surface shadow-sm"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                   }`}
@@ -1179,49 +1184,43 @@ export default function VocabularyAppPage() {
                   {isVietnamese ? "Tất cả chủ đề" : "All Topics"}
                 </button>
                 {availableTopics.slice(0, 10).map((top) => {
-                  const isSelected = activeTopic === String(top._id);
+                  const topicId = String(top._id);
+                  const isSelected = activeTopics.includes(topicId);
                   return (
                     <button
                       key={top._id}
-                      onClick={() =>
-                        setActiveTopic(isSelected ? "all" : String(top._id))
-                      }
-                      className={`rounded-xl px-3 py-1.5 text-[12px] font-medium transition-all ${
+                      onClick={() => toggleTopic(topicId)}
+                      className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-[12px] font-medium transition-all ${
                         isSelected
                           ? "bg-primary text-white shadow-sm ring-2 ring-primary/30"
                           : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                       }`}
                     >
+                      {isSelected && <Check size={13} />}
                       {isVietnamese ? top.name_vi || top.name_en : top.name_en}
                     </button>
                   );
                 })}
                 {availableTopics.length > 10 && (
-                  <select
-                    value={
-                      availableTopics
-                        .slice(10)
-                        .some((t) => String(t._id) === activeTopic)
-                        ? activeTopic
-                        : ""
-                    }
-                    onChange={(e) => setActiveTopic(e.target.value || "all")}
-                    aria-label={
-                      isVietnamese ? "Chọn chủ đề khác" : "Select more topics"
-                    }
-                    className="h-[34px] rounded-xl border border-border bg-surface-subtle px-3 text-[12px] font-medium text-text-secondary focus:border-primary focus:outline-none"
-                  >
-                    <option value="">
-                      {isVietnamese ? "Chủ đề khác..." : "More topics..."}
-                    </option>
-                    {availableTopics.slice(10).map((top) => (
-                      <option key={top._id} value={String(top._id)}>
-                        {isVietnamese
-                          ? top.name_vi || top.name_en
-                          : top.name_en}
-                      </option>
-                    ))}
-                  </select>
+                  <VocabularyTopicMultiSelect
+                    topics={availableTopics.slice(10)}
+                    selectedTopicIds={activeTopics.filter((id) =>
+                      availableTopics.slice(10).some((t) => String(t._id) === id)
+                    )}
+                    onChange={(nextExtraIds) => {
+                      const quickTopicIds = new Set(
+                        availableTopics.slice(0, 10).map((t) => String(t._id))
+                      );
+                      const preservedQuickIds = activeTopics.filter((id) =>
+                        quickTopicIds.has(id)
+                      );
+                      setActiveTopics([
+                        ...preservedQuickIds,
+                        ...nextExtraIds.filter((id) => !quickTopicIds.has(id)),
+                      ]);
+                    }}
+                    isVietnamese={isVietnamese}
+                  />
                 )}
               </div>
             </div>
@@ -1317,7 +1316,7 @@ export default function VocabularyAppPage() {
                 className="mt-3"
                 onClick={() => {
                   setActiveBand("all");
-                  setActiveTopic("all");
+                  setActiveTopics([]);
                   setActiveTag("all");
                 }}
               >
