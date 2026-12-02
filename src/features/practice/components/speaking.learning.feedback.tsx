@@ -14,6 +14,7 @@ export function SpeakingLearningFeedback({
   renderSaveAction,
   attemptId,
   className,
+  readOnly = false,
 }: {
   issues: SpeakingLearningIssue[]
   assessments?: AIEvaluationResult['azure_assessments']
@@ -22,6 +23,7 @@ export function SpeakingLearningFeedback({
   renderSaveAction?: (issue: SpeakingLearningIssue) => ReactNode
   attemptId?: string
   className?: string
+  readOnly?: boolean
 }) {
   const { i18n } = useTranslation()
   const vi = i18n.language.startsWith('vi')
@@ -50,12 +52,13 @@ export function SpeakingLearningFeedback({
         </div>
         <div>
           <h2 id="speaking-learning-feedback" className="text-base font-bold text-text-primary sm:text-lg">
-            {vi ? 'Sửa lỗi & ôn tập cá nhân hóa' : 'Corrections & Personalized Review'}
+            {readOnly ? (vi ? 'Phân tích phát âm & ngôn ngữ' : 'Pronunciation & language feedback') : (vi ? 'Sửa lỗi & ôn tập cá nhân hóa' : 'Corrections & Personalized Review')}
           </h2>
           <p className="text-xs text-text-secondary">
-            {vi
+            {assessments?.length ? vi
               ? 'Phát âm được đo trực tiếp từ audio bằng Azure. Lỗi ngôn ngữ do AI phân tích từ lời nhận dạng.'
-              : 'Pronunciation measured via Azure Speech. AI analyzes syntax and lexical phrasing.'}
+              : 'Pronunciation measured via Azure Speech. AI analyzes syntax and lexical phrasing.'
+              : vi ? 'AI phân tích bản ghi âm và nội dung lời nói.' : 'AI analyzes the recording and spoken content.'}
           </p>
         </div>
       </div>
@@ -172,7 +175,7 @@ export function SpeakingLearningFeedback({
                   </p>
                 )}
 
-                {issue.kind === 'GRAMMAR' && (
+                {issue.kind === 'GRAMMAR' && !readOnly && (
                   <div className="mt-2">
                     <SpeakingGrammarActions attemptId={attemptId || issue.attempt_id} issue={issue} />
                   </div>

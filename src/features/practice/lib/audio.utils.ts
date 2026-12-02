@@ -27,9 +27,17 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   }
 }
 
-export function speakWord(word: string, rate: number = 0.9, lang: string = 'en-US') {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-  if (!word || !word.trim()) return
+interface SpeechPlaybackEvents {
+  onEnd?: () => void
+  onError?: () => void
+  isCurrent?: () => boolean
+}
+
+export function speakWord(word: string, rate: number = 0.9, lang: string = 'en-US', events?: SpeechPlaybackEvents) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !word?.trim()) {
+    events?.onError?.()
+    return
+  }
 
   const synth = window.speechSynthesis
 
@@ -44,12 +52,14 @@ export function speakWord(word: string, rate: number = 0.9, lang: string = 'en-U
   }
 
   const doSpeak = () => {
+    if (events?.isCurrent && !events.isCurrent()) return
     if (synth.paused) {
       synth.resume()
     }
 
     const utterance = new SpeechSynthesisUtterance(word.trim())
     utterance.rate = rate
+    utterance.lang = lang
     activeUtterance = utterance
 
     try {
@@ -57,39 +67,39 @@ export function speakWord(word: string, rate: number = 0.9, lang: string = 'en-U
       if (voices && voices.length > 0) {
         const langLower = lang.toLowerCase().replace('_', '-')
         // Tìm giọng khớp với lang yêu cầu (VD: en-GB hoặc en-US)
-        const matchedVoice = voices.find((v) =>
+        const matchingVoices = voices.filter((v) =>
           v.lang.toLowerCase().replace('_', '-').startsWith(langLower)
         )
+        const matchedVoice = matchingVoices.find((v) => v.localService) || matchingVoices[0]
         if (matchedVoice) {
           utterance.voice = matchedVoice
           utterance.lang = matchedVoice.lang
         } else {
-          // Fallback: nếu thiết bị không có giọng chỉ định, dùng bất kỳ giọng English nào có sẵn
-          const anyEnVoice = voices.find((v) =>
-            v.lang.toLowerCase().replace('_', '-').startsWith('en')
-          )
-          if (anyEnVoice) {
-            utterance.voice = anyEnVoice
-            utterance.lang = anyEnVoice.lang
-          } else {
-            utterance.lang = 'en-US'
-          }
+          // Do not substitute a different accent for an explicitly requested one.
+          activeUtterance = null
+          events?.onError?.()
+          return
         }
-      } else {
-        utterance.lang = lang.startsWith('en') ? 'en-US' : lang
       }
     } catch {
-      utterance.lang = 'en-US'
+      utterance.lang = lang
     }
 
     utterance.onend = () => {
-      activeUtterance = null
+      if (activeUtterance === utterance) activeUtterance = null
+      events?.onEnd?.()
     }
     utterance.onerror = () => {
-      activeUtterance = null
+      if (activeUtterance === utterance) activeUtterance = null
+      events?.onError?.()
     }
 
-    synth.speak(utterance)
+    try {
+      synth.speak(utterance)
+    } catch {
+      if (activeUtterance === utterance) activeUtterance = null
+      events?.onError?.()
+    }
   }
 
   // Trì hoãn 15ms để Chrome hoàn tất luồng cancel trước khi nhận lệnh speak mới

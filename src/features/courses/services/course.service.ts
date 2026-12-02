@@ -2,6 +2,7 @@
 
 import { api } from '@/services/api.client'
 import type { WritingTaskAssessment, WritingScorePolicy } from '@/features/practice/types/writing'
+import type { AIEvaluationResult, SpeakingLearningIssue } from '@/features/practice/types/speaking'
 import { API_CONFIG } from '@/config/api.config'
 import type { Course, CourseModule, Chapter, Lesson, CourseEnrollment, PaginatedResult, CourseCurriculumResponse } from '@/types/api.types'
 import { CourseSchema, LessonSchema, PaginatedCoursesSchema } from '@/features/courses/schemas/course.schema'
@@ -14,6 +15,9 @@ import type {
 import type { CourseTestQuestion, GradedQuestionItem, TestAttemptItem, WrongQuestionItem } from '@/features/courses/types/test.runner.types'
 
 export interface SkillEvaluation {
+  acoustic_provider_version?: string
+  azure_assessments?: AIEvaluationResult['azure_assessments']
+  learning_issues?: SpeakingLearningIssue[]
   task_policy_version?: string
   task_assessment?: WritingTaskAssessment
   score_policy?: WritingScorePolicy
@@ -33,6 +37,13 @@ export interface SkillEvaluation {
 }
 
 export interface SpeakingSubmissionResponse {
+  ai_deadline_at?: string
+  teacher_queue_entered_at?: string
+  teacher_claimed_name?: string
+  grading_owner?: string
+  review_revision?: number
+  teacher_feedback?: string
+  teacher_grading?: SkillEvaluation
   _id: string
   skill: string
   session_id?: string
@@ -55,6 +66,20 @@ export interface SpeakingSubmissionResponse {
 }
 
 export type WritingSubmissionResponse = SpeakingSubmissionResponse
+
+export interface CourseSkillProfile {
+  task_prompt?: string
+  exercise_type?: string
+  grading_standard?: string
+  instruction?: string
+  source_text?: string
+  reference_text?: string
+  task_requirements?: string[]
+  keywords?: string[]
+  min_words?: number
+  max_words?: number
+  prompt_file_url?: string
+}
 
 export interface CourseAssessmentResponse {
   assessment_status?: 'AWAITING_GRADING' | 'COMPLETED'
@@ -386,7 +411,7 @@ export const courseService = {
     }
   ): Promise<{
     skill_submissions?: SpeakingSubmissionResponse[]
-    skill_profiles?: { speaking?: { task_prompt?: string; exercise_type?: string }; writing?: { task_prompt?: string; exercise_type?: string } }
+    skill_profiles?: { speaking?: CourseSkillProfile; writing?: CourseSkillProfile }
     questions?: CourseTestQuestion[]
     session_id: string
     started_at: string
@@ -640,7 +665,7 @@ export const courseService = {
       prompt?: string
     }
   ): Promise<SpeakingSubmissionResponse> {
-    return api.post(`/progress/courses/${courseId}/speaking`, data)
+    return api.post(`/progress/courses/${courseId}/speaking`, { ...data, async_grading: true })
   },
 
   async submitWritingSubmission(
@@ -654,7 +679,11 @@ export const courseService = {
       prompt?: string
     }
   ): Promise<WritingSubmissionResponse> {
-    return api.post(`/progress/courses/${courseId}/writing`, data)
+    return api.post(`/progress/courses/${courseId}/writing`, { ...data, async_grading: true })
+  },
+
+  async getSkillSubmission(courseId: string, sessionId: string, skill: 'SPEAKING' | 'WRITING'): Promise<SpeakingSubmissionResponse> {
+    return api.get(`/progress/courses/${encodeURIComponent(courseId)}/skills/${encodeURIComponent(sessionId)}/${skill}`)
   },
 
   async getMyCourseTestAttempts(): Promise<Array<{

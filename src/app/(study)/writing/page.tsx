@@ -1,6 +1,7 @@
 // Trang luyện viết tiếng Anh với chủ đề đa dạng, lưu bản nháp và chấm điểm bài luận AI.
 'use client'
 
+import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { WritingExerciseList } from '@/features/practice/components/writing.exercise.list'
 import { WritingExerciseDetail } from '@/features/practice/components/writing.exercise.detail'
 import { WritingWorkspace } from '@/features/practice/components/writing.workspace'
@@ -116,6 +117,7 @@ export default function WritingAppPage() {
             {vi ? 'Lịch sử làm bài' : 'Submission history'}
           </Button>
         </nav>
+        <PracticeGradingJobs skill="WRITING" />
         {history ? (
           <div aria-live="polite" aria-busy={isLoadingHistory}>
             {isLoadingHistory ? (
@@ -126,16 +128,19 @@ export default function WritingAppPage() {
                 <Button variant="outline" onClick={() => void refetchHistory()}>{vi ? 'Thử lại' : 'Retry'}</Button>
               </div>
             ) : (
-              <>
-                <WritingHistory embedded submissions={historySubmissions} exercises={exerciseList} onBack={handleGoExercises} onViewSubmission={handleViewSubmission} />
-                {historyTotal > 0 && (
-                  <nav aria-label={vi ? 'Phân trang lịch sử' : 'History pagination'} className="mt-6 flex flex-wrap items-center gap-3">
-                    <Button variant="outline" disabled={historyPage <= 1} onClick={() => handleHistoryPage(historyPage - 1)}>{vi ? 'Trang trước' : 'Previous page'}</Button>
-                    <span className="text-sm text-text-secondary">{vi ? 'Trang' : 'Page'} {historyPage} / {Math.max(1, historyTotalPages)} · {historyTotal} {vi ? 'bài đã nộp' : 'submissions'}</span>
-                    <Button variant="outline" disabled={historyPage >= historyTotalPages} onClick={() => handleHistoryPage(historyPage + 1)}>{vi ? 'Trang sau' : 'Next page'}</Button>
-                  </nav>
-                )}
-              </>
+              <WritingHistory
+                embedded
+                submissions={historySubmissions}
+                exercises={exerciseList}
+                onBack={handleGoExercises}
+                onViewSubmission={handleViewSubmission}
+                serverPagination={{
+                  currentPage: historyPage,
+                  totalPages: historyTotalPages,
+                  totalItems: historyTotal,
+                  onPageChange: handleHistoryPage,
+                }}
+              />
             )}
           </div>
         ) : (

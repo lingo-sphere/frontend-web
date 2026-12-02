@@ -1,29 +1,31 @@
 // Component thẻ mục tiêu cá nhân hóa dạng đồng hồ đo tiến độ theo phong cách thiết kế Cuba Monthly Target Widget hỗ trợ đa ngôn ngữ.
 'use client'
 
-import { Rocket, BookOpen, Target, Flame } from 'lucide-react'
+import { Rocket, GraduationCap, Target } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 
 interface GogoConfigurationCardProps {
   targetScore?: number
   currentScore?: number
   baselineScore?: number
-  currentStreak?: number
-  xp?: number
+  courseProgressPercent?: number
+  completedCourses?: number
+  totalCourses?: number
+  toeicAttemptsCount?: number
   onPractice?: () => void
-  onVocab?: () => void
+  onCourses?: () => void
 }
 
 function SemiCircleTargetGauge({
   percent,
+  label,
   size = 200,
   strokeWidth = 12,
-  isVi = true,
 }: {
   percent: number
+  label: string
   size?: number
   strokeWidth?: number
-  isVi?: boolean
 }) {
   const width = size
   const height = size / 2 + strokeWidth + 8
@@ -101,7 +103,7 @@ function SemiCircleTargetGauge({
           {clamped}%
         </span>
         <span className="text-[11px] font-bold text-text-tertiary block">
-          {isVi ? 'Tiến độ chạm đích' : 'Goal Completion'}
+          {label}
         </span>
       </div>
     </div>
@@ -112,101 +114,127 @@ export function GogoConfigurationCard({
   targetScore = 0,
   currentScore = 0,
   baselineScore = 0,
-  currentStreak = 0,
-  xp = 0,
+  courseProgressPercent = 0,
+  completedCourses = 0,
+  totalCourses = 0,
+  toeicAttemptsCount = 0,
   onPractice,
-  onVocab,
+  onCourses,
 }: GogoConfigurationCardProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
-  const percent = targetScore > 0 ? Math.min(100, Math.round((currentScore / targetScore) * 100)) : 0
+
+  const hasExamScore = currentScore > 0 || baselineScore > 0
+  const toeicPercent = targetScore > 0 ? Math.min(100, Math.round((currentScore / targetScore) * 100)) : 0
+  const displayPercent = hasExamScore ? toeicPercent : (totalCourses > 0 ? courseProgressPercent : 0)
+  const gaugeLabel = hasExamScore
+    ? (isVi ? 'Tiến độ chạm đích TOEIC' : 'TOEIC Goal Progress')
+    : totalCourses > 0
+      ? (isVi ? 'Tiến độ khóa học' : 'Course Progress')
+      : (isVi ? 'Chưa có bài kiểm tra' : 'No Exam Data Yet')
 
   return (
     <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full space-y-4">
-      <div className="flex items-center justify-between pb-2 border-b border-border/60">
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-xl bg-primary/10 text-primary">
-            <Target className="w-4 h-4" />
-          </span>
-          <div>
-            <h3 className="text-sm font-extrabold text-text-primary uppercase tracking-wider">
-              {isVi ? 'Mục Tiêu Cá Nhân Hóa' : 'Personalized Target'}
-            </h3>
-            <p className="text-[11px] text-text-tertiary">
-              {isVi ? 'Tiến trình cán đích điểm số TOEIC chuẩn' : 'Progress towards benchmark TOEIC score'}
-            </p>
-          </div>
-        </div>
-
-        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-          {targetScore > 0 ? (isVi ? `Mục tiêu: ${targetScore}đ` : `Target: ${targetScore} pts`) : (isVi ? 'Chưa đặt mục tiêu' : 'No target set')}
+      <div className="flex items-center gap-2 pb-2 border-b border-border/60">
+        <span className="p-1.5 rounded-xl bg-primary/10 text-primary">
+          <Target className="w-4 h-4" />
         </span>
+        <div>
+          <h3 className="text-sm font-extrabold text-text-primary uppercase tracking-wider">
+            {isVi ? 'Mục Tiêu Khóa Học & Đề Thi' : 'Course & Exam Target'}
+          </h3>
+          <p className="text-[11px] text-text-tertiary">
+            {isVi ? 'Đồng bộ tiến độ khóa học và điểm thi TOEIC' : 'Synced with course progress & TOEIC exams'}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-col items-center justify-center py-2">
-        <SemiCircleTargetGauge percent={percent} isVi={isVi} />
+        <SemiCircleTargetGauge percent={displayPercent} label={gaugeLabel} />
       </div>
 
-      <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-surface-subtle/60 border border-border/80 text-center">
-        <div className="space-y-0.5">
-          <span className="text-[10px] font-semibold text-text-tertiary uppercase">
-            {isVi ? 'Khởi điểm' : 'Baseline'}
-          </span>
-          <span className="text-sm font-black text-text-secondary block">
-            {baselineScore > 0 ? `${baselineScore}${isVi ? 'đ' : ' pts'}` : '--'}
-          </span>
-        </div>
+      {hasExamScore ? (
+        <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-surface-subtle/60 border border-border/80 text-center">
+          <div className="space-y-0.5">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Khởi điểm' : 'Baseline'}
+            </span>
+            <span className="text-sm font-black text-text-secondary block">
+              {baselineScore > 0 ? `${baselineScore}${isVi ? 'đ' : ' pts'}` : '--'}
+            </span>
+          </div>
 
-        <div className="space-y-0.5 border-x border-border/60">
-          <span className="text-[10px] font-semibold text-text-tertiary uppercase">
-            {isVi ? 'Hiện tại' : 'Current'}
-          </span>
-          <span className="text-sm font-black text-primary block">
-            {currentScore > 0 ? `${currentScore}${isVi ? 'đ' : ' pts'}` : '--'}
-          </span>
-        </div>
+          <div className="space-y-0.5 border-x border-border/60">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Hiện tại' : 'Current'}
+            </span>
+            <span className="text-sm font-black text-primary block">
+              {currentScore > 0 ? `${currentScore}${isVi ? 'đ' : ' pts'}` : '--'}
+            </span>
+          </div>
 
-        <div className="space-y-0.5">
-          <span className="text-[10px] font-semibold text-text-tertiary uppercase">
-            {isVi ? 'Mục tiêu' : 'Target'}
-          </span>
-          <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block">
-            {targetScore > 0 ? `${targetScore}${isVi ? 'đ' : ' pts'}` : '--'}
-          </span>
+          <div className="space-y-0.5">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Mục tiêu' : 'Target'}
+            </span>
+            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block">
+              {targetScore > 0 ? `${targetScore}${isVi ? 'đ' : ' pts'}` : '--'}
+            </span>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-surface-subtle/60 border border-border/80 text-center">
+          <div className="space-y-0.5">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Khóa học' : 'Courses'}
+            </span>
+            <span className="text-sm font-black text-text-primary block">
+              {completedCourses}/{totalCourses}
+            </span>
+          </div>
 
-      <div className="space-y-2 pt-1">
-        <div className="flex items-center text-xs text-text-secondary px-1">
-          <span className="flex items-center gap-1.5 font-medium">
-            <Flame className="w-3.5 h-3.5 text-amber-500" />
-            <span>{isVi ? 'Chuỗi học: ' : 'Streak: '}{currentStreak} {isVi ? 'ngày' : 'days'}</span>
-          </span>
+          <div className="space-y-0.5 border-x border-border/60">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Đề TOEIC' : 'Exams'}
+            </span>
+            <span className="text-sm font-black text-primary block">
+              {toeicAttemptsCount} {isVi ? 'bài' : 'done'}
+            </span>
+          </div>
+
+          <div className="space-y-0.5">
+            <span className="text-[10px] font-semibold text-text-tertiary uppercase">
+              {isVi ? 'Mục tiêu' : 'Target'}
+            </span>
+            <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block">
+              {targetScore > 0 ? `${targetScore}${isVi ? 'đ' : ' pts'}` : '--'}
+            </span>
+          </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-2 pt-1">
-          {onPractice && (
-            <button
-              type="button"
-              onClick={onPractice}
-              className="flex-1 px-3 py-2 rounded-2xl bg-primary text-white hover:bg-primary-hover text-xs font-bold shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 hover:scale-[1.02]"
-            >
-              <Rocket className="w-3.5 h-3.5" />
-              <span>{isVi ? 'Luyện Đề' : 'Practice Exam'}</span>
-            </button>
-          )}
+      <div className="flex items-center gap-2 pt-1">
+        {onPractice && (
+          <button
+            type="button"
+            onClick={onPractice}
+            className="flex-1 px-3 py-2 rounded-2xl bg-primary text-white hover:bg-primary-hover text-xs font-bold shadow-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 hover:scale-[1.02]"
+          >
+            <Rocket className="w-3.5 h-3.5" />
+            <span>{isVi ? 'Thi thử TOEIC' : 'TOEIC Exam'}</span>
+          </button>
+        )}
 
-          {onVocab && (
-            <button
-              type="button"
-              onClick={onVocab}
-              className="flex-1 px-3 py-2 rounded-2xl bg-surface hover:bg-surface-subtle text-text-secondary hover:text-text-primary border border-border text-xs font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>{isVi ? 'Ôn Từ Vựng' : 'Review Vocab'}</span>
-            </button>
-          )}
-        </div>
+        {onCourses && (
+          <button
+            type="button"
+            onClick={onCourses}
+            className="flex-1 px-3 py-2 rounded-2xl bg-surface hover:bg-surface-subtle text-text-secondary hover:text-text-primary border border-border text-xs font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>{isVi ? 'Khóa học' : 'Courses'}</span>
+          </button>
+        )}
       </div>
     </div>
   )

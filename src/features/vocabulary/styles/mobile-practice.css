@@ -1,0 +1,202 @@
+/* Keep the study surface independent of the mobile page chrome. */
+.vocabulary-mobile-navigation,
+.vocabulary-touch-hint {
+  display: none;
+}
+
+@media (max-width: 639px), (max-width: 1023px) and (pointer: coarse) {
+  .vocabulary-study-shell {
+    position: fixed;
+    inset: var(--practice-top, 0px) 0 auto;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    height: var(--practice-height, 100dvh);
+    max-width: none;
+    padding: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow: hidden;
+    background: var(--background);
+    overscroll-behavior: none;
+  }
+  .vocabulary-study-header {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .vocabulary-study-header > div {
+    min-width: 0;
+    gap: 8px;
+  }
+  .vocabulary-study-header > div > div:first-child {
+    gap: 4px;
+  }
+  .vocabulary-study-header > div > div:first-child > span:first-child {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .vocabulary-study-header button {
+    min-height: 44px;
+  }
+  .vocabulary-study-progress {
+    height: 4px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .vocabulary-study-preferences {
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .vocabulary-study-preferences > p {
+    display: none;
+  }
+  .vocabulary-study-preferences label {
+    min-height: 36px;
+  }
+  .vocabulary-study-recovery {
+    margin-bottom: 8px;
+    padding: 10px;
+  }
+  .vocabulary-study-recovery p {
+    display: none;
+  }
+  .vocabulary-study-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y pinch-zoom;
+    -webkit-overflow-scrolling: touch;
+  }
+  .vocabulary-study-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: min-content;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .vocabulary-study-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 4px;
+  }
+  .vocabulary-flashcard {
+    flex: 1;
+    min-height: 340px;
+  }
+  .vocabulary-flip-area {
+    flex: 1;
+    min-height: 210px;
+    height: auto;
+    margin-bottom: 16px;
+  }
+  .vocabulary-flip-front {
+    padding: 16px;
+  }
+  .vocabulary-flip-front h2 {
+    font-size: clamp(26px, 8vw, 38px);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .vocabulary-flip-back {
+    padding: 16px;
+    overflow-y: auto;
+    justify-content: safe center;
+    touch-action: pan-y pinch-zoom;
+  }
+  .vocabulary-study-content kbd {
+    display: none;
+  }
+  .vocabulary-study-content button {
+    min-height: 44px;
+  }
+  .vocabulary-study-content input[type="text"] {
+    font-size: 16px;
+  }
+  .vocabulary-study-feedback {
+    margin-top: 12px;
+  }
+  .vocabulary-study-feedback > div {
+    flex-wrap: wrap;
+  }
+  .vocabulary-touch-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+  .vocabulary-mobile-navigation {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    background: var(--background);
+  }
+  .vocabulary-mobile-navigation button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .vocabulary-mobile-navigation button:disabled {
+    opacity: 0.4;
+  }
+  .vocabulary-mobile-navigation button:last-child {
+    background: var(--primary);
+    color: var(--primary-foreground, white);
+  }
+  .vocabulary-study-review {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    gap: 20px;
+    min-height: 280px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+  .vocabulary-study-review h2 {
+    font-size: 30px;
+    font-weight: 800;
+  }
+  .vocabulary-study-review p {
+    line-height: 1.6;
+  }
+  .vocabulary-study-review blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 12px;
+  }
+  .vocabulary-study-review button {
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  @media (max-width: 380px) {
+    .vocabulary-study-timer {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vocabulary-study-shell .vocabulary-flip-area > div {
+    transition: none;
+  }
+}

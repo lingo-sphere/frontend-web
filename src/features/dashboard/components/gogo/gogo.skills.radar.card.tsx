@@ -123,6 +123,7 @@ export function GogoSkillsRadarCard({
                 const pointCoord = getCoordinates(a.value, i)
                 return (
                   <g key={a.label}>
+                    <title>{`${a.label}: ${Math.round(a.value)}% (${isVi ? 'Mục tiêu' : 'Target'}: ${a.target}%)`}</title>
                     {hasAnyData && (
                       <circle
                         cx={pointCoord.x}
@@ -148,6 +149,14 @@ export function GogoSkillsRadarCard({
             </svg>
           </div>
         </div>
+
+        {!hasAnyData && (
+          <p className="text-[11px] text-text-tertiary text-center">
+            {isVi
+              ? 'Chưa có dữ liệu luyện tập trong khoảng thời gian đã chọn'
+              : 'No practice data in the selected period'}
+          </p>
+        )}
 
         <div className="flex items-center justify-center gap-4 text-xs font-semibold text-text-secondary pt-3">
           <div className="flex items-center gap-1.5">

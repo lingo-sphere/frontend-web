@@ -1,3 +1,4 @@
+import { waitForPracticeGrade } from '../lib/wait-for-practice-grade'
 /**
  * @file practice.service.ts
  * @description Service xử lý các logic nghiệp vụ chính cho dịch vụ practice
@@ -31,7 +32,13 @@ export type {
   SpeechAssessmentResult,
 }
 
+export interface PracticeGradingJob {
+  id: string; request_id: string; exercise_id: string; status: string; error?: string;
+  submitted_at: string; result_id?: string; title: string; support_status?: string;
+}
 export const practiceService = {
+  getGradingJobs(skill: 'SPEAKING' | 'WRITING'): Promise<PracticeGradingJob[]> { return api.get(`/practice/grading-jobs/${skill}`) },
+  gradingJobAction(skill: 'SPEAKING' | 'WRITING', id: string, action: 'retry' | 'support') { return api.post(`/practice/grading-jobs/${skill}/${encodeURIComponent(id)}/${action}`, {}) },
   async getListeningExercises(params?: { part?: number; level?: string; page?: number; limit?: number }): Promise<BackendListeningExercise[]> {
     const response = await api.get<{ items: BackendListeningExercise[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>(
       API_CONFIG.ENDPOINTS.PRACTICE.LISTENING,
@@ -92,15 +99,9 @@ export const practiceService = {
   },
 
   async submitSpeakingAttempt(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    let response = await api.post<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_SUBMIT, { ...payload, async_grading: true })
-    for (let poll = 0; poll < 400; poll++) {
-      if (response.attempt || response._id) return response
-      if (response.status === 'FAILED') throw new Error(String(response.error || 'Chưa chấm được bài. Bản thu đã lưu, bạn có thể thử lại.'))
-      if (!['PENDING', 'PROCESSING'].includes(String(response.status))) throw new Error('Trạng thái chấm bài không hợp lệ')
-      await new Promise(resolve => setTimeout(resolve, 3000))
-      response = await api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(payload.request_id))}`)
-    }
-    throw new Error('Bài vẫn đang được chấm và bản thu đã lưu. Mở lại bài để kiểm tra kết quả.')
+    const saved = await api.post<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_SUBMIT, { ...payload, async_grading: true })
+    if (!saved.request_id) return saved
+    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(saved.request_id))}`))
   },
 
   async startSpeakingSession(payload: Record<string, unknown>): Promise<{ recording_session_id: string; counts: Record<string, number>; policy: { preparation_time_seconds: number; response_time_seconds: number; show_hints: boolean; max_record_attempts: number } }> {
@@ -148,7 +149,9 @@ export const practiceService = {
   },
 
   async submitWritingSubmission(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return api.post(API_CONFIG.ENDPOINTS.PRACTICE.WRITING_SUBMIT, payload)
+    const saved = await api.post<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.WRITING_SUBMIT, { ...payload, async_grading: true })
+    if (!saved.request_id) return saved
+    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/writing/grading/${encodeURIComponent(String(saved.request_id))}`))
   },
 
   async getMyWritingSubmissions(exerciseId?: string, pagination?: { page: number; limit: number }): Promise<any> {

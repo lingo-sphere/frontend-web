@@ -43,8 +43,8 @@ export function GrammarDetailTab({
     confidence: string;
     recommendation?: string;
   } | null>(null);
-  const [weaknesses, setWeaknesses] = useState<WeaknessAnalysis[]>([]);
-  const [contextBreakdown, setContextBreakdown] = useState<
+  const [fallbackWeaknesses, setWeaknesses] = useState<WeaknessAnalysis[]>([]);
+  const [fallbackContextBreakdown, setContextBreakdown] = useState<
     Awaited<ReturnType<typeof progressService.getGrammarContextBreakdown>>
   >(null);
   const [sessions, setSessions] = useState<
@@ -52,30 +52,37 @@ export function GrammarDetailTab({
   >([]);
   const [loadingExtras, setLoadingExtras] = useState(false);
 
+  const weaknesses = dashboardData?.analytics?.weaknesses.filter(w => w.skill === 'grammar') ?? fallbackWeaknesses;
+  const contextBreakdown = dashboardData?.analytics?.grammar_context ?? fallbackContextBreakdown;
+
   useEffect(() => {
     if (!userId) return;
     let isMounted = true;
+    setLoadingExtras(true);
+    setWeaknesses([]);
+    setContextBreakdown(null);
+    setSessions([]);
     Promise.all([
       progressService
-        .getSkillCEFR(userId, "grammar")
+        .getSkillCEFR(userId, "grammar", period)
         .then((cefr) => {
           if (isMounted) setCefrData(cefr);
         })
         .catch(() => {}),
-      progressService
+      dashboardData?.analytics ? Promise.resolve() : progressService
         .getSkillWeaknesses(userId, "grammar", period)
         .then((weakList) => {
           if (isMounted) setWeaknesses(weakList || []);
         })
         .catch(() => {}),
-      progressService
+      dashboardData?.analytics ? Promise.resolve() : progressService
         .getGrammarContextBreakdown(userId, period)
         .then((ctxBreakdown) => {
           if (isMounted) setContextBreakdown(ctxBreakdown);
         })
         .catch(() => {}),
       progressService
-        .getGrammarSessions(userId, 5)
+        .getGrammarSessions(userId, 5, 1, period)
         .then((sessionsRes) => {
           if (isMounted) setSessions(sessionsRes?.items || []);
         })
@@ -87,7 +94,7 @@ export function GrammarDetailTab({
     return () => {
       isMounted = false;
     };
-  }, [userId, period]);
+  }, [userId, period, Boolean(dashboardData?.analytics)]);
 
   const overallGrammar = Math.round(stats?.accuracy ?? 0);
 
@@ -293,6 +300,10 @@ export function GrammarDetailTab({
                     </div>
                   </div>
 
+                  {w.ai_insights?.root_cause && <div className="text-xs text-text-secondary space-y-1">
+                    <p><strong>Gợi ý AI:</strong> {w.ai_insights.root_cause}</p>
+                    {w.ai_insights.suggested_fix && <p>{w.ai_insights.suggested_fix}</p>}
+                  </div>}
                   {w.recommended_actions && w.recommended_actions.length > 0 && (
                     <div className="text-[11px] text-text-secondary flex items-start gap-1.5 pt-1 border-t border-rose-500/10">
                       <Lightbulb size={13} className="text-amber-500 shrink-0 mt-0.5" />
