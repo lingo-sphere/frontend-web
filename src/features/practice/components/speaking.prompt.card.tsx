@@ -255,7 +255,7 @@ export function SpeakingPromptCard({
                     </div>
                     <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
                       {isVietnamese
-                        ? "Khung chuẩn TOEIC / IELTS"
+                        ? "Khung chuẩn TOEIC Speaking"
                         : "Standard Exam Frame"}
                     </span>
                   </div>
