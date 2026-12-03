@@ -5,9 +5,10 @@ import { PracticeKeyboard, PracticeOptionKey } from '@/features/practice/compone
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Play, Pause } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Play, Pause, Clock } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
+import { AnimatedTimer } from '@/components/animated.timer'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
 import { ListeningSavedResult } from '@/features/practice/components/listening.saved.result'
 import { useListeningMedia } from '@/features/practice/hooks/use.listening.media'
@@ -73,12 +74,12 @@ export function ListeningPracticeWorkspace({
   const [preset, setPreset] = useState('standard'),
     [difficulty, setDifficulty] = useState('MEDIUM')
   const practice = useListeningLifecycle(kind, resumeId, onStarted)
-  const { session, draft, result, busy, error, remaining, saveStatus } =
+  const { session, draft, result, busy, error, saveStatus, elapsedSeconds } =
     practice
   const [showExit,setShowExit]=useState(false)
   const multiQuestionGroup = kind === 'part3' || kind === 'part4'
   const group = session?.groups[draft.current_index]
-  const expired = Boolean(session && !group?.untimed && remaining <= 0)
+  const expired = false
   const [hints, setHints] = useState<
     Record<string, { hint: string; hints_remaining: number }>
   >({})
@@ -130,6 +131,18 @@ export function ListeningPracticeWorkspace({
             ? 'Quay lại'
             : 'Back'}
         </Button>
+        {session && !result && (
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-600 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400">
+            <Clock className="h-4 w-4 shrink-0" />
+            <AnimatedTimer
+              seconds={elapsedSeconds}
+              showIcon={false}
+              size="sm"
+              isWarningThreshold={0}
+              className="border-0 bg-transparent p-0 font-mono font-bold text-inherit shadow-none"
+            />
+          </div>
+        )}
       </div>
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-5">
         <h1 className="text-xl font-bold text-text-primary">
@@ -218,15 +231,11 @@ export function ListeningPracticeWorkspace({
           ) : (
             <>
               <p className="text-sm text-text-secondary">
-                {kind === 'dictation' && difficulty === 'EASY'
-                  ? vi
-                    ? 'Mức Dễ không giới hạn thời gian và lượt nghe. Tiến độ được tự động lưu để bạn tiếp tục sau.'
-                    : 'Easy mode has no time or replay limits. Progress saves automatically so you can continue later.'
-                  : vi
-                  ? 'Phiên luyện có bấm giờ và tự lưu tiến độ. Có thể tiếp tục sau khi tải lại trang hoặc quay lại danh sách.'
-                  : 'Timed practice with saved progress. Resume after reloading or returning to the catalog.'}
+                {vi
+                  ? 'Phiên luyện không giới hạn thời gian và tự động lưu tiến độ. Bạn có thể tiếp tục sau khi tải lại trang hoặc quay lại danh sách.'
+                  : 'Untimed practice with saved progress. Resume after reloading or returning to the catalog.'}
               </p>
-              {kind === 'dictation' ? (
+              {kind === 'dictation' && (
                 <div className="flex flex-wrap items-center gap-3 text-sm text-text-primary">
                   <span className="font-medium text-text-secondary">{vi ? 'Mức luyện:' : 'Practice level:'}</span>
                   <AppSelect
@@ -238,31 +247,6 @@ export function ListeningPracticeWorkspace({
                       { value: 'EASY', label: vi ? 'Dễ' : 'Easy' },
                       { value: 'MEDIUM', label: vi ? 'Trung bình' : 'Medium' },
                       { value: 'HARD', label: vi ? 'Khó' : 'Hard' },
-                    ]}
-                    size="sm"
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3 text-sm text-text-primary">
-                  <span className="font-medium text-text-secondary">{vi ? 'Thời gian cho phiên:' : 'Session time:'}</span>
-                  <AppSelect
-                    ariaLabel={vi ? 'Thời gian cho phiên' : 'Session time'}
-                    value={preset}
-                    disabled={busy}
-                    onChange={(val) => setPreset(val)}
-                    options={[
-                      {
-                        value: 'quick',
-                        label: `${vi ? 'Nhanh' : 'Quick'} · 0.75×`,
-                      },
-                      {
-                        value: 'standard',
-                        label: `${vi ? 'Tiêu chuẩn' : 'Standard'} · 1×`,
-                      },
-                      {
-                        value: 'intensive',
-                        label: `${vi ? 'Luyện kỹ' : 'Intensive'} · 1.5×`,
-                      },
                     ]}
                     size="sm"
                   />
@@ -311,18 +295,9 @@ export function ListeningPracticeWorkspace({
                     : 'Question'}{' '}
                   {draft.current_index + 1}/{session.groups.length}
                 </span>
-                {!group.untimed && <span role="timer">
-                  {vi ? 'Thời gian đoạn/câu còn lại:' : 'Time for this group:'}{' '}
-                  {Math.floor(remaining / 60)}:
-                  {String(remaining % 60).padStart(2, '0')}
-                </span>}
               </div>
               <p className="text-xs text-text-secondary">
-                {group.untimed
-                  ? vi ? 'Luyện theo nhịp của bạn, nghe lại tùy nhu cầu.' : 'Practice at your own pace and listen again whenever you need.'
-                  : vi
-                  ? 'Thời gian trả lời bắt đầu sau lần nghe đầu hoặc khi bạn nhập/chọn đáp án.'
-                  : 'Answer time starts after the first listen or when you enter/select an answer.'}
+                {vi ? 'Luyện theo nhịp của bạn, nghe lại tùy nhu cầu.' : 'Practice at your own pace and listen again whenever you need.'}
               </p>
               {multiQuestionGroup && <p className="text-sm text-text-secondary">{vi ? '← / →: đổi câu trong nhóm · Shift + ← / →: đổi nhóm. Phím mũi tên đơn không tự chuyển nhóm.' : '← / →: questions in this group · Shift + ← / →: change groups. Plain arrows never change groups.'}</p>}
               {expired && (

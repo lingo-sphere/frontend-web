@@ -11,6 +11,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { practiceService } from '@/features/practice/services/practice.service'
 import { useWritingExercisesQuery, useWritingExerciseByIdQuery, useWritingRecommendationsQuery } from '@/features/practice/hooks/use.practice.query'
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { toast } from '@/store/toast.store'
 import type {
   WritingExercise,
@@ -71,6 +72,8 @@ function mapBackendToWritingExercise(item: any): WritingExercise {
     toeic_part: item.toeic_part || 1,
     prompt_en: item.prompt_en || item.prompt_text || item.task_prompt || item.title,
     prompt_vi: item.prompt_vi || item.prompt_text_vi || item.title_vi,
+    instruction_en: item.instruction_en || item.instructions || item.description || '',
+    instruction_vi: item.instruction_vi || '',
     instructions: item.instruction_vi || item.instruction_en || item.instructions || item.description,
     prompt_image_id: item.prompt_image_id || item.image_media_id || item.media_id,
     media_id: item.media_id || item.prompt_image_id,
@@ -158,6 +161,7 @@ export function useWritingWorkspace() {
   const historyPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
   const reviewSessionId = searchParams.get('review_session') || undefined
   const parentSubmissionId = searchParams.get('parent') || undefined
+  const attemptId = searchParams.get('attempt') || undefined
   const rawPath = params?.slug || params?.['*']
   const path = Array.isArray(rawPath) ? rawPath.join('/') : rawPath || ''
 
@@ -177,7 +181,7 @@ export function useWritingWorkspace() {
   const historyQuery = useQuery({
     queryKey: ['writing', 'history', userId, historyPage],
     queryFn: async () => {
-      const response = await practiceService.getMyWritingSubmissions(undefined, { page: historyPage, limit: 20 })
+      const response = await practiceService.getMyWritingSubmissions(undefined, { page: historyPage, limit: 10 })
       return response?.data || response
     },
     enabled: Boolean(userId) && currentView === 'history',
@@ -229,7 +233,7 @@ export function useWritingWorkspace() {
     let cancelled = false
 
     // Case 1: Direct access với exercise ID
-    if (exerciseIdFromUrl && !selectedExercise) {
+    if (exerciseIdFromUrl && selectedExercise?.id !== exerciseIdFromUrl) {
       // Thử tìm trong exerciseList trước
       const found = exerciseList.find((ex) => ex.id === exerciseIdFromUrl)
       if (found) {
@@ -247,8 +251,17 @@ export function useWritingWorkspace() {
           if (cancelled) return
           const sub = mapBackendToSubmission(res)
           setCurrentSubmission(sub)
-          // Tìm exercise tương ứng
-          const ex = res.exercise ? mapBackendToWritingExercise(res.exercise) : exerciseList.find((e) => e.id === sub.exercise_id)
+          // Tìm exercise đầy đủ từ exerciseList, bổ sung/ghi đè bằng dữ liệu từ res.exercise nếu có
+          const listMatch = exerciseList.find((e) => e.id === sub.exercise_id)
+          const mappedResEx = res.exercise ? mapBackendToWritingExercise(res.exercise) : null
+          const ex = listMatch && mappedResEx
+            ? {
+                ...listMatch,
+                ...Object.fromEntries(
+                  Object.entries(mappedResEx).filter(([, v]) => v !== '' && v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0))
+                ),
+              } as WritingExercise
+            : mappedResEx || listMatch
           if (ex) setSelectedExercise(ex)
           else setInitError('Không còn thông tin đề bài để xem kết quả')
         })
@@ -263,11 +276,11 @@ export function useWritingWorkspace() {
 
   // Set selectedExercise khi fetchedExerciseById available
   useEffect(() => {
-    if (fetchedExerciseById && !selectedExercise) {
+    if (fetchedExerciseById && fetchedExerciseById._id === exerciseIdFromUrl && selectedExercise?.id !== exerciseIdFromUrl) {
       const mapped = mapBackendToWritingExercise(fetchedExerciseById)
       setSelectedExercise(mapped)
     }
-  }, [fetchedExerciseById, selectedExercise])
+  }, [fetchedExerciseById, selectedExercise, exerciseIdFromUrl])
 
   // Set error nếu fetch failed
   useEffect(() => {
@@ -284,7 +297,12 @@ export function useWritingWorkspace() {
   }, [isLoadingExercises, isInitialized])
 
   // Draft state
-  const [draftContent, setDraftContent] = useState<string>('')
+  const draftScope = `${userId}:${selectedExercise?.id}:${reviewSessionId || attemptId || parentSubmissionId || 'practice'}`
+  const [draft, setDraft] = useState<{ scope?: string; content: string }>({ content: '' })
+  const draftContent = draft.scope === draftScope ? draft.content : ''
+  const setDraftContent = useCallback((content: string) => {
+    setDraft({ scope: draftScope, content })
+  }, [draftScope])
   const [draftVersion, setDraftVersion] = useState<number>(1)
 
   // Xác định thời gian làm bài chính xác (ưu tiên URL query param -> sessionStorage -> preference đã lưu -> normal mode)
@@ -443,7 +461,7 @@ export function useWritingWorkspace() {
     setCurrentSubmission(null)
     setDraftContent('')
     navigate('/writing')
-  }, [navigate])
+  }, [navigate, setDraftContent])
 
   const handleGoHistory = useCallback(() => {
     setInitError(null)
@@ -481,9 +499,9 @@ export function useWritingWorkspace() {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem(`writing_time_${exercise.id}`, String(seconds))
       }
-      navigate(`/writing/workspace/${exercise.id}?time=${seconds}`)
+      navigate(`/writing/workspace/${exercise.id}?time=${seconds}&attempt=${crypto.randomUUID()}`)
     },
-    [navigate, selectedExercise]
+    [navigate, selectedExercise, setDraftContent]
   )
 
   const handleSaveDraft = useCallback(
@@ -491,7 +509,7 @@ export function useWritingWorkspace() {
       setDraftContent(content)
       showAction('Đã lưu bản nháp')
     },
-    [showAction]
+    [showAction, setDraftContent]
   )
 
   const submissionRequest = useRef<{ exercise: string; content: string; id: string } | null>(null)
@@ -538,6 +556,7 @@ export function useWritingWorkspace() {
         void queryClient.invalidateQueries({ queryKey: ['writing', 'history'] })
         queryClient.invalidateQueries({ queryKey: practiceKeys.writing() })
         queryClient.invalidateQueries({ queryKey: ['writing-srs'] })
+        refreshGamificationAfterActivity(queryClient)
         navigate(`/writing/result/${newSubmission.id}`)
         return true
       } catch (submitErr) {
@@ -547,7 +566,7 @@ export function useWritingWorkspace() {
         return false
       }
     },
-    [selectedExercise, reviewSessionId, parentSubmissionId, navigate, queryClient, showAction]
+    [selectedExercise, reviewSessionId, parentSubmissionId, navigate, queryClient, showAction, setDraftContent]
   )
 
   const handleViewSubmission = useCallback(
@@ -564,8 +583,8 @@ export function useWritingWorkspace() {
     if (!selectedExercise) return
     setDraftContent('')
     setDraftVersion((currentSubmission?.version_number || 1) + 1)
-    navigate(`/writing/workspace/${selectedExercise.id}${currentSubmission ? `?parent=${currentSubmission.id}` : ''}`)
-  }, [selectedExercise, currentSubmission, navigate])
+    navigate(`/writing/workspace/${selectedExercise.id}?attempt=${crypto.randomUUID()}${currentSubmission ? `&parent=${currentSubmission.id}` : ''}`)
+  }, [selectedExercise, currentSubmission, navigate, setDraftContent])
 
   const handleNextExercise = useCallback(() => {
     if (!selectedExercise || exerciseList.length === 0) return
@@ -574,12 +593,13 @@ export function useWritingWorkspace() {
     setSelectedExercise(nextExercise)
     setDraftContent('')
     setDraftVersion(1)
-    navigate(`/writing/workspace/${nextExercise.id}`)
-  }, [selectedExercise, exerciseList, navigate])
+    navigate(`/writing/workspace/${nextExercise.id}?attempt=${crypto.randomUUID()}`)
+  }, [selectedExercise, exerciseList, navigate, setDraftContent])
 
   return {
     // State
     reviewSessionId,
+    attemptId,
     currentView,
     exerciseList,
     selectedExercise,
@@ -597,7 +617,7 @@ export function useWritingWorkspace() {
     stats,
     progress,
     // Loading states
-    isLoading: currentView !== 'history' && (!isInitialized || isLoadingExercises || (!!exerciseIdFromUrl && isLoadingExerciseById) ||
+    isLoading: currentView !== 'history' && (!isInitialized || isLoadingExercises || (!!exerciseIdFromUrl && (isLoadingExerciseById || selectedExercise?.id !== exerciseIdFromUrl)) ||
       (currentView === 'result' && (!currentSubmission || currentSubmission.id !== submissionIdFromUrl || !selectedExercise))),
     isLoadingExercise: isLoadingExerciseById,
     error: initError || (exerciseError ? 'Không thể tải bài tập' : null),

@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { WritingScoreExplanation } from "@/features/practice/components/writing.score.explanation";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronUp, Layers, CheckCircle2, Quote } from "lucide-react";
-import { Card, CardContent } from "@/components/card";
+import { ChevronDown, Layers, Quote } from "lucide-react";
 import type { WritingSubmission } from "@/features/practice/types/writing";
 
 const criteria = [
@@ -61,21 +59,6 @@ export function WritingEvaluationCard({
   const { i18n } = useTranslation();
   const vi = i18n.language === "vi";
 
-  // Track expanded criteria
-  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => {
-    // Default open first criteria if available
-    return new Set<string>(["task_achievement"]);
-  });
-
-  const toggleCriteria = (key: string) => {
-    setExpandedKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  };
-
   return (
     <section
       aria-label={vi ? "Sáu tiêu chí Writing" : "Six writing criteria"}
@@ -83,19 +66,12 @@ export function WritingEvaluationCard({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Layers size={18} />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Layers size={16} />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-text-primary sm:text-lg">
-              {vi ? "Nhận xét chi tiết theo 6 tiêu chí" : "Feedback on 6 Writing Criteria"}
-            </h2>
-            <p className="text-xs text-text-secondary">
-              {vi
-                ? "Đánh giá đa chiều giúp bạn nhận biết chính xác điểm mạnh và phần cần trau chuốt"
-                : "Multi-dimensional diagnostics to help target your writing improvements"}
-            </p>
-          </div>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
+            {vi ? "Phân tích 6 tiêu chí chi tiết" : "6-Criteria Breakdown"}
+          </h2>
         </div>
       </div>
 
@@ -107,112 +83,71 @@ export function WritingEvaluationCard({
         </p>
       )}
 
-      {/* 6 Criteria in Compact Interactive Cards */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="min-w-0 space-y-2">
         {criteria.map(([key, field, labelVi, labelEn]) => {
           const score = submission[field];
           const detail = submission.ai_evaluation?.criteria_feedback?.[key];
           const numeric = typeof score === "number" && Number.isFinite(score);
           const value = numeric ? Math.min(100, Math.max(0, score)) : 0;
           const tone = getScoreTone(value);
-          const isExpanded = expandedKeys.has(key);
-          const hasDetails = Boolean(detail?.comment || detail?.evidence?.length);
 
           return (
-            <div
+            <details
               key={key}
-              className={`rounded-xl border transition-all duration-200 ${
-                isExpanded
-                  ? "border-primary/30 bg-surface shadow-sm"
-                  : "border-border/80 bg-surface hover:border-border"
-              }`}
+              className="group min-w-0 overflow-hidden rounded-xl border border-border/80 bg-surface open:border-primary/30"
             >
-              {/* Header / Clickable summary */}
-              <div
-                onClick={() => hasDetails && toggleCriteria(key)}
-                className={`p-3.5 ${hasDetails ? "cursor-pointer" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <h3 className="font-semibold text-sm text-text-primary">
-                        {vi ? labelVi : labelEn}
-                      </h3>
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-xs font-bold ${
-                          numeric
-                            ? tone.badge
-                            : "bg-surface-subtle text-text-secondary"
-                        }`}
-                      >
-                        {numeric
-                          ? `${value}/100`
-                          : score === null
-                          ? vi
-                            ? "N/A"
-                            : "N/A"
-                          : "—"}
-                      </span>
-                    </div>
+              <summary className="cursor-pointer list-none rounded-xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                <h3 className="flex min-w-0 items-center gap-3 text-sm">
+                  <span className="min-w-0 flex-1 break-words font-semibold leading-snug text-text-primary">
+                    {vi ? labelVi : labelEn}
+                  </span>
+                  <span className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${numeric ? tone.badge : "bg-surface-subtle text-text-secondary"}`}>
+                    {numeric ? `${value}/100` : score === null ? "N/A" : "—"}
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-text-secondary group-open:rotate-180" />
+                </h3>
+              </summary>
 
-                    {/* Progress Bar */}
-                    {numeric && (
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${tone.bar}`}
-                          style={{ width: `${value}%` }}
-                        />
-                      </div>
-                    )}
+              <div className="min-w-0 space-y-3 border-t border-border/60 px-4 py-3 text-sm">
+                {numeric && (
+                  <div
+                    role="progressbar"
+                    aria-label={vi ? labelVi : labelEn}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={value}
+                    className="h-1.5 overflow-hidden rounded-full bg-surface-subtle"
+                  >
+                    <div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${value}%` }} />
                   </div>
-
-                  {hasDetails && (
-                    <button
-                      type="button"
-                      aria-label="Toggle criteria details"
-                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-text-secondary hover:bg-surface-subtle"
-                    >
-                      {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </button>
-                  )}
-                </div>
-
-                {/* Short snippet if collapsed */}
-                {!isExpanded && detail?.comment && (
-                  <p className="mt-2 line-clamp-1 text-xs text-text-secondary">
+                )}
+                {detail?.comment ? (
+                  <p className="whitespace-pre-wrap break-words leading-relaxed text-text-secondary">
                     {detail.comment}
                   </p>
+                ) : (
+                  <p className="text-text-secondary">
+                    {score === null
+                      ? vi ? "Tiêu chí này không áp dụng cho bài viết này." : "This criterion does not apply to this task."
+                      : vi ? "Chưa có nhận xét chi tiết cho tiêu chí này." : "Detailed feedback is not available for this criterion."}
+                  </p>
+                )}
+
+                {!!detail?.evidence?.length && (
+                  <div className="min-w-0 space-y-2">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
+                      <Quote size={13} aria-hidden="true" className="shrink-0 text-primary" />
+                      {vi ? "Trích dẫn từ bài viết" : "Evidence from your writing"}
+                    </p>
+                    {detail.evidence.map((quote, index) => (
+                      <blockquote key={index} lang="en" className="whitespace-pre-wrap break-words rounded-r-lg border-l-2 border-primary/50 bg-surface-subtle/50 px-3 py-2 text-sm italic leading-relaxed text-text-primary">
+                        “{quote}”
+                      </blockquote>
+                    ))}
+                  </div>
                 )}
               </div>
-
-              {/* Expanded details */}
-              {isExpanded && hasDetails && (
-                <div className="border-t border-border/60 bg-surface-subtle/30 p-3.5 space-y-2.5 text-xs sm:text-sm">
-                  {detail?.comment && (
-                    <p className="text-text-secondary leading-relaxed">
-                      {detail.comment}
-                    </p>
-                  )}
-
-                  {detail?.evidence && detail.evidence.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1">
-                        <Quote size={12} className="text-primary" />
-                        {vi ? "Trích dẫn bằng chứng:" : "Evidence quotations:"}
-                      </span>
-                      {detail.evidence.map((quote, index) => (
-                        <blockquote
-                          key={index}
-                          className="rounded-lg border-l-2 border-primary/60 bg-surface/80 px-2.5 py-1.5 text-xs italic text-text-primary shadow-xs"
-                        >
-                          “{quote}”
-                        </blockquote>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            </details>
           );
         })}
       </div>

@@ -11,19 +11,21 @@ interface WritingTimerProps {
   onTimeUp: () => void
   onElapsedChange?: (seconds: number) => void
   isPaused?: boolean
+  mode?: 'countdown' | 'countup'
 }
 
-export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused = false }: WritingTimerProps) {
+export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused = false, mode = 'countdown' }: WritingTimerProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
   const [elapsed, setElapsed] = useState(0)
   const [hasTriggeredTimeUp, setHasTriggeredTimeUp] = useState(false)
 
-  const remaining = Math.max(0, totalSeconds - elapsed)
-  const status = getTimeStatus(remaining, totalSeconds)
+  const isCountUp = mode === 'countup'
+  const remaining = isCountUp ? elapsed : Math.max(0, totalSeconds - elapsed)
+  const status = isCountUp ? 'normal' : getTimeStatus(remaining, totalSeconds)
 
   useEffect(() => {
-    if (isPaused || remaining === 0) return
+    if (isPaused || (!isCountUp && remaining === 0)) return
 
     const interval = setInterval(() => {
       setElapsed((prev) => {
@@ -33,16 +35,16 @@ export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [isPaused, remaining, totalSeconds])
+  }, [isPaused, isCountUp, remaining, totalSeconds])
 
   useEffect(() => { onElapsedChange?.(elapsed) }, [elapsed, onElapsedChange])
 
   useEffect(() => {
-    if (remaining === 0 && !hasTriggeredTimeUp) {
+    if (!isCountUp && remaining === 0 && !hasTriggeredTimeUp) {
       setHasTriggeredTimeUp(true)
       onTimeUp()
     }
-  }, [remaining, hasTriggeredTimeUp, onTimeUp])
+  }, [isCountUp, remaining, hasTriggeredTimeUp, onTimeUp])
 
   const statusStyles = {
     normal: {
@@ -100,13 +102,13 @@ export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused
           />
         </span>
 
-        {status === 'urgent' && remaining > 0 && (
+        {!isCountUp && status === 'urgent' && remaining > 0 && (
           <span className="text-[10px] font-medium text-red-500 animate-pulse">
             {isVietnamese ? 'Sắp hết giờ!' : 'Time almost up!'}
           </span>
         )}
 
-        {remaining === 0 && (
+        {!isCountUp && remaining === 0 && (
           <span className="text-[10px] font-medium text-red-500">
             {isVietnamese ? 'Đã hết giờ!' : 'Time is up!'}
           </span>

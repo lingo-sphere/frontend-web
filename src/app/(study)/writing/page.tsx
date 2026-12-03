@@ -1,15 +1,25 @@
 // Trang luyện viết tiếng Anh với chủ đề đa dạng, lưu bản nháp và chấm điểm bài luận AI.
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { WritingExerciseList } from '@/features/practice/components/writing.exercise.list'
 import { WritingExerciseDetail } from '@/features/practice/components/writing.exercise.detail'
 import { WritingWorkspace } from '@/features/practice/components/writing.workspace'
+import { useAuthStore } from '@/features/auth/store/auth.store'
 import { WritingResult } from '@/features/practice/components/writing.result'
 import { WritingHistory } from '@/features/practice/components/writing.history'
 import { useWritingWorkspace } from '@/features/practice/hooks/use.writing.workspace'
+import {
+  WRITING_DRAFT_EVENT,
+  getWritingDraftLimit,
+  isWritingVipUser,
+  listWritingDrafts,
+  removeWritingDraftMeta,
+  type WritingDraftSummary,
+} from '@/features/practice/lib/writing-drafts'
 import { useTranslation } from 'react-i18next'
-import { Loader2, AlertCircle } from 'lucide-react'
+import { Loader2, AlertCircle, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useNavigate, useSearchParams } from '@/lib/navigation'
 
@@ -49,6 +59,10 @@ function ErrorState({ message, onRetry }: { message: string; onRetry?: () => voi
 }
 
 export default function WritingAppPage() {
+  const authUser = useAuthStore(state => state.user)
+  const draftOwner = authUser?.user_id
+  const isVipUser = isWritingVipUser(authUser)
+  const draftLimit = getWritingDraftLimit(authUser)
   const {
     reviewSessionId,
     currentView,
@@ -63,6 +77,7 @@ export default function WritingAppPage() {
     historyError,
     refetchHistory,
     draftContent,
+    attemptId,
     draftVersion,
     timeSeconds,
     isLoading,
@@ -90,6 +105,44 @@ export default function WritingAppPage() {
     ? exerciseList.filter((item) => (item as any).context_id === requestedContextId || (item as any).topic_id === requestedContextId)
     : []
   const displayedExercises = requestedContextId && contextMatchedExercises.length > 0 ? contextMatchedExercises : exerciseList
+  const [drafts, setDrafts] = useState<WritingDraftSummary[]>([])
+  const draftScrollRef = useRef<HTMLDivElement | null>(null)
+  const exerciseListRef = useRef(exerciseList)
+  exerciseListRef.current = exerciseList
+  const exerciseIdsKey = exerciseList.map((item) => item.id).join(',')
+
+  const scrollDrafts = (direction: 'left' | 'right') => {
+    const el = draftScrollRef.current
+    if (!el) return
+    el.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    const syncDrafts = () => {
+      const next = listWritingDrafts(draftOwner, exerciseListRef.current, draftLimit)
+      setDrafts((prev) => {
+        if (
+          prev.length === next.length &&
+          prev.every(
+            (item, idx) =>
+              item.key === next[idx].key &&
+              item.wordCount === next[idx].wordCount &&
+              item.updatedAt === next[idx].updatedAt,
+          )
+        ) {
+          return prev
+        }
+        return next
+      })
+    }
+    syncDrafts()
+    window.addEventListener('storage', syncDrafts)
+    window.addEventListener(WRITING_DRAFT_EVENT, syncDrafts)
+    return () => {
+      window.removeEventListener('storage', syncDrafts)
+      window.removeEventListener(WRITING_DRAFT_EVENT, syncDrafts)
+    }
+  }, [draftOwner, draftLimit, exerciseIdsKey])
 
   if (error) {
     return <ErrorState message={error} onRetry={handleGoHome} />
@@ -155,6 +208,86 @@ export default function WritingAppPage() {
                 <Button size="sm" variant="outline" onClick={() => navigate('/writing')}>{vi ? 'Xem tất cả' : 'Show all'}</Button>
               </div>
             )}
+            {drafts.length > 0 && (
+              <section aria-label={vi ? 'Phiên Writing đang làm' : 'In-progress writing drafts'} className="rounded-xl border border-border bg-card p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-semibold text-text-primary">
+                      {vi ? 'Tiếp tục phiên đang làm' : 'Continue unfinished writing'}
+                    </h2>
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      {drafts.length}/{draftLimit}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-text-tertiary">
+                      {isVipUser
+                        ? (vi ? `VIP · Tối đa ${draftLimit} bản nháp` : `VIP · Max ${draftLimit} drafts`)
+                        : (vi ? `Miễn phí · Tối đa ${draftLimit} bài (VIP: 10)` : `Free · Max ${draftLimit} (VIP: 10)`)}
+                    </span>
+                    {drafts.length >= 4 && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label={vi ? 'Cuộn trái' : 'Scroll left'}
+                          onClick={() => scrollDrafts('left')}
+                          className="rounded-md border border-border bg-surface-subtle p-1 text-text-secondary hover:border-primary/40 hover:text-primary cursor-pointer"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={vi ? 'Cuộn phải' : 'Scroll right'}
+                          onClick={() => scrollDrafts('right')}
+                          className="rounded-md border border-border bg-surface-subtle p-1 text-text-secondary hover:border-primary/40 hover:text-primary cursor-pointer"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div
+                  ref={draftScrollRef}
+                  className="flex flex-nowrap gap-2.5 overflow-x-auto scroll-smooth pb-1"
+                >
+                  {drafts.map((draft) => {
+                    const savedDate = new Date(draft.updatedAt)
+                    const timeStr = savedDate.toLocaleTimeString(vi ? 'vi-VN' : 'en-US', { hour: '2-digit', minute: '2-digit' })
+                    const dateStr = savedDate.toLocaleDateString(vi ? 'vi-VN' : 'en-US', { day: '2-digit', month: '2-digit' })
+                    return (
+                      <div
+                        key={draft.key}
+                        className="group flex w-[260px] sm:w-[290px] shrink-0 items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => navigate(draft.url)}
+                          className="min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          <p className="truncate text-xs font-semibold text-text-primary group-hover:text-primary">
+                            {draft.title}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-text-tertiary">
+                            {[draft.level, `${draft.wordCount} ${vi ? 'từ' : 'words'}`, `${timeStr} · ${dateStr}`]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={vi ? `Xóa bản nháp ${draft.title}` : `Discard draft ${draft.title}`}
+                          onClick={() => removeWritingDraftMeta(draft.key)}
+                          className="shrink-0 rounded p-1 text-text-tertiary hover:bg-error/10 hover:text-error cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
             <WritingExerciseList embedded exercises={displayedExercises} onSelectExercise={handleSelectExercise} onBack={handleGoHome} />
           </div>
         )}
@@ -182,6 +315,8 @@ export default function WritingAppPage() {
       }
       return (
         <WritingWorkspace
+          key={`${draftOwner}:${selectedExercise.id}:${reviewSessionId || attemptId || 'practice'}`}
+          attemptId={attemptId}
           exercise={selectedExercise}
           reviewSessionId={reviewSessionId}
           initialContent={draftContent}

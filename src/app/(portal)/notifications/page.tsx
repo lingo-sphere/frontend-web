@@ -16,6 +16,7 @@ import {
   useMarkAllNotificationsAsReadMutation,
 } from '@/features/notifications/hooks/use.notifications.query'
 import { getCategoryColor, getCategoryLabel } from '@/features/notifications/types/notification'
+import { resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
 import type { Notification, NotificationCategory } from '@/features/notifications/types/notification'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 
@@ -86,8 +87,9 @@ export default function NotificationsAppPage() {
     if (!notification.is_read && notifId) {
       await handleMarkAsRead(notifId)
     }
-    if (notification.action_url) {
-      navigate(notification.action_url)
+    const targetUrl = resolveNotificationUrl(notification)
+    if (targetUrl) {
+      navigate(targetUrl)
     }
   }
 

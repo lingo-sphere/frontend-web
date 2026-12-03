@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useState, type ReactNode } from 'react'
 import type { SpeakingLearningIssue, AIEvaluationResult } from '@/features/practice/types/speaking'
 import { SpeakingGrammarActions } from '@/features/practice/components/speaking.grammar.actions'
-import { Volume2, RotateCcw, Sparkles } from 'lucide-react'
+import { Volume2 } from 'lucide-react'
 
 export function SpeakingLearningFeedback({
   issues,
@@ -46,21 +46,16 @@ export function SpeakingLearningFeedback({
       className={className || "my-6 rounded-2xl border border-border bg-surface p-4 sm:p-6"}
       aria-labelledby="speaking-learning-feedback"
     >
-      <div className="flex items-center gap-2 mb-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Sparkles size={18} />
-        </div>
-        <div>
-          <h2 id="speaking-learning-feedback" className="text-base font-bold text-text-primary sm:text-lg">
-            {readOnly ? (vi ? 'Phân tích phát âm & ngôn ngữ' : 'Pronunciation & language feedback') : (vi ? 'Sửa lỗi & ôn tập cá nhân hóa' : 'Corrections & Personalized Review')}
-          </h2>
-          <p className="text-xs text-text-secondary">
-            {assessments?.length ? vi
-              ? 'Phát âm được đo trực tiếp từ audio bằng Azure. Lỗi ngôn ngữ do AI phân tích từ lời nhận dạng.'
-              : 'Pronunciation measured via Azure Speech. AI analyzes syntax and lexical phrasing.'
-              : vi ? 'AI phân tích bản ghi âm và nội dung lời nói.' : 'AI analyzes the recording and spoken content.'}
-          </p>
-        </div>
+      <div className="mb-2">
+        <h2 id="speaking-learning-feedback" className="text-base font-bold text-text-primary sm:text-lg">
+          {readOnly ? (vi ? 'Phân tích phát âm & ngôn ngữ' : 'Pronunciation & language feedback') : (vi ? 'Sửa lỗi & ôn tập cá nhân hóa' : 'Corrections & Personalized Review')}
+        </h2>
+        <p className="text-xs text-text-secondary">
+          {assessments?.length ? vi
+            ? 'Phát âm được đo trực tiếp từ audio bằng Azure. Lỗi ngôn ngữ do AI phân tích từ lời nhận dạng.'
+            : 'Pronunciation measured via Azure Speech. AI analyzes syntax and lexical phrasing.'
+            : vi ? 'AI phân tích bản ghi âm và nội dung lời nói.' : 'AI analyzes the recording and spoken content.'}
+        </p>
       </div>
 
       {assessments?.some((a) =>
@@ -188,8 +183,8 @@ export function SpeakingLearningFeedback({
                   </div>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
-                  {onPlay && issue.offset_seconds != null && (
+                {onPlay && issue.offset_seconds != null && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
                     <button
                       type="button"
                       onClick={() => onPlay(issue)}
@@ -200,18 +195,8 @@ export function SpeakingLearningFeedback({
                         ? `Nghe tại ${issue.offset_seconds.toFixed(1)}s`
                         : `Replay at ${issue.offset_seconds.toFixed(1)}s`}
                     </button>
-                  )}
-                  {onPractice && (
-                    <button
-                      type="button"
-                      onClick={() => onPractice(issue)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover px-2.5 py-1 text-xs font-medium text-white transition cursor-pointer"
-                    >
-                      <RotateCcw size={12} />
-                      {vi ? 'Thu lại lỗi này' : 'Re-record'}
-                    </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </article>
             )
           })}

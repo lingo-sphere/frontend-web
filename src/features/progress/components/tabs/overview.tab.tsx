@@ -292,7 +292,7 @@ export function OverviewTab({
               {isVi ? "Độ chính xác" : "Accuracy"}
             </span>
             <span className="text-2xl font-bold text-text-primary mt-1 block tabular-nums">
-              {typeof accuracyValue === "number" ? `${accuracyValue}%` : "--"}
+              {typeof accuracyValue === "number" ? `${Math.round(accuracyValue)}%` : "--"}
             </span>
             <span
               className={`text-[11px] mt-1 block font-medium ${
@@ -307,9 +307,9 @@ export function OverviewTab({
             >
               {deltaAccuracy === null
                 ? (isVi ? "Chưa có kỳ đối chiếu" : "No comparison")
-                : deltaAccuracy === 0
+                : Math.round(deltaAccuracy) === 0
                 ? (isVi ? "Ổn định so với kỳ trước" : "Same as previous")
-                : `${deltaAccuracy > 0 ? `+${deltaAccuracy}%` : `${deltaAccuracy}%`} ${isVi ? "so với kỳ trước" : "vs previous"}`}
+                : `${Math.round(deltaAccuracy) > 0 ? `+${Math.round(deltaAccuracy)}%` : `${Math.round(deltaAccuracy)}%`} ${isVi ? "so với kỳ trước" : "vs previous"}`}
             </span>
           </div>
         </div>
@@ -332,13 +332,13 @@ export function OverviewTab({
             <span className="text-text-secondary">
               {isVi ? "Gần đây:" : "Recent:"}{" "}
               <strong className="text-text-primary">
-                {rolling?.recent_accuracy !== undefined ? `${rolling.recent_accuracy}%` : "--"}
+                {rolling?.recent_accuracy !== undefined ? `${Math.round(rolling.recent_accuracy)}%` : "--"}
               </strong>
             </span>
             <span className="text-text-secondary">
               {isVi ? "Trung bình:" : "Average:"}{" "}
               <strong className="text-text-primary">
-                {rolling?.lifetime_accuracy !== undefined ? `${rolling.lifetime_accuracy}%` : "--"}
+                {rolling?.lifetime_accuracy !== undefined ? `${Math.round(rolling.lifetime_accuracy)}%` : "--"}
               </strong>
             </span>
           </div>

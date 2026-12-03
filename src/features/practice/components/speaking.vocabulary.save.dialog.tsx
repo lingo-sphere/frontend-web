@@ -17,6 +17,7 @@ import type {
   SpeakingSavedWord,
 } from '@/features/practice/types/speaking-vocabulary'
 import { SpeakingVocabularySavedActions } from '@/features/practice/components/speaking.vocabulary.saved.actions'
+import { SpeakingVocabularyContributeForm } from '@/features/practice/components/speaking.vocabulary.contribute.form'
 
 export function SpeakingVocabularySaveDialog({
   target,
@@ -226,11 +227,18 @@ export function SpeakingVocabularySaveDialog({
                 </Button>
               </div>
             ) : !lookup.data?.results.length ? (
-              <p>
-                {vi
-                  ? 'Chưa tìm thấy từ. Bạn có thể sửa từ và tra lại; hệ thống không tự tạo từ từ bản nhận dạng.'
-                  : 'No matching entry found. Edit the word and try again; no entry is created from the transcript.'}
-              </p>
+              <SpeakingVocabularyContributeForm
+                key={query}
+                initialWord={query}
+                vi={vi}
+                disabled={save.isPending}
+                onCreated={(created) => {
+                  setChosenId(created.id)
+                  setMeaningIndex(0)
+                  setConfirmed(true)
+                  save.mutate({ id: created.id, meaning: 0, confirmed: true })
+                }}
+              />
             ) : (
               <label className="block space-y-1 text-sm">
                 <span>{vi ? 'Chọn mục từ trong từ điển' : 'Choose a dictionary entry'}</span>

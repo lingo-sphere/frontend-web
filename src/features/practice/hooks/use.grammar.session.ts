@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { grammarPracticeService } from '@/features/practice/services/grammar-practice.service'
 import { readSkillDraft, writeSkillDraft } from '@/features/practice/lib/skill-draft'
 import type { GrammarFeedback, GrammarSession, SubmitGrammarSessionParams } from '@/features/practice/types/grammar-practice'
@@ -106,6 +107,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
       }
       // Invalidate every filtered vault query, not just the unfiltered {} key.
       void queryClient.invalidateQueries({ queryKey: [...practiceKeys.all, 'mistakes'] })
+      refreshGamificationAfterActivity(queryClient)
       await localQueue.current; await writeSkillDraft(key, undefined).catch(() => {})
     } catch (e) { setPending(true); setError(`Chưa nhận được kết quả: ${errorText(e)}. Thử nộp lại sẽ dùng cùng lượt.`); void persist() }
     finally { busy.current = false; setSubmitting(false) }

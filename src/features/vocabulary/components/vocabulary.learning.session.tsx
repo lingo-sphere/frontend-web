@@ -2,7 +2,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import {
   X,
   ChevronDown,
@@ -163,6 +165,7 @@ export function VocabularyLearningSession({
   const [isRelearning, setIsRelearning] = useState(false);
   const [correctStreak, setCorrectStreak] = useState(0);
 
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const userId = user?.user_id || "";
 
@@ -615,6 +618,7 @@ export function VocabularyLearningSession({
       onAction?.(
         isVietnamese ? `Đã hoàn thành phiên học.` : `Session completed.`,
       );
+      refreshGamificationAfterActivity(queryClient);
       onComplete(learningResult);
     } catch (err: unknown) {
       console.error("Lỗi khi chốt phiên học:", err);

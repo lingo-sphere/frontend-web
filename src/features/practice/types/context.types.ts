@@ -25,6 +25,7 @@ export interface PracticeContext {
   usage_count: number
   total_questions: number
   total_exercises: number
+  recent_learners_7d?: number
   avg_accuracy: number
   status: string
   children?: PracticeContext[]

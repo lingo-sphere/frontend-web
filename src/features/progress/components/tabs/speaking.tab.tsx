@@ -100,8 +100,8 @@ export function SpeakingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Thời lượng bài nói trung bình
             </span>
-            <span className="text-lg font-black text-pink-600">
-              {speakingBehavior?.avg_speaking_time_seconds || 0} giây
+            <span className="text-lg font-black text-pink-600 tabular-nums">
+              {Math.round(speakingBehavior?.avg_speaking_time_seconds || 0)} giây
             </span>
             <span className="text-[10px] text-text-tertiary block">
               Độ dài ghi âm mỗi lượt

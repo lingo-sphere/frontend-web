@@ -69,7 +69,6 @@ export default function GrammarAppPage() {
   const [startingSessionTopicId, setStartingSessionTopicId] = useState<
     string | null
   >(null);
-  const [showAllPending, setShowAllPending] = useState(false);
   const startingRef = useRef(false);
   const startKey = useRef<{ topic: string; value: string } | null>(null);
   const levelsQuery = useQuery({
@@ -87,12 +86,6 @@ export default function GrammarAppPage() {
     queryFn: () => grammarPracticeService.getTopics(undefined, userId),
     enabled: activeTab === "practice" && !sessionId && Boolean(targetGrammarId),
     staleTime: 60_000,
-  });
-  const sessionsQuery = useQuery({
-    queryKey: ["grammar-sessions", userId, "pending", 50],
-    queryFn: () => grammarPracticeService.getSessions(1, { limit: 50, status: "IN_PROGRESS" }),
-    enabled: Boolean(userId) && !sessionId && activeTab === "practice",
-    staleTime: 0,
   });
   const sessionQuery = useQuery({
     queryKey: ["grammar-session", userId, sessionId],
@@ -274,20 +267,6 @@ export default function GrammarAppPage() {
             </div>
           )}
           {levelsQuery.error && <div role="alert">Không tải được tiến độ cấp độ. <Button onClick={() => void levelsQuery.refetch()}>Thử lại</Button></div>}
-          {sessionsQuery.error && <div role="alert" className="rounded-xl border border-border p-4 text-sm">{isVietnamese ? "Không tải được phiên đang làm." : "Could not load unfinished sessions."} <Button variant="ghost" size="sm" onClick={() => void sessionsQuery.refetch()}>{isVietnamese ? "Thử lại phiên đang làm" : "Retry unfinished sessions"}</Button></div>}
-          {!!sessionsQuery.data?.items.length && <section aria-label="Phiên Ngữ pháp đang làm" className="rounded-2xl border border-border bg-card p-4 space-y-3">
-            <h2 className="font-semibold text-text-primary">{isVietnamese ? "Tiếp tục phiên đang làm" : "Continue unfinished practice"}</h2>
-            <div id="grammar-pending-sessions" className="flex flex-wrap gap-2">
-              {sessionsQuery.data.items.slice(0, showAllPending ? undefined : 5).map(row => (
-                <Button key={row.session_id} variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal py-1 text-left" onClick={() => navigateSession(row.session_id)}>
-                  {isVietnamese ? row.topic_name_vi : row.topic_name_en || row.topic_name_vi} · {row.cefr_level} · {row.answered_questions}/{row.total_questions}
-                  {row.started_at && ` · ${new Date(row.started_at).toLocaleDateString(isVietnamese ? "vi-VN" : "en-US")}`}
-                </Button>
-              ))}
-            </div>
-            {sessionsQuery.data.items.length > 5 && <Button size="sm" variant="ghost" aria-expanded={showAllPending} aria-controls="grammar-pending-sessions" onClick={() => setShowAllPending(value => !value)}>{showAllPending ? (isVietnamese ? "Thu gọn" : "Show fewer") : (isVietnamese ? `Xem thêm ${sessionsQuery.data.items.length - 5} phiên` : `Show ${sessionsQuery.data.items.length - 5} more sessions`)}</Button>}
-            {showAllPending && sessionsQuery.data.total > sessionsQuery.data.items.length && <Button size="sm" variant="ghost" onClick={() => navigateView({ view: "history", history_status: "IN_PROGRESS", history_page: null })}>{isVietnamese ? `Xem tất cả ${sessionsQuery.data.total} phiên đang làm` : `View all ${sessionsQuery.data.total} unfinished sessions`}</Button>}
-          </section>}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
             {[
               { level: "A1", name: "Beginner", desc: "Nền tảng" },
@@ -382,9 +361,6 @@ export default function GrammarAppPage() {
                       ? (isVietnamese ? 'Chưa có dữ liệu độ chính xác' : 'No accuracy data yet')
                       : `${currentLevelSummary.accuracy_rate}% ${isVietnamese ? 'độ chính xác' : 'accuracy'}`}
                   </span>
-                  {!!currentLevelSummary.total_attempts && (
-                    <span className="text-text-tertiary">({currentLevelSummary.total_correct}/{currentLevelSummary.total_attempts} {isVietnamese ? 'câu đúng' : 'correct'})</span>
-                  )}
                 </div>
               </div>
             </div>

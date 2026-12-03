@@ -45,4 +45,21 @@ export const speakingVocabularyService = {
   detail(id: string) {
     return api.get<SpeakingWordDetail>(API_CONFIG.ENDPOINTS.VOCABULARY.ITEM_BY_ID(id))
   },
+  contribute(payload: {
+    word: string
+    lexical_type: string
+    cefr_level: string
+    pronunciation?: string
+    meanings: Array<{
+      part_of_speech: string
+      definition_vi: string
+      short_meaning_vi?: string
+      synonyms?: string[]
+      antonyms?: string[]
+      collocations?: string[]
+      examples?: Array<{ sentence_en: string; sentence_vi: string }>
+    }>
+  }) {
+    return api.post<SpeakingWordDetail>('/vocabulary/contribute', payload)
+  },
 }
