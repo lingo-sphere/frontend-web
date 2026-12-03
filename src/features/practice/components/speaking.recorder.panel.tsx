@@ -32,6 +32,7 @@ interface SpeakingRecorderPanelProps {
   canRetake: boolean
   takesUsed: number
   isSubmitting?: boolean
+  gradingProgress?: { completed: number; pending: number }
 }
 
 export function SpeakingRecorderPanel({
@@ -56,6 +57,7 @@ export function SpeakingRecorderPanel({
   onSubmit,
   canRetake, takesUsed,
   isSubmitting = false,
+  gradingProgress,
 }: SpeakingRecorderPanelProps) {
   const easyPrep = resolveSpeakingPolicy(exercise, 'EASY').preparation_time_seconds
   const medPrep = resolveSpeakingPolicy(exercise, 'MEDIUM').preparation_time_seconds
@@ -302,6 +304,7 @@ export function SpeakingRecorderPanel({
         isOpen={isSubmitting}
         isVietnamese={isVietnamese}
         skill="SPEAKING"
+        progress={gradingProgress}
       />
     </Card>
   )

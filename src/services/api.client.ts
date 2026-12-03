@@ -349,6 +349,12 @@ export const api = {
     return parseWithSchema<T>(raw, schema, url)
   },
 
+  async postForm<T>(url: string, data: FormData): Promise<T> {
+    // Let the browser generate the multipart boundary instead of inheriting JSON headers.
+    const res = await apiClient.post<ApiResponse<T> | T>(url, data, { headers: { 'Content-Type': undefined } })
+    return ((res.data as ApiResponse<T>)?.data !== undefined ? (res.data as ApiResponse<T>).data : res.data) as T
+  },
+
   async put<T>(url: string, data?: unknown, schema?: ZodType<T>): Promise<T> {
     const res = await apiClient.put<ApiResponse<T> | T>(url, data)
     const raw = (res.data as ApiResponse<T>)?.data !== undefined ? (res.data as ApiResponse<T>).data : (res.data as T)

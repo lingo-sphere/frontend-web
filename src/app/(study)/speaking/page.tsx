@@ -31,7 +31,7 @@ export default function SpeakingAppPage() {
     handleSubmitRecording,
     handlePracticeAgain,
     handleNextExercise,
-    isSubmitting,
+    isSubmitting, gradingProgress,
     isLoadingExercises, exercisesError, refetchExercises,
     isLoadingHistory, historyError, refetchHistory,
   } = useSpeakingWorkspace()
@@ -112,6 +112,7 @@ export default function SpeakingAppPage() {
           onSubmit={handleSubmitRecording}
           onBack={handleGoList}
           isSubmitting={isSubmitting}
+          gradingProgress={gradingProgress}
         />
         </div>
       )

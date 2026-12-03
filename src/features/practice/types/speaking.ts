@@ -181,6 +181,7 @@ export interface SpeakingAttempt {
 }
 
 export interface AIEvaluationResult extends SkillEvaluation {
+  transcription_warnings?: Array<{ turn_number: number; uncertain_words: string[]; message: string }>
   learning_issues?: SpeakingLearningIssue[]
   acoustic_provider_version?: string
   azure_assessments?: Array<{ turn_number: number; assessment: { transcript: string; accuracy: number; fluency: number; prosody: number | null; completeness: number | null; duration_seconds: number; words: Array<{ word: string; accuracy: number | null; offset_seconds: number; duration_seconds: number; error_type: string; phonemes: Array<{ phoneme: string; accuracy: number | null }> }> } }>

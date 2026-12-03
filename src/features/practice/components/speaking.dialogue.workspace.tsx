@@ -63,6 +63,7 @@ interface SpeakingDialogueWorkspaceProps {
     recordingSubmission?: RecordingSubmission
   ) => void | Promise<void>;
   isSubmitting?: boolean;
+  gradingProgress?: { completed: number; pending: number };
 }
 
 const blobToBase64 = (blob: Blob): Promise<string> => {
@@ -103,6 +104,7 @@ export function SpeakingDialogueWorkspace({
   onBack,
   onSubmit,
   isSubmitting = false,
+  gradingProgress,
 }: SpeakingDialogueWorkspaceProps) {
   const scenario = exercise.dialogue_scenario;
   const turns = useMemo(() => scenario?.turns || [], [scenario]);
@@ -2092,6 +2094,7 @@ export function SpeakingDialogueWorkspace({
         isOpen={isSubmitting}
         isVietnamese={isVietnamese}
         skill="SPEAKING"
+        progress={gradingProgress}
         onBackgroundExit={onBack}
       />
 
