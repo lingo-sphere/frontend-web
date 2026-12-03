@@ -2,12 +2,13 @@ import { resolvePracticeDifficulty, practiceDifficultyLabel, PRACTICE_DIFFICULTY
 // Component giao diện React WritingExerciseDetail cho học viên
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Clock, BookOpen, Lightbulb } from "lucide-react";
+import { ArrowLeft, BookOpen, Lightbulb } from "lucide-react";
 import { Card, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
 import type { WritingExercise } from "@/features/practice/types/writing";
 import { resolveMediaUrlAsync } from "@/utils/media.utils";
-import { WritingTimeModeSelector } from "@/features/practice/components/writing.time-mode-selector";
+import { resolveWritingPromptBlocks } from "@/features/practice/lib/writing-prompt-display";
+import { WritingHintsAccordion } from "@/features/practice/components/writing.hints.accordion";
 
 interface WritingExerciseDetailProps {
   exercise: WritingExercise;
@@ -23,7 +24,6 @@ export function WritingExerciseDetail({
   const { i18n } = useTranslation();
   const isVietnamese = i18n.language === "vi";
   const [imageUrl, setImageUrl] = useState<string>("");
-  const [showTimeSelector, setShowTimeSelector] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -87,22 +87,6 @@ export function WritingExerciseDetail({
         </div>
       </div>
 
-      <section className="mb-4 rounded-xl border border-border p-4">
-        <p className="font-semibold">
-          {exercise.grading_standard === "TOEIC"
-            ? "TOEIC Writing"
-            : isVietnamese
-            ? "Giao tiếp thực tế · 0–100"
-            : "Practical communication · 0–100"}
-        </p>
-        {!!exercise.task_requirements?.length && (
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">
-            {exercise.task_requirements.map((requirement, index) => (
-              <li key={index}>{requirement}</li>
-            ))}
-          </ul>
-        )}
-      </section>
       {imageUrl && (
         <Card className="mb-6 overflow-hidden dashboard-card">
           <CardContent className="p-0 flex items-center justify-center bg-surface-subtle">
@@ -134,77 +118,62 @@ export function WritingExerciseDetail({
             {isVietnamese ? "Yêu cầu bài tập" : "Exercise requirements"}
           </h2>
 
-          {exercise.source_text && (
-            <section className="mb-6 rounded-lg bg-surface-subtle p-4">
-              <h2 className="mb-2 text-[13px] font-semibold uppercase text-text-tertiary">
-                {exercise.exercise_type === "WRITE_EMAIL"
-                  ? isVietnamese
-                    ? "Email nguồn"
-                    : "Original email"
-                  : isVietnamese
-                  ? "Văn bản nguồn"
-                  : "Source text"}
-              </h2>
-              <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-text-primary">
-                {exercise.source_text}
-              </p>
-              {isVietnamese && exercise.source_text_vi && (
-                <p className="mt-2 whitespace-pre-wrap text-[14px] italic text-text-secondary">
-                  {exercise.source_text_vi}
-                </p>
-              )}
-            </section>
-          )}
-
-          {exercise.prompt_en && (
-            <div className="mb-6">
-              <p className="mb-2 text-[12px] font-medium uppercase text-text-tertiary">
-                {isVietnamese ? "Câu/Đề bài" : "Prompt/Question"}
-              </p>
-              <div className="rounded-lg bg-surface-subtle p-4">
-                <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-text-primary">
-                  {exercise.prompt_en}
-                </p>
-                {exercise.prompt_vi && (
-                  <p className="mt-2 text-[14px] italic text-text-secondary">
-                    {exercise.prompt_vi}
-                  </p>
+          {(() => {
+            const { sourceText, sourceTextVi, promptEn, promptVi } = resolveWritingPromptBlocks(exercise);
+            return (
+              <>
+                {sourceText && (
+                  <section className="mb-6 rounded-lg bg-surface-subtle p-4">
+                    <h2 className="mb-2 text-[13px] font-semibold uppercase text-text-tertiary">
+                      {exercise.exercise_type === "WRITE_EMAIL"
+                        ? isVietnamese
+                          ? "Email nguồn"
+                          : "Original email"
+                        : isVietnamese
+                        ? "Văn bản nguồn"
+                        : "Source text"}
+                    </h2>
+                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-text-primary">
+                      {sourceText}
+                    </p>
+                    {isVietnamese && sourceTextVi && (
+                      <p className="mt-2 whitespace-pre-wrap text-[14px] italic text-text-secondary">
+                        {sourceTextVi}
+                      </p>
+                    )}
+                  </section>
                 )}
-              </div>
-            </div>
-          )}
 
-          {exercise.guiding_questions &&
-            exercise.guiding_questions.length > 0 && (
-              <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-4">
-                <p className="mb-2 text-[13px] font-semibold text-primary flex items-center gap-1.5">
-                  <span>💡</span>
-                  {isVietnamese
-                    ? "3 Câu hỏi gợi ý cho bức ảnh"
-                    : "3 Guiding Questions for the Picture"}
-                </p>
-                <ol className="list-decimal list-inside space-y-2 text-[14px] text-text-primary">
-                  {exercise.guiding_questions.map((q, idx) => (
-                    <li key={idx} className="leading-relaxed">
-                      <span className="font-medium">{q}</span>
-                      {exercise.guiding_questions_vi?.[idx] && (
-                        <p className="text-[12px] text-text-secondary italic ml-5 mt-0.5">
-                          {exercise.guiding_questions_vi[idx]}
+                {promptEn && (
+                  <div className="mb-6">
+                    <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider text-text-tertiary">
+                      {isVietnamese ? "Câu/Đề bài" : "Prompt/Question"}
+                    </p>
+                    <div className="rounded-xl border border-border/70 bg-surface-subtle/70 p-4">
+                      <p className="whitespace-pre-wrap text-[15px] font-medium leading-relaxed text-text-primary">
+                        {promptEn}
+                      </p>
+                      {promptVi && (
+                        <p className="mt-3 border-t border-border/60 pt-3 whitespace-pre-wrap text-[13px] leading-relaxed text-text-secondary">
+                          {promptVi}
                         </p>
                       )}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
-          {exercise.instructions && (
+          {(exercise.instruction_vi || exercise.instruction_en || exercise.instructions) && (
             <div className="mb-6">
               <p className="mb-2 text-[12px] font-medium uppercase text-text-tertiary">
                 {isVietnamese ? "Hướng dẫn" : "Instructions"}
               </p>
               <p className="whitespace-pre-wrap text-[14px] text-text-secondary">
-                {exercise.instructions}
+                {isVietnamese
+                  ? exercise.instruction_vi || exercise.instructions || exercise.instruction_en
+                  : exercise.instruction_en || exercise.instructions || exercise.instruction_vi}
               </p>
             </div>
           )}
@@ -214,7 +183,7 @@ export function WritingExerciseDetail({
               {isVietnamese ? "Yêu cầu" : "Requirements"}
             </p>
             <ul className="space-y-2">
-              {exercise.min_words && exercise.max_words && (
+              {exercise.min_words && exercise.max_words ? (
                 <li className="flex items-center gap-2 text-[14px] text-text-secondary">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
                     ✓
@@ -222,7 +191,36 @@ export function WritingExerciseDetail({
                   {isVietnamese ? "Số từ:" : "Word count:"} {exercise.min_words}
                   –{exercise.max_words} {isVietnamese ? "từ" : "words"}
                 </li>
+              ) : (
+                <>
+                  {exercise.min_words && (
+                    <li className="flex items-center gap-2 text-[14px] text-text-secondary">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
+                        ✓
+                      </span>
+                      {isVietnamese ? "Tối thiểu:" : "Min:"} {exercise.min_words}{" "}
+                      {isVietnamese ? "từ" : "words"}
+                    </li>
+                  )}
+                  {exercise.max_words && (
+                    <li className="flex items-center gap-2 text-[14px] text-text-secondary">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
+                        ✓
+                      </span>
+                      {isVietnamese ? "Tối đa:" : "Max:"} {exercise.max_words}{" "}
+                      {isVietnamese ? "từ" : "words"}
+                    </li>
+                  )}
+                </>
               )}
+              {exercise.task_requirements?.map((req, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-[14px] text-text-secondary">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
+                    ✓
+                  </span>
+                  <span>{req}</span>
+                </li>
+              ))}
               {exercise.keywords && exercise.keywords.length > 0 && (
                 <li className="flex items-center gap-2 text-[14px] text-text-secondary">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
@@ -277,31 +275,7 @@ export function WritingExerciseDetail({
               </div>
             )}
 
-          {exercise.writing_level !== "BASIC" &&
-            exercise.ai_hints &&
-            exercise.ai_hints.length > 0 && (
-              <div className="mb-6 rounded-lg bg-purple-50 p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-purple-700">
-                  <Lightbulb className="w-4 h-4 text-purple-600" />
-                  <span>{isVietnamese ? "Gợi ý từ AI" : "AI Hints"}</span>
-                </p>
-                <ul className="space-y-1">
-                  {exercise.ai_hints.map((hint, index) => (
-                    <li key={index} className="text-[13px] text-purple-600">
-                      • {hint}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-          <div className="flex items-center gap-2 text-[14px] text-text-tertiary">
-            <Clock size={16} />
-            <span>
-              {isVietnamese ? "Thời gian ước tính:" : "Estimated time:"}{" "}
-              {exercise.estimated_minutes || 10} {isVietnamese ? "phút" : "minutes"}
-            </span>
-          </div>
+          <WritingHintsAccordion exercise={exercise} vi={isVietnamese} className="mb-2" />
         </CardContent>
       </Card>
 
@@ -312,25 +286,12 @@ export function WritingExerciseDetail({
         </Button>
         <Button
           className="bg-primary hover:bg-primary-hover"
-          onClick={() => setShowTimeSelector(true)}
+          onClick={() => onStart((exercise.estimated_minutes || 10) * 60)}
         >
-          {isVietnamese ? "Chọn thời gian & Bắt đầu" : "Select Time & Start"}
+          {isVietnamese ? "Bắt đầu viết" : "Start Writing"}
           <ArrowLeft size={16} className="ml-2 rotate-180" />
         </Button>
       </div>
-
-      {showTimeSelector && (
-        <WritingTimeModeSelector
-          exerciseType={exercise.exercise_type}
-          estimatedMinutes={exercise.estimated_minutes || 10}
-          exerciseTitle={mainTitle}
-          onSelect={(_mode, seconds) => {
-            setShowTimeSelector(false);
-            onStart(seconds);
-          }}
-          onCancel={() => setShowTimeSelector(false)}
-        />
-      )}
     </main>
   );
 }

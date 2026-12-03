@@ -6,6 +6,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Button } from '@/components/button'
 import { toast } from '@/store/toast.store'
 import { gradingJobsRefreshInterval } from '../lib/grading-jobs-polling'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 
 export function PracticeGradingJobs({
   skill
@@ -17,6 +18,7 @@ export function PracticeGradingJobs({
   const observed = useRef(new Map<string, string>())
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [expanded, setExpanded] = useState(false)
   const query = useQuery({
     queryKey: ['practice-grading-jobs', userId, skill],
     enabled: Boolean(userId),
@@ -40,6 +42,7 @@ export function PracticeGradingJobs({
           queryKey: ['speaking', 'attempts', 'my']
         })
         for (const queryKey of [['practice'], ['speaking', 'profile', 'my'], ['writing-srs'], ['practice-dashboard'], ['practice-calendar'], ['practice-analytics']]) void client.invalidateQueries({ queryKey })
+        refreshGamificationAfterActivity(client)
       }
       observed.current.set(row.id, row.status)
     }
@@ -62,65 +65,137 @@ export function PracticeGradingJobs({
     }
   }
   if (!userId || (!rows.length && !query.error)) return null
+  const pendingCount = rows.filter((r) => r.status !== 'FAILED').length
+  const failedCount = rows.filter((r) => r.status === 'FAILED').length
+  const visibleRows = expanded ? rows : rows.slice(0, 2)
+  const hiddenCount = rows.length - visibleRows.length
+  const summaryParts = [
+    pendingCount ? `Đang chấm ${pendingCount} bài` : '',
+    failedCount ? `${failedCount} bài chưa chấm được` : '',
+  ].filter(Boolean)
+
   return (
     <section
       aria-label="Bài nộp đang xử lý"
-      className="space-y-3 rounded-2xl border border-border bg-surface p-4"
+      className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm"
     >
-      <h2 className="font-semibold text-text-primary">Bài nộp đang xử lý</h2>
-      <p className="text-sm text-text-secondary">
-        Bài đã lưu. Bạn có thể luyện bài khác hoặc rời trang; hệ thống sẽ thông
-        báo khi có kết quả.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              pendingCount
+                ? 'animate-pulse bg-primary'
+                : 'bg-amber-500'
+            }`}
+          />
+          <span className="font-semibold text-text-primary">
+            {summaryParts.join(' · ') || 'Bài nộp đang xử lý'}
+          </span>
+          <span className="hidden text-xs text-text-secondary sm:inline">
+            — Bài đã lưu, bạn có thể luyện bài khác trong lúc chờ
+          </span>
+        </div>
+        {rows.length > 2 && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            {expanded ? 'Thu gọn' : `Xem tất cả (${rows.length})`}
+          </button>
+        )}
+      </div>
+
       {(error || query.error) && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="mt-1.5 text-xs text-red-600">
           {error || 'Chưa tải được trạng thái bài nộp.'}{' '}
           <button onClick={() => void query.refetch()} className="underline">
             Tải lại
           </button>
         </p>
       )}
-      {rows.map((row) => (
-        <article key={row.id} className="space-y-2 border-t border-border pt-3">
-          <p className="font-medium text-text-primary">{row.title}</p>
-          <p className="text-sm text-text-secondary">
-            {new Date(row.submitted_at).toLocaleString('vi-VN')} ·{' '}
-            {row.support_status === 'CLAIMED'
+
+      <div className="mt-2 divide-y divide-border/70">
+        {visibleRows.map((row) => {
+          const isFailed = row.status === 'FAILED'
+          const supportActive = ['REQUESTED', 'CLAIMED'].includes(
+            row.support_status || ''
+          )
+          const statusLabel =
+            row.support_status === 'CLAIMED'
               ? 'Giáo viên đang hỗ trợ'
               : row.support_status === 'REQUESTED'
-              ? 'Đã yêu cầu giáo viên hỗ trợ'
-              : row.status === 'FAILED'
-              ? 'Chưa chấm được — chưa ghi điểm'
-              : 'AI đang chấm — chưa có điểm'}
-          </p>
-          {row.status === 'FAILED' &&
-            !['REQUESTED', 'CLAIMED'].includes(row.support_status || '') && (
-              <>
-                <p className="text-sm text-text-secondary">
-                  {row.error || 'Nội dung vẫn được lưu để thử chấm lại.'}
-                </p>
-                <div className="flex flex-wrap gap-2">
+              ? 'Đã gửi giáo viên hỗ trợ'
+              : isFailed
+              ? 'Chưa chấm được'
+              : 'AI đang chấm...'
+
+          return (
+            <article
+              key={row.id}
+              className="flex flex-col gap-1.5 py-2 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <p className="truncate font-medium text-text-primary">
+                    {row.title}
+                  </p>
+                  <span
+                    className={`text-xs ${
+                      isFailed && !supportActive
+                        ? 'font-medium text-amber-600'
+                        : 'text-text-secondary'
+                    }`}
+                  >
+                    · {statusLabel}
+                  </span>
+                  <span className="text-xs text-text-secondary">
+                    ·{' '}
+                    {new Date(row.submitted_at).toLocaleTimeString('vi-VN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                {isFailed && !supportActive && (
+                  <p className="truncate text-xs text-text-secondary">
+                    {row.error || 'Nội dung vẫn được giữ để thử chấm lại.'}
+                  </p>
+                )}
+              </div>
+
+              {isFailed && !supportActive && (
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     size="sm"
                     variant="outline"
+                    className="h-7 px-2.5 text-xs"
                     disabled={Boolean(busy)}
                     onClick={() => void act(row.id, 'retry')}
                   >
-                    Thử chấm lại bài đã lưu
+                    Thử chấm lại
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
+                    className="h-7 px-2.5 text-xs"
                     disabled={Boolean(busy)}
                     onClick={() => void act(row.id, 'support')}
                   >
-                    Yêu cầu giáo viên hỗ trợ
+                    Nhờ giáo viên
                   </Button>
                 </div>
-              </>
-            )}
-        </article>
-      ))}
+              )}
+            </article>
+          )
+        })}
+      </div>
+
+      {!expanded && hiddenCount > 0 && (
+        <p className="mt-1.5 text-xs text-text-secondary">
+          Còn {hiddenCount} bài nữa trong hàng đợi.
+        </p>
+      )}
     </section>
   )
 }

@@ -22,7 +22,9 @@ export function SpeakingGrammarActions({
   attemptId,
   issue,
   kind = "SPEAKING",
+  compact = false,
 }: {
+  compact?: boolean;
   kind?: "SPEAKING" | "WRITING";
   attemptId?: string;
   issue: Pick<
@@ -37,6 +39,7 @@ export function SpeakingGrammarActions({
     client = useQueryClient();
   const [starting, setStarting] = useState(false),
     [error, setError] = useState("");
+  const [lockedNoticeFor, setLockedNoticeFor] = useState<string | null>(null);
   const guard = useRef(false),
     key = useRef<{ source: string; value: string } | null>(null);
   const valid = Boolean(attemptId && /^[a-f\d]{24}$/i.test(attemptId));
@@ -156,6 +159,39 @@ export function SpeakingGrammarActions({
     match?.theory_available && match.target?.theory_slug
       ? `/grammar/handbook/${encodeURIComponent(match.target.theory_slug)}?${new URLSearchParams(kind === "WRITING" ? { writing_submission: attemptId!, writing_issue: match.issue_id } : { speaking_attempt: attemptId!, speaking_issue: match.issue_id })}`
       : null;
+  if (compact) return (
+    <div className="mt-3 border-t border-border/60 pt-2 text-xs">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {match?.topic && <span className="text-text-secondary">
+          {vi ? match.topic.name_vi || match.topic.name_en : match.topic.name_en} · {match.topic.cefr_level}
+        </span>}
+        {theoryUrl && <Link href={theoryUrl} className="inline-flex min-h-8 items-center gap-1 rounded text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+          <BookOpen size={13} aria-hidden="true" />{vi ? "Lý thuyết" : "Theory"}
+        </Link>}
+        {match?.topic && (
+          <button type="button" disabled={!["READY", "LOCKED"].includes(match.availability) || starting}
+            onClick={() => {
+              if (match.availability === "LOCKED") {
+                setLockedNoticeFor(`${attemptId}:${match.issue_id}`);
+                return;
+              }
+              setLockedNoticeFor(null);
+              void start();
+            }}
+            className="inline-flex min-h-8 items-center gap-1 rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50">
+            {starting ? (vi ? "Đang mở…" : "Opening…") : (vi ? "Luyện tập" : "Practice")}<ArrowRight size={13} aria-hidden="true" />
+          </button>)}
+        {query.isError && <button type="button" onClick={() => void query.refetch()} className="min-h-8 text-primary underline">{vi ? "Thử lại" : "Retry"}</button>}
+      </div>
+      {match?.availability === "LOCKED" && lockedNoticeFor === `${attemptId}:${match.issue_id}` && (
+        <p role="status" className="mt-1 text-amber-800 dark:text-amber-300">
+          {vi ? "Bài luyện này chưa được mở khóa. Bạn vẫn có thể xem lý thuyết." : "This practice is not unlocked yet. You can still read the theory."}
+        </p>
+      )}
+      {unavailable && match?.availability !== "LOCKED" && <p className="text-text-secondary">{unavailable}</p>}
+      {error && <p role="alert" className="mt-1 text-rose-700 dark:text-rose-300">{error}</p>}
+    </div>
+  );
   return (
     <div className="mt-3 space-y-2 rounded-xl border border-primary/20 bg-primary/5 p-3">
       {match?.topic && (
@@ -174,7 +210,15 @@ export function SpeakingGrammarActions({
         </p>
       )}
       {unavailable && (
-        <p className="text-sm text-text-secondary">{unavailable}</p>
+        <p
+          className={
+            match?.availability === "LOCKED"
+              ? "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
+              : "text-sm text-text-secondary"
+          }
+        >
+          {unavailable}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         {theoryUrl && (

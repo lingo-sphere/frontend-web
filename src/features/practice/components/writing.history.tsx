@@ -46,7 +46,6 @@ export function WritingHistory({
   const [sortBy, setSortBy] = useState<SortOption>('recent')
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all')
   const [currentPage, setCurrentPage] = useState(1)
-  const [expandedSubmission, setExpandedSubmission] = useState<string | null>(null)
 
   const getExercise = (exerciseId: string) => {
     return exercises.find((ex) => ex.id === exerciseId)
@@ -73,10 +72,6 @@ export function WritingHistory({
           return 0
       }
     })
-
-  const toggleExpand = (submissionId: string) => {
-    setExpandedSubmission(expandedSubmission === submissionId ? null : submissionId)
-  }
 
   const totalPages = serverPagination
     ? Math.max(1, serverPagination.totalPages)
@@ -164,7 +159,6 @@ export function WritingHistory({
       >
         {pagedSubmissions.map((submission) => {
           const exercise = submission.exercise || getExercise(submission.exercise_id)
-          const isExpanded = expandedSubmission === submission.id
           const displayTitle = exercise
             ? isVietnamese && exercise.title_vi
               ? exercise.title_vi
@@ -221,89 +215,12 @@ export function WritingHistory({
               scoreToneClass={scoreTone}
               actionLabel={isVietnamese ? 'Xem kết quả' : 'View result'}
               onAction={() => onViewSubmission(submission)}
-              onCardClick={() => toggleExpand(submission.id)}
+              onCardClick={() => onViewSubmission(submission)}
               isVietnamese={isVietnamese}
-              expandedContent={
-                isExpanded ? (
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="mb-2 text-[13px] font-medium text-text-secondary">
-                        {isVietnamese ? 'Bài viết của bạn:' : 'Your writing:'}
-                      </h4>
-                      <div className="rounded-xl bg-surface-subtle/60 p-3">
-                        <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-text-primary">
-                          {submission.content}
-                        </p>
-                      </div>
-                    </div>
-
-                    {submission.drafts && submission.drafts.length > 0 && (
-                      <div>
-                        <h4 className="mb-2 text-[13px] font-medium text-text-secondary">
-                          {isVietnamese ? 'Lịch sử các phiên bản:' : 'Version history:'}
-                        </h4>
-                        <div className="space-y-2">
-                          <div className="flex items-start gap-2">
-                            <span className="mt-0.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-white shrink-0">
-                              {isVietnamese ? `Lần ${submission.version_number}` : `Attempt ${submission.version_number}`}
-                            </span>
-                            <p className="line-clamp-2 text-[13px] italic text-text-primary">&quot;{submission.content}&quot;</p>
-                          </div>
-                          {submission.drafts.map((draft, index) => (
-                            <div key={index} className="flex items-start gap-2">
-                              <span className="mt-0.5 rounded-full bg-surface-subtle px-2 py-0.5 text-[10px] font-medium text-text-secondary shrink-0">
-                                {isVietnamese ? `Lần ${draft.version_number}` : `Attempt ${draft.version_number}`}
-                              </span>
-                              <p className="line-clamp-2 text-[13px] italic text-text-tertiary">&quot;{draft.content}&quot;</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {submission.overall_score !== undefined && (
-                      <div>
-                        <h4 className="mb-3 text-[13px] font-medium text-text-secondary">
-                          {isVietnamese ? 'Chi tiết điểm:' : 'Score breakdown:'}
-                        </h4>
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                          <ScoreItem label="Task" score={submission.task_achievement_score} />
-                          <ScoreItem label={isVietnamese ? 'Liên kết' : 'Coherence'} score={submission.coherence_score} />
-                          <ScoreItem label={isVietnamese ? 'Từ vựng' : 'Vocabulary'} score={submission.lexical_resource_score} />
-                          <ScoreItem label={isVietnamese ? 'Ngữ pháp' : 'Grammar'} score={submission.grammatical_accuracy_score} />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : undefined
-              }
             />
           )
         })}
       </PracticeHistorySection>
-    </div>
-  )
-}
-
-interface ScoreItemProps {
-  label: string
-  score?: number | null
-}
-
-function ScoreItem({ label, score }: ScoreItemProps) {
-  const getScoreColor = (s?: number | null) => {
-    if (s == null) return 'text-text-secondary'
-    if (s >= 80) return 'text-indigo-600'
-    if (s >= 60) return 'text-amber-600'
-    return 'text-red-600'
-  }
-
-  return (
-    <div className="rounded-lg bg-surface p-2 text-center">
-      <p className="text-[11px] text-text-tertiary">{label}</p>
-      <p className={`text-[16px] font-bold ${getScoreColor(score)}`}>
-        {typeof score === 'number' ? score.toFixed(1) : '—'}
-      </p>
     </div>
   )
 }

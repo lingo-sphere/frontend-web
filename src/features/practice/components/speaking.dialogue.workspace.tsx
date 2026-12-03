@@ -1,4 +1,5 @@
 import { PracticeKeyboard, PracticeRecordKey } from '@/features/practice/components/practice.keyboard'
+import { AiGradingModal } from '@/features/practice/components/ai.grading.modal'
 import {
   useSpeakingSession,
   type RecordingSubmission,
@@ -624,9 +625,7 @@ export function SpeakingDialogueWorkspace({
         await audioContextRef.current.resume();
       }
 
-      recordingSubmissionRef.current = await session.reserve(
-        activeTurn?.turn_number || 0
-      );
+      await session.ensure();
       if (!mountedRef.current) {
         mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
         return;
@@ -834,7 +833,7 @@ export function SpeakingDialogueWorkspace({
       setIsStopping(true);
       const context = recordingTurnRef.current;
       const turnIndex = context?.index ?? currentTurnRef.current;
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const audioBlob = new Blob(recordedChunksRef.current, {
           type: recorder.mimeType || "audio/webm",
         });
@@ -845,8 +844,8 @@ export function SpeakingDialogueWorkspace({
         mediaStreamRef.current = null;
         stoppingRef.current = false;
         if (!mountedRef.current) return;
-        setIsStopping(false);
         if (audioBlob.size < 100) {
+          setIsStopping(false);
           if (context) { transcriptsRef.current[turnIndex] = context.previousTranscript; setTurnTranscripts(prev => ({ ...prev, [turnIndex]: context.previousTranscript })); }
           setTurnError(isVietnamese ? 'Bản thu trống. Hãy thu lại; bản thu trước vẫn được giữ nếu có.' : 'Empty recording. Record again; any previous take is preserved.');
           if (turnAudioUrls[turnIndex]) {
@@ -854,6 +853,16 @@ export function SpeakingDialogueWorkspace({
           }
           return;
         }
+        let reservedTake = context?.take;
+        try {
+          reservedTake = await session.reserve(turns[turnIndex]?.turn_number || 0);
+          recordingSubmissionRef.current = reservedTake;
+        } catch (reserveErr) {
+          setIsStopping(false);
+          setTurnError(reserveErr instanceof Error ? reserveErr.message : (isVietnamese ? 'Không thể ghi nhận lượt thu âm.' : 'Could not reserve recording take.'));
+          return;
+        }
+        setIsStopping(false);
         const objectUrl = URL.createObjectURL(audioBlob);
         const oldUrl = turnAudioUrls[turnIndex];
         if (oldUrl) URL.revokeObjectURL(oldUrl);
@@ -877,7 +886,7 @@ export function SpeakingDialogueWorkspace({
             turns[turnIndex]?.turn_number || turnIndex + 1,
           user_transcription: transcriptsRef.current[turnIndex] || "",
           audio_url: objectUrl,
-          recording_take_id: context?.take?.recording_take_id,
+          recording_take_id: reservedTake?.recording_take_id,
           speaking_duration_seconds: speakingDurationSeconds,
         };
 
@@ -1069,7 +1078,7 @@ export function SpeakingDialogueWorkspace({
   if (!isStarted) {
     return (
       <PracticeKeyboard as="main" features={['record','submit']} data-speaking-workspace className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <div className="mb-6 flex items-center gap-4">
+        <div className="mt-4 mb-5 flex items-center justify-between gap-4">
           <button
             type="button"
             data-practice-action="exit" onClick={onBack}
@@ -1080,68 +1089,63 @@ export function SpeakingDialogueWorkspace({
           </button>
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 shadow-sm">
           {/* Header & Badges */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-5">
             <div>
-              <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-[12px] font-semibold text-indigo-700">
+              <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold text-primary">
                 {isVietnamese ? "Hội thoại tương tác" : "Interactive Dialogue"}
               </span>
-              <h1 className="mt-2 text-[22px] font-bold text-text-primary">
+              <h1 className="mt-2.5 text-[22px] font-bold leading-snug text-text-primary">
                 {exercise.title}
               </h1>
               {exercise.title_vi && (
-                <p className="text-[14px] text-text-secondary">
+                <p className="mt-1 text-[14px] text-text-secondary">
                   {exercise.title_vi}
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-surface-subtle px-3 py-2 text-[12px] text-text-secondary">
-              <Users size={16} className="text-primary" />
-              <span>
-                {turns.length} {isVietnamese ? "lượt thoại" : "turns"}
-              </span>
-            </div>
           </div>
 
-          <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-          <section aria-label={isVietnamese ? "Đề bài và hướng dẫn" : "Task and instructions"}>
+          <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-stretch">
+          <section aria-label={isVietnamese ? "Đề bài và hướng dẫn" : "Task and instructions"} className="flex">
           {/* Bối cảnh tình huống cụ thể (Setting & Roles) */}
-          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/[0.03] p-4">
-            <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-text-primary">
-              <Sparkles size={16} className="text-primary" />
-              {isVietnamese ? "Tình huống giao tiếp" : "Scenario Setting"}
-            </h3>
-            <p className="text-[13px] leading-relaxed text-text-secondary">
-              {scenario?.setting_vi ||
-                scenario?.setting ||
-                exercise.description}
-            </p>
+          <div className="flex w-full flex-col justify-between rounded-xl border border-primary/20 bg-primary/[0.03] p-5">
+            <div>
+              <h3 className="mb-2 text-[14px] font-bold text-text-primary">
+                {isVietnamese ? "Tình huống giao tiếp" : "Scenario Setting"}
+              </h3>
+              <p className="text-[13px] leading-relaxed text-text-secondary">
+                {scenario?.setting_vi ||
+                  scenario?.setting ||
+                  exercise.description}
+              </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 pt-2 text-[12px]">
-              <div className="flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700 font-medium">
-                <span>👤 {isVietnamese ? "Bạn thủ vai:" : "You play:"}</span>
-                <span className="font-bold">
-                  {scenario?.user_role || "Customer"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 font-medium">
-                <span>🤖 {isVietnamese ? "AI Bot:" : "AI Bot:"}</span>
-                <span className="font-bold">
-                  {scenario?.ai_role || "Assistant"}
-                </span>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[12px]">
+                <div className="flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50/80 px-3 py-1.5 text-blue-700 font-medium">
+                  <span>{isVietnamese ? "Bạn thủ vai:" : "You play:"}</span>
+                  <span className="font-bold">
+                    {scenario?.user_role || "Customer"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/80 px-3 py-1.5 text-indigo-700 font-medium">
+                  <span>{isVietnamese ? "AI Bot:" : "AI Bot:"}</span>
+                  <span className="font-bold">
+                    {scenario?.ai_role || "Assistant"}
+                  </span>
+                </div>
               </div>
             </div>
 
             {scenario?.overall_goals_vi &&
               scenario.overall_goals_vi.length > 0 && (
-                <div className="mt-3 border-t border-primary/10 pt-2 text-[12px] text-text-secondary">
+                <div className="mt-4 border-t border-primary/10 pt-3.5 text-[12px] text-text-secondary">
                   <span className="font-semibold text-text-primary">
                     {isVietnamese
                       ? "Mục tiêu giao tiếp của bạn:"
                       : "Your Communication Goals:"}
                   </span>
-                  <ul className="mt-1 list-inside list-disc space-y-0.5 text-text-secondary">
+                  <ul className="mt-1.5 list-inside list-disc space-y-1 text-text-secondary">
                     {scenario.overall_goals_vi.map((goal, idx) => (
                       <li key={idx}>{goal}</li>
                     ))}
@@ -1151,7 +1155,7 @@ export function SpeakingDialogueWorkspace({
           </div>
 
           </section>
-          <section aria-label={isVietnamese ? "Chuẩn bị hội thoại" : "Conversation preparation"} className="min-w-0">
+          <section aria-label={isVietnamese ? "Chuẩn bị hội thoại" : "Conversation preparation"} className="flex min-w-0 flex-col justify-between">
           {/* Bộ chọn 3 mức độ thích ứng (Scaffolding Levels) */}
           <div className="mb-6">
             <label className="mb-2.5 block text-[13px] font-bold text-text-primary">
@@ -2082,6 +2086,14 @@ export function SpeakingDialogueWorkspace({
 
         </section>
       </div>
+
+      {/* Modal khóa thao tác khi AI đang chấm điểm */}
+      <AiGradingModal
+        isOpen={isSubmitting}
+        isVietnamese={isVietnamese}
+        skill="SPEAKING"
+        onBackgroundExit={onBack}
+      />
 
       {/* Modal xác nhận thoát phòng hội thoại */}
       <PracticeExitConfirmModal

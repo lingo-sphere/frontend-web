@@ -1,7 +1,9 @@
 // Quản lý trạng thái bài kiểm tra khóa học, đếm ngược thời gian, chấm điểm và AI giải thích.
 
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import type { Chapter } from '@/features/courses/types/course'
 import { courseService, type SpeakingSubmissionResponse, type CourseSkillProfile } from '@/features/courses/services/course.service'
 import { mistakeService } from '@/features/practice/services/mistake.service'
@@ -73,6 +75,7 @@ export function useCourseTestRunner({
 }: UseCourseTestRunnerOptions) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
+  const queryClient = useQueryClient()
 
   const [sessionQuestions, setSessionQuestions] = useState<CourseTestQuestion[] | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
@@ -572,6 +575,7 @@ export function useCourseTestRunner({
         setAwaitingGrading(false)
         clearTestDraftStorage(courseId, testType, chapter?.id)
         setShowSubmitConfirm(false)
+        refreshGamificationAfterActivity(queryClient)
 
         if (isTimeout) toast.warning(isVietnamese ? 'Hết thời gian làm bài! Đã tự động nộp bài.' : 'Time is up! Exam auto-submitted.')
         else toast.success(isVietnamese ? `Nộp bài thành công! Điểm: ${finalScore}%` : `Submitted successfully! Score: ${finalScore}%`)
@@ -641,7 +645,7 @@ export function useCourseTestRunner({
       isVietnamese,
       testType,
       testTitle,
-      onComplete, is4Skills, awaitingGrading, skillSubmissions,
+      onComplete, is4Skills, awaitingGrading, skillSubmissions, queryClient,
     ]
   )
 

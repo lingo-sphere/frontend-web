@@ -2,7 +2,7 @@
 'use client'
 
 import { Suspense, useRef, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -40,7 +40,6 @@ export default function ReadingPracticePage() {
 
 function ReadingPractice() {
   const params = useSearchParams()
-  const router = useRouter()
   const queryClient = useQueryClient()
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
@@ -110,7 +109,17 @@ function ReadingPractice() {
       if (value === null) next.delete(name)
       else next.set(name, value)
     }
-    router.push('/reading?' + next.toString(), options)
+    const query = next.toString()
+    const targetUrl = query ? `/reading?${query}` : '/reading'
+    const isRouteViewChange = 'session' in patch || 'attempt' in patch || 'view' in patch
+    if (isRouteViewChange) {
+      window.history.pushState(null, '', targetUrl)
+      if (options?.scroll !== false) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    } else {
+      window.history.replaceState(null, '', targetUrl)
+    }
   }
 
   const login = () =>
@@ -167,8 +176,9 @@ function ReadingPractice() {
     navigate({ session: null, attempt: null })
   }
 
-  const begin = async (mode: TimerPresetMode) => {
-    if (!pendingPassage || startingRef.current) return
+  const begin = async (mode: TimerPresetMode, targetPassage?: ReadingPassage) => {
+    const passageToStart = targetPassage || pendingPassage
+    if (!passageToStart || startingRef.current) return
     if (!userId) {
       login()
       return
@@ -176,12 +186,12 @@ function ReadingPractice() {
     startingRef.current = true
     setStarting(true)
     setError('')
-    const key = pendingPassage._id + ':' + mode
+    const key = passageToStart._id + ':' + mode
     if (startRef.current?.key !== key)
       startRef.current = { key, id: crypto.randomUUID() }
     try {
       const result = await readingPracticeService.startSession({
-        passage_id: pendingPassage._id,
+        passage_id: passageToStart._id,
         time_mode: mode,
         session_key: startRef.current.id,
       })
@@ -433,6 +443,7 @@ function ReadingPractice() {
             ))}
           </div>
           <ReadingContextNavigation
+            readingType={activeTab}
             selectedContextId={selectedContextId}
             onSelectContext={(id) => navigate({ context_id: id, page: null })}
           />
@@ -457,8 +468,8 @@ function ReadingPractice() {
                   onStartPractice={(selected) => {
                     if (!userId) login()
                     else {
-                      setPendingPassage(selected)
                       setError('')
+                      void begin('STANDARD', selected)
                     }
                   }}
                 />
@@ -480,23 +491,6 @@ function ReadingPractice() {
             </nav>
           )}
         </>
-      )}
-      {pendingPassage && (
-        <ReadingTimeModeSelector
-          questionCount={pendingPassage.question_count || 0}
-          passageTitle={isVi ? (pendingPassage.title_vi || pendingPassage.title) : (pendingPassage.title || pendingPassage.title_vi)}
-          onSelect={(mode) => {
-            void begin(mode)
-          }}
-          onCancel={() => {
-            if (!starting) {
-              setPendingPassage(null)
-              startRef.current = null
-            }
-          }}
-          isStarting={starting}
-          error={error}
-        />
       )}
     </main>
   )

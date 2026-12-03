@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePracticeReview } from "@/features/practice/hooks/use.practice.review";
 import { PracticeReviewPanel } from "@/features/practice/components/practice.review.panel";
 import { useNavigate } from "@/lib/navigation";
@@ -21,7 +21,7 @@ import type { WritingSubmission, WritingExercise } from "@/features/practice/typ
 import { writingScoreLabel } from "@/features/practice/lib/writing-score";
 import { WritingCorrections } from "@/features/practice/components/writing.corrections";
 import { WritingEvaluationCard } from "@/features/practice/components/writing.evaluation.card";
-import { WritingTaskAssessmentView } from "@/features/practice/components/writing.task.assessment";
+import { resolveWritingPromptBlocks } from "@/features/practice/lib/writing-prompt-display";
 
 interface WritingResultProps {
   submission: WritingSubmission;
@@ -52,6 +52,7 @@ export function WritingResult({
   const [copiedSuggested, setCopiedSuggested] = useState(false);
   const [rightTab, setRightTab] = useState<"assessment" | "criteria">("assessment");
   const [highlightedErrIdx, setHighlightedErrIdx] = useState<number | null>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [imageUrl, setImageUrl] = useState<string>("");
   const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
 
@@ -156,7 +157,11 @@ export function WritingResult({
   }, [submission.content, errors]);
 
   const wordCount = submission.word_count || 0;
-  const writingMinutes = Math.round((submission.writing_time_seconds || 0) / 60);
+  const writingSeconds = Math.max(0, Math.round(submission.writing_time_seconds || 0));
+  const writingDurationText =
+    writingSeconds < 60
+      ? `${writingSeconds} ${vi ? "giây" : "secs"}`
+      : `${Math.round(writingSeconds / 60)} ${vi ? "phút" : "mins"}`;
   const paragraphCount = highlightedParagraphs.length || 1;
   const minWordsMet = !exercise.min_words || wordCount >= exercise.min_words;
 
@@ -181,41 +186,38 @@ export function WritingResult({
 
   const insightGroups = [
     {
-      title: vi ? "Điểm mạnh" : "Strengths",
-      tone: "border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/30 dark:bg-indigo-950/20",
+      title: vi ? "Điểm mạnh nổi bật" : "Key Strengths",
+      dot: "bg-emerald-500",
       items: evaluation?.strengths || [],
     },
     {
-      title: vi ? "Cần cải thiện" : "Areas to improve",
-      tone: "border-amber-200 dark:border-amber-900/60 bg-amber-50/30 dark:bg-amber-950/20",
+      title: vi ? "Trọng tâm cần khắc phục" : "Focus Areas",
+      dot: "bg-amber-500",
       items: evaluation?.weaknesses || [],
     },
     {
-      title: vi ? "Việc nên làm tiếp" : "Next steps",
-      tone: "border-primary/20 bg-primary/5",
+      title: vi ? "Định hướng cải thiện" : "Next Steps",
+      dot: "bg-primary",
       items: evaluation?.improvement_tips || [],
     },
   ];
 
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
   const handleSelectHighlight = (errIdx: number) => {
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
     setRightTab("assessment");
     setHighlightedErrIdx(errIdx);
-    setTimeout(() => setHighlightedErrIdx(null), 1800);
+    highlightTimerRef.current = setTimeout(() => setHighlightedErrIdx(null), 2200);
   };
 
   const activeAssessment =
     reviewState.query.data?.review?.teacher_grading?.task_assessment ||
     evaluation?.task_assessment;
-  const activePolicy =
-    reviewState.query.data?.review?.teacher_grading?.score_policy ||
-    evaluation?.score_policy;
-  const activeSource = reviewState.query.data?.review?.teacher_grading
-    ? vi
-      ? "Đánh giá giáo viên hiện tại"
-      : "Current teacher assessment"
-    : vi
-    ? "Đánh giá AI"
-    : "AI assessment";
 
   return (
     <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:px-6">
@@ -285,7 +287,7 @@ export function WritingResult({
               {exercise.min_words ? ` (${vi ? "mục tiêu" : "target"}: ${exercise.min_words}+)` : ""}
             </span>
             <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-text-primary">{writingMinutes} {vi ? "phút" : "mins"}</strong>{" "}
+              <strong className="text-text-primary">{writingDurationText}</strong>{" "}
               {vi ? "làm bài" : "writing"}
             </span>
             <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
@@ -398,20 +400,21 @@ export function WritingResult({
         {/* LEFT COLUMN (7 COLS): PROMPT + ESSAY MANUSCRIPT + SUGGESTED VERSION */}
         <div className="lg:col-span-7 flex flex-col gap-5">
           {/* Prompt & Requirements Collapsible Card (Full Prompt) */}
-          <details open className="group rounded-2xl border border-border bg-surface p-5 shadow-xs">
-            <summary className="flex items-start justify-between gap-3 cursor-pointer list-none">
-              <div className="space-y-1 min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                  {vi ? "Đề bài & Yêu cầu" : "Prompt & Requirements"}
-                </span>
-                {(exercise.prompt_en || exercise.prompt) && (
-                  <p className="text-sm sm:text-[15px] font-bold text-text-primary leading-snug">
-                    {exercise.prompt_en || exercise.prompt}
-                  </p>
-                )}
-              </div>
-              <ChevronDown className="w-4 h-4 text-text-tertiary shrink-0 mt-1 transition-transform group-open:rotate-180" />
-            </summary>
+          {(() => {
+            const promptBlocks = resolveWritingPromptBlocks(exercise);
+            const resolvedInstructions = vi
+              ? exercise.instruction_vi || exercise.instructions || exercise.description_vi || exercise.description
+              : exercise.instruction_en || exercise.description || exercise.instructions;
+            return (
+              <details open className="group rounded-2xl border border-border bg-surface p-5 shadow-xs">
+                <summary className="flex items-start justify-between gap-3 cursor-pointer list-none">
+                  <div className="space-y-1 min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
+                      {vi ? "Đề bài & Yêu cầu" : "Prompt & Requirements"}
+                    </span>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-text-tertiary shrink-0 mt-1 transition-transform group-open:rotate-180" />
+                </summary>
 
             <div className="mt-4 pt-4 border-t border-border/60 space-y-4 text-xs sm:text-sm text-text-secondary">
               {/* Ảnh đề bài (nếu có) */}
@@ -452,16 +455,11 @@ export function WritingResult({
                 </div>
               )}
 
-              {/* Yêu cầu chính */}
-              {(exercise.instructions || exercise.description_vi || exercise.description) && (
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                    {vi ? "Yêu cầu" : "Requirements"}
-                  </span>
-                  <p className="text-text-primary leading-relaxed">
-                    {vi
-                      ? exercise.description_vi || exercise.instructions || exercise.description
-                      : exercise.instructions || exercise.description}
+              {/* Hướng dẫn viết */}
+              {resolvedInstructions && (
+                <div>
+                  <p className="text-text-primary leading-relaxed whitespace-pre-wrap">
+                    {resolvedInstructions}
                   </p>
                 </div>
               )}
@@ -488,7 +486,7 @@ export function WritingResult({
               )}
 
               {/* Văn bản / Email nguồn */}
-              {exercise.source_text && (
+              {promptBlocks.sourceText && (
                 <div className="rounded-xl bg-surface-subtle/60 border border-border/60 p-3.5 space-y-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
                     {exercise.exercise_type === "WRITE_EMAIL"
@@ -499,25 +497,25 @@ export function WritingResult({
                       ? "Văn bản nguồn"
                       : "Source text"}
                   </span>
-                  <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{exercise.source_text}</p>
-                  {vi && exercise.source_text_vi && (
-                    <p className="whitespace-pre-wrap text-xs italic text-text-secondary">{exercise.source_text_vi}</p>
+                  <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{promptBlocks.sourceText}</p>
+                  {vi && promptBlocks.sourceTextVi && (
+                    <p className="whitespace-pre-wrap text-xs italic text-text-secondary">{promptBlocks.sourceTextVi}</p>
                   )}
                 </div>
               )}
 
               {/* Đề bài đầy đủ (EN + VI) */}
-              {(exercise.prompt_en || exercise.prompt) && (
-                <div className="rounded-xl bg-surface-subtle/60 border border-border/60 p-3.5 space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
+              {promptBlocks.promptEn && (
+                <div className="rounded-xl border border-border/70 bg-surface-subtle/70 p-4">
+                  <span className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
                     {vi ? "Đề bài" : "Prompt"}
                   </span>
-                  <p className="whitespace-pre-wrap italic text-text-primary leading-relaxed">
-                    &ldquo;{exercise.prompt_en || exercise.prompt}&rdquo;
+                  <p className="whitespace-pre-wrap text-sm sm:text-[15px] font-medium leading-relaxed text-text-primary">
+                    {promptBlocks.promptEn}
                   </p>
-                  {vi && exercise.prompt_vi && exercise.prompt_vi !== (exercise.prompt_en || exercise.prompt) && (
-                    <p className="text-xs italic text-text-secondary">
-                      &ldquo;{exercise.prompt_vi}&rdquo;
+                  {vi && promptBlocks.promptVi && (
+                    <p className="mt-3 border-t border-border/60 pt-3 whitespace-pre-wrap text-xs sm:text-[13px] leading-relaxed text-text-secondary">
+                      {promptBlocks.promptVi}
                     </p>
                   )}
                 </div>
@@ -551,6 +549,8 @@ export function WritingResult({
               )}
             </div>
           </details>
+            );
+          })()}
 
           {/* Essay Manuscript Card with Inline Highlighting */}
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs space-y-4">
@@ -695,7 +695,7 @@ export function WritingResult({
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              {vi ? `Đánh giá & Sửa lỗi (${errors.length})` : `Assessment & Fixes (${errors.length})`}
+              {vi ? `Sửa lỗi & Góp ý (${errors.length})` : `Fixes & Feedback (${errors.length})`}
             </button>
             <button
               type="button"
@@ -706,19 +706,12 @@ export function WritingResult({
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              {vi ? "6 Tiêu chí & Lời khuyên" : "Rubric & Insights"}
+              {vi ? "Phân tích & Định hướng" : "Analysis & Insights"}
             </button>
           </div>
 
           {rightTab === "assessment" ? (
-            <div className="space-y-5">
-              {/* 1. AI / Teacher Task Assessment */}
-              <WritingTaskAssessmentView
-                assessment={activeAssessment}
-                policy={activePolicy}
-                source={activeSource}
-              />
-
+            <div className="space-y-4">
               {/* Fallback AI feedback if task_assessment is absent */}
               {!activeAssessment && (evaluation?.score_reason || evaluation?.overall_feedback) && (
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-text-primary space-y-1">
@@ -733,9 +726,13 @@ export function WritingResult({
 
               {/* 2. Corrections List */}
               {errors.length > 0 ? (
-                <div className={highlightedErrIdx !== null ? "ring-2 ring-primary/40 rounded-2xl transition-all" : ""}>
-                  <WritingCorrections submissionId={submission.id} errors={errors} compact />
-                </div>
+                <WritingCorrections
+                  submissionId={submission.id}
+                  errors={errors}
+                  content={submission.content}
+                  compact
+                  highlightedIndex={highlightedErrIdx}
+                />
               ) : (
                 <div className="rounded-2xl border border-border bg-surface p-6 text-center space-y-1.5">
                   <h3 className="text-sm font-bold text-text-primary">
@@ -754,28 +751,33 @@ export function WritingResult({
               {/* 6 Writing Criteria Diagnostics */}
               <WritingEvaluationCard submission={submission} />
 
-              {/* Strengths, Weaknesses, Next steps */}
-              <div className="space-y-3">
+              {/* Unified Action Plan Card (Strengths, Focus Areas, Next Steps — no 3-day roadmap) */}
+              <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-3">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                  {vi ? "Định hướng & Lời khuyên" : "Actionable Insights"}
+                  {vi ? "Tổng hợp & Định hướng" : "Summary & Action Plan"}
                 </h2>
-                {insightGroups.map(({ title, tone, items }) => (
-                  <div key={title} className={`rounded-2xl border p-4 shadow-2xs ${tone}`}>
-                    <h3 className="text-sm font-bold text-text-primary mb-2">{title}</h3>
-                    {items.length > 0 ? (
-                      <ul className="space-y-1.5 pl-4 list-disc text-xs sm:text-sm text-text-secondary leading-relaxed">
-                        {items.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-text-tertiary italic">
-                        {vi ? "Không có ghi chú thêm." : "No additional points."}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
+                <div className="divide-y divide-border/60">
+                  {insightGroups.map(({ title, dot, items }) => (
+                    <div key={title} className="py-3 first:pt-1 last:pb-1 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${dot}`} />
+                        <h3 className="text-xs sm:text-sm font-bold text-text-primary">{title}</h3>
+                      </div>
+                      {items.length > 0 ? (
+                        <ul className="space-y-1 pl-4 list-disc text-xs sm:text-[13px] text-text-secondary leading-relaxed">
+                          {items.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="pl-4 text-xs text-text-tertiary italic">
+                          {vi ? "Không có ghi chú thêm." : "No additional points."}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
           )}
         </div>

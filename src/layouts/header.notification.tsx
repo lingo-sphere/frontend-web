@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
 import type { Notification } from '@/features/notifications/types/notification'
+import { resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
 import { formatNotifTime } from '@/layouts/header.utils'
 import { usePreventScrollChain } from '@/hooks/use.prevent.scroll.chain'
 import {
@@ -89,6 +90,14 @@ function getNotificationMeta(notif: Notification, isVi: boolean) {
       colorClass: 'text-purple-500 bg-purple-500/10 border-purple-500/25',
       tagClass: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/25',
       tagLabel: isVi ? 'Từ vựng' : 'Vocabulary',
+    }
+  }
+  if (cat === 'PRACTICE' || type.includes('PRACTICE') || type.includes('WRITING') || type.includes('SPEAKING')) {
+    return {
+      icon: Target,
+      colorClass: 'text-orange-500 bg-orange-500/10 border-orange-500/25',
+      tagClass: 'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/25',
+      tagLabel: isVi ? 'Luyện tập' : 'Practice',
     }
   }
   if (cat === 'AUTH' || type.includes('PASSWORD') || type.includes('LOGIN')) {
@@ -261,18 +270,25 @@ export function HeaderNotificationDropdown({
                 const notifId = notif._id
                 const meta = getNotificationMeta(notif, isVi)
                 const IconComponent = meta.icon
+                const targetUrl = resolveNotificationUrl(notif)
 
                 return (
                   <div
                     key={notifId}
-                    className={`group relative flex cursor-pointer items-start gap-3 p-3.5 transition-all duration-200 ${
+                    className={`group relative flex ${targetUrl ? 'cursor-pointer' : 'cursor-default'} items-start gap-3 p-3.5 transition-all duration-200 ${
                       !notif.is_read
                         ? 'bg-indigo-500/[0.04] dark:bg-indigo-500/[0.08] hover:bg-indigo-500/[0.08]'
                         : 'bg-transparent hover:bg-surface-subtle/80'
                     }`}
                     onClick={() => {
-                      onMarkAsRead(notifId)
+                      if (!notif.is_read) {
+                        onMarkAsRead(notifId)
+                      }
                       if (onAction) onAction(`Viewed: ${notif.title}`)
+                      if (targetUrl) {
+                        onClose()
+                        navigate(targetUrl)
+                      }
                     }}
                   >
                     <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${meta.colorClass} shadow-2xs transition-transform duration-200 group-hover:scale-105`}>

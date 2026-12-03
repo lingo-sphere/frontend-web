@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { courseService } from '@/features/courses/services/course.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { courseKeys } from '@/features/courses/keys/course.keys'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import {
   useCourseDetailQuery,
   useCourseEnrollmentStatusQuery,
@@ -397,6 +398,9 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
       .then(() => {
         queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(courseId), 'progress'] })
         queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(String(activeCourse.id)), 'progress'] })
+        if (isNowCompleted) {
+          refreshGamificationAfterActivity(queryClient)
+        }
       })
       .catch(() => {})
 
@@ -470,6 +474,7 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
         .then(() => {
           queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(courseId), 'progress'] })
           queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(String(activeCourse.id)), 'progress'] })
+          refreshGamificationAfterActivity(queryClient)
         })
         .catch(() => {})
     }

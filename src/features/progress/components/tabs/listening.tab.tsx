@@ -242,8 +242,8 @@ export function ListeningDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Thời gian trung bình mỗi bài
             </span>
-            <span className="text-lg font-black text-primary">
-              {listeningBehavior?.avg_time_seconds ? `${listeningBehavior.avg_time_seconds} giây` : '--'}
+            <span className="text-lg font-black text-primary tabular-nums">
+              {listeningBehavior?.avg_time_seconds ? `${Math.round(listeningBehavior.avg_time_seconds)} giây` : '--'}
             </span>
             <span className="text-[10px] text-text-tertiary block">
               Tốc độ phản xạ nhận thức

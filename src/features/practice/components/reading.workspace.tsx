@@ -154,7 +154,6 @@ export function ReadingWorkspace({
 
   return (
     <PracticeKeyboard features={['answers','navigate','save','submit']} className="flex flex-col min-h-[calc(100dvh-5rem)] md:h-[calc(100dvh-5rem)] w-full gap-3 overflow-visible md:overflow-hidden">
-      <Button size="sm" variant="outline" data-practice-action="save" disabled={!state.ready || isSubmitting || isSubmitted || state.pending} onClick={() => void state.save()}>Lưu tiến độ</Button>
       {/* Top Bar Navigation & Timer Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/50 bg-surface p-3 shadow-xs">
         <div className="flex items-center gap-3">
@@ -189,13 +188,33 @@ export function ReadingWorkspace({
           {isSubmitted ? (
             <span
               role="timer"
-              className="rounded-lg border px-3 py-2 font-mono font-bold"
+              className="rounded-lg border px-3 py-1.5 text-xs font-mono font-bold"
             >
               Đã hoàn tất
             </span>
           ) : (
-            <AnimatedTimer seconds={remaining} size="sm" isWarningThreshold={300} />
+            <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-600 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400">
+              <Clock className="h-4 w-4 shrink-0" />
+              <AnimatedTimer
+                seconds={elapsedTime}
+                showIcon={false}
+                size="sm"
+                isWarningThreshold={0}
+                className="border-0 bg-transparent p-0 font-mono font-bold text-inherit shadow-none"
+              />
+            </div>
           )}
+
+          <Button
+            size="sm"
+            variant="outline"
+            data-practice-action="save"
+            disabled={!state.ready || isSubmitting || isSubmitted || state.pending}
+            onClick={() => void state.save()}
+            className="text-xs"
+          >
+            Lưu tiến độ
+          </Button>
 
           <Button
             variant="default"
@@ -511,8 +530,7 @@ export function ReadingWorkspace({
                         isSubmitted ||
                         isSubmitting ||
                         state.pending ||
-                        !state.ready ||
-                        remaining === 0
+                        !state.ready
                       }
                       className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-xs transition-all ${
                         isSelected

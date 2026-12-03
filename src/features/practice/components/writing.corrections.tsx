@@ -1,26 +1,21 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowRight,
   ChevronDown,
   ChevronUp,
   Sparkles,
-  BookOpen,
-  Filter,
   CheckCircle2,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/card";
-import { Button } from "@/components/button";
-import { Badge } from "@/components/badge";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { speakingGrammarService } from "@/features/practice/services/speaking-grammar.service";
-import type { GrammarError } from "@/features/practice/types/writing";
 import type { SpeakingWordTarget } from "@/features/practice/types/speaking-vocabulary";
 import { SpeakingGrammarActions } from "@/features/practice/components/speaking.grammar.actions";
 import { SpeakingVocabularySaving } from "@/features/practice/components/speaking.vocabulary.saving";
+import { WritingCorrectionDetail } from "./writing.correction.detail";
+import type { WritingCorrection } from "../lib/writing-correction-context";
 
 const categoryStyles: Record<
   string,
@@ -69,19 +64,22 @@ export function WritingCorrections({
   submissionId,
   errors,
   compact = false,
+  highlightedIndex = null,
+  content,
 }: {
   submissionId: string;
-  errors: Pick<
-    GrammarError,
-    "type" | "original" | "correction" | "explanation"
-  >[];
+  errors: WritingCorrection[];
+  content?: string;
   compact?: boolean;
+  highlightedIndex?: number | null;
 }) {
   const { i18n } = useTranslation();
   const vi = i18n.language.startsWith("vi");
   const userId = useAuthStore((state) => state.user?.user_id);
 
-  const [activeCategory, setActiveCategory] = useState<string>("ALL");
+  const [selectedCategory, setActiveCategory] = useState<string>("ALL");
+  const activeCategory = highlightedIndex === null ? selectedCategory : "ALL";
+  const cardRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const [expandedIndices, setExpandedIndices] = useState<Set<number>>(() => {
     // Default: expand all if few errors (<= 4), otherwise expand first 2
     const initial = new Set<number>();
@@ -89,6 +87,17 @@ export function WritingCorrections({
     for (let i = 0; i < count; i++) initial.add(i);
     return initial;
   });
+
+  useEffect(() => {
+    if (highlightedIndex === null || highlightedIndex === undefined) return;
+    const timer = setTimeout(() => {
+      cardRefs.current[highlightedIndex]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [highlightedIndex]);
 
   const source = useQuery({
     queryKey: ["writing-grammar", userId, submissionId],
@@ -165,7 +174,9 @@ export function WritingCorrections({
       <SpeakingVocabularySaving targets={targets.map((row) => row.target)}>
         {({ renderSaveButton }) => (
           <div className="space-y-3">
-            {errors.map((error, index) => {
+            {errors.map((error, index) => ({ error, index }))
+              .sort((a, b) => Number(a.error.type === "STYLE") - Number(b.error.type === "STYLE"))
+              .map(({ error, index }, displayIndex, rows) => {
               const vocabulary = targets.find(
                 (row) =>
                   row.original === error.original &&
@@ -175,30 +186,25 @@ export function WritingCorrections({
               return (
                 <div
                   key={`${index}:${error.original}`}
-                  className="rounded-xl border border-border bg-surface p-3 text-sm shadow-sm"
+                  ref={(el) => { cardRefs.current[index] = el; }}
+                  className={`min-w-0 rounded-xl border bg-surface p-3 text-sm ${highlightedIndex === index ? "border-amber-400 ring-2 ring-amber-400" : "border-border"}`}
                 >
+                  {(displayIndex === 0 || rows[displayIndex - 1].error.type !== "STYLE") && error.type === "STYLE" && (
+                    <p className="mb-3 text-sm font-semibold text-text-primary">{vi ? "Gợi ý nâng cấp diễn đạt" : "Expression suggestions"}</p>
+                  )}
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span
                       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${style.badge}`}
                     >
                       {vi ? style.labelVi : style.labelEn}
                     </span>
-                    <div className="flex items-center gap-1.5 font-medium">
-                      <span className="line-through text-red-600 bg-red-50 dark:bg-red-950/40 px-1.5 py-0.5 rounded">
-                        {error.original}
-                      </span>
-                      <ArrowRight size={13} className="text-text-secondary" />
-                      <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded font-semibold">
-                        {error.correction}
-                      </span>
-                    </div>
+                    {error.type === "STYLE" && <span className="text-xs text-text-secondary">{vi ? "Tùy chọn" : "Optional"}</span>}
                   </div>
-                  {error.explanation && (
-                    <p className="text-xs text-text-secondary mb-2">{error.explanation}</p>
-                  )}
+                  <WritingCorrectionDetail error={error} errors={errors} content={content} />
                   {error.type === "GRAMMAR" && (
                     <SpeakingGrammarActions
                       kind="WRITING"
+                      compact
                       attemptId={submissionId}
                       issue={{
                         turn_number: 0,
@@ -348,7 +354,7 @@ export function WritingCorrections({
               </div>
             ) : (
               filteredErrorsWithIndex.map(({ error, originalIndex }) => {
-                const isExpanded = expandedIndices.has(originalIndex);
+                const isExpanded = expandedIndices.has(originalIndex) || highlightedIndex === originalIndex;
                 const style = categoryStyles[error.type] || categoryStyles.STYLE;
                 const vocabulary = targets.find(
                   (row) =>
@@ -359,16 +365,23 @@ export function WritingCorrections({
                 return (
                   <div
                     key={`${originalIndex}:${error.original}`}
+                    ref={(el) => {
+                      cardRefs.current[originalIndex] = el;
+                    }}
                     className={`group relative overflow-hidden rounded-xl border transition-all duration-200 ${
-                      isExpanded
+                      highlightedIndex === originalIndex
+                        ? "border-amber-400 bg-amber-50/50 dark:bg-amber-950/20 ring-2 ring-amber-400 shadow-sm"
+                        : isExpanded
                         ? "border-primary/30 bg-surface shadow-sm"
                         : "border-border/80 bg-surface hover:border-border"
                     }`}
                   >
                     {/* Compact Clickable Summary Row */}
-                    <div
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
                       onClick={() => toggleExpand(originalIndex)}
-                      className="flex cursor-pointer items-start justify-between gap-3 p-3.5 sm:items-center"
+                      className="flex w-full cursor-pointer items-start justify-between gap-3 p-3.5 text-left focus-visible:outline-2 focus-visible:outline-primary sm:items-center"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
                         <span
@@ -377,25 +390,12 @@ export function WritingCorrections({
                           {vi ? style.labelVi : style.labelEn}
                         </span>
 
-                        {/* Inline diff */}
-                        <div className="flex flex-wrap items-center gap-1.5 text-sm">
-                          <span className="line-through decoration-red-400 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded font-medium text-xs sm:text-sm">
-                            {error.original}
-                          </span>
-                          <ArrowRight
-                            size={14}
-                            className="text-text-secondary shrink-0"
-                          />
-                          <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
-                            {error.correction}
-                          </span>
-                        </div>
+                        <span className="min-w-0 break-words text-sm text-text-secondary">{error.original}</span>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label={isExpanded ? "Collapse" : "Expand"}
+                        <span
+                          aria-hidden="true"
                           className="flex h-7 w-7 items-center justify-center rounded-full text-text-secondary hover:bg-surface-subtle"
                         >
                           {isExpanded ? (
@@ -403,21 +403,14 @@ export function WritingCorrections({
                           ) : (
                             <ChevronDown size={16} />
                           )}
-                        </button>
+                        </span>
                       </div>
-                    </div>
+                    </button>
 
                     {/* Expandable Explanation & Actions Section */}
                     {isExpanded && (
                       <div className="border-t border-border/60 bg-surface-subtle/30 px-4 py-3 text-sm space-y-3">
-                        {error.explanation && (
-                          <div className="flex items-start gap-2.5 text-text-secondary">
-                            <span className="mt-0.5 text-primary text-xs font-bold">💡</span>
-                            <p className="text-xs sm:text-sm leading-relaxed">
-                              {error.explanation}
-                            </p>
-                          </div>
-                        )}
+                        <WritingCorrectionDetail error={error} errors={errors} content={content} />
 
                         {/* Integrated Learning & Memory SRS Action */}
                         <div className="pt-1">
@@ -425,6 +418,7 @@ export function WritingCorrections({
                             <div className="flex flex-wrap items-center gap-2">
                               <SpeakingGrammarActions
                                 kind="WRITING"
+                                compact
                                 attemptId={submissionId}
                                 issue={{
                                   turn_number: 0,

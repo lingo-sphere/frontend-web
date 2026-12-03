@@ -7,11 +7,13 @@ export function WritingTaskAssessmentView({
   policy,
   source,
   skill = 'WRITING',
+  compact = false,
 }: {
   assessment?: WritingTaskAssessment;
   policy?: WritingScorePolicy;
   source?: string;
   skill?: 'WRITING' | 'SPEAKING';
+  compact?: boolean;
 }) {
   const { i18n } = useTranslation();
   const vi = i18n.language.startsWith('vi');
@@ -50,20 +52,30 @@ export function WritingTaskAssessmentView({
     return 'bg-surface-subtle text-text-secondary border-border';
   };
 
+  const showPolicyPills =
+    Boolean(policy) &&
+    (!compact ||
+      policy!.pre_policy_score !== policy!.final_score ||
+      policy!.applied_cap === 0);
+
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs space-y-4 text-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/70">
-        <div className="space-y-1">
-          {source && (
+    <section
+      className={`rounded-2xl border border-border bg-surface shadow-xs text-sm ${
+        compact ? 'p-4 space-y-3' : 'p-5 sm:p-6 space-y-4'
+      }`}
+    >
+      <div className="pb-2.5 border-b border-border/70">
+        <div className="space-y-1.5">
+          {source && !compact && (
             <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
               {source}
             </span>
           )}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-base font-bold text-text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-text-primary">
               {labels[assessment.outcome]}
             </h2>
-            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${outcomeTone}`}>
+            <span className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${outcomeTone}`}>
               {assessment.outcome === 'ON_TASK'
                 ? vi
                   ? 'Đạt yêu cầu'
@@ -79,18 +91,6 @@ export function WritingTaskAssessmentView({
           </div>
         </div>
 
-        {policy && (
-          <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
-            <span className="rounded-xl border border-border bg-surface-subtle/60 px-3 py-1.5 text-text-secondary font-medium">
-              {vi ? 'Trước đối chiếu:' : 'Pre-policy:'}{' '}
-              <strong className="text-text-primary">{policy.pre_policy_score}</strong>
-            </span>
-            <span className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 text-primary font-semibold">
-              {vi ? 'Điểm cuối:' : 'Final:'}{' '}
-              <strong>{policy.final_score}</strong>
-            </span>
-          </div>
-        )}
       </div>
 
       {assessment.reason && (
@@ -124,7 +124,7 @@ export function WritingTaskAssessmentView({
       )}
 
       {assessment.requirements?.length > 0 && (
-        <details open className="group">
+        <details open={!compact} className="group">
           <summary className="cursor-pointer select-none rounded-xl border border-border/80 bg-surface-subtle/40 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors">
             {vi ? `Đối chiếu từng yêu cầu (${assessment.requirements.length})` : `Requirement coverage (${assessment.requirements.length})`}
           </summary>

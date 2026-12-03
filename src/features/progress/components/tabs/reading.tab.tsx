@@ -34,8 +34,8 @@ export function ReadingDetailTab({
   const overallReading = Math.round(stats?.accuracy ?? 0);
   const totalPassages = stats?.total_attempts ?? 0;
   const totalQuestions = stats?.total_questions ?? 0;
-  const readingWpm = readingBehavior?.avg_reading_speed_wpm ?? 0;
-  const avgTimePerQuestion = readingBehavior?.avg_time_per_question_seconds ?? 0;
+  const readingWpm = Math.round(readingBehavior?.avg_reading_speed_wpm ?? 0);
+  const avgTimePerQuestion = Math.round(readingBehavior?.avg_time_per_question_seconds ?? 0);
   const totalReadingSeconds = readingBehavior?.total_reading_time_seconds ?? 0;
   const totalReadingMinutes = Math.round(totalReadingSeconds / 60);
   const estimatedCefr = "Chưa đủ dữ liệu";

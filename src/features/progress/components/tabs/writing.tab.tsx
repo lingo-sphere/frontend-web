@@ -101,8 +101,8 @@ export function WritingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Số từ trung bình / bài
             </span>
-            <span className="text-lg font-black text-purple-600">
-              {writingBehavior?.avg_word_count || 0} từ
+            <span className="text-lg font-black text-purple-600 tabular-nums">
+              {Math.round(writingBehavior?.avg_word_count || 0)} từ
             </span>
             <span className="text-[10px] text-text-tertiary block">
               Độ dài bài viết
@@ -113,12 +113,16 @@ export function WritingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Thời gian viết trung bình
             </span>
-            <span className="text-lg font-black text-primary">
-              {writingBehavior?.avg_writing_time_minutes ||
-                Math.round(
-                  ((writingBehavior as any)?.avg_time_spent_seconds || 0) / 60
-                )}{" "}
-              phút
+            <span className="text-lg font-black text-primary tabular-nums">
+              {(() => {
+                const rawMins =
+                  writingBehavior?.avg_writing_time_minutes ??
+                  ((writingBehavior as any)?.avg_time_spent_seconds || 0) / 60;
+                if (rawMins > 0 && rawMins < 1) {
+                  return `${Math.round(rawMins * 60)} giây`;
+                }
+                return `${Number(rawMins.toFixed(1))} phút`;
+              })()}
             </span>
             <span className="text-[10px] text-text-tertiary block">
               Tốc độ hoàn thành
@@ -129,8 +133,8 @@ export function WritingDetailTab({
             <span className="text-[11px] text-text-tertiary block font-medium">
               Tốc độ gõ phím
             </span>
-            <span className="text-lg font-black text-indigo-600">
-              {writingBehavior?.words_per_minute || 0} WPM
+            <span className="text-lg font-black text-indigo-600 tabular-nums">
+              {Math.round(writingBehavior?.words_per_minute || 0)} WPM
             </span>
             <span className="text-[10px] text-text-tertiary block">
               Từ trên phút (Words per minute)
