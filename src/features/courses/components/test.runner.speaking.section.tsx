@@ -18,6 +18,7 @@ import {
   writeSkillDraft,
 } from "@/features/practice/lib/skill-draft";
 import { SkillEvaluationFeedback } from "@/features/practice/components/skill.evaluation.feedback";
+import { AiGradingModal } from "@/features/practice/components/ai.grading.modal";
 import { toast } from "@/store/toast.store";
 
 interface Props {
@@ -367,6 +368,17 @@ export function TestRunnerSpeakingSection({
           )}
         </div>
       )}
+      <AiGradingModal
+        isOpen={
+          busy ||
+          (processing &&
+            !["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(
+              result?.status || "",
+            ))
+        }
+        isVietnamese
+        skill="SPEAKING"
+      />
     </section>
   );
 }

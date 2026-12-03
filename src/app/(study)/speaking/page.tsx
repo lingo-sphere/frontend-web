@@ -8,9 +8,7 @@ import { SpeakingExerciseList } from '@/features/practice/components/speaking.ex
 import { SpeakingWorkspace } from '@/features/practice/components/speaking.workspace'
 import { SpeakingResult } from '@/features/practice/components/speaking.result'
 import { SpeakingHistory } from '@/features/practice/components/speaking.history'
-import { SpeakingTimeModeSelector } from '@/features/practice/components/speaking.time-mode-selector'
 import { useSpeakingWorkspace } from '@/features/practice/hooks/use.speaking.workspace'
-import type { SpeakingExercise } from '@/features/practice/types/speaking'
 import { useTranslation } from 'react-i18next'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/button'
@@ -39,7 +37,6 @@ export default function SpeakingAppPage() {
   } = useSpeakingWorkspace()
   const { i18n } = useTranslation()
   const vi = i18n.language.toLowerCase().startsWith('vi')
-  const [pendingExercise, setPendingExercise] = useState<SpeakingExercise | null>(null)
   const [practiceFocus, setPracticeFocus] = useState('')
   const searchParams = useSearchParams()
   const requestedExercise = searchParams?.get('exercise_id'), requestedFocus = searchParams?.get('focus')?.slice(0, 1500) || ''
@@ -49,9 +46,6 @@ export default function SpeakingAppPage() {
     ? exerciseList.filter((item) => (item as any).context_id === requestedContextId || (item as any).topic_id === requestedContextId)
     : []
   const displayedExercises = requestedContextId && contextMatchedExercises.length > 0 ? contextMatchedExercises : exerciseList
-  const [dismissedReview, setDismissedReview] = useState('')
-  const reviewKey = `${requestedExercise}:${requestedFocus}`
-  const choosingExercise = pendingExercise || (requestedExercise && dismissedReview !== reviewKey ? exerciseList.find(item => item.id === requestedExercise) : null)
 
   if (view === 'home' || view === 'list' || view === 'history') {
     const history = view === 'history'
@@ -91,27 +85,15 @@ export default function SpeakingAppPage() {
               <SpeakingExerciseList
                 embedded
                 exercises={displayedExercises}
-                onSelectExercise={(exercise) => setPendingExercise(exercise)}
+                onSelectExercise={(exercise) => {
+                  setPracticeFocus(requestedExercise === exercise.id ? requestedFocus : '')
+                  handleSelectExercise(exercise, 'MEDIUM')
+                }}
                 onBack={handleGoList}
               />
             </div>
           )}
         </div>
-
-        {choosingExercise && (
-          <SpeakingTimeModeSelector
-            exercise={choosingExercise}
-            exerciseTitle={vi ? choosingExercise.title_vi || choosingExercise.title : choosingExercise.title}
-            onSelect={(tier) => {
-              const target = choosingExercise
-              setPracticeFocus(pendingExercise ? '' : requestedFocus)
-              setDismissedReview(reviewKey)
-              setPendingExercise(null)
-              handleSelectExercise(target, tier)
-            }}
-            onCancel={() => { setPendingExercise(null); setDismissedReview(reviewKey) }}
-          />
-        )}
       </main>
     )
   }
@@ -122,7 +104,6 @@ export default function SpeakingAppPage() {
       return (
         <div className="space-y-4">
         {practiceFocus && <aside className="mx-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm"><strong>{vi ? 'Trọng tâm ôn tập của bạn: ' : 'Your review focus: '}</strong>{practiceFocus}<p className="mt-2 text-text-secondary">{vi ? 'Luyện riêng phần này trước, sau đó thu lại bài theo đề để hệ thống kiểm tra tiến bộ.' : 'Practice this point first, then record the original task again to check progress.'}</p></aside>}
-        {pendingSpeaking && <div role="status" aria-live="polite" className="rounded-xl border border-amber-500 p-4 text-sm"><p>{isSubmitting ? (vi ? 'Bài đã lưu và đang được chấm: phân tích audio, nội dung và lỗi ngôn ngữ. Hội thoại nhiều lượt có thể cần thêm thời gian.' : 'Your recording is saved. Audio, task completion and language errors are being assessed. Multi-turn dialogues may take longer.') : (vi ? 'Bạn có bản ghi chưa hoàn tất chấm điểm. Có thể kiểm tra/chấm lại bài đã lưu mà không cần thu âm lại.' : 'A saved recording is awaiting a result. Check or retry without recording again.')}</p><button type="button" disabled={isSubmitting} className="mt-2 font-semibold text-primary underline" onClick={retryPendingSpeaking}>{isSubmitting ? (vi ? 'Đang chấm…' : 'Assessing…') : (vi ? 'Kiểm tra / chấm lại bản ghi đã lưu' : 'Check / retry saved recording')}</button></div>}
         <SpeakingWorkspace
           exercise={selectedExercise}
           initialTier={selectedTier}

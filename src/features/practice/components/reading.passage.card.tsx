@@ -59,13 +59,6 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
         </span>
       </div>
 
-      <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-surface-subtle/80 px-2.5 py-1 text-[10.5px] font-bold text-text-secondary backdrop-blur-xs shadow-2xs">
-          <Clock size={11} className="text-indigo-600 dark:text-indigo-400" />
-          <span>{readingTime} phút</span>
-        </span>
-      </div>
-
       <div className="relative z-10 space-y-1.5 pt-16 pr-16 pl-4 sm:pt-17 sm:pr-20 sm:pl-4.5">
         <h3 className="line-clamp-2 text-sm font-black leading-snug text-text-primary transition-colors duration-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 sm:text-[15px]">
           {passageTitle}
@@ -96,9 +89,6 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
           <div className="flex items-center justify-end gap-1.5">
             <span>{questionCount} câu hỏi</span>
           </div>
-          <div className="flex items-center justify-end gap-1.5">
-            <span>{readingTime} phút đọc</span>
-          </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>Chuẩn CEFR {cefrLevel}</span>
           </div>
@@ -107,7 +97,6 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
         <div className="my-auto flex w-7 shrink-0 flex-col items-center justify-between gap-1.5 rounded-full bg-white py-2 shadow-md transition-all duration-300 group-hover:shadow-indigo-500/25 sm:w-7.5 dark:bg-slate-100">
           <BookOpen size={11} className="text-slate-900" />
           <HelpCircle size={11} className="text-slate-900" />
-          <Clock size={11} className="text-slate-900" />
           <Play size={11} className="fill-indigo-600 text-indigo-600 transition-transform duration-200 group-hover:scale-115" />
         </div>
       </div>

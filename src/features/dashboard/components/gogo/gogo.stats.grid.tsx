@@ -204,7 +204,7 @@ export function GogoStatsGrid({
           return (
             <div
               key={item.id}
-              className={`rounded-2xl border border-border p-3.5 sm:p-4 flex flex-col items-center justify-between text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md min-h-[160px] bg-surface ${item.cardHover}`}
+              className="rounded-2xl border border-border p-3.5 sm:p-4 flex flex-col items-center justify-between text-center min-h-[160px] bg-surface"
             >
               <div className="w-full flex items-center justify-between pb-1">
                 <span className={`p-1.5 rounded-xl flex items-center justify-center ${item.iconBg}`}>

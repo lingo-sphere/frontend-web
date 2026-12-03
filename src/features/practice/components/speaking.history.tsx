@@ -83,7 +83,7 @@ export function SpeakingHistory({ embedded = false, attempts, exercises, onBack,
           const subtitle = vi && exercise?.title_vi && exercise?.title && exercise.title_vi !== exercise.title ? exercise.title : undefined
           const score = attempt.overall_score
           const graded = typeof score === 'number' && Number.isFinite(score)
-          const isModernScale = ['speaking-v2', 'azure-speaking-v1', 'speaking-v3'].includes(attempt.grading_version || '')
+          const isModernScale = ['speaking-v2', 'azure-speaking-v1', 'speaking-v3', 'speaking-v4'].includes(attempt.grading_version || '')
           const duration = attempt.recording_duration_seconds ?? attempt.speaking_time_seconds
 
           return (

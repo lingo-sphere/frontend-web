@@ -163,71 +163,39 @@ export function SpeakingPromptCard({
     }
   };
   return (
-    <Card className="mb-6 dashboard-card">
-      <CardContent className="p-5">
-        {/* Context Path Breadcrumb */}
-        {exercise.context_path && exercise.context_path.length > 0 && (
-          <div className="mb-3 flex items-center gap-1.5 text-[12px] font-medium text-primary">
-            <MapPin size={14} className="shrink-0" />
-            <span>{exercise.context_path.join(" › ")}</span>
-          </div>
-        )}
-
-        {/* Title & Instructions */}
-        <div className="mb-4">
-          <h2 className="mb-1 text-[15px] font-semibold text-text-primary">
-            {isVietnamese ? "Hướng dẫn bài tập" : "Exercise Instructions"}
-          </h2>
-          <p className="text-[13px] leading-relaxed text-text-secondary">
-            {isVietnamese
-              ? exercise.prompt_text_vi || exercise.description_vi
-              : exercise.prompt_text_en || exercise.description}
-          </p>
-        </div>
-
+    <Card className="dashboard-card py-0">
+      <CardContent className="space-y-3 p-4">
         {/* 1. DESCRIBE PICTURE: Render Image with Lightbox & 4-Step Scaffolding Guide */}
         {exercise.exercise_type === "DESCRIBE_PICTURE" &&
           (imageUrl || exercise.prompt_media_id) && (
-            <div className="mb-5 space-y-4">
+            <div className="mb-3 space-y-3">
               {/* Image Container with Zoom Button */}
-              <div className="group relative overflow-hidden rounded-2xl border border-border/80 bg-surface-subtle shadow-xs">
-                <div className="relative max-h-96 w-full overflow-hidden bg-black/5 flex items-center justify-center">
+              <div className="group relative overflow-hidden rounded-xl border border-border/80 bg-surface-subtle shadow-xs">
+                <div className="relative flex max-h-72 sm:max-h-80 w-full items-center justify-center overflow-hidden bg-black/5">
                   <img
                     src={imageUrl || exercise.prompt_media_id}
                     alt={exercise.title}
-                    className="h-full max-h-96 w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                    className="h-full max-h-72 sm:max-h-80 w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                     loading="lazy"
                   />
                   {/* Maximize Lightbox Button */}
                   <button
                     type="button"
                     onClick={() => setIsLightboxOpen(true)}
-                    className="absolute right-3 top-3 flex items-center gap-1.5 rounded-xl bg-black/60 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/80 cursor-pointer shadow-md"
+                    className="absolute right-3 top-3 flex items-center justify-center rounded-xl bg-black/60 p-2 text-white backdrop-blur-md transition hover:bg-black/80 cursor-pointer shadow-md"
+                    aria-label={
+                      isVietnamese
+                        ? "Phóng to xem chi tiết tranh"
+                        : "Zoom image"
+                    }
                     title={
                       isVietnamese
                         ? "Phóng to xem chi tiết tranh"
                         : "Zoom image"
                     }
                   >
-                    <Maximize2 size={14} />
-                    <span>{isVietnamese ? "Xem chi tiết" : "Zoom"}</span>
+                    <Maximize2 size={16} />
                   </button>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-border/50 bg-surface/50 px-4 py-2 text-[12px] text-text-tertiary">
-                  <div className="flex items-center gap-1.5">
-                    <ImageIcon size={14} className="text-primary" />
-                    <span>
-                      {isVietnamese
-                        ? "Quan sát kỹ tiền cảnh, nhân vật chính, hậu cảnh và các chi tiết xung quanh."
-                        : "Observe foreground, main subjects, background and surrounding details."}
-                    </span>
-                  </div>
-                  <span className="hidden sm:inline-block text-[11px] font-medium text-primary">
-                    {isVietnamese
-                      ? 'Mẹo: Nhấn nút "Xem chi tiết" để phóng to'
-                      : 'Tip: Click "Zoom" to expand'}
-                  </span>
                 </div>
               </div>
 
@@ -275,17 +243,17 @@ export function SpeakingPromptCard({
 
               {/* 4-Step Guided Outline Scaffolding for Describe Picture */}
               {showHints && (
-                <div className="rounded-xl border border-primary/20 bg-primary/[0.02] p-4">
-                  <div className="mb-3 flex items-center justify-between border-b border-border/50 pb-2.5">
+                <div className="rounded-xl border border-primary/20 bg-primary/[0.02] p-3.5">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
                     <div className="flex items-center gap-2">
-                      <Compass className="h-4 w-4 text-primary" />
+                      <Compass className="h-4 w-4 shrink-0 text-primary" />
                       <span className="text-[13px] font-semibold text-text-primary">
                         {isVietnamese
                           ? "Dàn ý Chiến lược 4 Bước Mô tả Tranh"
                           : "4-Step Picture Description Strategy"}
                       </span>
                     </div>
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                    <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
                       {isVietnamese
                         ? "Khung chuẩn TOEIC / IELTS"
                         : "Standard Exam Frame"}
@@ -293,7 +261,7 @@ export function SpeakingPromptCard({
                   </div>
 
                   {/* Step Navigation Pills */}
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-3">
+                  <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
                     {[
                       {
                         step: 1,
@@ -324,7 +292,7 @@ export function SpeakingPromptCard({
                         key={s.step}
                         type="button"
                         onClick={() => setActiveOutlineStep(s.step)}
-                        className={`rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition cursor-pointer text-center ${
+                        className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[12px] font-medium transition cursor-pointer ${
                           activeOutlineStep === s.step
                             ? "bg-primary text-white shadow-xs"
                             : "bg-surface border border-border/70 text-text-secondary hover:border-primary/40"
@@ -570,10 +538,9 @@ export function SpeakingPromptCard({
           (exercise.exercise_type as string) === "REPEAT_AFTER_AUDIO" ||
           Boolean(exercise.source_text) ||
           Boolean(exercise.reference_media_id)) && (
-          <div className="mb-4 rounded-xl border border-border/80 bg-surface-subtle p-4">
-            <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-border/40 pb-2">
-              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-text-primary">
-                <Volume2 size={16} className="text-primary" />
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2">
+              <h3 className="text-[13px] font-semibold text-text-primary">
                 {exercise.exercise_type === "READ_ALOUD"
                   ? isVietnamese
                     ? "Văn bản cần đọc"
@@ -648,8 +615,8 @@ export function SpeakingPromptCard({
           exercise.exercise_type === "TOPIC" ||
           exercise.exercise_type === "RESPOND_SITUATION") &&
           exercise.prompt_text_en && (
-            <div className="mb-4 rounded-xl border border-border/80 bg-surface-subtle p-4">
-              <h3 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-text-primary">
+            <div className="space-y-2">
+              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-text-primary">
                 <MessageSquare size={16} className="text-primary" />
                 {isVietnamese ? "Chủ đề thảo luận" : "Discussion Topic"}
               </h3>
@@ -685,26 +652,17 @@ export function SpeakingPromptCard({
           )}
 
         {/* Metadata Footer */}
-        <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
-          <span className="rounded-full bg-surface-subtle px-3 py-1 font-medium text-text-secondary">
-            {isVietnamese ? "Dạng:" : "Type:"}{" "}
-            {typeLabels[exercise.exercise_type] || exercise.exercise_type}
-          </span>
-          <span className="rounded-full bg-surface-subtle px-3 py-1 font-medium text-text-secondary">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-2.5 text-[12px]">
+          <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 font-medium text-text-secondary">
             {isVietnamese ? "Chuẩn bị:" : "Prep:"}{" "}
             {exercise.preparation_time_seconds || 0}s
           </span>
-          <span className="rounded-full bg-surface-subtle px-3 py-1 font-medium text-text-secondary">
+          <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 font-medium text-text-secondary">
             {isVietnamese ? "Nói:" : "Speak:"}{" "}
             {exercise.response_time_seconds || 60}s
           </span>
-          {exercise.cefr_level && (
-            <span className="rounded-full bg-surface-subtle px-3 py-1 font-medium text-text-secondary">
-              CEFR: {exercise.cefr_level}
-            </span>
-          )}
           {exercise.difficulty_level && (
-            <span className="rounded-full bg-surface-subtle px-3 py-1 font-medium text-text-secondary">
+            <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 font-medium text-text-secondary">
               {practiceDifficultyLabel(exercise.difficulty_level || 'MEDIUM', isVietnamese)}
             </span>
           )}

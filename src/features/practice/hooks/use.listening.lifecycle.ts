@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { listeningLifecycleService as service } from '@/features/practice/services/listening-lifecycle.service'
 import type {
   ListeningDraft,
@@ -24,6 +26,7 @@ export function useListeningLifecycle(
   resumeId?: string,
   onStarted?: (id: string) => void,
 ) {
+  const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
   const [session, setSession] = useState<ListeningPracticeSession | null>(null)
   const [draft, setDraft] = useState<ListeningDraft>(emptyDraft)
@@ -81,10 +84,7 @@ export function useListeningLifecycle(
       )
     // Do not consume the response budget while the first audio is loading/playing.
     if (!group?.completed && answering)
-      times[index] = group?.untimed ? (times[index] || 0) + delta : Math.min(
-        group?.timeSeconds || target.totalSeconds,
-        (times[index] || 0) + delta,
-      )
+      times[index] = (times[index] || 0) + delta
     const total = Math.floor(
       Object.values(times).reduce((sum, value) => sum + value, 0),
     )
@@ -386,6 +386,7 @@ export function useListeningLifecycle(
       finished.current = true
       setResult(answer)
       setSaveStatus('saved')
+      refreshGamificationAfterActivity(queryClient)
       try {
         sessionStorage.removeItem(backupKey(target.id))
       } catch {
@@ -467,6 +468,7 @@ export function useListeningLifecycle(
     error,
     saveStatus,
     remaining,
+    elapsedSeconds: Math.max(0, Math.floor(draft.elapsed_seconds || 0)),
     start,
     submit,
     save,

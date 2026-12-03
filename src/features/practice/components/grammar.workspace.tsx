@@ -11,11 +11,10 @@ import { PracticeKeyboard, PracticeOptionKey } from '@/features/practice/compone
 import { useState, useMemo } from "react";
 import { useGrammarSession } from "@/features/practice/hooks/use.grammar.session";
 import { GrammarMedia } from "@/features/practice/components/grammar.media";
-import { DictionaryModal } from "@/features/vocabulary/components/dictionary.modal";
-import { toast } from "@/store/toast.store";
 import { Card, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
 import { Badge } from "@/components/badge";
+import { AnimatedTimer } from "@/components/animated.timer";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/tabs";
 import { Icon } from "@/components/icon.map";
 import {
@@ -54,6 +53,102 @@ interface GrammarWorkspaceProps {
   backLabel?: string;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function cleanGrammarExplanation(raw?: string, correctAnswer?: string): string {
+  if (!raw) return "";
+  let text = raw.trim();
+  if (!text) return "";
+
+  text = text.replace(
+    /^(?:đáp án(?:\s+đúng)?|câu trả lời(?:\s+đúng)?|answer|correct\s+answer)\s*[:：\-]\s*/i,
+    ""
+  ).trim();
+
+  if (correctAnswer) {
+    const normalizedAnswer = correctAnswer.trim();
+    const answerWithoutKey = normalizedAnswer.replace(/^[A-D]\s*[.):\-]\s*/i, "").trim();
+    const candidates = Array.from(new Set([normalizedAnswer, answerWithoutKey].filter(Boolean)));
+
+    for (const candidate of candidates) {
+      const prefixPattern = new RegExp(`^${escapeRegExp(candidate)}(?:\\s*[.;:!?\\-–—]\\s*|\\s+$)`, "i");
+      if (prefixPattern.test(text)) {
+        text = text.replace(prefixPattern, "").trim();
+        break;
+      }
+    }
+  }
+
+  return text;
+}
+
+function formatGrammarOptionAnswer(
+  answer: string | undefined,
+  question?: GrammarQuestionItem
+): string {
+  const trimmed = (answer || "").trim();
+  if (!trimmed) return "(Bỏ qua)";
+
+  if (question?.question_type === "MULTIPLE_CHOICE" && question.options?.length) {
+    if (/^[A-D]\.\s+/i.test(trimmed)) return trimmed;
+    const matched = question.options.find(
+      (opt) => opt.key.trim().toUpperCase() === trimmed.toUpperCase()
+    );
+    if (matched) {
+      return `${matched.key}. ${matched.text}`;
+    }
+  }
+
+  return trimmed;
+}
+
+function tokenizeOrderingAnswer(answer: string, bank: string[]): string[] {
+  const trimmed = answer.trim();
+  if (!trimmed) return [];
+  if (!bank.length) return trimmed.split(/\s+/);
+
+  const sortedBank = [...bank]
+    .map((item, idx) => ({ item: item.trim(), idx }))
+    .filter((entry) => entry.item.length > 0)
+    .sort((a, b) => b.item.length - a.item.length);
+
+  const usedIndices = new Set<number>();
+  const result: string[] = [];
+  let cursor = trimmed;
+
+  while (cursor.length > 0) {
+    let matched: { item: string; idx: number } | undefined;
+    for (const candidate of sortedBank) {
+      if (usedIndices.has(candidate.idx)) continue;
+      if (
+        cursor === candidate.item ||
+        cursor.startsWith(`${candidate.item} `)
+      ) {
+        matched = candidate;
+        break;
+      }
+    }
+
+    if (matched) {
+      usedIndices.add(matched.idx);
+      result.push(matched.item);
+      cursor = cursor.slice(matched.item.length).trimStart();
+    } else {
+      const spaceIdx = cursor.indexOf(" ");
+      if (spaceIdx === -1) {
+        result.push(cursor);
+        break;
+      }
+      result.push(cursor.slice(0, spaceIdx));
+      cursor = cursor.slice(spaceIdx + 1).trimStart();
+    }
+  }
+
+  return result;
+}
+
 export function GrammarWorkspace({
   session,
   userId,
@@ -71,7 +166,6 @@ export function GrammarWorkspace({
   } = state;
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [exitError, setExitError] = useState("");
-  const [lookupWord, setLookupWord] = useState("");
   const currentQuestion: GrammarQuestionItem | undefined =
     session.questions[currentIndex];
   const totalQuestions = session.total_questions;
@@ -79,7 +173,10 @@ export function GrammarWorkspace({
     isChecked: Boolean(state.checked),
     isCorrect: state.checked?.is_correct || false,
   };
-  const reorderSelectedWords = currentAnswer ? currentAnswer.split(" ") : [];
+  const reorderSelectedWords = useMemo(
+    () => tokenizeOrderingAnswer(currentAnswer, currentQuestion?.ordering_items || []),
+    [currentAnswer, currentQuestion?.ordering_items]
+  );
   const locked =
     !state.ready ||
     state.checking ||
@@ -159,16 +256,54 @@ export function GrammarWorkspace({
     ((currentIndex + 1) / totalQuestions) * 100
   );
 
+  const cleanedExplanation = cleanGrammarExplanation(
+    state.checked?.explanation_vi || state.checked?.explanation,
+    state.checked?.correct_answer
+  );
+
   return (
-    <PracticeKeyboard enterMode features={['answers','navigate','check','save','submit']} className="mx-auto max-w-3xl px-4 py-4 sm:py-6">
-      <Button size="sm" variant="outline" data-practice-action="save" disabled={!state.ready || state.checking || isSubmitting || state.pending} onClick={() => void state.save().catch(() => toast.error("Chưa lưu được tiến độ. Hãy thử lại."))}>Lưu tiến độ</Button>
-      {backLabel && <Button variant="ghost" data-practice-action="exit" onClick={handleInitiateExit} disabled={!state.ready || state.checking || isSubmitting} className="mb-3 min-h-11 gap-2">
-        <Icon name="arrowLeft" size={16} />{backLabel}
-      </Button>}
+    <PracticeKeyboard enterMode features={['answers','navigate','check','submit']} className="mx-auto max-w-4xl px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-xs backdrop-blur-md">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            data-practice-action="exit"
+            onClick={handleInitiateExit}
+            disabled={!state.ready || state.checking || isSubmitting}
+            className="flex items-center gap-2 text-[14px] text-text-secondary transition-colors hover:text-primary disabled:opacity-50 cursor-pointer"
+          >
+            <ArrowLeft size={18} />
+            <span>{backLabel || "Thoát"}</span>
+          </button>
+          <div className="h-6 w-px bg-border shrink-0" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-white">
+              {session.cefr_level}
+            </span>
+            <h1 className="truncate text-sm font-semibold text-text-primary sm:text-base">
+              {session.topic_name_vi}
+            </h1>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-600 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400">
+            <Clock className="h-4 w-4 shrink-0" />
+            <AnimatedTimer
+              seconds={state.seconds}
+              showIcon={false}
+              size="sm"
+              isWarningThreshold={0}
+              className="border-0 bg-transparent p-0 font-mono font-bold text-inherit shadow-none"
+            />
+          </div>
+        </div>
+      </header>
+
       {(state.error || exitError) && (
         <div
           role="alert"
-          className="mb-3 rounded-lg border border-red-300 p-3 text-sm"
+          className="rounded-lg border border-red-300 bg-red-50/60 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
         >
           {state.error || exitError}
         </div>
@@ -176,55 +311,26 @@ export function GrammarWorkspace({
       {state.saveError && (
         <div
           role="alert"
-          className="mb-3 rounded-lg border border-amber-300 p-3 text-sm"
+          className="rounded-lg border border-amber-300 bg-amber-50/60 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300"
         >
           {state.saveError}{" "}
           <button
             type="button"
-            className="underline"
+            className="underline font-medium"
             onClick={() => void state.save().catch(() => {})}
           >
             Đồng bộ lại
           </button>{" "}
           <button
             type="button"
-            className="underline"
+            className="underline font-medium"
             onClick={() => window.location.reload()}
           >
             Tải lại phiên
           </button>
         </div>
       )}
-      <Card className="overflow-hidden border border-border shadow-xl">
-        {/* Workspace Top Header */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-subtle px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-white">
-              {session.cefr_level}
-            </span>
-            <h3 className="text-sm font-semibold text-text-primary sm:text-base line-clamp-1">
-              {session.topic_name_vi}
-            </h3>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5 font-mono text-xs font-medium text-text-secondary">
-              <Icon name="clock" size={14} />
-              <span>{formattedTime}</span>
-            </div>
-
-            <button
-              type="button"
-              aria-label="Tạm dừng và quay lại"
-              disabled={!state.ready || state.checking || isSubmitting}
-              data-practice-action="exit" onClick={handleInitiateExit}
-              className="rounded-lg p-1 text-text-tertiary transition-colors hover:bg-surface-elevated hover:text-text-primary cursor-pointer"
-            >
-              <Icon name="x" size={18} />
-            </button>
-          </div>
-        </div>
-
+      <Card className="overflow-hidden border border-border shadow-lg">
         {/* Progress Bar */}
         <div className="h-1.5 w-full bg-surface-subtle">
           <div
@@ -233,13 +339,13 @@ export function GrammarWorkspace({
           />
         </div>
 
-        <CardContent data-practice-question tabIndex={-1} role="group" aria-label={`Câu ${currentIndex + 1}: ${currentQuestion.question_text_en}`} className="p-6 sm:p-8 space-y-6">
+        <CardContent data-practice-question tabIndex={-1} role="group" aria-label={`Câu ${currentIndex + 1}: ${currentQuestion.question_text_en}`} className="p-5 sm:p-7 space-y-5">
           {/* Question Meta & Question Index */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               Câu {currentIndex + 1} / {totalQuestions}
             </span>
-            <span className="text-xs text-text-tertiary">
+            <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
               {currentQuestion.question_type === "MULTIPLE_CHOICE" &&
                 "Trắc nghiệm"}
               {currentQuestion.question_type === "FILL_BLANK" &&
@@ -260,32 +366,11 @@ export function GrammarWorkspace({
             )}
           </div>
 
-          {/* Quick Vocab Popover for embedded words/phrases */}
-          {currentQuestion.instruction_vi || currentQuestion.instruction_en ? (
-            <p className="text-sm text-text-secondary">
-              {currentQuestion.instruction_vi || currentQuestion.instruction_en}
-            </p>
-          ) : null}
           {currentQuestion.media_id && (
             <GrammarMedia
               key={currentQuestion.media_id}
               id={currentQuestion.media_id}
             />
-          )}
-          {Boolean(currentQuestion.target_vocabularies?.length) && (
-            <div className="flex flex-wrap gap-2">
-              {currentQuestion.target_vocabularies?.map((word) => (
-                <Button
-                  key={word.word}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setLookupWord(word.word)}
-                >
-                  {word.word}
-                  {word.pos ? " (" + word.pos + ")" : ""}
-                </Button>
-              ))}
-            </div>
           )}
 
           {/* INTERACTION TYPES */}
@@ -426,55 +511,58 @@ export function GrammarWorkspace({
               </div>
             )}
 
-          {/* CHECK RESULT BANNER */}
-          {checkedState.isChecked && (
+          {/* CHECK RESULT & EXPLANATION */}
+          {checkedState.isChecked && state.checked && (
             <div
-              className={`rounded-xl p-4 animate-in fade-in duration-200 ${
+              className={`rounded-xl border p-4 animate-in fade-in duration-200 ${
                 checkedState.isCorrect
-                  ? "border border-success/30 bg-success/10 text-success"
-                  : "border border-error/30 bg-error/10 text-error"
+                  ? "border-success/30 bg-success/10"
+                  : "border-error/30 bg-error/10"
               }`}
             >
-              <div className="flex items-start gap-3">
-                <Icon
-                  name={checkedState.isCorrect ? "checkCircle2" : "xCircle"}
-                  className="mt-0.5 flex-shrink-0"
-                  size={20}
-                />
-                <div className="flex-1 space-y-1">
-                  <p className="font-bold text-sm sm:text-base">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="text-xs sm:text-sm font-semibold text-text-secondary">
+                      Đáp án đúng:
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-lg border bg-surface px-3 py-1 text-base sm:text-lg font-extrabold ${
+                        checkedState.isCorrect
+                          ? "border-success/30 text-success"
+                          : "border-error/30 text-error"
+                      }`}
+                    >
+                      {state.checked.correct_answer}
+                    </span>
+                  </div>
+                  <p
+                    className={`font-semibold text-xs sm:text-sm ${
+                      checkedState.isCorrect ? "text-success" : "text-error"
+                    }`}
+                  >
                     {checkedState.isCorrect
                       ? "Chính xác! Làm rất tốt!"
                       : "Chưa chính xác!"}
                   </p>
-                  {!checkedState.isCorrect && (
-                    <p className="text-xs text-text-secondary">
-                      Câu sai sẽ được lưu vào Sổ tay lỗi sai khi bạn nộp cả bài.
-                    </p>
-                  )}
                 </div>
+
+                {cleanedExplanation && (
+                  <p className="text-sm leading-relaxed text-text-secondary">
+                    {cleanedExplanation}
+                  </p>
+                )}
+
+                {!checkedState.isCorrect && (
+                  <p className="text-xs text-text-tertiary">
+                    Câu sai sẽ được lưu vào Sổ tay lỗi sai khi bạn nộp cả bài.
+                  </p>
+                )}
               </div>
             </div>
           )}
-
-          {state.checked && (
-            <div className="rounded-lg bg-surface-subtle p-3 text-sm">
-              <p className="font-semibold">
-                Đáp án đúng: {state.checked.correct_answer}
-              </p>
-              {(state.checked.explanation_vi || state.checked.explanation) && (
-                <p className="mt-2">
-                  {state.checked.explanation_vi || state.checked.explanation}
-                </p>
-              )}
-            </div>
-          )}
           {/* FOOTER ACTIONS */}
-          <div className="flex items-center justify-between border-t border-border pt-5">
-            <span className="text-xs text-text-tertiary">
-              {currentIndex + 1} của {totalQuestions} câu
-            </span>
-
+          <div className="flex items-center justify-end border-t border-border pt-5">
             <div className="flex items-center gap-3">
               {!checkedState.isChecked && !state.pending ? (
                 <Button
@@ -511,23 +599,6 @@ export function GrammarWorkspace({
         </CardContent>
       </Card>
 
-      <DictionaryModal
-        open={Boolean(lookupWord)}
-        initialQuery={lookupWord}
-        onOpenChange={(open) => {
-          if (!open) setLookupWord("");
-        }}
-        userId={userId}
-        onAction={(message) => {
-          if (
-            /không thể|thất bại|cần đăng nhập|failed|please login/i.test(
-              message
-            )
-          )
-            toast.error(message);
-          else toast.success(message);
-        }}
-      />
       {/* Hộp thoại xác nhận tạm dừng & thoát phiên */}
       <PracticeExitConfirmModal
         isOpen={showExitConfirm}
@@ -606,6 +677,25 @@ function GrammarResultView({
     });
   };
 
+  const scrollToQuestion = (idx: number, isCorrect: boolean) => {
+    if (
+      (activeFilter === "WRONG" && isCorrect) ||
+      (activeFilter === "CORRECT" && !isCorrect)
+    ) {
+      setActiveFilter("ALL");
+    }
+    setExpandedIndices((prev) => {
+      if (prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.add(idx);
+      return next;
+    });
+    window.setTimeout(() => {
+      const el = document.getElementById(`grammar-result-question-${idx}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 40);
+  };
+
   const expandAll = () => {
     const all = new Set<number>();
     result.details.forEach((d) => all.add(d.question_index));
@@ -630,10 +720,11 @@ function GrammarResultView({
   const defaultTab = wrongCount > 0 ? "mistakes" : "all_questions";
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 px-4 py-6 sm:px-6">
-      {/* Top Nav */}
-      <div className="flex items-center justify-between">
+    <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:px-6">
+      {/* Top Navigation Bar (WritingResult Pattern) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
+          type="button"
           onClick={onClose}
           className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary transition cursor-pointer"
         >
@@ -642,382 +733,117 @@ function GrammarResultView({
         </button>
 
         <div className="flex items-center gap-2">
-          {isPassed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-              <Sparkles size={12} className="text-indigo-500" />
-              Đạt yêu cầu
-            </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRetry}
+            className="flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw size={14} />
+            Luyện lại
+          </Button>
+          {wrongCount > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/practice/mistakes")}
+              className="flex items-center gap-1.5 text-warning border-warning/40 hover:bg-warning/10 cursor-pointer"
+            >
+              <BookOpen size={14} />
+              Ôn lỗi sai (SRS)
+            </Button>
           )}
-          {session.cefr_level && (
-            <Badge variant="secondary" className="text-xs">
-              CEFR {session.cefr_level}
-            </Badge>
-          )}
+          <Button
+            size="sm"
+            onClick={onClose}
+            className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white shadow-xs cursor-pointer"
+          >
+            Hoàn tất
+            <ChevronRight size={15} />
+          </Button>
         </div>
       </div>
 
-      {/* Hero Score Card (Promax Redesigned) */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-sm">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          {/* Left: Score Ring & Title */}
-          <div className="flex items-center gap-5 sm:gap-6">
-            <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 shrink-0 items-center justify-center">
-              <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 100 100">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  className="stroke-surface-subtle"
-                  strokeWidth="8"
-                  fill="transparent"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  className={`${
-                    isPassed ? "stroke-indigo-500" : isGood ? "stroke-amber-500" : "stroke-rose-500"
-                  } transition-all duration-1000 ease-out`}
-                  strokeWidth="8"
-                  strokeDasharray={2 * Math.PI * 40}
-                  strokeDashoffset={2 * Math.PI * 40 * (1 - score / 100)}
-                  strokeLinecap="round"
-                  fill="transparent"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${scoreColor}`}>
-                  {score}%
-                </span>
-                <span className="text-[10px] font-semibold text-text-tertiary uppercase">
-                  Chính xác
-                </span>
-              </div>
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Luyện tập Ngữ pháp
-                </span>
-                {session.total_questions && (
-                  <span className="text-xs text-text-secondary">
-                    · {session.total_questions} câu trắc nghiệm
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-lg sm:text-2xl font-bold text-text-primary truncate">
-                {session.topic_name_vi || session.topic_name_en}
-              </h1>
-
-              {session.topic_name_en && session.topic_name_vi && (
-                <p className="text-xs sm:text-sm text-text-secondary truncate">{session.topic_name_en}</p>
-              )}
-
-              {/* Achievement Badge */}
-              <div className="pt-0.5">
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                    isPassed
-                      ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
-                      : isGood
-                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                      : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-                  }`}
-                >
-                  <Sparkles size={13} />
-                  <span>
-                    {isPassed
-                      ? "Xuất sắc • Nắm vững ngữ pháp"
-                      : isGood
-                      ? "Khá tốt • Cần rà soát một số bẫy"
-                      : "Cần nỗ lực • Xem kỹ lại quy tắc"}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Quick Action Buttons */}
-          <div className="flex items-center gap-2.5 sm:self-center">
-            <Button
-              variant="outline"
-              onClick={onRetry}
-              className="flex-1 sm:flex-initial flex items-center gap-1.5 font-semibold text-xs sm:text-sm cursor-pointer"
-            >
-              <RotateCcw size={15} />
-              Luyện lại
-            </Button>
-            {wrongCount > 0 && (
-              <Button
-                variant="outline"
-                onClick={() => navigate("/practice/mistakes")}
-                className="flex-1 sm:flex-initial flex items-center gap-1.5 text-warning border-warning/40 hover:bg-warning/10 font-semibold text-xs sm:text-sm cursor-pointer"
-              >
-                <BookOpen size={15} />
-                Ôn lỗi sai (SRS)
-              </Button>
-            )}
-            <Button
-              onClick={onClose}
-              className="flex-1 sm:flex-initial flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white shadow-sm font-bold text-xs sm:text-sm cursor-pointer"
-            >
-              Hoàn tất
-              <ChevronRight size={16} />
-            </Button>
-          </div>
-        </div>
-
-        {/* Motivational / Performance Feedback Snippet */}
-        <div className="mt-5 rounded-2xl border border-border/80 bg-surface-subtle/50 p-4 text-xs sm:text-sm text-text-secondary">
-          <p className="leading-relaxed">
-            <span className="font-bold text-text-primary mr-1">
-              {isPassed ? "🎉 Đánh giá:" : "💡 Lời khuyên:"}
+      {/* TOP SUMMARY SCORE BANNER (WritingResult Layout) */}
+      <section className="w-full rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-6">
+        {/* Left Metadata & Context */}
+        <div className="flex flex-col justify-center gap-2 min-w-0 flex-1">
+          <div className="flex items-center">
+            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary uppercase tracking-wide">
+              Luyện tập Ngữ pháp
             </span>
-            {isPassed
-              ? "Bạn đã nắm rất vững cấu trúc và cách áp dụng chủ điểm ngữ pháp này! Hãy duy trì phong độ và chuyển sang các bài nâng cao."
-              : isGood
-              ? "Kết quả khá tốt! Bạn chỉ nhầm lẫn ở một số câu đặc biệt hoặc ngoại lệ. Hãy xem lại giải thích câu sai ở tab bên dưới."
-              : "Chủ điểm này còn một số điểm bạn chưa nắm chắc. Hãy dành thời gian xem kỹ giải thích và luyện tập lại để nâng cao độ chính xác."}
-          </p>
+          </div>
+
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
+              {session.topic_name_vi || session.topic_name_en}
+            </h1>
+            {session.topic_name_en && session.topic_name_vi && (
+              <p className="text-xs sm:text-sm text-text-secondary mt-1">
+                {session.topic_name_en}
+              </p>
+            )}
+          </div>
         </div>
 
-        {/* Quick Stats Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-border/60">
-          <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <CheckCircle2 size={15} className="text-indigo-500" />
-              <span>Số câu đúng</span>
-            </div>
-            <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
-              {result.correct_count}
-              <span className="text-xs font-normal text-text-tertiary"> / {result.total_questions}</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <XCircle size={15} className="text-rose-500" />
-              <span>Chưa đúng</span>
-            </div>
-            <div className="text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">
-              {wrongCount}
-              <span className="text-xs font-normal text-text-tertiary"> câu</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <Clock size={15} className="text-indigo-500" />
-              <span>Thời gian</span>
-            </div>
-            <div className="text-xl font-bold text-text-primary mt-1">
-              {formattedTime}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-surface border border-border/80 p-3.5 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-text-secondary font-semibold">
-              <Award size={15} className="text-amber-500" />
-              <span>Độ chính xác</span>
-            </div>
-            <div className="text-xl font-bold text-text-primary mt-1">
+        {/* Right Scoring Grid */}
+        <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
+          {/* Overall Score Dark Badge */}
+          <div className="flex flex-col items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-950 text-white px-6 py-3.5 min-w-[144px] shadow-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+              Độ chính xác
+            </span>
+            <div className="mt-1 text-3xl sm:text-4xl font-black tracking-tight">
               {score}%
+            </div>
+            <span className={`mt-1 text-xs font-semibold ${isPassed ? "text-emerald-300" : isGood ? "text-amber-300" : "text-rose-300"}`}>
+              {isPassed ? "Đạt yêu cầu" : isGood ? "Khá tốt" : "Cần ôn thêm"}
+            </span>
+          </div>
+
+          {/* Sub-stats cards */}
+          <div className="grid grid-cols-3 gap-2.5 flex-1 sm:flex-initial">
+            <div className="rounded-xl bg-surface-subtle/70 border border-border/70 px-4 py-3.5 flex flex-col justify-between min-w-[116px]">
+              <span className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
+                <CheckCircle2 size={14} className="text-indigo-500 shrink-0" />
+                Đúng
+              </span>
+              <div className="mt-2 flex items-baseline gap-0.5">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
+                  {result.correct_count}
+                </span>
+                <span className="text-sm font-semibold text-text-tertiary">/{result.total_questions}</span>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-surface-subtle/70 border border-border/70 px-4 py-3.5 flex flex-col justify-between min-w-[116px]">
+              <span className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
+                <XCircle size={14} className="text-rose-500 shrink-0" />
+                Chưa đúng
+              </span>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight text-rose-600 dark:text-rose-400">
+                  {wrongCount}
+                </span>
+                <span className="text-sm font-semibold text-text-tertiary">câu</span>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-surface-subtle/70 border border-border/70 px-4 py-3.5 flex flex-col justify-between min-w-[116px]">
+              <span className="text-xs font-bold text-text-secondary flex items-center gap-1.5">
+                <Clock size={14} className="text-blue-500 shrink-0" />
+                Thời gian
+              </span>
+              <div className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-text-primary font-mono">
+                {formattedTime}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SRS Mistake Sync Banner */}
-      {wrongCount > 0 && (
-        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3.5 text-xs sm:text-sm">
-          <div className="space-y-0.5">
-            <p className="font-semibold text-text-primary flex items-center gap-1.5">
-              <Award size={15} className="text-warning shrink-0" />
-              Đã tự động lưu {wrongCount} câu sai vào Sổ tay lỗi sai SRS
-            </p>
-            <p className="text-text-secondary text-xs">
-              Các câu này sẽ được hệ thống lên lịch ôn tập ngắt quãng (Spaced Repetition) để giúp bạn khắc sâu kiến thức lâu dài.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate("/practice/mistakes")}
-            className="shrink-0 text-xs text-warning border-warning/40 hover:bg-warning/10"
-          >
-            Mở Sổ tay lỗi sai
-          </Button>
-        </section>
-      )}
-
-      {/* Main Tabbed Interactive Workspace */}
-      <Tabs defaultValue={defaultTab} className="w-full space-y-4">
-        {/* Tab Triggers */}
-        <div className="overflow-x-auto pb-1">
-          <TabsList className="inline-flex h-11 w-full sm:w-auto p-1 bg-surface border border-border rounded-xl">
-            <TabsTrigger
-              value="mistakes"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition"
-            >
-              <AlertTriangle size={15} />
-              <span>Câu sai & Giải thích</span>
-              <span
-                className={`ml-1 rounded-full px-1.5 py-0.2 text-[11px] ${
-                  wrongCount > 0
-                    ? "bg-rose-500 text-white font-bold"
-                    : "bg-surface-subtle text-text-secondary"
-                }`}
-              >
-                {wrongCount}
-              </span>
-            </TabsTrigger>
-
-            <TabsTrigger
-              value="all_questions"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition"
-            >
-              <FileText size={15} />
-              <span>Toàn bộ câu hỏi</span>
-              <span className="ml-1 rounded-full bg-surface-subtle px-1.5 py-0.2 text-[11px] text-text-secondary">
-                {result.total_questions}
-              </span>
-            </TabsTrigger>
-
-            <TabsTrigger
-              value="review_srs"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg data-[state=active]:bg-primary data-[state=active]:text-white transition"
-            >
-              <Layers size={15} />
-              <span>Củng cố & Lộ trình</span>
-            </TabsTrigger>
-          </TabsList>
-        </div>
-
-        {/* Tab 1: Mistakes & Explanations */}
-        <TabsContent value="mistakes" className="space-y-4 outline-none">
-          {wrongCount === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50/40 dark:border-indigo-900/40 dark:bg-indigo-950/20 p-8 text-center">
-              <CheckCircle2 size={42} className="text-indigo-500 mb-3" />
-              <h3 className="text-base font-bold text-indigo-800 dark:text-indigo-300">
-                Xuất sắc! Bạn không làm sai câu nào 🎉
-              </h3>
-              <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md">
-                Bạn đã làm đúng toàn bộ {result.total_questions} câu hỏi ngữ pháp. Bạn có thể xem lại toàn bộ câu hỏi ở tab bên cạnh hoặc chuyển sang chủ đề tiếp theo.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span>Hiển thị {mistakesList.length} câu cần lưu ý để cải thiện</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={expandAll}
-                    className="hover:text-text-primary transition cursor-pointer"
-                  >
-                    Mở rộng tất cả
-                  </button>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={collapseAll}
-                    className="hover:text-text-primary transition cursor-pointer"
-                  >
-                    Thu gọn tất cả
-                  </button>
-                </div>
-              </div>
-
-              {mistakesList.map((detail) => {
-                const isExpanded = expandedIndices.has(detail.question_index);
-                const qText = detail.question_text_en || session.questions[detail.question_index]?.question_text_en || "";
-                const qKey = `gm_${detail.question_index}`;
-
-                return (
-                  <article
-                    key={detail.question_index}
-                    className={`rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
-                      isExpanded
-                        ? "border-rose-200/90 dark:border-rose-900/50 bg-surface"
-                        : "border-border/80 bg-surface hover:border-border"
-                    }`}
-                  >
-                    {/* Header Row */}
-                    <div
-                      onClick={() => toggleExpand(detail.question_index)}
-                      className="flex cursor-pointer items-center justify-between px-5 py-3.5 bg-rose-50/50 dark:bg-rose-950/20 border-b border-rose-100 dark:border-rose-900/30"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-text-primary">
-                          Câu {detail.question_index + 1}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">
-                          <XCircle size={13} strokeWidth={2.5} />
-                          <span>Chưa đúng</span>
-                        </span>
-                        <span className="text-text-secondary ml-1">
-                          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="p-5 space-y-4">
-                      {/* Question Text + Speak Button */}
-                      <div className="flex items-start justify-between gap-3">
-                        <h4 className="text-sm sm:text-base font-bold text-text-primary leading-snug">
-                          {qText}
-                        </h4>
-                        <button
-                          type="button"
-                          onClick={() => speakText(qText, qKey)}
-                          className="p-1.5 rounded-lg text-text-tertiary hover:text-primary hover:bg-surface-subtle transition-colors shrink-0 cursor-pointer"
-                          title="Nghe phát âm câu hỏi"
-                        >
-                          <Volume2 size={16} className={playingKey === qKey ? "text-primary animate-pulse" : ""} />
-                        </button>
-                      </div>
-
-                      {/* Answers Comparison - Old compact inline UI as requested */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs sm:text-sm">
-                        <span className="text-text-secondary font-medium">Đáp án của bạn:</span>
-                        <span className="line-through decoration-rose-400 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded font-medium">
-                          {detail.user_answer || "(Bỏ qua)"}
-                        </span>
-                        <span className="text-text-secondary">➔</span>
-                        <span className="text-text-secondary font-medium">Đáp án đúng:</span>
-                        <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold">
-                          {detail.correct_answer}
-                        </span>
-                      </div>
-
-                      {/* Explanation Callout */}
-                      {(detail.explanation_vi || detail.explanation) && (
-                        <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 p-3.5 space-y-1">
-                          <span className="text-xs font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
-                            <BookOpen size={14} className="text-blue-600 dark:text-blue-400" />
-                            <span>Quy tắc ngữ pháp & Giải thích chi tiết:</span>
-                          </span>
-                          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                            {detail.explanation_vi || detail.explanation}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </TabsContent>
-
-        {/* Tab 2: All Questions */}
-        <TabsContent value="all_questions" className="space-y-4 outline-none">
+      {/* All Questions Review */}
+      <section className="w-full space-y-4">
           {/* Question Navigator Strip */}
           <div className="rounded-xl border border-border bg-surface p-3 space-y-2">
             <span className="text-xs font-semibold text-text-secondary">
@@ -1028,7 +854,7 @@ function GrammarResultView({
                 <button
                   key={d.question_index}
                   type="button"
-                  onClick={() => toggleExpand(d.question_index)}
+                  onClick={() => scrollToQuestion(d.question_index, d.is_correct)}
                   className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold transition cursor-pointer ${
                     d.is_correct
                       ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 hover:bg-indigo-200"
@@ -1082,13 +908,20 @@ function GrammarResultView({
           <div className="space-y-3">
             {filteredQuestions.map((detail) => {
               const isExpanded = expandedIndices.has(detail.question_index);
-              const qText = detail.question_text_en || session.questions[detail.question_index]?.question_text_en || "";
-              const qKey = `ga_${detail.question_index}`;
+              const question = session.questions[detail.question_index];
+              const qText = detail.question_text_en || question?.question_text_en || "";
+              const userAnswerDisplay = formatGrammarOptionAnswer(detail.user_answer, question);
+              const correctAnswerDisplay = formatGrammarOptionAnswer(detail.correct_answer, question);
+              const explanation = cleanGrammarExplanation(
+                detail.explanation_vi || detail.explanation,
+                detail.correct_answer
+              );
 
               return (
                 <article
+                  id={`grammar-result-question-${detail.question_index}`}
                   key={detail.question_index}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
+                  className={`scroll-mt-24 rounded-2xl border transition-all duration-200 overflow-hidden shadow-2xs ${
                     detail.is_correct
                       ? "border-indigo-200/80 dark:border-indigo-900/40 bg-surface"
                       : "border-rose-200/90 dark:border-rose-900/50 bg-surface"
@@ -1128,22 +961,14 @@ function GrammarResultView({
 
                   {/* Card Body */}
                   <div className="p-5 space-y-4">
-                    {/* Question Text + Speak Button */}
-                    <div className="flex items-start justify-between gap-3">
+                    {/* Question Text */}
+                    <div>
                       <h4 className="text-sm sm:text-base font-bold text-text-primary leading-snug">
                         {qText}
                       </h4>
-                      <button
-                        type="button"
-                        onClick={() => speakText(qText, qKey)}
-                        className="p-1.5 rounded-lg text-text-tertiary hover:text-primary hover:bg-surface-subtle transition-colors shrink-0 cursor-pointer"
-                        title="Nghe phát âm câu hỏi"
-                      >
-                        <Volume2 size={16} className={playingKey === qKey ? "text-primary animate-pulse" : ""} />
-                      </button>
                     </div>
 
-                    {/* Answers Comparison - Old compact inline UI as requested */}
+                    {/* Answers Comparison */}
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs sm:text-sm">
                       <span className="text-text-secondary font-medium">Đáp án của bạn:</span>
                       <span
@@ -1153,28 +978,28 @@ function GrammarResultView({
                             : "line-through decoration-rose-400 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40"
                         }`}
                       >
-                        {detail.user_answer || "(Bỏ qua)"}
+                        {userAnswerDisplay}
                       </span>
                       {!detail.is_correct && (
                         <>
                           <span className="text-text-secondary">➔</span>
                           <span className="text-text-secondary font-medium">Đáp án đúng:</span>
                           <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-bold">
-                            {detail.correct_answer}
+                            {correctAnswerDisplay}
                           </span>
                         </>
                       )}
                     </div>
 
                     {/* Explanation */}
-                    {(detail.explanation_vi || detail.explanation) && (
+                    {explanation && (
                       <div className="rounded-xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 p-3.5 space-y-1">
                         <span className="text-xs font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
                           <BookOpen size={14} className="text-blue-600 dark:text-blue-400" />
                           <span>Quy tắc ngữ pháp & Giải thích:</span>
                         </span>
                         <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                          {detail.explanation_vi || detail.explanation}
+                          {explanation}
                         </p>
                       </div>
                     )}
@@ -1183,98 +1008,6 @@ function GrammarResultView({
               );
             })}
           </div>
-        </TabsContent>
-
-        {/* Tab 3: Mastery & Roadmap */}
-        <TabsContent value="review_srs" className="space-y-4 outline-none">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-              <h3 className="text-sm font-bold text-text-primary flex items-center gap-1.5">
-                <Layers size={16} className="text-primary" />
-                Mức độ thành thạo chủ đề
-              </h3>
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs text-text-secondary">
-                  <span>Tỷ lệ chính xác</span>
-                  <span className="font-bold text-text-primary">{result.accuracy_rate}%</span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      isPassed ? "bg-indigo-500" : "bg-amber-500"
-                    }`}
-                    style={{ width: `${result.accuracy_rate}%` }}
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                {isPassed
-                  ? "Bạn đã đạt chuẩn hoàn thành chủ đề này. Các bài tập ôn tập ngắt quãng sẽ tiếp tục nhắc nhở để tránh quên."
-                  : "Chủ đề này cần thêm thời gian củng cố. Hãy ôn tập lại các câu sai trong Sổ tay lỗi sai."}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
-              <h3 className="text-sm font-bold text-text-primary flex items-center gap-1.5">
-                <BookOpen size={16} className="text-primary" />
-                Hành động tiếp theo
-              </h3>
-              <ul className="space-y-2 text-xs text-text-secondary">
-                <li className="flex items-start gap-1.5">
-                  <Check size={14} className="text-primary mt-0.5 shrink-0" />
-                  <span>Ôn lại các câu sai trong Sổ tay với thuật toán lặp lại ngắt quãng (SRS).</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <Check size={14} className="text-primary mt-0.5 shrink-0" />
-                  <span>Xem lại bảng lý thuyết và ví dụ minh họa của chủ điểm ngữ pháp này.</span>
-                </li>
-              </ul>
-              <div className="pt-1">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => navigate("/practice/mistakes")}
-                  className="w-full text-xs"
-                >
-                  Mở Sổ tay lỗi sai SRS
-                </Button>
-              </div>
-            </div>
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      {/* Sticky Action Footer */}
-      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-4">
-        <Button variant="outline" size="sm" onClick={onClose}>
-          {backLabel || "Về danh sách chủ đề"}
-        </Button>
-
-        <div className="flex items-center gap-2.5">
-          <Button variant="outline" size="sm" onClick={onRetry} className="flex items-center gap-1.5">
-            <RotateCcw size={14} />
-            Luyện tập lại
-          </Button>
-          {wrongCount > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate("/practice/mistakes")}
-              className="flex items-center gap-1.5 text-warning border-warning/40 hover:bg-warning/10"
-            >
-              <BookOpen size={14} />
-              Ôn câu sai (SRS)
-            </Button>
-          )}
-          <Button
-            size="sm"
-            onClick={onClose}
-            className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white shadow-sm"
-          >
-            Hoàn tất & Quay về
-            <ChevronRight size={15} />
-          </Button>
-        </div>
       </section>
     </main>
   );

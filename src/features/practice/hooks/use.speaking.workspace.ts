@@ -14,6 +14,7 @@ import {
   useSpeakingAttemptsQuery,
 } from '@/features/practice/hooks/use.practice.query'
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useNavigate, useParams } from '@/lib/navigation'
 import { toast } from '@/store/toast.store'
@@ -396,6 +397,7 @@ export function useSpeakingWorkspace() {
         queryClient.invalidateQueries({ queryKey: ['practice-dashboard'] })
         queryClient.invalidateQueries({ queryKey: ['practice-calendar'] })
         queryClient.invalidateQueries({ queryKey: ['practice-analytics'] })
+        refreshGamificationAfterActivity(queryClient)
       } catch (submitErr: any) {
         console.error('Submit speaking attempt error:', submitErr)
         toast.error(submitErr?.message || 'Nộp bài luyện nói thất bại, vui lòng thử lại!')
@@ -543,6 +545,16 @@ export function useSpeakingWorkspace() {
     await handleSubmitRecording(p.transcription || '', p.recording_duration_seconds ?? 0, undefined, p.difficulty_chosen, p.dialogue_turns_results, { recording_session_id: p.recording_session_id, recording_take_id: p.recording_take_id }, draft)
   }, [pendingSpeaking, isSubmitting, selectedExercise, handleSubmitRecording])
 
+  const discardPendingSpeaking = useCallback(async () => {
+    const user = useAuthStore.getState().user
+    if (user && selectedExercise) {
+      const draftKey = `practice-speaking:${user.user_id}:${selectedExercise.id}`
+      await writeSkillDraft(draftKey, undefined).catch(() => {})
+    }
+    speakingRequestRef.current = null
+    setPendingSpeaking(null)
+  }, [selectedExercise])
+
   const handlePracticeAgain = useCallback(() => {
     if (!selectedExercise) return
     setRecordingState({
@@ -592,5 +604,6 @@ export function useSpeakingWorkspace() {
     isSubmitting,
     isLoadingExercises, exercisesError, refetchExercises,
     isLoadingHistory, historyError, refetchHistory,
+    discardPendingSpeaking,
   }
 }

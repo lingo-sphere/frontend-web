@@ -111,6 +111,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   const policy = session.policy ?? resolveSpeakingPolicy(exercise, selectedTier)
   const submissionRef = useRef<RecordingSubmission | undefined>(undefined)
   const startingRef = useRef(false)
+  const cancelledRecordingRef = useRef(false)
   const mountedRef = useRef(true)
   const streamRef = useRef<MediaStream | null>(null)
   const localUrlRef = useRef<string | null>(null)
@@ -145,6 +146,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   const startRecording = useCallback(async () => {
     if (startingRef.current || mediaRecorderRef.current?.state === 'recording') return
     startingRef.current = true
+    cancelledRecordingRef.current = false
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -156,7 +158,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
 
       streamRef.current = stream
       if (!mountedRef.current) { stream.getTracks().forEach(track => track.stop()); return }
-      submissionRef.current = await reserveTake()
+      await session.ensure()
       if (!mountedRef.current) { stream.getTracks().forEach(track => track.stop()); return }
       const audioTrack = stream.getAudioTracks()[0]
       if (audioTrack) {
@@ -185,7 +187,22 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
         }
       }
 
-      mediaRecorder.onstop = () => {
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop())
+        if (cancelledRecordingRef.current) {
+          audioChunksRef.current = []
+          return
+        }
+        try {
+          submissionRef.current = await reserveTake()
+        } catch (err) {
+          toast.error(
+            isVietnamese
+              ? (err instanceof Error ? err.message : 'Không thể ghi nhận lượt thu âm.')
+              : 'Could not reserve recording take.',
+          )
+          return
+        }
         const finalMime = mediaRecorder.mimeType || mimeType || 'audio/webm'
         const audioBlob = new Blob(audioChunksRef.current, { type: finalMime })
         audioBlobRef.current = audioBlob
@@ -197,8 +214,6 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
           audioUrl: url,
           phase: 'reviewing',
         }))
-
-        stream.getTracks().forEach((track) => track.stop())
       }
 
       const win = typeof window !== 'undefined' ? (window as unknown as { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor }) : {}
@@ -239,7 +254,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
         isVietnamese ? 'Microphone' : 'Microphone error'
       )
     } finally { startingRef.current = false }
-  }, [onUpdateRecording, isVietnamese, reserveTake, getPolicy, policy.response_time_seconds])
+  }, [onUpdateRecording, isVietnamese, session, getPolicy, policy.response_time_seconds])
 
   const stopRecording = useCallback(() => {
     if (speechRecognitionRef.current) {
@@ -261,22 +276,20 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null
 
-    if (phase === 'preparing' && preparationTimeLeft > 0) {
+    if (phase === 'preparing') {
       interval = setInterval(() => {
-        onUpdateRecording((prev: RecordingState) => ({
-          ...prev,
-          preparationTimeLeft: prev.preparationTimeLeft - 1,
-        }))
+        onUpdateRecording((prev: RecordingState) => {
+          if (prev.preparationTimeLeft <= 1) {
+            return { ...prev, preparationTimeLeft: 0 }
+          }
+          return { ...prev, preparationTimeLeft: prev.preparationTimeLeft - 1 }
+        })
       }, 1000)
-    } else if (phase === 'preparing' && preparationTimeLeft === 0) {
-      startRecording()
-    }
-
-    if (phase === 'recording' && speakingTimeLeft > 0) {
+    } else if (phase === 'recording') {
       interval = setInterval(() => {
         onUpdateRecording((prev: RecordingState) => ({
           ...prev,
-          speakingTimeLeft: prev.speakingTimeLeft - 1,
+          speakingTimeLeft: Math.max(0, prev.speakingTimeLeft - 1),
           duration: prev.duration + 1,
         }))
       }, 1000)
@@ -285,7 +298,13 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
     return () => {
       if (interval) clearInterval(interval)
     }
-  }, [phase, preparationTimeLeft, speakingTimeLeft, onUpdateRecording, startRecording])
+  }, [phase, onUpdateRecording])
+
+  useEffect(() => {
+    if (phase === 'preparing' && preparationTimeLeft === 0) {
+      startRecording()
+    }
+  }, [phase, preparationTimeLeft, startRecording])
 
   useEffect(() => {
     if (phase === 'recording' && speakingTimeLeft === 0) {
@@ -310,17 +329,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   }
 
   const handleStartPractice = () => {
-    if (policy.preparation_time_seconds > 0) {
-      const { prep, speak } = getTierTimes(selectedTier)
-      onUpdateRecording((prev: RecordingState) => ({
-        ...prev,
-        phase: 'preparing',
-        preparationTimeLeft: prep,
-        speakingTimeLeft: speak,
-      }))
-    } else {
-      startRecording()
-    }
+    startRecording()
   }
 
   const handleSkipPreparation = () => {
@@ -332,17 +341,22 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   const handlePlayPause = () => {
     if (!audioRef.current) {
       audioRef.current = new Audio(audioUrl!)
-      audioRef.current.onended = () => {
-        onUpdateRecording((prev: RecordingState) => ({ ...prev, isPlaying: false }))
-      }
+    }
+
+    audioRef.current.onended = () => {
+      onUpdateRecording((prev: RecordingState) => ({ ...prev, isPlaying: false }))
     }
 
     if (isPlaying) {
       audioRef.current.pause()
+      onUpdateRecording((prev: RecordingState) => ({ ...prev, isPlaying: false }))
     } else {
-      audioRef.current.play()
+      if (audioRef.current.ended) {
+        audioRef.current.currentTime = 0
+      }
+      void audioRef.current.play()
+      onUpdateRecording((prev: RecordingState) => ({ ...prev, isPlaying: true }))
     }
-    onUpdateRecording((prev: RecordingState) => ({ ...prev, isPlaying: !prev.isPlaying }))
   }
 
   const handleSubmit = () => {
@@ -351,12 +365,30 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   }
 
   const handleReset = () => {
-    if ((session.counts.turn_0 || 0) >= policy.max_record_attempts) return
+    cancelledRecordingRef.current = true
+    if (speechRecognitionRef.current) {
+      try { speechRecognitionRef.current.stop?.() } catch {}
+      speechRecognitionRef.current = null
+    }
+    if (mediaRecorderRef.current) {
+      if (mediaRecorderRef.current.state !== 'inactive') {
+        try { mediaRecorderRef.current.stop() } catch {}
+      }
+      mediaRecorderRef.current = null
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop())
+      streamRef.current = null
+    }
+    audioChunksRef.current = []
     audioBlobRef.current = null
     if (localUrlRef.current) { URL.revokeObjectURL(localUrlRef.current); localUrlRef.current = null }
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current = null
+    }
+    if ((session.counts.turn_0 || 0) >= policy.max_record_attempts) {
+      session.reset()
     }
     const { prep, speak } = getTierTimes(selectedTier)
     onUpdateRecording({
@@ -382,7 +414,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
 
   const handleConfirmExit = () => {
     if (phase === 'recording') {
-      stopRecording()
+      handleReset()
     }
     if (audioRef.current) {
       audioRef.current.pause()
@@ -415,7 +447,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   }
 
   return (
-    <PracticeKeyboard as="main" features={['record','audio','submit']} data-speaking-workspace className="flex min-h-[calc(100dvh-4rem)] flex-col lg:h-[calc(100dvh-4rem)]">
+    <PracticeKeyboard as="main" features={['record','audio','submit']} data-speaking-workspace className="flex min-h-[calc(100dvh-4rem)] flex-col bg-surface-subtle/30">
       <header className="flex shrink-0 flex-wrap items-center gap-4 border-b border-border bg-surface px-4 py-3 sm:px-6">
         <button
           type="button"
@@ -431,19 +463,17 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <section aria-label={isVietnamese ? 'Đề bài và hướng dẫn' : 'Task and instructions'} className="min-w-0 bg-surface p-4 sm:p-6 lg:w-1/2 lg:overflow-y-auto lg:border-r lg:border-border">
-          <h2 className="mb-4 text-sm font-semibold text-text-primary">{isVietnamese ? 'Đề bài và hướng dẫn' : 'Task and instructions'}</h2>
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 pt-4 pb-6 sm:px-6">
+        <section aria-label={isVietnamese ? 'Đề bài và hướng dẫn' : 'Task and instructions'} className="min-w-0">
           <SpeakingPromptCard
             exercise={exercise}
             isVietnamese={isVietnamese}
             typeLabels={typeLabels}
             showHints={policy.show_hints}
           />
-
         </section>
-        <section aria-label={isVietnamese ? 'Bài nói của bạn' : 'Your recording'} className="min-w-0 border-t border-border bg-surface-subtle/50 p-4 sm:p-6 lg:w-1/2 lg:overflow-y-auto lg:border-t-0">
-          <h2 className="mb-4 text-sm font-semibold text-text-primary">{isVietnamese ? 'Bài nói của bạn' : 'Your recording'}</h2>
+
+        <section aria-label={isVietnamese ? 'Bài nói của bạn' : 'Your recording'} className="sticky bottom-3 z-20 min-w-0 rounded-2xl shadow-[0_-6px_24px_-8px_rgba(15,23,42,0.14)]">
           <SpeakingRecorderPanel
             phase={phase}
             exercise={exercise}

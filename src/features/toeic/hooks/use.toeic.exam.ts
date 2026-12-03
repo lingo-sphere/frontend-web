@@ -7,6 +7,7 @@ import { courseService } from '@/features/courses/services/course.service'
 import { examService } from '@/features/toeic/services/exam.service'
 import { useToeicExamDetailQuery } from '@/features/toeic/hooks/use.toeic.query'
 import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
+import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useNavigate } from '@/lib/navigation'
 import type { Course } from '@/types/api.types'
@@ -236,6 +237,7 @@ export function useToeicExam(examId?: string) {
         }
         queryClient.invalidateQueries({ queryKey: toeicKeys.history() })
         queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+        refreshGamificationAfterActivity(queryClient)
       }
     } catch (err) {
       console.warn('Lỗi khi nộp bài lên hệ thống:', err)

@@ -83,6 +83,8 @@ export interface WritingExercise {
   prompt_en?: string
   prompt_vi?: string
   instructions?: string
+  instruction_en?: string
+  instruction_vi?: string
 
   prompt_image_id?: string
   media_id?: string

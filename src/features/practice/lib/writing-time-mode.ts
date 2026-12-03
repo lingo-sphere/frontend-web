@@ -10,10 +10,12 @@ export interface TimeModePreference {
   updatedAt: string
 }
 
+const VALID_TIME_MODES: ReadonlySet<TimeMode> = new Set(['fast', 'normal', 'slow'])
+
 /**
- * Lấy preference đã lưu từ localStorage
+ * Lấy preference đã lưu từ localStorage (áp dụng đồng bộ mode đã chọn cho mọi dạng bài)
  */
-export function getSavedTimeModePreference(exerciseType: ExerciseType): TimeModePreference | null {
+export function getSavedTimeModePreference(_exerciseType?: ExerciseType): TimeModePreference | null {
   if (typeof window === 'undefined') return null
 
   try {
@@ -22,8 +24,7 @@ export function getSavedTimeModePreference(exerciseType: ExerciseType): TimeMode
 
     const preference: TimeModePreference = JSON.parse(saved)
 
-    // Nếu preference cùng exercise type thì trả về
-    if (preference.exerciseType === exerciseType) {
+    if (preference && VALID_TIME_MODES.has(preference.mode)) {
       return preference
     }
 

@@ -13,11 +13,13 @@ const learner = { user_id: 'learner', email: 'writing@example.test', role: 'STUD
 const keys = ['task_achievement', 'grammatical_accuracy', 'lexical_resource', 'coherence', 'naturalness', 'register']
 async function fixture({ max = 4, legacy = false, fail = false, narrow = false, language = 'vi' } = {}) {
   const context = await browser.newContext({ viewport: { width: narrow ? 430 : 1440, height: 1000 } })
-  await context.addInitScript(({ learner, language }) => {
+  const token = `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify({ sub: learner.user_id, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64url')}.fixture`
+  await context.addCookies([{ name: 'lingosphere_user_access_token', value: token, url }])
+  await context.addInitScript(({ learner, language, token }) => {
     localStorage.setItem('i18nextLng', language)
     localStorage.setItem('lingosphere_user_info', JSON.stringify(learner))
-    localStorage.setItem('lingosphere_user_access_token', 'fixture')
-  }, { learner, language })
+    localStorage.setItem('lingosphere_user_access_token', token)
+  }, { learner, language, token })
   const exercise = { _id: ID, title: 'Writing quality fixture', exercise_type: max === 3 ? 'DESCRIBE_PICTURE' : max === 5 ? 'EXPRESS_OPINION' : 'WRITE_EMAIL', grading_standard: 'TOEIC', prompt_text: 'Confirm the time and ask for an agenda.', source_text: 'Can you attend on Monday?', task_requirements: ['Confirm the time.', 'Ask for the agenda.'], cefr_level: 'B1', min_words: 0, max_words: 0, status: 'PUBLISHED' }
   const na = max === 3
   const submission = { _id: SUB, user_id: learner.user_id, exercise_id: ID, content: 'I can attend on Monday. Please send the agenda.', word_count: 10, status: 'COMPLETED', overall_score: 75, created_at: new Date().toISOString(), writing_time_seconds: 12,
@@ -118,6 +120,42 @@ test('browser: TOEIC-only history does not invent practical averages or weakest 
     await f.page.getByText('Điểm thực tế gần đây', { exact: true }).waitFor()
     assert.ok(await f.page.getByText('—', { exact: true }).count() >= 6)
     assert.equal(await f.page.getByText('Điểm yếu nhất', { exact: false }).count(), 0)
+    assert.deepEqual(f.errors, [])
+  } finally { await f.context.close() }
+})
+
+for (const narrow of [false, true]) test(`browser: fresh writing starts empty and reload restores only that attempt (${narrow ? 'mobile' : 'desktop'})`, { skip: !url }, async () => {
+  const f = await fixture({ narrow })
+  try {
+    await f.page.goto(`${url}/writing/exercise/${ID}`)
+    const oldText = 'I believe working from home can be more beneficial for career success.'
+    await f.page.evaluate(({ ID, oldText }) => {
+      localStorage.setItem(`writing-review-draft:learner:practice:${ID}`, oldText)
+      localStorage.setItem('writing-review-draft:learner:practice:333333333333333333333333', oldText)
+    }, { ID, oldText })
+    async function start() {
+      await f.page.getByRole('button', { name: /Chọn thời gian & Bắt đầu|Select Time & Start/ }).click().catch(async error => { throw new Error(`${error.message}\nPage: ${(await f.page.locator('body').innerText()).slice(-1800)}\nErrors: ${JSON.stringify(f.errors)}`) })
+      await f.page.getByRole('button', { name: /Nhanh/ }).click()
+      await f.page.getByRole('button', { name: 'Bắt đầu viết', exact: true }).click()
+      await f.page.waitForURL(/\/writing\/workspace\/.*attempt=/)
+    }
+    await start()
+    const firstAttempt = new URL(f.page.url()).searchParams.get('attempt')
+    const editor = f.page.getByPlaceholder('Bắt đầu viết bài của bạn ở đây...')
+    await editor.waitFor()
+    assert.equal(await editor.inputValue(), '')
+    const reply = 'Dear Marcus, I approve extending the deadline until next Monday.'
+    await editor.fill(reply)
+    await f.page.reload()
+    await editor.waitFor()
+    assert.equal(await editor.inputValue(), reply)
+    await f.page.goto(`${url}/writing/exercise/${ID}`)
+    await start()
+    await editor.waitFor()
+    assert.notEqual(new URL(f.page.url()).searchParams.get('attempt'), firstAttempt)
+    assert.equal(await editor.inputValue(), '')
+    assert.equal(await f.page.evaluate(({ ID, firstAttempt }) => localStorage.getItem(`writing-review-draft:learner:attempt:${firstAttempt}:${ID}`), { ID, firstAttempt }), reply)
+    assert.equal(f.state.attempts.length, 0)
     assert.deepEqual(f.errors, [])
   } finally { await f.context.close() }
 })
