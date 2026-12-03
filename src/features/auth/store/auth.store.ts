@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { authService } from '@/features/auth/services/auth.service'
 import { userService } from '@/features/user/services/user.service'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
+import { isUnauthorizedError } from '@/lib/auth-error'
 import { getQueryClient } from '@/config/query.config'
 import { API_CONFIG } from '@/config/api.config'
 import type { User, LoginPayload, RegisterPayload, SocialLoginPayload } from '@/types/api.types'
@@ -336,6 +337,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       return
     }
 
+    const cachedUser = authService.getStoredUser()
+
     try {
       const user = await authService.getCurrentUser()
       if (user?.role === 'ADMIN') {
@@ -386,11 +389,17 @@ export const useAuthStore = create<AuthState>((set) => ({
         storage.session.set(STORAGE_KEYS.USER, finalUser)
       }
       set({ user: finalUser, isAuthenticated: true })
-    } catch {
-      authService.clearAuthStorage()
-      set({ user: null, isAuthenticated: false })
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('lingosphere:unauthorized'))
+    } catch (err: unknown) {
+      if (isUnauthorizedError(err) || !authService.isAuthenticated()) {
+        authService.clearAuthStorage()
+        set({ user: null, isAuthenticated: false })
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('lingosphere:unauthorized'))
+        }
+      } else if (cachedUser && cachedUser.role !== 'ADMIN') {
+        set({ user: cachedUser, isAuthenticated: true })
+      } else {
+        set({ isAuthenticated: true })
       }
     } finally {
       set({ isLoading: false })

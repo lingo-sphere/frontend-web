@@ -1,10 +1,20 @@
-// Service API client kết nối backend hỗ trợ đa ngôn ngữ và correlation id
+// Service API client kết nối backend hỗ trợ đa ngôn ngữ, correlation id và làm mới token an toàn.
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import i18n from '@/i18n/i18n.config'
 import { API_CONFIG } from '@/config/api.config'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
+import {
+  ApiRequestError,
+  extractErrorMessage,
+  getErrorStatus,
+  isSessionKickoutMessage,
+  isUnauthorizedError,
+} from '@/lib/auth-error'
+import { coordinateTokenRefresh } from '@/lib/refresh-lock'
 import type { ApiResponse } from '@/types/api.types'
 import type { ZodType } from 'zod'
+
+export { ApiRequestError }
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_CONFIG.BASE_URL,
@@ -17,7 +27,7 @@ export const apiClient: AxiosInstance = axios.create({
 
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = storage.get<string>(STORAGE_KEYS.ACCESS_TOKEN) || storage.session.get<string>(STORAGE_KEYS.ACCESS_TOKEN)
+    const token = readStoredAccessToken()
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -46,50 +56,101 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = []
 }
 
-export async function refreshAuthToken(): Promise<string | null> {
-  const storedRefreshToken =
-    storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN) ||
-    storage.cookie.get('refresh_token') ||
-    storage.get<string>(STORAGE_KEYS.REFRESH_TOKEN) ||
-    storage.get<string>('refresh_token')
-  const refreshHeaders: Record<string, string> = {}
-  if (storedRefreshToken) {
-    refreshHeaders['x-refresh-token'] = storedRefreshToken
-  }
+function readStoredAccessToken(): string | null {
+  return (
+    storage.get<string>(STORAGE_KEYS.ACCESS_TOKEN) ||
+    storage.session.get<string>(STORAGE_KEYS.ACCESS_TOKEN) ||
+    storage.cookie.get(STORAGE_KEYS.ACCESS_TOKEN)
+  )
+}
 
-  const res = await axios.post<ApiResponse<{ access_token: string; refresh_token?: string }>>(
-    `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN}`,
-    {},
-    {
-      headers: refreshHeaders,
-      withCredentials: true,
+function clearAllAuthTokens(): void {
+  storage.remove(STORAGE_KEYS.ACCESS_TOKEN)
+  storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
+  storage.remove(STORAGE_KEYS.USER)
+  storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
+  storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
+  storage.session.remove(STORAGE_KEYS.USER)
+  storage.cookie.remove(STORAGE_KEYS.ACCESS_TOKEN)
+  storage.cookie.remove(STORAGE_KEYS.REFRESH_TOKEN)
+  storage.cookie.remove('refresh_token')
+  storage.cookie.remove('access_token')
+  storage.cookie.remove(STORAGE_KEYS.USER)
+  storage.cookie.remove(STORAGE_KEYS.IS_PRIVILEGED)
+}
+
+export async function refreshAuthToken(failedAccessToken?: string | null): Promise<string | null> {
+  return coordinateTokenRefresh(
+    'lingosphere_web_token_refresh',
+    failedAccessToken ?? null,
+    readStoredAccessToken,
+    async () => {
+      const storedRefreshToken =
+        storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN) ||
+        storage.cookie.get('refresh_token') ||
+        storage.get<string>(STORAGE_KEYS.REFRESH_TOKEN) ||
+        storage.get<string>('refresh_token')
+      const refreshHeaders: Record<string, string> = {}
+      if (storedRefreshToken) {
+        refreshHeaders['x-refresh-token'] = storedRefreshToken
+      }
+
+      const res = await axios.post<ApiResponse<{ access_token: string; refresh_token?: string }>>(
+        `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN}`,
+        {},
+        {
+          headers: refreshHeaders,
+          withCredentials: true,
+        },
+      )
+
+      const responseData = res.data as unknown as {
+        data?: { access_token?: string; refresh_token?: string }
+        access_token?: string
+        refresh_token?: string
+      }
+      const tokenPayload = responseData?.data || responseData
+      const newAccessToken = tokenPayload?.access_token
+      const newRefreshToken = tokenPayload?.refresh_token
+
+      if (newAccessToken) {
+        const isRemember =
+          storage.has(STORAGE_KEYS.ACCESS_TOKEN) ||
+          storage.has(STORAGE_KEYS.USER) ||
+          (!storage.session.has(STORAGE_KEYS.ACCESS_TOKEN) && !storage.session.has(STORAGE_KEYS.USER))
+
+        if (isRemember) {
+          storage.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
+          storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken, { days: 1 })
+          storage.cookie.set('access_token', newAccessToken, { days: 1 })
+        } else {
+          storage.session.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
+          storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
+          storage.cookie.set('access_token', newAccessToken)
+        }
+
+        if (newRefreshToken) {
+          if (isRemember) {
+            storage.cookie.set(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken, { days: 7 })
+            storage.cookie.set('refresh_token', newRefreshToken, { days: 7 })
+          } else {
+            storage.cookie.set(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken)
+            storage.cookie.set('refresh_token', newRefreshToken)
+          }
+          storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
+          storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
+        }
+
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('lingosphere:token_refreshed', { detail: { accessToken: newAccessToken } }),
+          )
+        }
+        return newAccessToken
+      }
+      return null
     },
   )
-
-  const responseData = res.data as unknown as {
-    data?: { access_token?: string; refresh_token?: string }
-    access_token?: string
-    refresh_token?: string
-  }
-  const tokenPayload = responseData?.data || responseData
-  const newAccessToken = tokenPayload?.access_token
-  const newRefreshToken = tokenPayload?.refresh_token
-
-  if (newAccessToken) {
-    if (storage.has(STORAGE_KEYS.ACCESS_TOKEN)) {
-      storage.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
-    } else {
-      storage.session.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
-    }
-    storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken, { days: 1 })
-    if (newRefreshToken) {
-      storage.cookie.set(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken, { days: 7 })
-      storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
-      storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
-    }
-    return newAccessToken
-  }
-  return null
 }
 
 apiClient.interceptors.response.use(
@@ -102,7 +163,7 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && originalRequest) {
       const rawMsg = error.response.data?.message
       const errorMsg = Array.isArray(rawMsg) ? rawMsg.join(', ') : (rawMsg || '')
-      const isKickout = errorMsg.includes('thiết bị khác') || errorMsg.includes('đăng nhập trên một thiết bị')
+      const isKickout = isSessionKickoutMessage(errorMsg)
 
       const isAuthEndpoint =
         originalRequest.url?.includes(API_CONFIG.ENDPOINTS.AUTH.LOGIN) ||
@@ -114,32 +175,26 @@ apiClient.interceptors.response.use(
         originalRequest.url?.includes(API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN)
 
       if (isKickout && !isAuthEndpoint) {
-        storage.remove(STORAGE_KEYS.ACCESS_TOKEN)
-        storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
-        storage.remove(STORAGE_KEYS.USER)
-        storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
-        storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
-        storage.session.remove(STORAGE_KEYS.USER)
-        storage.cookie.remove(STORAGE_KEYS.ACCESS_TOKEN)
-        storage.cookie.remove(STORAGE_KEYS.REFRESH_TOKEN)
-        storage.cookie.remove('refresh_token')
-        storage.cookie.remove('access_token')
-        storage.cookie.remove(STORAGE_KEYS.IS_PRIVILEGED)
+        clearAllAuthTokens()
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('lingosphere:session_terminated', { detail: { message: errorMsg } }))
         }
-        return Promise.reject(new Error(errorMsg || 'Phiên đăng nhập đã bị đăng xuất từ thiết bị khác'))
+        return Promise.reject(new ApiRequestError(errorMsg || 'Phiên đăng nhập đã bị đăng xuất từ thiết bị khác', 401))
       }
 
       if (isAuthEndpoint) {
-        return Promise.reject(new Error(errorMsg || 'Thông tin xác thực không chính xác'))
+        return Promise.reject(new ApiRequestError(errorMsg || 'Thông tin xác thực không chính xác', 401))
       }
 
-      const existingAccessToken = storage.get(STORAGE_KEYS.ACCESS_TOKEN) || storage.session.get(STORAGE_KEYS.ACCESS_TOKEN) || storage.cookie.get(STORAGE_KEYS.ACCESS_TOKEN)
-      const existingRefreshToken = storage.get(STORAGE_KEYS.REFRESH_TOKEN) || storage.session.get(STORAGE_KEYS.REFRESH_TOKEN) || storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN)
+      const existingAccessToken = readStoredAccessToken()
+      const existingRefreshToken =
+        storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN) ||
+        storage.cookie.get('refresh_token') ||
+        storage.get(STORAGE_KEYS.REFRESH_TOKEN) ||
+        storage.session.get(STORAGE_KEYS.REFRESH_TOKEN)
 
       if (!existingAccessToken && !existingRefreshToken) {
-        return Promise.reject(new Error(errorMsg || i18n.t('auth.loginFailed')))
+        return Promise.reject(new ApiRequestError(errorMsg || i18n.t('auth.loginFailed'), 401))
       }
 
       if (!originalRequest._retry) {
@@ -159,8 +214,14 @@ apiClient.interceptors.response.use(
         originalRequest._retry = true
         isRefreshing = true
 
+        const authHeader = originalRequest.headers?.Authorization
+        const failedAccessToken =
+          typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+            ? authHeader.slice(7)
+            : null
+
         try {
-          const newAccessToken = await refreshAuthToken()
+          const newAccessToken = await refreshAuthToken(failedAccessToken)
           if (newAccessToken) {
             if (originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
@@ -168,28 +229,41 @@ apiClient.interceptors.response.use(
             processQueue(null, newAccessToken)
             return apiClient(originalRequest)
           } else {
-            throw new Error('Invalid token response structure')
+            throw new ApiRequestError('Invalid token response structure', 401)
           }
-        } catch {
-          const sessionExpiredError = new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
-          processQueue(sessionExpiredError, null)
-          console.warn('Phiên đăng nhập học viên đã hết hạn. Đang dọn dẹp phiên và chuyển về trạng thái khách.')
+        } catch (refreshError: unknown) {
+          const refreshMsg = extractErrorMessage(refreshError)
+          const refreshStatus = getErrorStatus(refreshError)
 
-          storage.remove(STORAGE_KEYS.ACCESS_TOKEN)
-          storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
-          storage.remove(STORAGE_KEYS.USER)
-          storage.session.remove(STORAGE_KEYS.ACCESS_TOKEN)
-          storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
-          storage.session.remove(STORAGE_KEYS.USER)
-          storage.cookie.remove(STORAGE_KEYS.ACCESS_TOKEN)
-          storage.cookie.remove(STORAGE_KEYS.REFRESH_TOKEN)
-          storage.cookie.remove('refresh_token')
-          storage.cookie.remove('access_token')
-          storage.cookie.remove(STORAGE_KEYS.USER)
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('lingosphere:unauthorized'))
+          if (isSessionKickoutMessage(refreshMsg)) {
+            const kickoutErr = new ApiRequestError(
+              refreshMsg || 'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.',
+              401,
+            )
+            processQueue(kickoutErr, null)
+            clearAllAuthTokens()
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('lingosphere:session_terminated', { detail: { message: kickoutErr.message } }))
+            }
+            return Promise.reject(kickoutErr)
           }
-          return Promise.reject(sessionExpiredError)
+
+          if (isUnauthorizedError(refreshError)) {
+            const sessionExpiredError = new ApiRequestError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
+            processQueue(sessionExpiredError, null)
+            clearAllAuthTokens()
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('lingosphere:unauthorized'))
+            }
+            return Promise.reject(sessionExpiredError)
+          }
+
+          const transientError = new ApiRequestError(
+            refreshMsg || i18n.t('errors.networkErrorDesc'),
+            refreshStatus,
+          )
+          processQueue(transientError, null)
+          return Promise.reject(transientError)
         } finally {
           isRefreshing = false
         }
@@ -223,7 +297,7 @@ apiClient.interceptors.response.use(
       cleanMessage = i18n.t('errors.notFoundDesc')
     }
 
-    return Promise.reject(new Error(cleanMessage))
+    return Promise.reject(new ApiRequestError(cleanMessage, error.response?.status))
   },
 )
 

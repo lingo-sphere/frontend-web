@@ -30,6 +30,66 @@ interface AppClientProviderProps {
   children: ReactNode
 }
 
+interface AntdWebThemeWrapperProps {
+  currentLanguage: 'vi' | 'en'
+  children: ReactNode
+}
+
+function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperProps) {
+  const { theme } = useApp()
+  const isDark = theme === 'dark'
+
+  const themeConfig = useMemo(
+    () => ({
+      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      token: {
+        colorPrimary: isDark ? '#4F46E5' : '#2B35CE',
+        borderRadius: 12,
+        colorBgContainer: isDark ? '#0b1329' : '#ffffff',
+        colorBgElevated: isDark ? '#131f37' : '#ffffff',
+        colorBorder: isDark ? '#1e293b' : '#e2e8f0',
+        colorText: isDark ? '#f8fafc' : '#0f172a',
+      },
+      components: {
+        Table: {
+          headerBg: isDark ? '#131f37' : '#f8fafc',
+          headerColor: isDark ? '#f8fafc' : '#0f172a',
+          rowHoverBg: isDark ? '#1e293b' : '#f1f5f9',
+          borderColor: isDark ? '#1e293b' : '#e2e8f0',
+        },
+        Modal: {
+          contentBg: isDark ? '#0b1329' : '#ffffff',
+          headerBg: isDark ? '#0b1329' : '#ffffff',
+        },
+        Select: {
+          colorBgContainer: isDark ? '#0b1329' : '#ffffff',
+          colorBgElevated: isDark ? '#131f37' : '#ffffff',
+          optionSelectedBg: isDark ? '#1e1b4b' : '#EEF2FF',
+        },
+        Dropdown: {
+          colorBgElevated: isDark ? '#131f37' : '#ffffff',
+        },
+        Popover: {
+          colorBgElevated: isDark ? '#131f37' : '#ffffff',
+        },
+        DatePicker: {
+          colorBgElevated: isDark ? '#131f37' : '#ffffff',
+        },
+      },
+    }),
+    [isDark]
+  )
+
+  return (
+    <ConfigProvider
+      locale={currentLanguage === 'vi' ? viVN : enUS}
+      theme={themeConfig}
+    >
+      {children}
+    </ConfigProvider>
+  )
+}
+
 export function AppClientProvider({ children }: AppClientProviderProps) {
   const { i18n, t } = useTranslation()
   const currentLanguage = ((i18n.language || 'vi').toLowerCase().startsWith('en') ? 'en' : 'vi') as 'vi' | 'en'
@@ -38,6 +98,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   const setUser = useAuthStore((s) => s.setUser)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [kickoutMessage, setKickoutMessage] = useState<string | null>(null)
+  const [streamVersion, setStreamVersion] = useState<number>(0)
   const { celebration, closeCelebration } = useStreakNotification()
   const lastVerifiedAt = useRef<number>(0)
   const isAdmin = user?.role === 'ADMIN'
@@ -108,14 +169,26 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     }
 
     const handleStorageChange = (e: StorageEvent) => {
-      if (
-        e.key === STORAGE_KEYS.ACCESS_TOKEN ||
-        e.key === STORAGE_KEYS.USER ||
-        e.key === 'access_token' ||
-        e.key === 'user'
-      ) {
-        checkAuth()
+      if (e.key === STORAGE_KEYS.ACCESS_TOKEN || e.key === 'access_token') {
+        if (e.newValue === null) {
+          setUser(null)
+        } else {
+          setStreamVersion((v) => v + 1)
+          if (!useAuthStore.getState().isAuthenticated) {
+            checkAuth()
+          }
+        }
+      } else if (e.key === STORAGE_KEYS.USER || e.key === 'user') {
+        if (e.newValue === null) {
+          setUser(null)
+        } else if (!useAuthStore.getState().isAuthenticated) {
+          checkAuth()
+        }
       }
+    }
+
+    const handleTokenRefreshed = () => {
+      setStreamVersion((v) => v + 1)
     }
 
     const handleSessionTerminated = (e: Event) => {
@@ -130,6 +203,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     }
 
     window.addEventListener('lingosphere:login_success', handleLoginSuccess)
+    window.addEventListener('lingosphere:token_refreshed', handleTokenRefreshed)
     window.addEventListener('storage', handleStorageChange)
     window.addEventListener(
       'lingosphere:session_terminated',
@@ -140,6 +214,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     return () => {
       channel?.close()
       window.removeEventListener('lingosphere:login_success', handleLoginSuccess)
+      window.removeEventListener('lingosphere:token_refreshed', handleTokenRefreshed)
       window.removeEventListener('storage', handleStorageChange)
       window.removeEventListener(
         'lingosphere:session_terminated',
@@ -152,7 +227,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   useEffect(() => {
     if (!isAuthenticated) return
 
-    const token = storage.get<string>(STORAGE_KEYS.ACCESS_TOKEN) || storage.session.get<string>(STORAGE_KEYS.ACCESS_TOKEN)
+    const token = authService.getAccessToken()
     if (!token) return
 
     let eventSource: EventSource | null = null
@@ -167,17 +242,17 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
             triggerKickout(data.message)
           }
         } catch {
-
+          void 0
         }
       }
     } catch {
-
+      void 0
     }
 
     return () => {
       eventSource?.close()
     }
-  }, [isAuthenticated, setUser])
+  }, [isAuthenticated, streamVersion])
 
   if (isAdmin) {
     return (
@@ -186,66 +261,6 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
       </div>
     )
   }
-
-interface AntdWebThemeWrapperProps {
-  currentLanguage: 'vi' | 'en'
-  children: ReactNode
-}
-
-function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperProps) {
-  const { theme } = useApp()
-  const isDark = theme === 'dark'
-
-  const themeConfig = useMemo(
-    () => ({
-      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-      token: {
-        colorPrimary: isDark ? '#4F46E5' : '#2B35CE',
-        borderRadius: 12,
-        colorBgContainer: isDark ? '#0b1329' : '#ffffff',
-        colorBgElevated: isDark ? '#131f37' : '#ffffff',
-        colorBorder: isDark ? '#1e293b' : '#e2e8f0',
-        colorText: isDark ? '#f8fafc' : '#0f172a',
-      },
-      components: {
-        Table: {
-          headerBg: isDark ? '#131f37' : '#f8fafc',
-          headerColor: isDark ? '#f8fafc' : '#0f172a',
-          rowHoverBg: isDark ? '#1e293b' : '#f1f5f9',
-          borderColor: isDark ? '#1e293b' : '#e2e8f0',
-        },
-        Modal: {
-          contentBg: isDark ? '#0b1329' : '#ffffff',
-          headerBg: isDark ? '#0b1329' : '#ffffff',
-        },
-        Select: {
-          colorBgContainer: isDark ? '#0b1329' : '#ffffff',
-          colorBgElevated: isDark ? '#131f37' : '#ffffff',
-          optionSelectedBg: isDark ? '#1e1b4b' : '#EEF2FF',
-        },
-        Dropdown: {
-          colorBgElevated: isDark ? '#131f37' : '#ffffff',
-        },
-        Popover: {
-          colorBgElevated: isDark ? '#131f37' : '#ffffff',
-        },
-        DatePicker: {
-          colorBgElevated: isDark ? '#131f37' : '#ffffff',
-        },
-      },
-    }),
-    [isDark]
-  )
-
-  return (
-    <ConfigProvider
-      locale={currentLanguage === 'vi' ? viVN : enUS}
-      theme={themeConfig}
-    >
-      {children}
-    </ConfigProvider>
-  )
-}
 
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
