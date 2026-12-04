@@ -29,7 +29,7 @@ export function useMarkNotificationAsReadMutation() {
       if (previousNotifications) {
         queryClient.setQueryData<Notification[]>(
           notificationKeys.mine(),
-          previousNotifications.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n))
+          previousNotifications.map((n) => (n._id === notificationId ? { ...n, is_read: true } : n))
         )
       }
       return { previousNotifications }

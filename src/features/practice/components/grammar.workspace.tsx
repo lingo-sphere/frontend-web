@@ -1,40 +1,24 @@
-/**
- * @file grammar.workspace.tsx
- * @description Không gian luyện tập ngữ pháp tương tác (Grammar Practice Session Workspace)
- */
-
+// Không gian luyện tập ngữ pháp tương tác toàn chiều rộng và màn hình kết quả phiên luyện tập.
 "use client";
 
-import { PracticeKeyboard, PracticeOptionKey } from '@/features/practice/components/practice.keyboard'
-
-
+import { PracticeKeyboard } from "@/features/practice/components/practice.keyboard";
 import { useState, useMemo } from "react";
 import { useGrammarSession } from "@/features/practice/hooks/use.grammar.session";
-import { GrammarMedia } from "@/features/practice/components/grammar.media";
-import { Card, CardContent } from "@/components/card";
+import { GrammarWorkspaceHeader } from "@/features/practice/components/grammar.workspace.header";
+import { GrammarQuestionStage } from "@/features/practice/components/grammar.question.stage";
+import { GrammarSessionSidebar } from "@/features/practice/components/grammar.session.sidebar";
 import { Button } from "@/components/button";
-import { Badge } from "@/components/badge";
-import { AnimatedTimer } from "@/components/animated.timer";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/tabs";
-import { Icon } from "@/components/icon.map";
 import {
   RotateCcw,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  Sparkles,
   BookOpen,
-  Layers,
-  Award,
   Clock,
   ArrowLeft,
   Check,
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  FileText,
-  Zap,
-  Volume2,
 } from "lucide-react";
 import { useNavigate } from "@/lib/navigation";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
@@ -42,7 +26,6 @@ import type {
   GrammarSession,
   GrammarQuestionItem,
   GrammarSessionResult,
-  GrammarSessionResultDetail,
 } from "@/features/practice/types/grammar-practice";
 
 interface GrammarWorkspaceProps {
@@ -156,7 +139,6 @@ export function GrammarWorkspace({
   onRetry,
   backLabel,
 }: GrammarWorkspaceProps) {
-  const navigate = useNavigate();
   const state = useGrammarSession(session, userId);
   const {
     index: currentIndex,
@@ -249,357 +231,67 @@ export function GrammarWorkspace({
     );
   }
 
-  // ==========================================================================
-  // RENDER: WORKSPACE ĐANG LÀM BÀI
-  // ==========================================================================
-  const progressPercent = Math.round(
-    ((currentIndex + 1) / totalQuestions) * 100
-  );
-
   const cleanedExplanation = cleanGrammarExplanation(
     state.checked?.explanation_vi || state.checked?.explanation,
     state.checked?.correct_answer
   );
 
+  const checkedList = Object.values(state.checkedMap);
+  const correctCount = checkedList.filter((item) => item.is_correct).length;
+  const incorrectCount = checkedList.length - correctCount;
+
   return (
-    <PracticeKeyboard enterMode features={['answers','navigate','check','submit']} className="mx-auto max-w-4xl px-4 py-4 sm:px-6 sm:py-5 space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-xs backdrop-blur-md">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            data-practice-action="exit"
-            onClick={handleInitiateExit}
-            disabled={!state.ready || state.checking || isSubmitting}
-            className="flex items-center gap-2 text-[14px] text-text-secondary transition-colors hover:text-primary disabled:opacity-50 cursor-pointer"
-          >
-            <ArrowLeft size={18} />
-            <span>{backLabel || "Thoát"}</span>
-          </button>
-          <div className="h-6 w-px bg-border shrink-0" />
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-white">
-              {session.cefr_level}
-            </span>
-            <h1 className="truncate text-sm font-semibold text-text-primary sm:text-base">
-              {session.topic_name_vi}
-            </h1>
-          </div>
-        </div>
+    <PracticeKeyboard
+      enterMode
+      features={["answers", "navigate", "check", "submit"]}
+      className="w-full space-y-5"
+    >
+      <GrammarWorkspaceHeader
+        session={session}
+        currentIndex={currentIndex}
+        totalQuestions={totalQuestions}
+        correctCount={correctCount}
+        incorrectCount={incorrectCount}
+        seconds={state.seconds}
+        backLabel={backLabel}
+        isExitDisabled={!state.ready || state.checking || isSubmitting}
+        error={state.error || exitError}
+        saveError={state.saveError}
+        onExitClick={handleInitiateExit}
+        onRetrySave={() => void state.save().catch(() => {})}
+      />
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-blue-600 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400">
-            <Clock className="h-4 w-4 shrink-0" />
-            <AnimatedTimer
-              seconds={state.seconds}
-              showIcon={false}
-              size="sm"
-              isWarningThreshold={0}
-              className="border-0 bg-transparent p-0 font-mono font-bold text-inherit shadow-none"
-            />
-          </div>
-        </div>
-      </header>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <GrammarQuestionStage
+          currentIndex={currentIndex}
+          totalQuestions={totalQuestions}
+          currentQuestion={currentQuestion}
+          currentAnswer={currentAnswer}
+          reorderSelectedWords={reorderSelectedWords}
+          checked={state.checked}
+          cleanedExplanation={cleanedExplanation}
+          locked={locked}
+          isReady={state.ready}
+          isChecking={state.checking}
+          isSubmitting={isSubmitting}
+          isPending={state.pending}
+          onChangeAnswer={state.change}
+          onSelectWord={handleSelectWord}
+          onRemoveWord={handleRemoveWord}
+          onResetReorder={handleResetReorder}
+          onCheckAnswer={handleCheckAnswer}
+          onNextOrFinish={handleNextOrFinish}
+          onRetrySubmit={() => void state.submit()}
+        />
 
-      {(state.error || exitError) && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-300 bg-red-50/60 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
-        >
-          {state.error || exitError}
-        </div>
-      )}
-      {state.saveError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-amber-300 bg-amber-50/60 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300"
-        >
-          {state.saveError}{" "}
-          <button
-            type="button"
-            className="underline font-medium"
-            onClick={() => void state.save().catch(() => {})}
-          >
-            Đồng bộ lại
-          </button>{" "}
-          <button
-            type="button"
-            className="underline font-medium"
-            onClick={() => window.location.reload()}
-          >
-            Tải lại phiên
-          </button>
-        </div>
-      )}
-      <Card className="overflow-hidden border border-border shadow-lg">
-        {/* Progress Bar */}
-        <div className="h-1.5 w-full bg-surface-subtle">
-          <div
-            className="h-full bg-primary transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
+        <GrammarSessionSidebar
+          session={session}
+          currentIndex={currentIndex}
+          currentQuestion={currentQuestion}
+          checkedMap={state.checkedMap}
+        />
+      </div>
 
-        <CardContent data-practice-question tabIndex={-1} role="group" aria-label={`Câu ${currentIndex + 1}: ${currentQuestion.question_text_en}`} className="p-5 sm:p-7 space-y-5">
-          {/* Question Meta & Question Index */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Câu {currentIndex + 1} / {totalQuestions}
-            </span>
-            <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
-              {currentQuestion.question_type === "MULTIPLE_CHOICE" &&
-                "Trắc nghiệm"}
-              {currentQuestion.question_type === "FILL_BLANK" &&
-                "Điền vào chỗ trống"}
-              {currentQuestion.question_type === "ORDERING" && "Sắp xếp câu"}
-            </span>
-          </div>
-
-          {/* Question Text */}
-          <div className="space-y-2">
-            <p className="text-lg font-semibold text-text-primary leading-relaxed sm:text-xl">
-              {currentQuestion.question_text_en}
-            </p>
-            {currentQuestion.question_text_vi && (
-              <p className="text-sm text-text-secondary italic">
-                {currentQuestion.question_text_vi}
-              </p>
-            )}
-          </div>
-
-          {currentQuestion.media_id && (
-            <GrammarMedia
-              key={currentQuestion.media_id}
-              id={currentQuestion.media_id}
-            />
-          )}
-
-          {/* INTERACTION TYPES */}
-          {/* 1. MULTIPLE CHOICE */}
-          {currentQuestion.question_type === "MULTIPLE_CHOICE" &&
-            currentQuestion.options && (
-              <div className="grid gap-3 sm:grid-cols-2 pt-2">
-                {currentQuestion.options.map((opt, optionIndex) => {
-                  const isSelected =
-                    currentAnswer.toUpperCase() === opt.key.toUpperCase();
-                  return (
-                    <button
-                      data-practice-option={opt.key} key={opt.key}
-                      type="button"
-                      disabled={locked}
-                      onClick={() => state.change(opt.key)}
-                      className={`flex items-center gap-3.5 rounded-xl border p-4 text-left font-medium transition-all ${
-                        isSelected
-                          ? "border-primary bg-primary/10 text-primary shadow-sm ring-2 ring-primary/20"
-                          : "border-border bg-surface-subtle hover:border-primary/40 hover:bg-surface-elevated text-text-primary"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                          isSelected
-                            ? "bg-primary text-white"
-                            : "bg-surface-elevated text-text-secondary"
-                        }`}
-                      >
-                        {opt.key}
-                      </span>
-                      <span className="text-sm sm:text-base leading-snug">
-                        {opt.text}
-                      </span>
-                      <PracticeOptionKey index={optionIndex}/>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-          {/* 2. FILL IN THE BLANK */}
-          {currentQuestion.question_type === "FILL_BLANK" && (
-            <div className="space-y-3 pt-2">
-              <label className="text-xs font-medium text-text-secondary">
-                Nhập câu trả lời chính xác:
-              </label>
-              <input
-                type="text"
-                disabled={locked}
-                value={currentAnswer}
-                onChange={(e) => state.change(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !locked && currentAnswer.trim()) {
-                    handleCheckAnswer();
-                  }
-                }}
-                placeholder="Nhập từ hoặc cụm từ..."
-                className="w-full rounded-xl border border-border bg-surface-subtle px-4 py-3 text-base font-medium text-text-primary placeholder:text-text-tertiary focus:border-primary focus:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-          )}
-
-          {/* 3. SENTENCE REORDERING */}
-          {currentQuestion.question_type === "ORDERING" &&
-            currentQuestion.ordering_items && (
-              <div className="space-y-4 pt-2">
-                {/* Drop area / Sentence Constructed */}
-                <div className="min-h-[64px] rounded-xl border-2 border-dashed border-primary/30 bg-surface-subtle p-3 flex flex-wrap items-center gap-2">
-                  {reorderSelectedWords.length === 0 ? (
-                    <span className="text-sm text-text-tertiary select-none">
-                      Nhấp vào các khối từ bên dưới để ghép thành câu đúng...
-                    </span>
-                  ) : (
-                    reorderSelectedWords.map((word, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={locked}
-                        onClick={() => handleRemoveWord(idx)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover active:scale-95 transition-all"
-                      >
-                        <span>{word}</span>
-                        <Icon name="x" size={13} className="opacity-70" />
-                      </button>
-                    ))
-                  )}
-                </div>
-
-                {/* Word Bank */}
-                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-text-tertiary">
-                      Ngân hàng từ:
-                    </span>
-                    {reorderSelectedWords.length > 0 &&
-                      !checkedState.isChecked && (
-                        <button
-                          type="button"
-                          disabled={locked}
-                          onClick={handleResetReorder}
-                          className="text-xs font-medium text-text-secondary hover:text-primary transition-colors"
-                        >
-                          Đặt lại
-                        </button>
-                      )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {currentQuestion.ordering_items.map((word, idx) => {
-                      const timesUsed = reorderSelectedWords.filter(
-                        (w) => w === word
-                      ).length;
-                      const timesInSource =
-                        currentQuestion.ordering_items?.filter(
-                          (w) => w === word
-                        ).length || 1;
-                      const isExhausted = timesUsed >= timesInSource;
-
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          disabled={isExhausted || locked}
-                          onClick={() => handleSelectWord(word)}
-                          className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-all ${
-                            isExhausted
-                              ? "border-border bg-surface-subtle text-text-tertiary opacity-40 cursor-not-allowed"
-                              : "border-border bg-surface-elevated text-text-primary shadow-sm hover:border-primary/40 hover:bg-surface-subtle active:scale-95"
-                          }`}
-                        >
-                          {word}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-          {/* CHECK RESULT & EXPLANATION */}
-          {checkedState.isChecked && state.checked && (
-            <div
-              className={`rounded-xl border p-4 animate-in fade-in duration-200 ${
-                checkedState.isCorrect
-                  ? "border-success/30 bg-success/10"
-                  : "border-error/30 bg-error/10"
-              }`}
-            >
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="text-xs sm:text-sm font-semibold text-text-secondary">
-                      Đáp án đúng:
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-lg border bg-surface px-3 py-1 text-base sm:text-lg font-extrabold ${
-                        checkedState.isCorrect
-                          ? "border-success/30 text-success"
-                          : "border-error/30 text-error"
-                      }`}
-                    >
-                      {state.checked.correct_answer}
-                    </span>
-                  </div>
-                  <p
-                    className={`font-semibold text-xs sm:text-sm ${
-                      checkedState.isCorrect ? "text-success" : "text-error"
-                    }`}
-                  >
-                    {checkedState.isCorrect
-                      ? "Chính xác! Làm rất tốt!"
-                      : "Chưa chính xác!"}
-                  </p>
-                </div>
-
-                {cleanedExplanation && (
-                  <p className="text-sm leading-relaxed text-text-secondary">
-                    {cleanedExplanation}
-                  </p>
-                )}
-
-                {!checkedState.isCorrect && (
-                  <p className="text-xs text-text-tertiary">
-                    Câu sai sẽ được lưu vào Sổ tay lỗi sai khi bạn nộp cả bài.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-          {/* FOOTER ACTIONS */}
-          <div className="flex items-center justify-end border-t border-border pt-5">
-            <div className="flex items-center gap-3">
-              {!checkedState.isChecked && !state.pending ? (
-                <Button
-                  variant="default"
-                  disabled={!currentAnswer.trim() || locked}
-                  data-practice-action="check" onClick={handleCheckAnswer}
-                  className="min-w-[120px]"
-                >
-                  {state.checking ? "Đang kiểm tra…" : "Kiểm tra"}
-                </Button>
-              ) : (
-                <Button
-                  variant="default"
-                  disabled={isSubmitting || state.checking || !state.ready}
-                  data-practice-action={state.pending || currentIndex === totalQuestions - 1 ? "submit" : "next"} onClick={
-                    state.pending
-                      ? () => void state.submit()
-                      : handleNextOrFinish
-                  }
-                  className="min-w-[140px] gap-2"
-                >
-                  <span>
-                    {state.pending
-                      ? "Thử nộp lại"
-                      : currentIndex < totalQuestions - 1
-                      ? "Câu tiếp theo"
-                      : "Xem kết quả"}
-                  </span>
-                  <Icon name="arrowRight" size={16} />
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Hộp thoại xác nhận tạm dừng & thoát phiên */}
       <PracticeExitConfirmModal
         isOpen={showExitConfirm}
         onClose={handleResume}
@@ -639,7 +331,6 @@ function GrammarResultView({
   const isGood = score >= 50 && score < 80;
   const wrongCount = result.incorrect_count + result.skipped_count;
 
-  const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<"ALL" | "WRONG" | "CORRECT">("ALL");
   const [expandedIndices, setExpandedIndices] = useState<Set<number>>(() => {
     const initial = new Set<number>();
@@ -649,24 +340,6 @@ function GrammarResultView({
       .forEach((d) => initial.add(d.question_index));
     return initial;
   });
-
-  const speakText = (text?: string, key?: string) => {
-    if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
-    utterance.rate = 0.95;
-    if (key) setPlayingKey(key);
-    utterance.onend = () => setPlayingKey(null);
-    utterance.onerror = () => setPlayingKey(null);
-    window.speechSynthesis.speak(utterance);
-  };
-
-  const scoreColor = isPassed
-    ? "text-indigo-600 dark:text-indigo-400"
-    : isGood
-    ? "text-amber-600 dark:text-amber-400"
-    : "text-rose-600 dark:text-rose-400";
 
   const toggleExpand = (idx: number) => {
     setExpandedIndices((prev) => {
@@ -696,28 +369,11 @@ function GrammarResultView({
     }, 40);
   };
 
-  const expandAll = () => {
-    const all = new Set<number>();
-    result.details.forEach((d) => all.add(d.question_index));
-    setExpandedIndices(all);
-  };
-
-  const collapseAll = () => {
-    setExpandedIndices(new Set());
-  };
-
-  const mistakesList = useMemo(
-    () => result.details.filter((d) => !d.is_correct),
-    [result.details]
-  );
-
   const filteredQuestions = useMemo(() => {
     if (activeFilter === "WRONG") return result.details.filter((d) => !d.is_correct);
     if (activeFilter === "CORRECT") return result.details.filter((d) => d.is_correct);
     return result.details;
   }, [result.details, activeFilter]);
-
-  const defaultTab = wrongCount > 0 ? "mistakes" : "all_questions";
 
   return (
     <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:px-6">

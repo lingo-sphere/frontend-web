@@ -7,21 +7,11 @@ import { useTranslation } from "react-i18next";
 import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import {
   X,
-  ChevronDown,
-  Brain,
   Check,
-  Layers,
-  CheckSquare,
   RotateCcw,
-  Keyboard,
-  Headphones,
-  FileText,
   Volume2,
   AlertTriangle,
   ArrowRight,
-  Sparkles,
-  HelpCircle,
-  Timer,
   Bookmark,
   CheckCircle2,
 } from "lucide-react";
@@ -30,13 +20,14 @@ import { Button } from "@/components/button";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import type {
   VocabularyDeck,
-  ExerciseMode,
   LearningResult,
 } from "@/features/vocabulary/types/vocabulary.learn";
 import { vocabularyService } from "@/features/vocabulary/services/vocabulary.service";
 import { speakWord } from "@/features/practice/lib/audio.utils";
 import { resolveAudioUrl } from "@/utils/media.utils";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
+import { VocabularySessionHeader } from "@/features/vocabulary/components/vocabulary.session.header";
+import { VocabularySessionSidebar } from "@/features/vocabulary/components/vocabulary.session.sidebar";
 import { usePracticeControls } from "@/features/vocabulary/hooks/use.practice.controls";
 import { getAutoAdvanceDelay } from "@/features/vocabulary/lib/practice-controls";
 import { useMobilePractice } from "@/features/vocabulary/hooks/use.mobile.practice";
@@ -1178,256 +1169,84 @@ export function VocabularyLearningSession({
     );
 
   const { mode, prompt, options = [] } = currentQuestion;
+  const canBookmarkCurrentWord =
+    Boolean(currentQuestion.lexical_item_id) &&
+    !currentQuestion.lexical_item_id.startsWith("card:") &&
+    (Boolean(feedback) ||
+      mode === "FLASHCARD" ||
+      mode === "MULTIPLE_CHOICE");
+
+  const answeredSummaries = answeredCards.map((card) => ({
+    questionId: card.question.question_id,
+    word: card.question.prompt.word || card.feedback.correct_answer,
+    meaningVi: card.question.prompt.meaning_vi || card.feedback.meaning_vi,
+    isCorrect: card.feedback.is_correct,
+  }));
+
+  const handleToggleAutoAdvance = (checked: boolean) => {
+    setAutoAdvance(checked);
+    try {
+      localStorage.setItem(
+        "lingosphere_vocabulary_auto_advance",
+        String(checked),
+      );
+    } catch {
+      return;
+    }
+  };
+
+  const handleOpenReviewCard = (targetIndex: number) => {
+    if (navigationBlocked) return;
+    audioRef.current?.pause();
+    window.speechSynthesis?.cancel();
+    reviewingRef.current = true;
+    setReviewIndex(targetIndex);
+    setSwipeNotice("");
+  };
 
   return (
     <div
       ref={sessionRoot}
       data-testid="vocabulary-session"
       aria-busy={isLoading || isSubmitting}
-      className="vocabulary-study-shell mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-7"
+      className="vocabulary-study-shell w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8"
     >
-      {error && (
-        <div role="alert" className="mb-4 rounded-xl border border-error p-3">
-          <p>{error}</p>
-          <Button
-            onClick={() =>
-              feedback
-                ? fetchNextQuestion(sessionId!)
-                : setRetryInit((n) => n + 1)
-            }
-          >
-            Thử lại
-          </Button>
-        </div>
-      )}
-      {audioNotice && (
-        <p role="status" className="mb-3 text-text-secondary">
-          {audioNotice}
-        </p>
-      )}
-      {currentQuestion.notice && (
-        <p role="status" className="mb-4 text-warning">
-          {currentQuestion.notice}
-        </p>
-      )}
-      <div className="vocabulary-study-header mb-6 flex items-center justify-between">
-        <button
-          type="button"
-          aria-label={
-            isVietnamese ? "Tạm dừng phiên học" : "Pause study session"
-          }
-          onClick={handleInitiateExit}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary hover:bg-surface-hover cursor-pointer"
-        >
-          <X size={20} />
-        </button>
+      <VocabularySessionHeader
+        deckTitle={deck?.title}
+        mode={mode}
+        modeLabel={getModeLabel(mode)}
+        selectedMode={selectedMode}
+        showModeMenu={showModeMenu}
+        displayCardNumber={displayCardNumber}
+        totalCount={totalCount}
+        resolvedCount={resolvedCount}
+        progressPercent={progressPercent}
+        isRelearning={isRelearning}
+        elapsedTimerText={formatTimer(elapsedSeconds)}
+        autoAdvance={autoAdvance}
+        isModeDisabled={reviewIndex !== null || isLoading || isSubmitting}
+        isVietnamese={isVietnamese}
+        error={error}
+        audioNotice={audioNotice}
+        questionNotice={currentQuestion.notice}
+        onInitiateExit={handleInitiateExit}
+        onToggleModeMenu={() => setShowModeMenu((prev) => !prev)}
+        onCloseModeMenu={() => setShowModeMenu(false)}
+        onSelectMode={(nextMode) => void handleSelectMode(nextMode)}
+        onToggleAutoAdvance={handleToggleAutoAdvance}
+        onRetryError={() => {
+          if (feedback && sessionId) void fetchNextQuestion(sessionId);
+          else setRetryInit((n) => n + 1);
+        }}
+      />
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[15px] font-extrabold text-text-primary tracking-tight">
-              {mode === "FLASHCARD"
-                ? isVietnamese
-                  ? `Thẻ ${displayCardNumber} / ${totalCount}`
-                  : `Card ${displayCardNumber} / ${totalCount}`
-                : isVietnamese
-                  ? `Câu ${displayCardNumber} / ${totalCount}`
-                  : `Question ${displayCardNumber} / ${totalCount}`}
-            </span>
-
-            <span
-              className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-500/20"
-              title={
-                isVietnamese
-                  ? "Số từ đã thuộc trong phiên"
-                  : "Mastered in session"
-              }
-            >
-              <Check size={12} className="stroke-[2.5]" />
-              <span>{resolvedCount}</span>
-            </span>
-
-            {isRelearning && (
-              <span
-                className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 border border-amber-500/20"
-                title={
-                  isVietnamese
-                    ? "Đang ôn lại thẻ chưa thuộc"
-                    : "Relearning weak cards"
-                }
-              >
-                <RotateCcw size={11} className="stroke-[2.5]" />
-                <span>{isVietnamese ? "Ôn lại" : "Review"}</span>
-              </span>
-            )}
-          </div>
-
-          <div className="relative">
-            <button
-              type="button"
-              disabled={reviewIndex !== null || isLoading || isSubmitting}
-              aria-expanded={showModeMenu}
-              onClick={() => setShowModeMenu(!showModeMenu)}
-              className="flex items-center gap-1.5 rounded-full bg-primary/10 hover:bg-primary/20 transition px-3 py-1 text-[12px] font-bold text-primary cursor-pointer border border-primary/20"
-              title={
-                isVietnamese
-                  ? "Nhấn để đổi chế độ học"
-                  : "Click to switch learning mode"
-              }
-            >
-              <Brain size={14} />
-              <span>{getModeLabel(mode)}</span>
-              <ChevronDown
-                size={13}
-                className={`transition-transform duration-200 ${
-                  showModeMenu ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {showModeMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setShowModeMenu(false)}
-                />
-                <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-border bg-surface p-2 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-2.5 py-1.5 text-[11px] font-extrabold text-text-tertiary uppercase tracking-wider">
-                    {isVietnamese ? "Chọn chế độ học" : "Select Mode"}
-                  </div>
-                  <div className="space-y-1">
-                    {[
-                      {
-                        id: "SMART_ADAPTIVE",
-                        icon: "🧠",
-                        vi: "Thích ứng thông minh",
-                        en: "Smart Adaptive",
-                      },
-                      {
-                        id: "FLASHCARD_ONLY",
-                        icon: "🗂️",
-                        vi: "Học thẻ (Flashcard)",
-                        en: "Flashcard Only",
-                      },
-                      {
-                        id: "QUIZ_ONLY",
-                        icon: "📝",
-                        vi: "Trắc nghiệm",
-                        en: "Multiple Choice",
-                      },
-                      {
-                        id: "TYPE_ONLY",
-                        icon: "⌨️",
-                        vi: "Gõ từ vựng",
-                        en: "Type Word",
-                      },
-                      {
-                        id: "LISTEN_ONLY",
-                        icon: "🎧",
-                        vi: "Nghe & Gõ",
-                        en: "Listen & Type",
-                      },
-                      {
-                        id: "CONTEXT_ONLY",
-                        icon: "📖",
-                        vi: "Điền ngữ cảnh",
-                        en: "Context Cloze",
-                      },
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => handleSelectMode(opt.id)}
-                        className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[13px] font-semibold transition ${
-                          selectedMode === opt.id
-                            ? "bg-primary text-white font-bold"
-                            : "text-text-primary hover:bg-surface-hover"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span>{opt.icon}</span>
-                          <span>{isVietnamese ? opt.vi : opt.en}</span>
-                        </span>
-                        {selectedMode === opt.id && (
-                          <Check size={14} className="stroke-[3]" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <div
-          title={
-            isVietnamese ? "Thời gian học phiên này" : "Session study timer"
-          }
-          className="vocabulary-study-timer flex items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-1.5 font-mono text-[13px] font-bold text-primary shadow-sm"
+          className="vocabulary-study-scroll lg:col-span-8"
+          {...swipeHandlers}
         >
-          <Timer size={14} className="animate-pulse" />
-          <span>{formatTimer(elapsedSeconds)}</span>
-        </div>
-      </div>
-
-      <div className="vocabulary-study-progress mb-6 h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
-        <div
-          className="h-full rounded-full bg-primary transition-all duration-500"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
-
-      <div className="vocabulary-study-preferences mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-text-secondary">
-        <p className="flex items-start gap-2">
-          <Keyboard size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-          <span>
-            {feedback
-              ? isVietnamese
-                ? "Enter / Space: tiếp tục"
-                : "Enter / Space: continue"
-              : mode === "FLASHCARD"
-                ? isVietnamese
-                  ? "Space / Enter: lật thẻ · 1–4: Học lại / Khó / Tốt / Dễ"
-                  : "Space / Enter: flip · 1–4: Again / Hard / Good / Easy"
-                : mode === "MULTIPLE_CHOICE" || mode === "REVERSE"
-                  ? isVietnamese
-                    ? "1–4: chọn đáp án · Enter / Space: tiếp tục sau khi trả lời"
-                    : "1–4: choose an answer · Enter / Space: continue after answering"
-                  : isVietnamese
-                    ? "Enter: kiểm tra · Enter / Space: tiếp tục sau khi trả lời"
-                    : "Enter: check · Enter / Space: continue after answering"}
-          </span>
-        </p>
-        <label className="flex min-h-8 cursor-pointer items-center gap-2 whitespace-nowrap">
-          <input
-            type="checkbox"
-            checked={autoAdvance}
-            onChange={(event) => {
-              setAutoAdvance(event.target.checked);
-              try {
-                localStorage.setItem(
-                  "lingosphere_vocabulary_auto_advance",
-                  String(event.target.checked),
-                );
-              } catch {
-                /* Preference remains active for this session. */
-              }
-            }}
-            className="h-4 w-4 accent-primary"
-          />
-          {mode === "FLASHCARD"
-            ? isVietnamese
-              ? "Tự chuyển sau đánh giá"
-              : "Auto-advance after rating"
-            : isVietnamese
-              ? "Tự chuyển khi trả lời đúng"
-              : "Auto-advance on correct answers"}
-        </label>
-      </div>
-
-      <div className="vocabulary-study-scroll" {...swipeHandlers}>
         {isRelearning && !reviewCard && (
-          <div className="vocabulary-study-recovery mb-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent p-4 sm:p-5 flex items-center justify-between shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="vocabulary-study-recovery mb-5 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent p-4 sm:p-5 flex items-center justify-between shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex items-center gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white font-black shadow-md shadow-amber-500/25">
                 <RotateCcw size={20} className="animate-spin-slow" />
@@ -1445,8 +1264,8 @@ export function VocabularyLearningSession({
                 </div>
                 <p className="text-xs text-text-secondary mt-0.5">
                   {isVietnamese
-                    ? "Vượt qua các câu hỏi để hoàn tất phiên và củng cố từ vựng 🛡️"
-                    : "Solve questions to master these words and complete the session 🛡️"}
+                    ? "Vượt qua các câu hỏi để hoàn tất phiên và củng cố từ vựng"
+                    : "Solve questions to master these words and complete the session"}
                 </p>
               </div>
             </div>
@@ -1467,38 +1286,57 @@ export function VocabularyLearningSession({
 
         {reviewCard ? (
           <section
-            className="vocabulary-study-review space-y-5 rounded-2xl border border-border bg-surface p-5"
+            className="vocabulary-study-review space-y-5 rounded-[24px] border border-border/85 bg-card p-6 shadow-sm sm:p-7"
             aria-label={isVietnamese ? "Thẻ đã học" : "Previously studied card"}
           >
-            <p className="text-xs font-semibold text-primary">
-              {isVietnamese
-                ? "ĐANG XEM LẠI · ĐÃ LƯU KẾT QUẢ"
-                : "REVIEW · RESULT ALREADY SAVED"}
-            </p>
-            <div>
-              <h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                {isVietnamese
+                  ? "ĐANG XEM LẠI · ĐÃ LƯU KẾT QUẢ"
+                  : "REVIEW · RESULT ALREADY SAVED"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  reviewingRef.current = false;
+                  setReviewIndex(null);
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-4 text-xs font-extrabold text-white shadow-sm hover:brightness-105 cursor-pointer"
+              >
+                {isVietnamese
+                  ? "Trở về câu đang học"
+                  : "Return to current question"}
+              </button>
+            </div>
+            <div className="rounded-2xl border border-border/75 bg-surface-subtle/45 p-5 space-y-1.5">
+              <h2 className="text-2xl font-black tracking-tight text-text-primary">
                 {reviewCard.question.prompt.word ||
                   reviewCard.feedback.correct_answer}
               </h2>
               {reviewCard.question.prompt.ipa && (
-                <p className="font-mono text-text-secondary">
+                <p className="font-mono text-sm text-text-secondary">
                   {reviewCard.question.prompt.ipa}
                 </p>
               )}
-              <p>
+              <p className="text-base font-semibold text-primary">
                 {reviewCard.question.prompt.meaning_vi ||
                   reviewCard.feedback.meaning_vi}
               </p>
             </div>
             {reviewCard.question.prompt.examples?.map((example, index) => (
-              <blockquote key={index}>
-                <p>{example.e}</p>
-                <p className="text-sm text-text-secondary">{example.v}</p>
+              <blockquote
+                key={index}
+                className="rounded-2xl border border-border/70 bg-surface-subtle/35 p-4"
+              >
+                <p className="text-sm font-medium italic text-text-primary">
+                  {example.e}
+                </p>
+                <p className="mt-1 text-xs text-text-secondary">{example.v}</p>
               </blockquote>
             ))}
             <p className="text-sm text-text-secondary">
               {isVietnamese ? "Bạn đã chọn: " : "Your answer: "}
-              <strong>
+              <strong className="text-text-primary">
                 {reviewCard.question.options?.find(
                   (option) => option.id === reviewCard.answer,
                 )?.text ||
@@ -1527,20 +1365,10 @@ export function VocabularyLearningSession({
                 </span>
               )}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                reviewingRef.current = false;
-                setReviewIndex(null);
-              }}
-            >
-              {isVietnamese
-                ? "Trở về câu đang học"
-                : "Return to current question"}
-            </button>
           </section>
         ) : (
-          <Card className="vocabulary-study-card dashboard-card border-border/80 shadow-md">
+          <Card className="vocabulary-study-card dashboard-card overflow-hidden rounded-[26px] border border-border/85 bg-card shadow-md">
+            <div className="h-1 w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#7c3aed]" />
             <CardContent className="vocabulary-study-content p-6 sm:p-8">
               {mode === "FLASHCARD" && (
                 <div className="vocabulary-flashcard flex flex-col items-center">
@@ -1806,10 +1634,10 @@ export function VocabularyLearningSession({
               )}
 
               {(mode === "MULTIPLE_CHOICE" || mode === "REVERSE") && (
-                <div className="flex flex-col items-center">
-                  <div className="mb-6 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="rounded-full bg-surface-subtle px-3 py-1 text-[11px] font-bold text-text-secondary uppercase">
+                <div className="flex flex-col items-center space-y-6">
+                  <div className="w-full rounded-2xl border border-border/75 bg-gradient-to-br from-indigo-50/45 via-surface-subtle/40 to-violet-50/35 px-5 py-7 text-center dark:from-indigo-950/25 dark:via-surface-subtle/25 dark:to-violet-950/20">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <span className="rounded-full border border-indigo-200/80 bg-card px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 shadow-2xs dark:border-indigo-800/60 dark:text-indigo-300">
                         {mode === "REVERSE"
                           ? isVietnamese
                             ? "Chọn từ tiếng Anh phù hợp"
@@ -1819,7 +1647,7 @@ export function VocabularyLearningSession({
                             : "Select correct Vietnamese meaning"}
                       </span>
                       {isRelearning && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
                           <RotateCcw size={11} className="stroke-[2.5]" />
                           <span>
                             {isVietnamese ? "Lượt phục hồi" : "Recovery"}
@@ -1827,24 +1655,27 @@ export function VocabularyLearningSession({
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-3 text-[30px] font-extrabold text-text-primary">
+
+                    <h2 className="mt-4 text-3xl font-black tracking-tight text-text-primary sm:text-[38px]">
                       {mode === "REVERSE" ? prompt.meaning_vi : prompt.word}
                     </h2>
+
                     {preferences.showPhonetic &&
                       prompt.ipa &&
                       mode !== "REVERSE" && (
-                        <p className="mt-1 font-mono text-[14px] text-text-secondary">
+                        <p className="mt-1.5 font-mono text-[15px] text-text-secondary">
                           {prompt.ipa}
                         </p>
                       )}
-                    <div className="mt-2.5 flex items-center justify-center gap-2">
+
+                    <div className="mt-4 flex items-center justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => handlePlayAudio("us")}
-                        className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
                           isPlayingAudio === "us"
-                            ? "border-primary bg-primary text-white shadow-xs"
-                            : "border-border bg-surface-subtle text-text-primary hover:bg-surface-hover hover:border-text-tertiary"
+                            ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
+                            : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
                         }`}
                         title={
                           isVietnamese
@@ -1863,10 +1694,10 @@ export function VocabularyLearningSession({
                       <button
                         type="button"
                         onClick={() => handlePlayAudio("uk")}
-                        className={`flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
                           isPlayingAudio === "uk"
-                            ? "border-primary bg-primary text-white shadow-xs"
-                            : "border-border bg-surface-subtle text-text-primary hover:bg-surface-hover hover:border-text-tertiary"
+                            ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
+                            : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
                         }`}
                         title={
                           isVietnamese
@@ -1885,7 +1716,7 @@ export function VocabularyLearningSession({
                     </div>
                   </div>
 
-                  <div className="grid w-full grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2">
                     {options.map((opt, optionIndex) => {
                       const isSelected = selectedOptionId === opt.id;
                       const isCorrectOption =
@@ -1894,21 +1725,21 @@ export function VocabularyLearningSession({
                         isSelected && feedback && !feedback.is_correct;
 
                       let buttonStyle =
-                        "border-border bg-surface hover:border-primary/50 text-text-primary";
+                        "border-border/85 bg-card hover:-translate-y-0.5 hover:border-indigo-400/90 hover:bg-indigo-50/40 hover:shadow-sm text-text-primary";
                       if (feedback) {
                         if (isCorrectOption) {
                           buttonStyle =
-                            "border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold";
+                            "border-emerald-500 bg-emerald-50/80 text-emerald-800 dark:bg-emerald-950/45 dark:text-emerald-200 font-extrabold ring-2 ring-emerald-500/15";
                         } else if (isWrongPick) {
                           buttonStyle =
-                            "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold";
+                            "border-rose-500 bg-rose-50/80 text-rose-800 dark:bg-rose-950/45 dark:text-rose-200 font-extrabold ring-2 ring-rose-500/15";
                         } else {
                           buttonStyle =
-                            "border-border/60 bg-surface/50 text-text-tertiary opacity-40";
+                            "border-border/60 bg-surface-subtle/50 text-text-tertiary opacity-45";
                         }
                       } else if (isSelected) {
                         buttonStyle =
-                          "border-primary bg-primary/10 text-primary";
+                          "border-indigo-500 bg-indigo-50/75 text-indigo-700 ring-2 ring-indigo-500/15";
                       }
 
                       return (
@@ -1923,25 +1754,33 @@ export function VocabularyLearningSession({
                             }
                           }}
                           disabled={Boolean(feedback) || isSubmitting}
-                          className={`flex items-center justify-between rounded-2xl border-2 p-4 text-left font-semibold transition-all shadow-sm ${buttonStyle}`}
+                          className={`group flex items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left font-bold transition-all shadow-2xs cursor-pointer disabled:cursor-default sm:p-4.5 ${buttonStyle}`}
                         >
-                          <span className="flex items-center gap-3 text-[15px]">
+                          <span className="flex items-center gap-3 text-[15px] leading-snug">
                             <kbd
                               aria-hidden="true"
-                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/20 text-xs opacity-60"
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border text-xs font-extrabold transition ${
+                                feedback && isCorrectOption
+                                  ? "border-emerald-500 bg-emerald-600 text-white"
+                                  : feedback && isWrongPick
+                                    ? "border-rose-500 bg-rose-600 text-white"
+                                    : isSelected
+                                      ? "border-indigo-600 bg-indigo-600 text-white"
+                                      : "border-border/90 bg-surface-subtle text-text-secondary group-hover:border-indigo-300 group-hover:text-indigo-700"
+                              }`}
                             >
                               {optionIndex + 1}
                             </kbd>
-                            {opt.text}
+                            <span>{opt.text}</span>
                           </span>
                           {feedback && isCorrectOption && (
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-white">
-                              <Check size={14} />
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                              <Check size={14} strokeWidth={3} />
                             </div>
                           )}
                           {feedback && isWrongPick && (
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white">
-                              <X size={14} />
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
+                              <X size={14} strokeWidth={3} />
                             </div>
                           )}
                         </button>
@@ -2304,6 +2143,27 @@ export function VocabularyLearningSession({
             </CardContent>
           </Card>
         )}
+        </div>
+
+        <VocabularySessionSidebar
+          deckTitle={deck?.title}
+          deckDescription={deck?.description}
+          mode={mode}
+          modeLabel={getModeLabel(mode)}
+          displayCardNumber={displayCardNumber}
+          totalCount={totalCount}
+          resolvedCount={resolvedCount}
+          correctStreak={correctStreak}
+          isRelearning={isRelearning}
+          answeredCards={answeredSummaries}
+          reviewIndex={reviewIndex}
+          canBookmarkCurrentWord={canBookmarkCurrentWord}
+          isSaved={isSaved}
+          isSaving={isSaving}
+          isVietnamese={isVietnamese}
+          onReviewCard={handleOpenReviewCard}
+          onToggleSave={() => void handleToggleSave()}
+        />
       </div>
       {(swipeNotice || (displayCardNumber === 1 && !reviewCard)) && (
         <p

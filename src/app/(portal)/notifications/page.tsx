@@ -1,43 +1,56 @@
-// Trang giao diện hiển thị danh sách thông báo và tương tác của người dùng.
+// Trang trung tâm thông báo với thanh lọc danh mục, tìm kiếm và danh sách phân nhóm theo thời gian.
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell } from 'lucide-react'
-import { Card, CardContent } from '@/components/card'
+import { Bell, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/button'
-import { Icon } from '@/components/icon.map'
 import { EmptyState } from '@/components/empty.state'
 import { useNavigate } from '@/lib/navigation'
-import { formatRelativeTime } from '@/lib/format'
 import {
-  useMyNotifications,
-  useMarkNotificationAsReadMutation,
   useMarkAllNotificationsAsReadMutation,
+  useMarkNotificationAsReadMutation,
+  useMyNotifications,
 } from '@/features/notifications/hooks/use.notifications.query'
-import { getCategoryColor, getCategoryLabel } from '@/features/notifications/types/notification'
+import { NotificationInboxHero } from '@/features/notifications/components/notification.inbox.hero'
+import {
+  NotificationFilterSidebar,
+  type CategoryCountSummary,
+} from '@/features/notifications/components/notification.filter.sidebar'
+import { NotificationFeedItem } from '@/features/notifications/components/notification.feed.item'
+import {
+  NOTIFICATION_FILTER_CATEGORIES,
+  groupNotificationsByDate,
+  type NotificationFilterCategory,
+} from '@/features/notifications/utils/notification-presentation'
 import { resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
-import type { Notification, NotificationCategory } from '@/features/notifications/types/notification'
+import type { Notification } from '@/features/notifications/types/notification'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 
-const categoryTabs: { key: 'ALL' | NotificationCategory; label: { vi: string; en: string } }[] = [
-  { key: 'ALL', label: { vi: 'Tất cả', en: 'All' } },
-  { key: 'AUTH', label: { vi: 'Bảo mật', en: 'Auth' } },
-  { key: 'SUBSCRIPTION', label: { vi: 'Đăng ký', en: 'Subscription' } },
-  { key: 'GAMIFICATION', label: { vi: 'Gamification', en: 'Gamification' } },
-  { key: 'VOCABULARY', label: { vi: 'Từ vựng', en: 'Vocabulary' } },
-  { key: 'PRACTICE', label: { vi: 'Luyện tập', en: 'Practice' } },
-  { key: 'EXAM', label: { vi: 'Bài thi', en: 'Exam' } },
-  { key: 'COURSE', label: { vi: 'Khóa học', en: 'Course' } },
-  { key: 'AI', label: { vi: 'AI', en: 'AI' } },
-]
-
-const priorityColors: Record<string, string> = {
-  LOW: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
-  NORMAL: 'bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400',
-  HIGH: 'bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-400',
-  URGENT: 'bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400',
-  CRITICAL: 'bg-red-600 text-white',
+function NotificationFeedSkeleton() {
+  return (
+    <div className="space-y-3">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-5 animate-pulse"
+        >
+          <div className="h-11 w-11 shrink-0 rounded-2xl bg-surface-subtle" />
+          <div className="flex-1 space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex gap-2">
+                <div className="h-4 w-20 rounded-md bg-surface-subtle" />
+                <div className="h-4 w-16 rounded-md bg-surface-subtle" />
+              </div>
+              <div className="h-3.5 w-14 rounded bg-surface-subtle" />
+            </div>
+            <div className="h-4 w-2/3 rounded bg-surface-subtle" />
+            <div className="h-3.5 w-full rounded bg-surface-subtle" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function NotificationsAppPage() {
@@ -45,47 +58,86 @@ export default function NotificationsAppPage() {
   const navigate = useNavigate()
   const isVietnamese = i18n.language === 'vi'
   const { isAuthenticated } = useAuthStore()
-  const [activeTab, setActiveTab] = useState<'ALL' | NotificationCategory>('ALL')
-  const [showRead, setShowRead] = useState(true)
 
-  const { data: notifications = [], isLoading } = useMyNotifications(undefined, isAuthenticated)
+  const [activeTab, setActiveTab] = useState<NotificationFilterCategory>('ALL')
+  const [showRead, setShowRead] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const { data: notifications = [], isLoading } = useMyNotifications(
+    undefined,
+    isAuthenticated,
+  )
   const { mutate: markAsReadMutate } = useMarkNotificationAsReadMutation()
-  const { mutate: markAllAsReadMutate } = useMarkAllNotificationsAsReadMutation()
+  const { mutate: markAllAsReadMutate, isPending: isMarkingAll } =
+    useMarkAllNotificationsAsReadMutation()
+
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => !item.is_read).length,
+    [notifications],
+  )
+
+  const categoryCounts = useMemo<Record<string, CategoryCountSummary>>(() => {
+    const counts: Record<string, CategoryCountSummary> = {
+      ALL: { total: notifications.length, unread: unreadCount },
+    }
+    for (const item of notifications) {
+      const key = item.notification_category
+      const existing = counts[key] ?? { total: 0, unread: 0 }
+      counts[key] = {
+        total: existing.total + 1,
+        unread: existing.unread + (item.is_read ? 0 : 1),
+      }
+    }
+    return counts
+  }, [notifications, unreadCount])
 
   const filteredNotifications = useMemo(() => {
-    let filtered = notifications
+    const normalizedQuery = searchQuery.trim().toLowerCase()
 
-    if (activeTab !== 'ALL') {
-      filtered = filtered.filter((n) => n.notification_category === activeTab)
-    }
+    const filtered = notifications.filter((item) => {
+      if (activeTab !== 'ALL' && item.notification_category !== activeTab) {
+        return false
+      }
+      if (!showRead && item.is_read) {
+        return false
+      }
+      if (normalizedQuery) {
+        const title = `${item.title} ${item.title_vi ?? ''}`.toLowerCase()
+        const content = `${item.content} ${item.content_vi ?? ''}`.toLowerCase()
+        return (
+          title.includes(normalizedQuery) || content.includes(normalizedQuery)
+        )
+      }
+      return true
+    })
 
-    if (!showRead) {
-      filtered = filtered.filter((n) => !n.is_read)
-    }
-
-    filtered = [...filtered].sort((a, b) => {
+    return filtered.sort((a, b) => {
       if (a.is_pinned && !b.is_pinned) return -1
       if (!a.is_pinned && b.is_pinned) return 1
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
+  }, [notifications, activeTab, showRead, searchQuery])
 
-    return filtered
-  }, [notifications, activeTab, showRead])
+  const groupedNotifications = useMemo(
+    () => groupNotificationsByDate(filteredNotifications, isVietnamese),
+    [filteredNotifications, isVietnamese],
+  )
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length
+  const activeCategoryMeta = NOTIFICATION_FILTER_CATEGORIES.find(
+    (category) => category.key === activeTab,
+  )
+  const hasActiveFilters =
+    activeTab !== 'ALL' || !showRead || searchQuery.trim().length > 0
 
-  const handleMarkAsRead = (id: string) => {
-    markAsReadMutate(id)
+  const handleResetFilters = () => {
+    setActiveTab('ALL')
+    setShowRead(true)
+    setSearchQuery('')
   }
 
-  const handleMarkAllAsRead = () => {
-    markAllAsReadMutate()
-  }
-
-  const handleNotificationClick = async (notification: Notification) => {
-    const notifId = notification._id || notification.id || ''
-    if (!notification.is_read && notifId) {
-      await handleMarkAsRead(notifId)
+  const handleNotificationOpen = (notification: Notification) => {
+    if (!notification.is_read && notification._id) {
+      markAsReadMutate(notification._id)
     }
     const targetUrl = resolveNotificationUrl(notification)
     if (targetUrl) {
@@ -94,63 +146,28 @@ export default function NotificationsAppPage() {
   }
 
   return (
-    <>
-      <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Icon name="bell" size={24} className="text-text-primary" />
-            <div>
-              <h1 className="text-2xl font-bold text-text-primary">{t('notifications.title')}</h1>
-              {unreadCount > 0 && (
-                <p className="text-sm text-text-tertiary">
-                  {unreadCount} {isVietnamese ? 'thông báo chưa đọc' : 'unread notifications'}
-                </p>
-              )}
-            </div>
-          </div>
-          {unreadCount > 0 && (
-            <Button variant="outline" size="sm" onClick={handleMarkAllAsRead}>
-              {t('notifications.markAllRead')}
-            </Button>
-          )}
-        </div>
+    <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <NotificationInboxHero
+        title={t('notifications.title')}
+        markAllLabel={t('notifications.markAllRead')}
+        totalCount={notifications.length}
+        unreadCount={unreadCount}
+        isVietnamese={isVietnamese}
+        isAuthenticated={isAuthenticated}
+        isMarkingAll={isMarkingAll}
+        onMarkAllAsRead={() => markAllAsReadMutate()}
+        onOpenSettings={() => navigate('/settings')}
+      />
 
-        <div className="mb-6 flex flex-wrap gap-2">
-          {categoryTabs.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                activeTab === tab.key
-                  ? 'bg-primary text-white'
-                  : 'bg-surface-subtle text-text-secondary hover:bg-surface-hover'
-              }`}
-            >
-              {isVietnamese ? tab.label.vi : tab.label.en}
-            </button>
-          ))}
-        </div>
-
-        <div className="mb-4 flex items-center justify-between">
-          <span className="text-sm text-text-secondary">
-            {isVietnamese ? 'Hiển thị' : 'Showing'} {filteredNotifications.length}{' '}
-            {isVietnamese ? 'thông báo' : 'notifications'}
-          </span>
-          <label className="flex items-center gap-2 text-sm text-text-secondary">
-            <input
-              type="checkbox"
-              checked={showRead}
-              onChange={(e) => setShowRead(e.target.checked)}
-              className="rounded border-border"
-            />
-            {isVietnamese ? 'Hiện thông báo đã đọc' : 'Show read notifications'}
-          </label>
-        </div>
-
-        {!isAuthenticated ? (
+      {!isAuthenticated ? (
+        <section className="rounded-[28px] border border-border/85 bg-card p-6 shadow-2xs">
           <EmptyState
             icon={Bell}
-            title={isVietnamese ? 'Đăng nhập để xem thông báo' : 'Log in to view notifications'}
+            title={
+              isVietnamese
+                ? 'Đăng nhập để xem thông báo'
+                : 'Log in to view notifications'
+            }
             description={
               isVietnamese
                 ? 'Đăng nhập vào tài khoản để nhận thông báo về khóa học, bài thi và cập nhật hệ thống.'
@@ -160,97 +177,164 @@ export default function NotificationsAppPage() {
               <Button
                 onClick={() => {
                   if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('lingosphere:open-auth-modal'))
+                    window.dispatchEvent(
+                      new CustomEvent('lingosphere:open-auth-modal'),
+                    )
                   }
                 }}
-                className="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer"
+                className="rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
               >
                 {isVietnamese ? 'Đăng nhập ngay' : 'Log In Now'}
               </Button>
             }
-            className="py-16"
+            className="py-12"
           />
-        ) : isLoading ? (
-          <div className="flex h-40 items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </section>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <NotificationFilterSidebar
+              activeTab={activeTab}
+              showRead={showRead}
+              searchQuery={searchQuery}
+              totalCount={notifications.length}
+              unreadCount={unreadCount}
+              categoryCounts={categoryCounts}
+              isVietnamese={isVietnamese}
+              onSelectTab={setActiveTab}
+              onChangeShowRead={setShowRead}
+              onChangeSearch={setSearchQuery}
+              onResetFilters={handleResetFilters}
+            />
           </div>
-        ) : filteredNotifications.length > 0 ? (
-          <div className="space-y-3">
-            {filteredNotifications.map((notification, idx) => {
-              const notifId = notification._id || notification.id || `notif-${idx}`
-              return (
-                <Card
-                  key={notifId}
-                  onClick={() => handleNotificationClick(notification)}
-                  className={`cursor-pointer transition-all hover:shadow-md ${
-                    !notification.is_read ? 'border-primary/50 bg-primary/5' : ''
-                  }`}
-                >
-                  <CardContent className="flex items-start gap-4 p-4">
-                    <div
-                      className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${getCategoryColor(
-                        notification.notification_category,
-                      )}`}
+
+          <div className="space-y-5 lg:col-span-9">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border/80 bg-card/85 px-4 py-3 shadow-2xs">
+              <p className="text-xs font-semibold text-text-secondary">
+                {isVietnamese ? 'Đang hiển thị' : 'Showing'}{' '}
+                <strong className="font-extrabold text-text-primary tabular-nums">
+                  {filteredNotifications.length}
+                </strong>{' '}
+                / {notifications.length}{' '}
+                {isVietnamese ? 'thông báo' : 'notifications'}
+              </p>
+
+              {hasActiveFilters && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {activeTab !== 'ALL' && activeCategoryMeta && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('ALL')}
+                      className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 cursor-pointer"
                     >
-                      <Icon name="bell" size={20} className="text-white" />
+                      <span>
+                        {isVietnamese
+                          ? activeCategoryMeta.labelVi
+                          : activeCategoryMeta.labelEn}
+                      </span>
+                      <X size={11} />
+                    </button>
+                  )}
+
+                  {!showRead && (
+                    <button
+                      type="button"
+                      onClick={() => setShowRead(true)}
+                      className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 cursor-pointer"
+                    >
+                      <span>{isVietnamese ? 'Chỉ chưa đọc' : 'Unread only'}</span>
+                      <X size={11} />
+                    </button>
+                  )}
+
+                  {searchQuery.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-bold text-text-secondary transition hover:bg-surface-hover cursor-pointer"
+                    >
+                      <span>&ldquo;{searchQuery.trim()}&rdquo;</span>
+                      <X size={11} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {isLoading ? (
+              <NotificationFeedSkeleton />
+            ) : groupedNotifications.length > 0 ? (
+              <div className="space-y-6">
+                {groupedNotifications.map((group) => (
+                  <section key={group.id} className="space-y-3">
+                    <div className="flex items-center gap-3 px-1">
+                      <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-text-tertiary">
+                        {group.label}
+                      </span>
+                      <span className="rounded-full border border-border/80 bg-surface-subtle px-2 py-0.5 text-[10.5px] font-extrabold text-text-secondary tabular-nums">
+                        {group.items.length}
+                      </span>
+                      <div className="h-px flex-1 bg-border/65" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold uppercase text-primary">
-                            {getCategoryLabel(notification.notification_category, isVietnamese)}
-                          </span>
-                          {notification.is_pinned && (
-                            <span className="rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-warning">
-                              {isVietnamese ? 'ĐÃ GHIM' : 'PINNED'}
-                            </span>
-                          )}
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                              priorityColors[notification.priority] || priorityColors.NORMAL
-                            }`}
-                          >
-                            {isVietnamese
-                              ? notification.priority === 'CRITICAL'
-                                ? 'KHẨN CẤP'
-                                : notification.priority === 'URGENT'
-                                ? 'GẤP'
-                                : notification.priority === 'HIGH'
-                                ? 'CAO'
-                                : notification.priority === 'NORMAL'
-                                ? 'BÌNH THƯỜNG'
-                                : 'THẤP'
-                              : notification.priority}
-                          </span>
-                        </div>
-                        <span className="text-xs text-text-tertiary">
-                          {formatRelativeTime(notification.created_at)}
+
+                    <div className="space-y-3">
+                      {group.items.map((notification) => (
+                        <NotificationFeedItem
+                          key={notification._id}
+                          notification={notification}
+                          isVietnamese={isVietnamese}
+                          onOpen={handleNotificationOpen}
+                          onMarkAsRead={(id) => markAsReadMutate(id)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <section className="rounded-[24px] border border-border/85 bg-card p-6 shadow-2xs">
+                <EmptyState
+                  icon={Bell}
+                  title={
+                    hasActiveFilters
+                      ? isVietnamese
+                        ? 'Không tìm thấy thông báo phù hợp'
+                        : 'No matching notifications'
+                      : isVietnamese
+                        ? 'Không có thông báo nào'
+                        : 'No notifications'
+                  }
+                  description={
+                    hasActiveFilters
+                      ? isVietnamese
+                        ? 'Thử đổi danh mục lọc hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ thông báo.'
+                        : 'Try changing the active filter or clearing your search query.'
+                      : isVietnamese
+                        ? 'Bạn đã xem hết tất cả thông báo mới'
+                        : "You're all caught up!"
+                  }
+                  action={
+                    hasActiveFilters ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleResetFilters}
+                        className="inline-flex items-center gap-1.5 rounded-xl cursor-pointer"
+                      >
+                        <RotateCcw size={13} />
+                        <span>
+                          {isVietnamese ? 'Xóa bộ lọc' : 'Reset filters'}
                         </span>
-                      </div>
-                      <h3 className="mt-1 font-semibold text-text-primary">
-                        {isVietnamese && notification.title_vi ? notification.title_vi : notification.title}
-                      </h3>
-                      <p className="mt-0.5 text-sm text-text-secondary line-clamp-2">
-                        {isVietnamese && notification.content_vi ? notification.content_vi : notification.content}
-                      </p>
-                    </div>
-                    {!notification.is_read && (
-                      <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary" />
-                    )}
-                  </CardContent>
-                </Card>
-              )
-            })}
+                      </Button>
+                    ) : undefined
+                  }
+                  className="py-12"
+                />
+              </section>
+            )}
           </div>
-        ) : (
-          <EmptyState
-            icon={Bell}
-            title={isVietnamese ? 'Không có thông báo nào' : 'No notifications'}
-            description={isVietnamese ? 'Bạn đã xem hết tất cả thông báo mới' : "You're all caught up!"}
-            className="py-16"
-          />
-        )}
-      </main>
-    </>
+        </div>
+      )}
+    </main>
   )
 }

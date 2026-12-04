@@ -1,35 +1,44 @@
-"use client";
+// Trang kết quả luyện viết Writing bố cục toàn chiều rộng với thẻ điểm số, bài viết tô sáng lỗi và phân tích AI/giáo viên.
+'use client'
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { usePracticeReview } from "@/features/practice/hooks/use.practice.review";
-import { PracticeReviewPanel } from "@/features/practice/components/practice.review.panel";
-import { useNavigate } from "@/lib/navigation";
-import { useTranslation } from "react-i18next";
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft,
-  ChevronRight,
-  RotateCcw,
-  Copy,
+  ArrowRight,
+  BarChart3,
+  BookMarked,
   Check,
-  ChevronDown,
-  X,
-} from "lucide-react";
-import { Button } from "@/components/button";
-import { Badge } from "@/components/badge";
-import { resolveMediaUrlAsync } from "@/utils/media.utils";
-import type { WritingSubmission, WritingExercise } from "@/features/practice/types/writing";
-import { writingScoreLabel } from "@/features/practice/lib/writing-score";
-import { WritingCorrections } from "@/features/practice/components/writing.corrections";
-import { WritingEvaluationCard } from "@/features/practice/components/writing.evaluation.card";
-import { resolveWritingPromptBlocks } from "@/features/practice/lib/writing-prompt-display";
+  CheckCircle2,
+  Compass,
+  Copy,
+  PenLine,
+  Sparkles,
+  Wrench,
+} from 'lucide-react'
+import { usePracticeReview } from '@/features/practice/hooks/use.practice.review'
+import { PracticeReviewPanel } from '@/features/practice/components/practice.review.panel'
+import { WritingCorrections } from '@/features/practice/components/writing.corrections'
+import { WritingEvaluationCard } from '@/features/practice/components/writing.evaluation.card'
+import {
+  WritingResultHero,
+  type WritingSubScoreItem,
+} from '@/features/practice/components/writing.result.hero'
+import { WritingResultPromptCard } from '@/features/practice/components/writing.result.prompt.card'
+import { Button } from '@/components/button'
+import { useNavigate } from '@/lib/navigation'
+import { resolveMediaUrlAsync } from '@/utils/media.utils'
+import type {
+  WritingExercise,
+  WritingSubmission,
+} from '@/features/practice/types/writing'
 
 interface WritingResultProps {
-  submission: WritingSubmission;
-  exercise: WritingExercise;
-  onBack: () => void;
-  onTryAgain: () => void;
-  onNextExercise: () => void;
-  onViewHistory: () => void;
+  submission: WritingSubmission
+  exercise: WritingExercise
+  onBack: () => void
+  onTryAgain: () => void
+  onNextExercise: () => void
+  onViewHistory: () => void
 }
 
 export function WritingResult({
@@ -40,552 +49,352 @@ export function WritingResult({
   onNextExercise,
 }: WritingResultProps) {
   const reviewState = usePracticeReview(
-    "WRITING",
+    'WRITING',
     submission.id,
     Number.isFinite(submission.overall_score),
-  );
-  const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const vi = i18n.language.startsWith("vi");
+  )
+  const navigate = useNavigate()
+  const { i18n } = useTranslation()
+  const vi = i18n.language.startsWith('vi')
 
-  const [copiedOriginal, setCopiedOriginal] = useState(false);
-  const [copiedSuggested, setCopiedSuggested] = useState(false);
-  const [rightTab, setRightTab] = useState<"assessment" | "criteria">("assessment");
-  const [highlightedErrIdx, setHighlightedErrIdx] = useState<number | null>(null);
-  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [imageUrl, setImageUrl] = useState<string>("");
-  const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false);
+  const [copiedOriginal, setCopiedOriginal] = useState(false)
+  const [copiedSuggested, setCopiedSuggested] = useState(false)
+  const [rightTab, setRightTab] = useState<'assessment' | 'criteria'>('assessment')
+  const [highlightedErrIdx, setHighlightedErrIdx] = useState<number | null>(null)
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [resolvedImage, setResolvedImage] = useState<{
+    mediaId: string
+    url: string
+  } | null>(null)
+
+  const targetMediaId = exercise.prompt_image_id || exercise.media_id || ''
+  const imageUrl =
+    targetMediaId && resolvedImage && resolvedImage.mediaId === targetMediaId
+      ? resolvedImage.url
+      : ''
 
   useEffect(() => {
-    let isMounted = true;
-    const mediaId = exercise.prompt_image_id || exercise.media_id;
-    if (!mediaId) {
-      setImageUrl("");
-      return;
-    }
-    resolveMediaUrlAsync(mediaId)
+    if (!targetMediaId) return
+    let isMounted = true
+    resolveMediaUrlAsync(targetMediaId)
       .then((url) => {
-        if (isMounted) setImageUrl(url);
+        if (isMounted) setResolvedImage({ mediaId: targetMediaId, url: url || '' })
       })
       .catch(() => {
-        if (isMounted) setImageUrl("");
-      });
+        if (isMounted) setResolvedImage({ mediaId: targetMediaId, url: '' })
+      })
     return () => {
-      isMounted = false;
-    };
-  }, [exercise.prompt_image_id, exercise.media_id]);
+      isMounted = false
+    }
+  }, [targetMediaId])
 
-  const evaluation = submission.ai_evaluation;
-  const toeic = submission.grading_standard === "TOEIC";
-  const errors = evaluation?.errors || [];
+  const evaluation = submission.ai_evaluation
+  const toeic = submission.grading_standard === 'TOEIC'
+  const errors = useMemo(() => evaluation?.errors || [], [evaluation?.errors])
 
-  const handleCopy = async (text: string, type: "original" | "suggested") => {
+  const handleCopy = async (text: string, type: 'original' | 'suggested') => {
     try {
-      await navigator.clipboard.writeText(text);
-      if (type === "original") {
-        setCopiedOriginal(true);
-        setTimeout(() => setCopiedOriginal(false), 2000);
+      await navigator.clipboard.writeText(text)
+      if (type === 'original') {
+        setCopiedOriginal(true)
+        setTimeout(() => setCopiedOriginal(false), 2000)
       } else {
-        setCopiedSuggested(true);
-        setTimeout(() => setCopiedSuggested(false), 2000);
+        setCopiedSuggested(true)
+        setTimeout(() => setCopiedSuggested(false), 2000)
       }
     } catch {
-      // Fallback if clipboard API is restricted
+      return
     }
-  };
+  }
 
   const submittedAtText = useMemo(() => {
-    const raw = submission.submitted_at || submission.created_at;
-    if (!raw) return "";
-    const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleString(vi ? "vi-VN" : "en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
+    const raw = submission.submitted_at || submission.created_at
+    if (!raw) return ''
+    const date = new Date(raw)
+    if (Number.isNaN(date.getTime())) return ''
+    return date.toLocaleString(vi ? 'vi-VN' : 'en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
       hour12: false,
-    });
-  }, [submission.submitted_at, submission.created_at, vi]);
+    })
+  }, [submission.submitted_at, submission.created_at, vi])
 
-  // Tô sáng các cụm từ lỗi trực tiếp trong bài viết
   const highlightedParagraphs = useMemo(() => {
-    const content = submission.content || "";
-    const paragraphs = content.split(/\n+/).filter((p) => p.trim().length > 0);
+    const content = submission.content || ''
+    const paragraphs = content.split(/\n+/).filter((p) => p.trim().length > 0)
     const terms = errors
-      .map((err, idx) => ({ term: (err.original || "").trim(), idx, type: err.type }))
-      .filter((t) => t.term.length > 0);
+      .map((err, idx) => ({
+        term: (err.original || '').trim(),
+        idx,
+      }))
+      .filter((item) => item.term.length > 0)
 
-    return paragraphs.map((para) => {
-      if (terms.length === 0) return [{ text: para, errIdx: null as number | null }];
+    return paragraphs.map((paragraph) => {
+      if (terms.length === 0) {
+        return [{ text: paragraph, errIdx: null as number | null }]
+      }
 
-      const segments: Array<{ text: string; errIdx: number | null }> = [];
-      let cursor = 0;
+      const segments: Array<{ text: string; errIdx: number | null }> = []
+      let cursor = 0
 
-      while (cursor < para.length) {
-        let bestMatch: { start: number; len: number; errIdx: number } | null = null;
-        const lowerPara = para.slice(cursor).toLowerCase();
+      while (cursor < paragraph.length) {
+        let bestMatch: { start: number; len: number; errIdx: number } | null = null
+        const lowerSlice = paragraph.slice(cursor).toLowerCase()
 
-        for (const t of terms) {
-          const pos = lowerPara.indexOf(t.term.toLowerCase());
+        for (const item of terms) {
+          const pos = lowerSlice.indexOf(item.term.toLowerCase())
           if (pos !== -1) {
-            const absPos = cursor + pos;
+            const absPos = cursor + pos
             if (!bestMatch || absPos < bestMatch.start) {
-              bestMatch = { start: absPos, len: t.term.length, errIdx: t.idx };
+              bestMatch = {
+                start: absPos,
+                len: item.term.length,
+                errIdx: item.idx,
+              }
             }
           }
         }
 
         if (!bestMatch) {
-          segments.push({ text: para.slice(cursor), errIdx: null });
-          break;
+          segments.push({ text: paragraph.slice(cursor), errIdx: null })
+          break
         }
 
         if (bestMatch.start > cursor) {
-          segments.push({ text: para.slice(cursor, bestMatch.start), errIdx: null });
+          segments.push({
+            text: paragraph.slice(cursor, bestMatch.start),
+            errIdx: null,
+          })
         }
         segments.push({
-          text: para.slice(bestMatch.start, bestMatch.start + bestMatch.len),
+          text: paragraph.slice(bestMatch.start, bestMatch.start + bestMatch.len),
           errIdx: bestMatch.errIdx,
-        });
-        cursor = bestMatch.start + bestMatch.len;
+        })
+        cursor = bestMatch.start + bestMatch.len
       }
 
-      return segments;
-    });
-  }, [submission.content, errors]);
+      return segments
+    })
+  }, [submission.content, errors])
 
-  const wordCount = submission.word_count || 0;
-  const writingSeconds = Math.max(0, Math.round(submission.writing_time_seconds || 0));
+  const wordCount = submission.word_count || 0
+  const writingSeconds = Math.max(0, Math.round(submission.writing_time_seconds || 0))
   const writingDurationText =
     writingSeconds < 60
-      ? `${writingSeconds} ${vi ? "giây" : "secs"}`
-      : `${Math.round(writingSeconds / 60)} ${vi ? "phút" : "mins"}`;
-  const paragraphCount = highlightedParagraphs.length || 1;
-  const minWordsMet = !exercise.min_words || wordCount >= exercise.min_words;
+      ? `${writingSeconds} ${vi ? 'giây' : 'secs'}`
+      : `${Math.round(writingSeconds / 60)} ${vi ? 'phút' : 'mins'}`
+  const paragraphCount = highlightedParagraphs.length || 1
+  const minWordsMet = !exercise.min_words || wordCount >= exercise.min_words
 
-  const subScores = [
+  const subScores: WritingSubScoreItem[] = [
     {
-      label: vi ? "Nhiệm vụ" : "Task",
+      label: vi ? 'Nhiệm vụ' : 'Task',
       score: submission.task_achievement_score,
     },
     {
-      label: vi ? "Liên kết" : "Coherence",
+      label: vi ? 'Liên kết' : 'Coherence',
       score: submission.coherence_score,
     },
     {
-      label: vi ? "Từ vựng" : "Lexical",
+      label: vi ? 'Từ vựng' : 'Lexical',
       score: submission.lexical_resource_score,
     },
     {
-      label: vi ? "Ngữ pháp" : "Grammar",
+      label: vi ? 'Ngữ pháp' : 'Grammar',
       score: submission.grammatical_accuracy_score,
     },
-  ].filter((s) => typeof s.score === "number" && Number.isFinite(s.score));
+  ].filter(
+    (item): item is WritingSubScoreItem =>
+      typeof item.score === 'number' && Number.isFinite(item.score),
+  )
 
   const insightGroups = [
     {
-      title: vi ? "Điểm mạnh nổi bật" : "Key Strengths",
-      dot: "bg-emerald-500",
+      title: vi ? 'Điểm mạnh nổi bật' : 'Key Strengths',
+      dot: 'bg-emerald-500',
+      badge: 'border-emerald-200/80 bg-emerald-50/70 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300',
       items: evaluation?.strengths || [],
     },
     {
-      title: vi ? "Trọng tâm cần khắc phục" : "Focus Areas",
-      dot: "bg-amber-500",
+      title: vi ? 'Trọng tâm cần khắc phục' : 'Focus Areas',
+      dot: 'bg-amber-500',
+      badge: 'border-amber-200/80 bg-amber-50/70 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300',
       items: evaluation?.weaknesses || [],
     },
     {
-      title: vi ? "Định hướng cải thiện" : "Next Steps",
-      dot: "bg-primary",
+      title: vi ? 'Định hướng cải thiện' : 'Next Steps',
+      dot: 'bg-indigo-600',
+      badge: 'border-indigo-200/80 bg-indigo-50/70 text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300',
       items: evaluation?.improvement_tips || [],
     },
-  ];
+  ]
 
   useEffect(() => {
     return () => {
-      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
-    };
-  }, []);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+    }
+  }, [])
 
   const handleSelectHighlight = (errIdx: number) => {
-    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
-    setRightTab("assessment");
-    setHighlightedErrIdx(errIdx);
-    highlightTimerRef.current = setTimeout(() => setHighlightedErrIdx(null), 2200);
-  };
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+    setRightTab('assessment')
+    setHighlightedErrIdx(errIdx)
+    highlightTimerRef.current = setTimeout(
+      () => setHighlightedErrIdx(null),
+      2200,
+    )
+  }
 
   const activeAssessment =
     reviewState.query.data?.review?.teacher_grading?.task_assessment ||
-    evaluation?.task_assessment;
+    evaluation?.task_assessment
+
+  const hasReviewPanel = reviewState.enabled
+  const hasSrsBanner = ['writing-v2', 'writing-v3', 'writing-v4'].includes(
+    submission.grading_version || '',
+  )
+  const srsDescription =
+    submission.writing_srs_version !== 1
+      ? vi
+        ? 'Điểm bài đã lưu. Lỗi và bằng chứng sẵn sàng đồng bộ vào sổ tay.'
+        : 'Score saved. Target mistakes are queued for your notebook.'
+      : submission.writing_srs_summary?.some((row) => row.credited)
+        ? vi
+          ? 'Đã ghi nhận vận dụng đúng trong bài viết khác. Lịch ôn đã cập nhật.'
+          : 'Independent application recorded. Spaced schedule updated.'
+        : submission.writing_srs_summary?.some((row) => row.outcome === 'ERROR')
+          ? vi
+            ? 'Đã ghi nhận các lỗi trong bài này vào sổ tay để nhắc ôn tập ngắt quãng.'
+            : 'Recorded error targets in this response for your spaced review.'
+          : vi
+            ? 'Lượt này chưa phát hiện thêm lỗi cần theo dõi mới.'
+            : 'No new error targets recorded for this response.'
 
   return (
-    <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:px-6">
-      {/* Top Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary transition cursor-pointer"
+    <main className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+      <WritingResultHero
+        submission={submission}
+        exercise={exercise}
+        scoreSource={reviewState.query.data || submission}
+        subScores={subScores}
+        wordCount={wordCount}
+        minWordsMet={minWordsMet}
+        writingDurationText={writingDurationText}
+        errorsCount={errors.length}
+        submittedAtText={submittedAtText}
+        toeic={toeic}
+        vi={vi}
+        onBack={onBack}
+        onTryAgain={onTryAgain}
+        onNextExercise={onNextExercise}
+      />
+
+      {(hasReviewPanel || hasSrsBanner) && (
+        <div
+          className={`grid grid-cols-1 items-stretch gap-5 ${
+            hasReviewPanel && hasSrsBanner ? 'xl:grid-cols-12' : ''
+          }`}
         >
-          <ArrowLeft size={16} />
-          {vi ? "Quay lại danh sách" : "Back to exercises"}
-        </button>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onTryAgain}
-            className="flex items-center gap-1.5"
-          >
-            <RotateCcw size={14} />
-            {vi ? "Luyện lại" : "Try again"}
-          </Button>
-          <Button
-            size="sm"
-            onClick={onNextExercise}
-            className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white shadow-xs"
-          >
-            {vi ? "Bài tiếp theo" : "Next exercise"}
-            <ChevronRight size={15} />
-          </Button>
-        </div>
-      </div>
-
-      {/* TOP SUMMARY SCORE BANNER (Stitch Layout) */}
-      <section className="w-full rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-5">
-        {/* Left Metadata & Context */}
-        <div className="flex flex-col gap-2.5 min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 font-bold text-primary uppercase tracking-wide">
-              {toeic
-                ? vi
-                  ? "Nhiệm vụ TOEIC Writing"
-                  : "TOEIC Writing"
-                : vi
-                ? "Giao tiếp thực tế"
-                : "Practical Writing"}
-            </span>
-            {exercise.cefr_level && (
-              <Badge variant="secondary" className="text-[11px] font-semibold">
-                CEFR {exercise.cefr_level}
-              </Badge>
-            )}
-            {submittedAtText && (
-              <span className="text-text-tertiary">• {submittedAtText}</span>
-            )}
-          </div>
-
-          <h1 className="text-lg sm:text-xl font-extrabold text-text-primary tracking-tight">
-            {vi && exercise.title_vi ? exercise.title_vi : exercise.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-primary">{wordCount} {vi ? "từ" : "words"}</strong>
-              {exercise.min_words ? ` (${vi ? "mục tiêu" : "target"}: ${exercise.min_words}+)` : ""}
-            </span>
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-text-primary">{writingDurationText}</strong>{" "}
-              {vi ? "làm bài" : "writing"}
-            </span>
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-text-primary">{errors.length}</strong>{" "}
-              {vi ? "góp ý sửa lỗi" : "corrections"}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Scoring Grid */}
-        <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
-          {/* Overall Score Dark Badge */}
-          <div className="flex flex-col items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-950 text-white px-5 py-3 min-w-[132px] shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
-              {toeic ? "TOEIC Band" : "Overall Score"}
-            </span>
-            <div className="mt-0.5 text-2xl sm:text-3xl font-black tracking-tight">
-              {writingScoreLabel(reviewState.query.data || submission)}
-            </div>
-            {exercise.cefr_level && (
-              <span className="mt-0.5 text-[11px] font-medium text-indigo-300">
-                CEFR {exercise.cefr_level}
-              </span>
-            )}
-          </div>
-
-          {/* Sub-criteria mini cards */}
-          {subScores.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 sm:flex-initial">
-              {subScores.map((item) => {
-                const val = Math.round(item.score ?? 0);
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-xl bg-surface-subtle/70 border border-border/70 p-2.5 flex flex-col justify-between min-w-[88px]"
-                  >
-                    <span className="text-[11px] font-bold text-text-secondary">
-                      {item.label}
-                    </span>
-                    <div className="mt-1 flex items-baseline justify-between gap-1">
-                      <span className="text-sm font-extrabold text-text-primary tabular-nums">
-                        {val}
-                      </span>
-                      <span className="text-[10px] text-text-tertiary">/100</span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-border/60 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          val >= 80
-                            ? "bg-indigo-500"
-                            : val >= 60
-                            ? "bg-primary"
-                            : "bg-amber-500"
-                        }`}
-                        style={{ width: `${Math.min(100, Math.max(5, val))}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+          {hasReviewPanel && (
+            <div className={hasSrsBanner ? 'xl:col-span-7' : ''}>
+              <PracticeReviewPanel
+                state={reviewState}
+                className="h-full space-y-3 rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/55 via-surface to-surface p-5 text-sm shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/25 dark:via-surface dark:to-surface"
+              />
             </div>
           )}
+
+          {hasSrsBanner && (
+            <section
+              className={`flex flex-col justify-between gap-4 rounded-3xl border border-indigo-200/75 bg-gradient-to-br from-card via-card to-indigo-50/40 p-5 shadow-xs dark:border-indigo-800/50 dark:to-indigo-950/25 ${
+                hasReviewPanel ? 'xl:col-span-5' : ''
+              }`}
+              aria-label={vi ? 'Theo dõi ôn Writing' : 'Writing review tracking'}
+            >
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-600/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+                  <BookMarked size={19} />
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-extrabold text-text-primary">
+                    {vi
+                      ? 'Đồng bộ lỗi vào Sổ tay ôn tập SRS'
+                      : 'Spaced Repetition Notebook Synced'}
+                  </p>
+                  <p className="text-xs leading-relaxed text-text-secondary sm:text-[13px]">
+                    {srsDescription}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate('/practice/mistakes?section=WRITING')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border-indigo-200/90 bg-card text-xs font-bold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800/70 dark:text-indigo-300 dark:hover:bg-indigo-950/50 cursor-pointer"
+                >
+                  <span>{vi ? 'Mở Sổ tay Writing' : 'Open Notebook'}</span>
+                  <ArrowRight size={13} />
+                </Button>
+              </div>
+            </section>
+          )}
         </div>
-      </section>
-
-      {/* Teacher Review Status Panel */}
-      <PracticeReviewPanel state={reviewState} />
-
-      {/* SRS Spaced Repetition Flashcard Sync Banner */}
-      {["writing-v2", "writing-v3", "writing-v4"].includes(submission.grading_version || "") && (
-        <section
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5 text-xs sm:text-sm"
-          aria-label={vi ? "Theo dõi ôn Writing" : "Writing review tracking"}
-        >
-          <div className="space-y-0.5">
-            <p className="font-semibold text-text-primary">
-              {vi ? "Đồng bộ lỗi vào Sổ tay ôn tập SRS" : "Spaced Repetition Notebook Synced"}
-            </p>
-            <p className="text-text-secondary text-xs">
-              {submission.writing_srs_version !== 1
-                ? vi
-                  ? "Điểm bài đã lưu. Lỗi và bằng chứng sẵn sàng đồng bộ vào sổ tay."
-                  : "Score saved. Target mistakes are queued for your notebook."
-                : submission.writing_srs_summary?.some((row) => row.credited)
-                ? vi
-                  ? "Đã ghi nhận vận dụng đúng trong bài viết khác. Lịch ôn đã cập nhật."
-                  : "Independent application recorded. Spaced schedule updated."
-                : submission.writing_srs_summary?.some((row) => row.outcome === "ERROR")
-                ? vi
-                  ? "Đã ghi nhận các lỗi trong bài này vào sổ tay để nhắc ôn tập ngắt quãng."
-                  : "Recorded error targets in this response for your spaced review."
-                : vi
-                ? "Lượt này chưa phát hiện thêm lỗi cần theo dõi mới."
-                : "No new error targets recorded for this response."}
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate("/practice/mistakes?section=WRITING")}
-            className="shrink-0 text-xs"
-          >
-            {vi ? "Mở Sổ tay Writing" : "Open Notebook"}
-          </Button>
-        </section>
       )}
 
-      {/* MAIN DUAL-COLUMN WORKSPACE (7 Left / 5 Right) */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (7 COLS): PROMPT + ESSAY MANUSCRIPT + SUGGESTED VERSION */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
-          {/* Prompt & Requirements Collapsible Card (Full Prompt) */}
-          {(() => {
-            const promptBlocks = resolveWritingPromptBlocks(exercise);
-            const resolvedInstructions = vi
-              ? exercise.instruction_vi || exercise.instructions || exercise.description_vi || exercise.description
-              : exercise.instruction_en || exercise.description || exercise.instructions;
-            return (
-              <details open className="group rounded-2xl border border-border bg-surface p-5 shadow-xs">
-                <summary className="flex items-start justify-between gap-3 cursor-pointer list-none">
-                  <div className="space-y-1 min-w-0">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                      {vi ? "Đề bài & Yêu cầu" : "Prompt & Requirements"}
-                    </span>
-                  </div>
-                  <ChevronDown className="w-4 h-4 text-text-tertiary shrink-0 mt-1 transition-transform group-open:rotate-180" />
-                </summary>
+      <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          <WritingResultPromptCard
+            exercise={exercise}
+            imageUrl={imageUrl}
+            vi={vi}
+          />
 
-            <div className="mt-4 pt-4 border-t border-border/60 space-y-4 text-xs sm:text-sm text-text-secondary">
-              {/* Ảnh đề bài (nếu có) */}
-              {imageUrl && (
+          <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-surface-subtle/35 px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <PenLine size={16} />
+                </span>
                 <div>
-                  <button
-                    type="button"
-                    onClick={() => setIsImagePreviewOpen(true)}
-                    className="block w-full overflow-hidden rounded-xl border border-border bg-surface-subtle cursor-pointer"
-                  >
-                    <img
-                      src={imageUrl}
-                      alt={exercise.title}
-                      className="max-h-72 w-full object-contain"
-                    />
-                  </button>
-                  {isImagePreviewOpen && (
-                    <div
-                      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-                      onClick={() => setIsImagePreviewOpen(false)}
-                    >
-                      <button
-                        type="button"
-                        aria-label={vi ? "Đóng ảnh" : "Close image"}
-                        onClick={() => setIsImagePreviewOpen(false)}
-                        className="absolute top-4 right-4 rounded-full bg-white/20 p-2 text-white hover:bg-white/40 cursor-pointer"
-                      >
-                        <X className="h-6 w-6" />
-                      </button>
-                      <img
-                        src={imageUrl}
-                        alt={exercise.title}
-                        className="max-h-[90vh] max-w-[90vw] object-contain rounded-xl shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Hướng dẫn viết */}
-              {resolvedInstructions && (
-                <div>
-                  <p className="text-text-primary leading-relaxed whitespace-pre-wrap">
-                    {resolvedInstructions}
-                  </p>
-                </div>
-              )}
-
-              {/* 3 Câu hỏi gợi ý cho bức ảnh */}
-              {exercise.guiding_questions && exercise.guiding_questions.length > 0 && (
-                <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5 space-y-2">
-                  <span className="text-xs font-bold text-primary block">
-                    {vi ? "Câu hỏi gợi ý cho bức ảnh" : "Guiding Questions for the Picture"}
-                  </span>
-                  <ol className="list-decimal list-inside space-y-1.5 text-text-primary">
-                    {exercise.guiding_questions.map((q, idx) => (
-                      <li key={idx} className="leading-relaxed">
-                        <span className="font-medium">{q}</span>
-                        {exercise.guiding_questions_vi?.[idx] && (
-                          <p className="text-xs text-text-secondary italic ml-5 mt-0.5">
-                            {exercise.guiding_questions_vi[idx]}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
-              {/* Văn bản / Email nguồn */}
-              {promptBlocks.sourceText && (
-                <div className="rounded-xl bg-surface-subtle/60 border border-border/60 p-3.5 space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                    {exercise.exercise_type === "WRITE_EMAIL"
-                      ? vi
-                        ? "Email nguồn"
-                        : "Original email"
-                      : vi
-                      ? "Văn bản nguồn"
-                      : "Source text"}
-                  </span>
-                  <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{promptBlocks.sourceText}</p>
-                  {vi && promptBlocks.sourceTextVi && (
-                    <p className="whitespace-pre-wrap text-xs italic text-text-secondary">{promptBlocks.sourceTextVi}</p>
-                  )}
-                </div>
-              )}
-
-              {/* Đề bài đầy đủ (EN + VI) */}
-              {promptBlocks.promptEn && (
-                <div className="rounded-xl border border-border/70 bg-surface-subtle/70 p-4">
-                  <span className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                    {vi ? "Đề bài" : "Prompt"}
-                  </span>
-                  <p className="whitespace-pre-wrap text-sm sm:text-[15px] font-medium leading-relaxed text-text-primary">
-                    {promptBlocks.promptEn}
-                  </p>
-                  {vi && promptBlocks.promptVi && (
-                    <p className="mt-3 border-t border-border/60 pt-3 whitespace-pre-wrap text-xs sm:text-[13px] leading-relaxed text-text-secondary">
-                      {promptBlocks.promptVi}
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
+                    {vi ? 'Bài viết của bạn' : 'Your Essay'}
+                  </h2>
+                  {errors.length > 0 && (
+                    <p className="mt-0.5 text-[11px] text-text-tertiary">
+                      {vi
+                        ? 'Nhấp vào chữ tô sáng để xem góp ý sửa lỗi bên phải'
+                        : 'Click highlighted phrases to view corrections'}
                     </p>
                   )}
                 </div>
-              )}
-
-              {/* Yêu cầu cụ thể (min_words / max_words) & Từ khóa */}
-              {(exercise.min_words || exercise.max_words || (exercise.keywords && exercise.keywords.filter((k) => k && k.trim()).length > 0)) && (
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  {exercise.min_words && (
-                    <span className="rounded-lg bg-surface-subtle border border-border/60 px-2.5 py-1 text-xs font-medium text-text-primary">
-                      {vi ? `Tối thiểu ${exercise.min_words} từ` : `Min ${exercise.min_words} words`}
-                    </span>
-                  )}
-                  {exercise.max_words && (
-                    <span className="rounded-lg bg-surface-subtle border border-border/60 px-2.5 py-1 text-xs font-medium text-text-primary">
-                      {vi ? `Tối đa ${exercise.max_words} từ` : `Max ${exercise.max_words} words`}
-                    </span>
-                  )}
-                  {exercise.keywords &&
-                    exercise.keywords
-                      .filter((k) => k && k.trim())
-                      .map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                </div>
-              )}
-            </div>
-          </details>
-            );
-          })()}
-
-          {/* Essay Manuscript Card with Inline Highlighting */}
-          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/70">
-              <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                  {vi ? "Bài viết của bạn" : "Your Essay"}
-                </h2>
-                {errors.length > 0 && (
-                  <p className="text-[11px] text-text-tertiary mt-0.5">
-                    {vi ? "Nhấp vào chữ tô sáng để xem góp ý sửa lỗi bên phải" : "Click highlighted phrases to view corrections"}
-                  </p>
-                )}
               </div>
+
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                onClick={() => handleCopy(submission.content, "original")}
-                className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
+                onClick={() => void handleCopy(submission.content, 'original')}
+                className="h-8 rounded-xl px-3 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
               >
                 {copiedOriginal ? (
                   <>
-                    <Check size={13} className="mr-1 text-indigo-500" />
-                    {vi ? "Đã chép" : "Copied"}
+                    <Check size={13} className="mr-1.5 text-indigo-500" />
+                    {vi ? 'Đã chép' : 'Copied'}
                   </>
                 ) : (
                   <>
-                    <Copy size={13} className="mr-1" />
-                    {vi ? "Sao chép" : "Copy"}
+                    <Copy size={13} className="mr-1.5" />
+                    {vi ? 'Sao chép' : 'Copy'}
                   </>
                 )}
               </Button>
             </div>
 
-            <div className="text-[15px] leading-[1.85] text-text-primary space-y-4 select-text">
+            <div className="space-y-4 p-5 text-[15.5px] leading-[1.85] text-text-primary select-text sm:p-6">
               {highlightedParagraphs.length > 0 ? (
                 highlightedParagraphs.map((segments, pIdx) => (
                   <p key={pIdx} className="whitespace-pre-wrap">
@@ -594,11 +403,15 @@ export function WritingResult({
                         <mark
                           key={sIdx}
                           onClick={() => handleSelectHighlight(seg.errIdx!)}
-                          title={vi ? "Nhấp để xem sửa lỗi" : "Click to inspect correction"}
-                          className={`rounded px-1 py-0.5 cursor-pointer transition-colors ${
+                          title={
+                            vi
+                              ? 'Nhấp để xem sửa lỗi'
+                              : 'Click to inspect correction'
+                          }
+                          className={`cursor-pointer rounded-md px-1 py-0.5 transition-colors ${
                             highlightedErrIdx === seg.errIdx
-                              ? "bg-amber-300/70 text-text-primary ring-2 ring-amber-500"
-                              : "bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25"
+                              ? 'bg-amber-300/75 text-text-primary ring-2 ring-amber-500'
+                              : 'bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 dark:text-rose-300'
                           }`}
                         >
                           {seg.text}
@@ -611,120 +424,150 @@ export function WritingResult({
                 ))
               ) : (
                 <p className="italic text-text-tertiary">
-                  {vi ? "Không có nội dung bài viết." : "No writing content."}
+                  {vi ? 'Không có nội dung bài viết.' : 'No writing content.'}
                 </p>
               )}
             </div>
 
-            {/* Quick Summary Footer */}
-            <div className="pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 bg-surface-subtle/30 px-5 py-3 text-xs text-text-secondary sm:px-6">
               <div className="flex flex-wrap items-center gap-4">
                 <span>
-                  {vi ? "Đoạn văn:" : "Paragraphs:"} <strong className="text-text-primary">{paragraphCount}</strong>
+                  {vi ? 'Đoạn văn:' : 'Paragraphs:'}{' '}
+                  <strong className="font-bold text-text-primary tabular-nums">
+                    {paragraphCount}
+                  </strong>
                 </span>
                 <span>
-                  {vi ? "Số từ:" : "Words:"} <strong className="text-text-primary">{wordCount}</strong>
+                  {vi ? 'Số từ:' : 'Words:'}{' '}
+                  <strong className="font-bold text-text-primary tabular-nums">
+                    {wordCount}
+                  </strong>
                 </span>
               </div>
-              <span className={minWordsMet ? "font-semibold text-indigo-600 dark:text-indigo-400" : "font-semibold text-amber-600 dark:text-amber-400"}>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${
+                  minWordsMet
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                }`}
+              >
                 {exercise.min_words
                   ? minWordsMet
                     ? vi
                       ? `Đạt độ dài yêu cầu (${wordCount}/${exercise.min_words} từ)`
                       : `Target length met (${wordCount}/${exercise.min_words} words)`
                     : vi
-                    ? `Chưa đạt tối thiểu ${exercise.min_words} từ (${wordCount}/${exercise.min_words})`
-                    : `Below target length (${wordCount}/${exercise.min_words} words)`
+                      ? `Chưa đạt tối thiểu ${exercise.min_words} từ (${wordCount}/${exercise.min_words})`
+                      : `Below target length (${wordCount}/${exercise.min_words} words)`
                   : vi
-                  ? "Đã hoàn thành bài viết"
-                  : "Submission recorded"}
+                    ? 'Đã hoàn thành bài viết'
+                    : 'Submission recorded'}
               </span>
             </div>
           </section>
 
-          {/* Suggested Upgraded Version Card */}
-          <section className="rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:p-6 shadow-xs space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
-                {vi ? "Bản hoàn thiện tham khảo (AI)" : "Suggested Polished Version (AI)"}
-              </h2>
+          <section className="overflow-hidden rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-surface to-surface shadow-xs dark:border-indigo-800/50 dark:from-indigo-950/25">
+            <div className="flex items-center justify-between gap-2 border-b border-indigo-200/60 px-5 py-4 sm:px-6 dark:border-indigo-800/40">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+                  <Sparkles size={16} />
+                </span>
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  {vi
+                    ? 'Bản hoàn thiện tham khảo (AI)'
+                    : 'Suggested Polished Version (AI)'}
+                </h2>
+              </div>
+
               {evaluation?.suggested_version && (
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleCopy(evaluation.suggested_version!, "suggested")}
-                  className="h-8 px-2.5 text-xs text-primary hover:bg-primary/10"
+                  onClick={() =>
+                    void handleCopy(evaluation.suggested_version!, 'suggested')
+                  }
+                  className="h-8 rounded-xl px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:text-indigo-300 dark:hover:bg-indigo-950/60 cursor-pointer"
                 >
                   {copiedSuggested ? (
                     <>
-                      <Check size={13} className="mr-1 text-indigo-500" />
-                      {vi ? "Đã chép" : "Copied"}
+                      <Check size={13} className="mr-1.5 text-indigo-600" />
+                      {vi ? 'Đã chép' : 'Copied'}
                     </>
                   ) : (
                     <>
-                      <Copy size={13} className="mr-1" />
-                      {vi ? "Sao chép" : "Copy"}
+                      <Copy size={13} className="mr-1.5" />
+                      {vi ? 'Sao chép' : 'Copy'}
                     </>
                   )}
                 </Button>
               )}
             </div>
 
-            <div className="rounded-xl bg-surface p-4 text-[14px] leading-relaxed text-text-primary whitespace-pre-wrap border border-border/60">
-              {evaluation?.suggested_version ? (
-                evaluation.suggested_version
-              ) : (
-                <span className="italic text-text-tertiary">
-                  {vi ? "Chưa có bản sửa mẫu cho bài viết này." : "Suggested revision unavailable."}
-                </span>
-              )}
+            <div className="p-5 sm:p-6">
+              <div className="rounded-2xl border border-border/70 bg-card p-4 sm:p-5 text-[14.5px] leading-[1.8] text-text-primary whitespace-pre-wrap shadow-2xs">
+                {evaluation?.suggested_version ? (
+                  evaluation.suggested_version
+                ) : (
+                  <span className="italic text-text-tertiary">
+                    {vi
+                      ? 'Chưa có bản sửa mẫu cho bài viết này.'
+                      : 'Suggested revision unavailable.'}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
         </div>
 
-        {/* RIGHT COLUMN (5 COLS): INTERACTIVE EXAMINER & DIAGNOSTICS */}
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Tab Switcher inside Right Panel */}
-          <div className="grid grid-cols-2 rounded-xl bg-surface-subtle p-1 border border-border">
+        <div className="flex flex-col gap-5 lg:col-span-5 lg:sticky lg:top-20">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-border/80 bg-surface-subtle/75 p-1.5 shadow-2xs">
             <button
               type="button"
-              onClick={() => setRightTab("assessment")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                rightTab === "assessment"
-                  ? "bg-surface text-primary shadow-2xs"
-                  : "text-text-secondary hover:text-text-primary"
+              onClick={() => setRightTab('assessment')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer ${
+                rightTab === 'assessment'
+                  ? 'bg-card text-primary shadow-xs ring-1 ring-border/70'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              {vi ? `Sửa lỗi & Góp ý (${errors.length})` : `Fixes & Feedback (${errors.length})`}
+              <Wrench size={14} />
+              <span>
+                {vi
+                  ? `Sửa lỗi & Góp ý (${errors.length})`
+                  : `Fixes & Feedback (${errors.length})`}
+              </span>
             </button>
             <button
               type="button"
-              onClick={() => setRightTab("criteria")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                rightTab === "criteria"
-                  ? "bg-surface text-primary shadow-2xs"
-                  : "text-text-secondary hover:text-text-primary"
+              onClick={() => setRightTab('criteria')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer ${
+                rightTab === 'criteria'
+                  ? 'bg-card text-primary shadow-xs ring-1 ring-border/70'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              {vi ? "Phân tích & Định hướng" : "Analysis & Insights"}
+              <BarChart3 size={14} />
+              <span>
+                {vi ? 'Phân tích & Định hướng' : 'Analysis & Insights'}
+              </span>
             </button>
           </div>
 
-          {rightTab === "assessment" ? (
+          {rightTab === 'assessment' ? (
             <div className="space-y-4">
-              {/* Fallback AI feedback if task_assessment is absent */}
-              {!activeAssessment && (evaluation?.score_reason || evaluation?.overall_feedback) && (
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-text-primary space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary block">
-                    {vi ? "Đánh giá AI" : "AI Assessment"}
-                  </span>
-                  <p className="leading-relaxed whitespace-pre-wrap">
-                    {evaluation?.score_reason || evaluation?.overall_feedback}
-                  </p>
-                </div>
-              )}
+              {!activeAssessment &&
+                (evaluation?.score_reason || evaluation?.overall_feedback) && (
+                  <div className="space-y-2 rounded-3xl border border-indigo-200/80 bg-indigo-50/45 p-5 text-sm text-text-primary shadow-2xs dark:border-indigo-800/50 dark:bg-indigo-950/25">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                      <Sparkles size={13} />
+                      <span>{vi ? 'Đánh giá AI' : 'AI Assessment'}</span>
+                    </span>
+                    <p className="whitespace-pre-wrap leading-relaxed text-text-secondary">
+                      {evaluation?.score_reason || evaluation?.overall_feedback}
+                    </p>
+                  </div>
+                )}
 
-              {/* 2. Corrections List */}
               {errors.length > 0 ? (
                 <WritingCorrections
                   submissionId={submission.id}
@@ -734,44 +577,60 @@ export function WritingResult({
                   highlightedIndex={highlightedErrIdx}
                 />
               ) : (
-                <div className="rounded-2xl border border-border bg-surface p-6 text-center space-y-1.5">
-                  <h3 className="text-sm font-bold text-text-primary">
-                    {vi ? "Không phát hiện lỗi sai nào!" : "No errors detected!"}
-                  </h3>
-                  <p className="text-xs text-text-secondary">
+                <div className="flex flex-col items-center rounded-3xl border border-border/80 bg-surface px-6 py-8 text-center shadow-xs space-y-2.5">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+                    <CheckCircle2 size={22} />
+                  </span>
+                  <h3 className="text-sm font-extrabold text-text-primary">
                     {vi
-                      ? "Bài viết của bạn có độ chính xác ngữ pháp và từ vựng tốt."
-                      : "Your writing shows good grammar and lexical accuracy."}
+                      ? 'Không phát hiện lỗi sai nào!'
+                      : 'No errors detected!'}
+                  </h3>
+                  <p className="max-w-sm text-xs leading-relaxed text-text-secondary">
+                    {vi
+                      ? 'Bài viết của bạn có độ chính xác ngữ pháp và từ vựng tốt. Hãy chuyển sang tab Phân tích & Định hướng để xem đánh giá chi tiết từng tiêu chí.'
+                      : 'Your writing shows good grammar and lexical accuracy. Open the Analysis & Insights tab for detailed rubric diagnostics.'}
                   </p>
                 </div>
               )}
             </div>
           ) : (
             <div className="space-y-5">
-              {/* 6 Writing Criteria Diagnostics */}
               <WritingEvaluationCard submission={submission} />
 
-              {/* Unified Action Plan Card (Strengths, Focus Areas, Next Steps — no 3-day roadmap) */}
-              <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-3">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                  {vi ? "Tổng hợp & Định hướng" : "Summary & Action Plan"}
-                </h2>
-                <div className="divide-y divide-border/60">
+              <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs">
+                <div className="flex items-center gap-2.5 border-b border-border/70 bg-surface-subtle/35 px-5 py-4">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Compass size={16} />
+                  </span>
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
+                    {vi ? 'Tổng hợp & Định hướng' : 'Summary & Action Plan'}
+                  </h2>
+                </div>
+
+                <div className="divide-y divide-border/60 p-5">
                   {insightGroups.map(({ title, dot, items }) => (
-                    <div key={title} className="py-3 first:pt-1 last:pb-1 space-y-1.5">
+                    <div
+                      key={title}
+                      className="space-y-2 py-3.5 first:pt-0 last:pb-0"
+                    >
                       <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full shrink-0 ${dot}`} />
-                        <h3 className="text-xs sm:text-sm font-bold text-text-primary">{title}</h3>
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`}
+                        />
+                        <h3 className="text-xs font-extrabold text-text-primary sm:text-sm">
+                          {title}
+                        </h3>
                       </div>
                       {items.length > 0 ? (
-                        <ul className="space-y-1 pl-4 list-disc text-xs sm:text-[13px] text-text-secondary leading-relaxed">
+                        <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-text-secondary sm:text-[13px]">
                           {items.map((item, idx) => (
                             <li key={idx}>{item}</li>
                           ))}
                         </ul>
                       ) : (
-                        <p className="pl-4 text-xs text-text-tertiary italic">
-                          {vi ? "Không có ghi chú thêm." : "No additional points."}
+                        <p className="pl-4 text-xs italic text-text-tertiary">
+                          {vi ? 'Không có ghi chú thêm.' : 'No additional points.'}
                         </p>
                       )}
                     </div>
@@ -783,23 +642,24 @@ export function WritingResult({
         </div>
       </div>
 
-      {/* TOEIC Rubric Reference (only if TOEIC) */}
       {toeic && !!evaluation?.rubric_snapshot?.bands.length && (
-        <details className="rounded-2xl border border-border bg-surface p-4 text-xs text-text-secondary">
-          <summary className="cursor-pointer font-semibold hover:text-text-primary transition">
-            {vi ? "Xem mô tả thang điểm Rubric TOEIC nhiệm vụ này" : "View TOEIC task rubric band descriptions"}
+        <details className="rounded-3xl border border-border/80 bg-surface p-5 text-xs text-text-secondary shadow-xs">
+          <summary className="cursor-pointer font-bold text-text-primary transition hover:text-primary">
+            {vi
+              ? 'Xem mô tả thang điểm Rubric TOEIC nhiệm vụ này'
+              : 'View TOEIC task rubric band descriptions'}
           </summary>
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3.5 space-y-2">
             {evaluation.rubric_snapshot.bands.map((band, index) => (
               <li
                 key={index}
-                className={`rounded-lg p-2 ${
+                className={`rounded-xl border p-3 ${
                   index === submission.raw_score
-                    ? "bg-primary/10 font-medium text-primary"
-                    : "bg-surface-subtle/40"
+                    ? 'border-indigo-300 bg-indigo-50/70 font-semibold text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200'
+                    : 'border-border/60 bg-surface-subtle/40'
                 }`}
               >
-                <span className="font-bold mr-1.5">Band {index}:</span>
+                <span className="mr-1.5 font-extrabold">Band {index}:</span>
                 {band}
               </li>
             ))}
@@ -807,5 +667,5 @@ export function WritingResult({
         </details>
       )}
     </main>
-  );
+  )
 }

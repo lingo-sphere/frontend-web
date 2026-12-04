@@ -1,18 +1,20 @@
-/**
- * @file settings.notifications.tsx
- * @description Component tab cài đặt thông báo, kênh nhận tin và chế độ giờ yên tĩnh
- */
-
+// Tab cài đặt kênh nhận thông báo, âm thanh hiệu ứng và chế độ giờ yên tĩnh ban đêm.
 'use client'
 
 import {
   Bell,
-  Smartphone,
-  Mail,
-  Clock,
   Check,
+  Mail,
+  Moon,
+  Smartphone,
+  Volume2,
+  type LucideIcon,
 } from 'lucide-react'
-import { Card, CardContent } from '@/components/card'
+import {
+  SettingsSectionCard,
+  SettingsToggleRow,
+  SettingsToggleSwitch,
+} from '@/features/settings/components/settings.ui'
 import type { UserPreferences } from '@/features/user/types/user'
 
 interface SettingsNotificationsTabProps {
@@ -21,159 +23,211 @@ interface SettingsNotificationsTabProps {
   isVi: boolean
 }
 
+interface ChannelItem {
+  key: 'push' | 'email' | 'sound'
+  title: string
+  desc: string
+  icon: LucideIcon
+  checked: boolean
+  activeCard: string
+  iconBox: string
+}
+
 export function SettingsNotificationsTab({
   preferences,
   setPreferences,
   isVi,
 }: SettingsNotificationsTabProps) {
+  const allEnabled = Boolean(preferences.notifications.allEnabled)
+  const quietStart = preferences.notifications.quietHoursStart || '22:00'
+  const quietEnd = preferences.notifications.quietHoursEnd || '08:00'
+
+  const channels: ChannelItem[] = [
+    {
+      key: 'push',
+      title: isVi ? 'Thông báo đẩy trình duyệt' : 'Browser Push',
+      desc: isVi
+        ? 'Hiển thị thông báo ngay khi có bài học hoặc nhắc nhở'
+        : 'Real-time popups for lessons and study alerts',
+      icon: Smartphone,
+      checked: preferences.notifications.push,
+      activeCard:
+        'border-indigo-300/90 bg-gradient-to-br from-indigo-50/75 via-card to-card dark:border-indigo-700/60 dark:from-indigo-950/35',
+      iconBox:
+        'border-indigo-200/80 bg-indigo-50 text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-400',
+    },
+    {
+      key: 'email',
+      title: isVi ? 'Gửi qua Email cá nhân' : 'Email Summaries',
+      desc: isVi
+        ? 'Nhận tổng hợp kết quả học tập tuần và biên lai khóa học'
+        : 'Weekly learning summaries and course receipts',
+      icon: Mail,
+      checked: preferences.notifications.email,
+      activeCard:
+        'border-sky-300/90 bg-gradient-to-br from-sky-50/75 via-card to-card dark:border-sky-700/60 dark:from-sky-950/35',
+      iconBox:
+        'border-sky-200/80 bg-sky-50 text-sky-600 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-400',
+    },
+    {
+      key: 'sound',
+      title: isVi ? 'Âm thanh hiệu ứng' : 'Sound Effects',
+      desc: isVi
+        ? 'Phát âm báo nhẹ khi hoàn thành bài hoặc có thông báo mới'
+        : 'Subtle chimes for completed exercises and new alerts',
+      icon: Volume2,
+      checked: preferences.notifications.sound,
+      activeCard:
+        'border-violet-300/90 bg-gradient-to-br from-violet-50/75 via-card to-card dark:border-violet-700/60 dark:from-violet-950/35',
+      iconBox:
+        'border-violet-200/80 bg-violet-50 text-violet-600 dark:border-violet-800/60 dark:bg-violet-950/60 dark:text-violet-400',
+    },
+  ]
+
+  const handleToggleChannel = (key: 'push' | 'email' | 'sound') => {
+    setPreferences((prev) => ({
+      ...prev,
+      notifications: {
+        ...prev.notifications,
+        [key]: !prev.notifications[key],
+      },
+    }))
+  }
+
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl border-border bg-surface shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-border bg-surface-subtle/30 flex items-center justify-between">
+      <SettingsSectionCard
+        icon={Bell}
+        tone="amber"
+        title={isVi ? 'Cho phép nhận thông báo' : 'System Notifications'}
+        description={
+          isVi
+            ? 'Bật hoặc tắt toàn bộ thông báo nhắc học và cập nhật từ LingoSphere'
+            : 'Master switch controlling all LingoSphere reminders and updates'
+        }
+        rightSlot={
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <Bell size={20} />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-text-primary">
-                {isVi ? 'Cho phép nhận thông báo' : 'Allow System Notifications'}
-              </h3>
-              <p className="text-xs text-text-tertiary">
-                {isVi ? 'Bật/tắt toàn bộ thông báo từ LingoSphere' : 'Master notification switch'}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() =>
-              setPreferences((prev) => ({
-                ...prev,
-                notifications: {
-                  ...prev.notifications,
-                  allEnabled: !prev.notifications.allEnabled,
-                },
-              }))
-            }
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-              preferences.notifications.allEnabled ? 'bg-primary' : 'bg-surface-subtle border border-border'
-            }`}
-          >
-            <div
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                preferences.notifications.allEnabled ? 'translate-x-5 shadow-sm' : 'translate-x-0.5'
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${
+                allEnabled
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-border bg-surface-subtle text-text-tertiary'
               }`}
+            >
+              {allEnabled
+                ? isVi
+                  ? 'Đang bật'
+                  : 'Enabled'
+                : isVi
+                  ? 'Đang tắt'
+                  : 'Paused'}
+            </span>
+            <SettingsToggleSwitch
+              checked={allEnabled}
+              onToggle={() =>
+                setPreferences((prev) => ({
+                  ...prev,
+                  notifications: {
+                    ...prev.notifications,
+                    allEnabled: !prev.notifications.allEnabled,
+                  },
+                }))
+              }
+              ariaLabel={
+                isVi ? 'Cho phép nhận thông báo' : 'Allow System Notifications'
+              }
             />
-          </button>
+          </div>
+        }
+      >
+        <div className={`space-y-4 transition-opacity ${allEnabled ? '' : 'opacity-55'}`}>
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-text-tertiary">
+            {isVi ? 'Kênh tiếp nhận thông báo' : 'Delivery Channels'}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            {channels.map((channel) => {
+              const ChannelIcon = channel.icon
+              return (
+                <button
+                  key={channel.key}
+                  type="button"
+                  onClick={() => handleToggleChannel(channel.key)}
+                  className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer ${
+                    channel.checked
+                      ? `${channel.activeCard} shadow-2xs`
+                      : 'border-border/80 bg-surface-subtle/35 hover:border-border hover:bg-card'
+                  }`}
+                >
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <span
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${channel.iconBox}`}
+                    >
+                      <ChannelIcon size={18} />
+                    </span>
+
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full border transition ${
+                        channel.checked
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          : 'border-border bg-card'
+                      }`}
+                    >
+                      {channel.checked && <Check size={11} strokeWidth={3} />}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-extrabold text-text-primary">
+                      {channel.title}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                      {channel.desc}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
         </div>
+      </SettingsSectionCard>
 
-        <CardContent className="p-5 sm:p-6 space-y-5">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-text-tertiary mb-3">
-              {isVi ? 'Kênh tiếp nhận thông báo' : 'Delivery Channels'}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div
-                onClick={() =>
-                  setPreferences((prev) => ({
-                    ...prev,
-                    notifications: { ...prev.notifications, push: !prev.notifications.push },
-                  }))
-                }
-                className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-colors ${
-                  preferences.notifications.push ? 'border-primary/40 bg-primary/5' : 'border-border bg-surface'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Smartphone size={18} className="text-primary" />
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-text-primary">
-                      {isVi ? 'Thông báo đẩy trình duyệt' : 'Browser Push Notifications'}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">
-                      {isVi ? 'Hiển thị popup khi có bài học hoặc nhắc nhở' : 'Direct browser popups'}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                    preferences.notifications.push ? 'bg-primary border-primary text-white' : 'border-border'
-                  }`}
-                >
-                  {preferences.notifications.push && <Check size={11} />}
-                </div>
-              </div>
-
-              <div
-                onClick={() =>
-                  setPreferences((prev) => ({
-                    ...prev,
-                    notifications: { ...prev.notifications, email: !prev.notifications.email },
-                  }))
-                }
-                className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-colors ${
-                  preferences.notifications.email ? 'border-primary/40 bg-primary/5' : 'border-border bg-surface'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Mail size={18} className="text-primary" />
-                  <div>
-                    <div className="text-xs sm:text-sm font-bold text-text-primary">
-                      {isVi ? 'Gửi qua Email cá nhân' : 'Email Notifications'}
-                    </div>
-                    <div className="text-[11px] text-text-tertiary">
-                      {isVi ? 'Nhận tổng hợp kết quả học tập tuần' : 'Weekly summaries and receipts'}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                    preferences.notifications.email ? 'bg-primary border-primary text-white' : 'border-border'
-                  }`}
-                >
-                  {preferences.notifications.email && <Check size={11} />}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-border">
-            <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-surface-subtle/30">
-              <div className="flex items-start gap-3">
-                <Clock size={18} className="text-amber-500 mt-0.5" />
-                <div>
-                  <div className="text-xs sm:text-sm font-bold text-text-primary">
-                    {isVi ? 'Chế độ giờ yên tĩnh (Không làm phiền ban đêm)' : 'Quiet Hours (Do Not Disturb)'}
-                  </div>
-                  <div className="text-xs text-text-tertiary mt-0.5">
-                    {isVi
-                      ? 'Hệ thống tự động tắt âm và tạm hoãn gửi thông báo từ 22:00 đến 08:00 sáng hôm sau.'
-                      : 'Mutes and holds notifications between 22:00 and 08:00.'}
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={() =>
-                  setPreferences((prev) => ({
-                    ...prev,
-                    notifications: {
-                      ...prev.notifications,
-                      quietHoursEnabled: !prev.notifications.quietHoursEnabled,
-                    },
-                  }))
-                }
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-                  preferences.notifications.quietHoursEnabled ? 'bg-primary' : 'bg-surface-subtle border border-border'
-                }`}
-              >
-                <div
-                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                    preferences.notifications.quietHoursEnabled ? 'translate-x-5 shadow-sm' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <SettingsSectionCard
+        icon={Moon}
+        tone="violet"
+        title={isVi ? 'Lịch giờ yên tĩnh' : 'Quiet Hours Schedule'}
+        description={
+          isVi
+            ? 'Bảo vệ thời gian nghỉ ngơi của bạn khỏi các thông báo vào ban đêm'
+            : 'Protect your rest hours from overnight alerts'
+        }
+      >
+        <SettingsToggleRow
+          icon={Moon}
+          tone="violet"
+          title={
+            isVi
+              ? 'Chế độ giờ yên tĩnh (Không làm phiền ban đêm)'
+              : 'Quiet Hours (Do Not Disturb)'
+          }
+          badge={`${quietStart} – ${quietEnd}`}
+          description={
+            isVi
+              ? `Hệ thống tự động tắt âm và tạm hoãn gửi thông báo từ ${quietStart} đến ${quietEnd} sáng hôm sau.`
+              : `Automatically mutes and holds notifications from ${quietStart} to ${quietEnd}.`
+          }
+          checked={Boolean(preferences.notifications.quietHoursEnabled)}
+          onToggle={() =>
+            setPreferences((prev) => ({
+              ...prev,
+              notifications: {
+                ...prev.notifications,
+                quietHoursEnabled: !prev.notifications.quietHoursEnabled,
+              },
+            }))
+          }
+        />
+      </SettingsSectionCard>
     </div>
   )
 }

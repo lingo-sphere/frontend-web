@@ -19,6 +19,7 @@ import type { ListeningSetupPreview } from "@/features/practice/components/liste
 import { ListeningHistory } from "@/features/practice/components/listening.history";
 import { ListeningPart1Card } from "@/features/practice/components/listening.part1.card";
 import { ListeningPracticeCard } from "@/features/practice/components/listening.practice.card";
+import { ListeningPendingSessions } from "@/features/practice/components/listening.pending.sessions";
 import { listeningLifecycleService } from "@/features/practice/services/listening-lifecycle.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import type { ListeningKind } from "@/features/practice/types/listening-lifecycle";
@@ -115,7 +116,6 @@ export default function ListeningAppPage() {
   const userId = useAuthStore(state => state.user?.user_id);
   const pending = useQuery({ queryKey: ['listening-pending', userId], queryFn: listeningLifecycleService.pending, enabled: Boolean(userId) && !historyView });
   const resumeId = searchParams.get('session_id') || undefined;
-  const [showAllPending, setShowAllPending] = useState(false);
   const isSetup = searchParams.get('practice') === '1';
   const setupExerciseId = searchParams.get('exercise_id') || undefined;
   const refetchPending = pending.refetch;
@@ -385,17 +385,33 @@ export default function ListeningAppPage() {
         </>
       )}
       {historyView ? <ListeningHistory navigate={navigateHistory} /> : <>
-      {userId && pending.isError && <div role="alert" className="rounded-xl border border-border p-4 text-sm">{isVietnamese ? "Không tải được phiên đang làm." : "Could not load unfinished sessions."} <Button variant="ghost" size="sm" onClick={() => void pending.refetch()}>{isVietnamese ? "Thử lại phiên đang làm" : "Retry unfinished sessions"}</Button></div>}
-      {Array.isArray(pending.data) && pending.data.length > 0 && <section aria-label={isVietnamese ? "Phiên đang làm" : "Unfinished sessions"} className="rounded-2xl border border-border bg-card p-4 space-y-3">
-        <h2 className="font-semibold text-text-primary">{isVietnamese ? "Tiếp tục phiên đang làm" : "Continue unfinished practice"}</h2>
-        <div className="flex flex-wrap gap-2">{pending.data.slice(0, showAllPending ? undefined : 5).map(row => <Button key={`${row.kind}:${row.session_id}`} variant="outline" size="sm" onClick={() => {
-          const params = new URLSearchParams(window.location.search);
-          params.set('tab', row.kind === 'dictation' ? 'DICTATION' : row.kind.replace('part', 'PART_'));
-          params.set('session_id', row.session_id); params.delete('subtype'); params.delete('page'); params.delete('practice'); params.delete('exercise_id');
-          window.history.pushState(null, '', `${window.location.pathname}?${params}`);
-        }}>{row.title} · {row.answered}/{row.total} · {new Date(row.updated_at).toLocaleDateString(isVietnamese ? "vi-VN" : "en-US")}</Button>)}</div>
-        {pending.data.length > 5 && <Button size="sm" variant="ghost" onClick={() => setShowAllPending(!showAllPending)}>{showAllPending ? (isVietnamese ? "Thu gọn" : "Show fewer") : (isVietnamese ? `Xem thêm ${pending.data.length - 5} phiên` : `Show ${pending.data.length - 5} more sessions`)}</Button>}
-      </section>}
+      {userId && (
+        <ListeningPendingSessions
+          sessions={Array.isArray(pending.data) ? pending.data : []}
+          isVietnamese={isVietnamese}
+          isError={pending.isError}
+          onRetry={() => void pending.refetch()}
+          onResume={(row) => {
+            const params = new URLSearchParams(window.location.search);
+            params.set(
+              "tab",
+              row.kind === "dictation"
+                ? "DICTATION"
+                : row.kind.replace("part", "PART_")
+            );
+            params.set("session_id", row.session_id);
+            params.delete("subtype");
+            params.delete("page");
+            params.delete("practice");
+            params.delete("exercise_id");
+            window.history.pushState(
+              null,
+              "",
+              `${window.location.pathname}?${params}`
+            );
+          }}
+        />
+      )}
 
       
       <div className="border-b border-border">

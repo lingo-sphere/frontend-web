@@ -1,12 +1,11 @@
-/**
- * @file settings.privacy.tsx
- * @description Component tab cài đặt quyền riêng tư, hiển thị hồ sơ trên bảng xếp hạng và kết nối xã hội
- */
-
+// Tab cài đặt quyền riêng tư, hiển thị trên bảng xếp hạng và lời mời kết nối học tập.
 'use client'
 
-import { Eye } from 'lucide-react'
-import { Card, CardContent } from '@/components/card'
+import { Eye, ShieldCheck, Trophy, Users } from 'lucide-react'
+import {
+  SettingsSectionCard,
+  SettingsToggleRow,
+} from '@/features/settings/components/settings.ui'
 import type { UserPreferences } from '@/features/user/types/user'
 
 interface SettingsPrivacyTabProps {
@@ -22,79 +21,86 @@ export function SettingsPrivacyTab({
 }: SettingsPrivacyTabProps) {
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl border-border bg-surface shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-border bg-surface-subtle/30">
-          <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-            <Eye size={18} className="text-primary" />
-            <span>{isVi ? 'Hiển thị hồ sơ & Xã hội' : 'Profile & Social Visibility'}</span>
-          </h3>
-          <p className="text-xs text-text-tertiary mt-0.5">
-            {isVi ? 'Kiểm soát những thông tin người học khác có thể nhìn thấy về bạn' : 'Control what others can see'}
+      <SettingsSectionCard
+        icon={Eye}
+        tone="emerald"
+        title={isVi ? 'Hiển thị hồ sơ & Xã hội' : 'Profile & Social Visibility'}
+        description={
+          isVi
+            ? 'Kiểm soát những thông tin học viên khác có thể nhìn thấy về bạn trên LingoSphere'
+            : 'Control what other learners can see on LingoSphere'
+        }
+      >
+        <div className="space-y-3">
+          <SettingsToggleRow
+            icon={Trophy}
+            tone="amber"
+            title={
+              isVi
+                ? 'Hiển thị tên trên Bảng xếp hạng học tập'
+                : 'Display Name on Leaderboard'
+            }
+            description={
+              isVi
+                ? 'Cho phép hiển thị tên hiển thị và chuỗi ngày học của bạn cùng cộng đồng.'
+                : 'Display your public learning profile and study streak to peers.'
+            }
+            checked={preferences.privacy.showProfile}
+            onToggle={() =>
+              setPreferences((prev) => ({
+                ...prev,
+                privacy: {
+                  ...prev.privacy,
+                  showProfile: !prev.privacy.showProfile,
+                },
+              }))
+            }
+          />
+
+          <SettingsToggleRow
+            icon={Users}
+            tone="sky"
+            title={
+              isVi
+                ? 'Cho phép kết nối & Nhận lời mời học tập'
+                : 'Allow Study Invitations'
+            }
+            description={
+              isVi
+                ? 'Bạn bè và học viên khác có thể tìm kiếm hồ sơ và gửi lời mời học nhóm cùng bạn.'
+                : 'Allow other students to find your profile and send study invitations.'
+            }
+            checked={preferences.privacy.allowFriendRequests}
+            onToggle={() =>
+              setPreferences((prev) => ({
+                ...prev,
+                privacy: {
+                  ...prev.privacy,
+                  allowFriendRequests: !prev.privacy.allowFriendRequests,
+                },
+              }))
+            }
+          />
+        </div>
+      </SettingsSectionCard>
+
+      <div className="flex items-start gap-3.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-card to-card p-4.5 dark:border-emerald-800/50 dark:from-emerald-950/30">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+          <ShieldCheck size={18} />
+        </span>
+        <div className="space-y-0.5">
+          <h4 className="text-xs font-extrabold text-text-primary sm:text-sm">
+            {isVi
+              ? 'Dữ liệu cá nhân luôn được bảo mật'
+              : 'Your personal credentials stay private'}
+          </h4>
+          <p className="text-xs leading-relaxed text-text-secondary">
+            {isVi
+              ? 'Email đăng nhập, số điện thoại và lịch sử điểm thi chi tiết của bạn không bao giờ hiển thị công khai với người học khác.'
+              : 'Your email, phone number, and detailed exam attempt logs are never publicly shared.'}
           </p>
         </div>
-
-        <CardContent className="p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-surface-subtle/30">
-            <div>
-              <div className="text-xs sm:text-sm font-bold text-text-primary">
-                {isVi ? 'Hiển thị tên trên Bảng xếp hạng học tập' : 'Display Name on Leaderboard'}
-              </div>
-              <div className="text-xs text-text-tertiary mt-0.5">
-                {isVi
-                  ? 'Cho phép hiển thị hồ sơ và chuỗi ngày học của bạn cùng cộng đồng.'
-                  : 'Display your public learning profile and study streak to peers.'}
-              </div>
-            </div>
-            <button
-              onClick={() =>
-                setPreferences((prev) => ({
-                  ...prev,
-                  privacy: { ...prev.privacy, showProfile: !prev.privacy.showProfile },
-                }))
-              }
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-                preferences.privacy.showProfile ? 'bg-primary' : 'bg-surface-subtle border border-border'
-              }`}
-            >
-              <div
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                  preferences.privacy.showProfile ? 'translate-x-5 shadow-sm' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-surface-subtle/30">
-            <div>
-              <div className="text-xs sm:text-sm font-bold text-text-primary">
-                {isVi ? 'Cho phép kết nối & Nhận lời mời học tập' : 'Allow Study Invitations'}
-              </div>
-              <div className="text-xs text-text-tertiary mt-0.5">
-                {isVi
-                  ? 'Bạn bè và học viên khác có thể tìm kiếm hồ sơ và gửi lời mời học nhóm cùng bạn.'
-                  : 'Allow other students to invite you to study.'}
-              </div>
-            </div>
-            <button
-              onClick={() =>
-                setPreferences((prev) => ({
-                  ...prev,
-                  privacy: { ...prev.privacy, allowFriendRequests: !prev.privacy.allowFriendRequests },
-                }))
-              }
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-                preferences.privacy.allowFriendRequests ? 'bg-primary' : 'bg-surface-subtle border border-border'
-              }`}
-            >
-              <div
-                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                  preferences.privacy.allowFriendRequests ? 'translate-x-5 shadow-sm' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
-          </div>
-        </CardContent>
-      </Card>
+      </div>
     </div>
   )
 }
