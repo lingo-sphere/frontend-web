@@ -41,7 +41,6 @@ export default function ToeicExamAppPage() {
     goToQuestion,
     toggleFlag,
     startExam,
-    handleSubmit,
     handleSubmitAttemptAsync,
     handleRetry,
     handleChooseAnother,
@@ -116,6 +115,10 @@ export default function ToeicExamAppPage() {
     toast.success('Đã cập nhật điểm kỷ lục mới vào hồ sơ học tập của bạn!')
   }
 
+  const answeredCount = Object.values(state.answers).filter(
+    (answer) => typeof answer === 'string' && answer.trim().length > 0
+  ).length
+
   const handleBackClick = () => {
     if (!state.submitted) {
       setShowExitConfirm(true)
@@ -126,11 +129,21 @@ export default function ToeicExamAppPage() {
 
   const handleConfirmExit = async () => {
     if (isExiting) return
-    setIsExiting(true)
-    try {
-      await handleSubmitAttemptAsync()
+    if (answeredCount === 0) {
       setShowExitConfirm(false)
       navigate('/toeic')
+      return
+    }
+    setIsExiting(true)
+    try {
+      const submittedOk = await handleSubmitAttemptAsync()
+      if (submittedOk) {
+        toast.success('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.')
+        setShowExitConfirm(false)
+        navigate('/toeic')
+      } else {
+        setIsExiting(false)
+      }
     } catch {
       setIsExiting(false)
     }
@@ -259,16 +272,7 @@ export default function ToeicExamAppPage() {
       currentQuestion?.skillType === 'SPEAKING' ||
       String(currentQuestion?.partNumber).toLowerCase().includes('speak'))
 
-  const isSystemPlacement = Boolean(
-    examData?.is_system_placement ||
-    examData?.placement_type ||
-    Boolean(examData?.code && examData.code.includes('placement')) ||
-    examData?.title?.toLowerCase().includes('đầu vào') ||
-    examData?.title?.toLowerCase().includes('placement')
-  )
-
   const hasExplicitPart =
-    !isSystemPlacement &&
     !isWriting &&
     !isSpeaking &&
     typeof currentQuestion?.partNumber === 'number' &&
@@ -357,8 +361,8 @@ export default function ToeicExamAppPage() {
       <TestRunnerSubmitConfirmModal
         isOpen={showSubmitConfirm}
         totalQuestions={allQuestions.length}
-        answeredCount={Object.keys(state.answers).length}
-        unansweredCount={allQuestions.length - Object.keys(state.answers).length}
+        answeredCount={answeredCount}
+        unansweredCount={Math.max(0, allQuestions.length - answeredCount)}
         timeLeftFormatted={`${Math.floor(state.timeRemaining / 60)}:${(state.timeRemaining % 60).toString().padStart(2, '0')}`}
         isSaving={isSubmittingAttempt}
         onCancel={() => setShowSubmitConfirm(false)}
@@ -371,6 +375,7 @@ export default function ToeicExamAppPage() {
       <TestRunnerExitConfirmModal
         isOpen={showExitConfirm}
         isSaving={isExiting}
+        answeredCount={answeredCount}
         onCancel={() => {
           if (!isExiting) setShowExitConfirm(false)
         }}

@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
+import { progressKeys } from '@/features/progress/keys/progress.keys'
+import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
 import type { Chapter } from '@/features/courses/types/course'
 import { courseService, type SpeakingSubmissionResponse, type CourseSkillProfile } from '@/features/courses/services/course.service'
 import { mistakeService } from '@/features/practice/services/mistake.service'
@@ -245,7 +247,7 @@ export function useCourseTestRunner({
   }, [durationMinutes, chapter, testType])
 
   const hasInitializedRef = useRef(false)
-  const handleSubmitTestRef = useRef<(isTimeout?: boolean) => Promise<void>>(async () => {})
+  const handleSubmitTestRef = useRef<(isTimeout?: boolean, isExit?: boolean) => Promise<void>>(async () => {})
   const sessionIdRef = useRef<string | null>(null)
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(effectiveDurationMinutes * 60)
@@ -350,12 +352,12 @@ export function useCourseTestRunner({
   ])
 
   const handleSubmitTest = useCallback(
-    async (isTimeout = false) => {
+    async (isTimeout = false, isExit = false) => {
       if (syncTimeoutRef.current) {
         clearTimeout(syncTimeoutRef.current)
       }
       if (!sessionIdRef.current && testType !== 'exercise') { toast.error('Chưa có phiên thi hợp lệ. Vui lòng mở lại bài kiểm tra.'); return }
-      if (!isTimeout && is4Skills && !awaitingGrading && ['SPEAKING', 'WRITING'].some(skill => !skillSubmissions.some(item => item.skill === skill))) {
+      if (!isTimeout && !isExit && is4Skills && !awaitingGrading && ['SPEAKING', 'WRITING'].some(skill => !skillSubmissions.some(item => item.skill === skill))) {
         toast.info('Hãy nộp bài Nói và Viết trước khi nộp kết quả tổng. Nếu AI lỗi, bạn có thể thử chấm lại bài đã nộp.')
         setShowSubmitConfirm(false)
         return
@@ -475,6 +477,9 @@ export function useCourseTestRunner({
             setSkillScores(saveRes.skill_scores || {})
             setMissingSkills(saveRes.missing_skills || [])
             setShowSubmitConfirm(false)
+            void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             toast.info(saveRes.message)
             return
           }
@@ -502,6 +507,9 @@ export function useCourseTestRunner({
             setSkillScores(saveRes.skill_scores || {})
             setMissingSkills(saveRes.missing_skills || [])
             setShowSubmitConfirm(false)
+            void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             toast.info(saveRes.message)
             return
           }
@@ -536,6 +544,9 @@ export function useCourseTestRunner({
             setSkillScores(saveRes.skill_scores || {})
             setMissingSkills(saveRes.missing_skills || [])
             setShowSubmitConfirm(false)
+            void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+            void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             toast.info(saveRes.message)
             return
           }
@@ -575,13 +586,23 @@ export function useCourseTestRunner({
         setAwaitingGrading(false)
         clearTestDraftStorage(courseId, testType, chapter?.id)
         setShowSubmitConfirm(false)
+        void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+        void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+        void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
         refreshGamificationAfterActivity(queryClient)
 
-        if (isTimeout) toast.warning(isVietnamese ? 'Hết thời gian làm bài! Đã tự động nộp bài.' : 'Time is up! Exam auto-submitted.')
-        else toast.success(isVietnamese ? `Nộp bài thành công! Điểm: ${finalScore}%` : `Submitted successfully! Score: ${finalScore}%`)
+        if (isTimeout) {
+          toast.warning(isVietnamese ? 'Hết thời gian làm bài! Đã tự động nộp bài.' : 'Time is up! Exam auto-submitted.')
+        } else if (isExit) {
+          toast.success(
+            isVietnamese
+              ? 'Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.'
+              : 'Auto-submitted and saved to Exam History.'
+          )
+        } else {
+          toast.success(isVietnamese ? `Nộp bài thành công! Điểm: ${finalScore}%` : `Submitted successfully! Score: ${finalScore}%`)
+        }
 
-        // Session-backed tests are synchronized by the server, including retries and auto-submit.
-        // Keep this legacy fallback only for older non-session submissions.
         if (enrichedWrongs.length > 0 && !sessionIdRef.current) {
           const mistakes = enrichedWrongs.map((w, idx) => {
             const qIdx = (w.question_number || idx + 1) - 1

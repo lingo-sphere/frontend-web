@@ -3,7 +3,7 @@
 import { courseSkillPracticeUrl } from '@/features/courses/lib/mistake-domain'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Clock, Send, BookOpen, Mic, PenTool } from 'lucide-react'
+import { ArrowLeft, Send, BookOpen, Mic, PenTool } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AnimatedTimer } from '@/components/animated.timer'
 import { useNavigate } from '@/lib/navigation'
@@ -141,11 +141,17 @@ export function CourseTestRunnerWorkspace({
   const [nextCourses, setNextCourses] = useState<
     (Course & { recommendation_reason?: string; match_score?: number })[]
   >([])
+  const answeredCount = Object.keys(selectedAnswers).length + skillSubmissions.length
   const handleConfirmExit = async () => {
     if (isExiting) return
+    if (answeredCount === 0) {
+      setShowExitConfirm(false)
+      onClose()
+      return
+    }
     setIsExiting(true)
     try {
-      await handleSubmitTest(false)
+      await handleSubmitTest(false, true)
       setShowExitConfirm(false)
       onClose()
     } catch {
@@ -394,6 +400,7 @@ export function CourseTestRunnerWorkspace({
       <TestRunnerExitConfirmModal
         isOpen={showExitConfirm}
         isSaving={isExiting}
+        answeredCount={answeredCount}
         onCancel={() => {
           if (!isExiting) setShowExitConfirm(false)
         }}
