@@ -7,6 +7,7 @@ import { courseService } from '@/features/courses/services/course.service'
 import { examService } from '@/features/toeic/services/exam.service'
 import { useToeicExamDetailQuery } from '@/features/toeic/hooks/use.toeic.query'
 import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
+import { progressKeys } from '@/features/progress/keys/progress.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useNavigate } from '@/lib/navigation'
@@ -83,7 +84,7 @@ export function useToeicExam(examId?: string) {
   const initializedExamIdRef = useRef<string | null>(null)
   const isSubmittingAttemptBackendRef = useRef(false)
   const hasCompletedBackendSubmissionRef = useRef(false)
-  const handleSubmitRef = useRef<() => void>(() => {})
+  const handleSubmitAttemptAsyncRef = useRef<() => Promise<boolean>>(async () => false)
 
   useEffect(() => {
     if (!examData || initializedExamIdRef.current === examData._id) return
@@ -166,12 +167,13 @@ export function useToeicExam(examId?: string) {
     return calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers)
   }, [allQuestions, state.answers, evaluatedAnswers])
 
-  const submitAttemptToBackend = useCallback(async () => {
-    if (isSubmittingAttemptBackendRef.current || hasCompletedBackendSubmissionRef.current) return
+  const submitAttemptToBackend = useCallback(async (): Promise<boolean> => {
+    if (isSubmittingAttemptBackendRef.current) return false
+    if (hasCompletedBackendSubmissionRef.current) return true
     const { user } = useAuthStore.getState()
     if (!user) {
       toast.error('Vui lòng đăng nhập để nộp bài thi và lưu kết quả vào hệ thống!')
-      return
+      return false
     }
 
     const res = calculateResults()
@@ -194,15 +196,33 @@ export function useToeicExam(examId?: string) {
     )
 
     const formattedAnswers = allQuestions
-      .filter((q) => state.answers[q.questionNumber])
+      .filter((q) => {
+        const answerValue = state.answers[q.questionNumber]
+        return typeof answerValue === 'string' && answerValue.trim().length > 0
+      })
       .map((q) => ({
         question_id: q.id,
         selected_option: state.answers[q.questionNumber],
       }))
 
-    const totalSeconds = examData?.duration_minutes ? examData.duration_minutes * 60 : 7200
+    const is4SkillsPlacement = Boolean(
+      examData?.skills_enabled === 'ALL' ||
+      examData?.placement_type === '4SKILLS' ||
+      (typeof examId === 'string' && (examId.includes('4skills') || examId.includes('full')))
+    )
+    const is2SkillsPlacement = Boolean(
+      examData?.skills_enabled === 'LR' ||
+      examData?.placement_type === '2SKILLS' ||
+      (typeof examId === 'string' && (examId.includes('2skills') || examId.includes('lr')))
+    )
+    const expectedMinutes = is4SkillsPlacement ? 60 : is2SkillsPlacement ? 40 : 120
+    const totalSeconds =
+      typeof examData?.duration_minutes === 'number' && examData.duration_minutes > 0
+        ? examData.duration_minutes * 60
+        : expectedMinutes * 60
     const timeSpent = Math.max(1, totalSeconds - state.timeRemaining)
 
+    let didSubmit = false
     try {
       isSubmittingAttemptBackendRef.current = true
       setIsSubmittingAttempt(true)
@@ -216,31 +236,39 @@ export function useToeicExam(examId?: string) {
           attemptIdRef.current = currentAttemptId
         }
       }
-      if (currentAttemptId) {
-        const submitRes = await examService.submitExamAttempt(currentAttemptId, formattedAnswers, timeSpent)
-        hasCompletedBackendSubmissionRef.current = true
-        if (submitRes && Array.isArray((submitRes as Record<string, unknown>).answers)) {
-          const rawAnswers = (submitRes as Record<string, unknown>).answers as Array<Record<string, unknown>>
-          const evalMap: Record<number, EvaluatedAnswerItem> = {}
-          rawAnswers.forEach((ans) => {
-            const qNum = typeof ans.question_number === 'number' ? ans.question_number : Number(ans.question_number)
-            if (qNum) {
-              evalMap[qNum] = {
-                whisper_transcript: typeof ans.whisper_transcript === 'string' ? ans.whisper_transcript : undefined,
-                ai_score: typeof ans.ai_score === 'number' ? ans.ai_score : undefined,
-                ai_feedback: ans.ai_feedback as EvaluatedAnswerItem['ai_feedback'],
-                is_correct: typeof ans.is_correct === 'boolean' ? ans.is_correct : undefined,
-              }
-            }
-          })
-          setEvaluatedAnswers(evalMap)
-        }
-        queryClient.invalidateQueries({ queryKey: toeicKeys.history() })
-        queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
-        refreshGamificationAfterActivity(queryClient)
+      if (!currentAttemptId) {
+        toast.error('Không thể khởi tạo phiên thi trên hệ thống. Vui lòng thử lại.')
+        return false
       }
-    } catch (err) {
-      console.warn('Lỗi khi nộp bài lên hệ thống:', err)
+      const submitRes = await examService.submitExamAttempt(currentAttemptId, formattedAnswers, timeSpent)
+      hasCompletedBackendSubmissionRef.current = true
+      didSubmit = true
+      if (submitRes && Array.isArray((submitRes as Record<string, unknown>).answers)) {
+        const rawAnswers = (submitRes as Record<string, unknown>).answers as Array<Record<string, unknown>>
+        const evalMap: Record<number, EvaluatedAnswerItem> = {}
+        rawAnswers.forEach((ans) => {
+          const qNum = typeof ans.question_number === 'number' ? ans.question_number : Number(ans.question_number)
+          if (qNum) {
+            evalMap[qNum] = {
+              whisper_transcript: typeof ans.whisper_transcript === 'string' ? ans.whisper_transcript : undefined,
+              ai_score: typeof ans.ai_score === 'number' ? ans.ai_score : undefined,
+              ai_feedback: ans.ai_feedback as EvaluatedAnswerItem['ai_feedback'],
+              is_correct: typeof ans.is_correct === 'boolean' ? ans.is_correct : undefined,
+            }
+          }
+        })
+        setEvaluatedAnswers(evalMap)
+      }
+      void queryClient.invalidateQueries({ queryKey: toeicKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['toeic-active-placement-exams'] })
+      void queryClient.invalidateQueries({ queryKey: ['user', 'profile'] })
+      void queryClient.invalidateQueries({ queryKey: progressKeys.examHistory() })
+      void queryClient.invalidateQueries({ queryKey: progressKeys.examProfile() })
+      void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+      refreshGamificationAfterActivity(queryClient)
+    } catch {
+      toast.error('Không thể lưu kết quả bài thi lên hệ thống. Vui lòng kiểm tra kết nối và thử lại.')
+      return false
     } finally {
       isSubmittingAttemptBackendRef.current = false
       setIsSubmittingAttempt(false)
@@ -265,18 +293,17 @@ export function useToeicExam(examId?: string) {
           setLevelLabel(coursesRes.level_label || '')
         }
       })
-      .catch((err) => {
-        console.warn('Cannot fetch recommendations:', err)
-      })
+      .catch(() => {})
       .finally(() => {
         setIsLoadingRecommendations(false)
       })
+
+    return didSubmit
   }, [allQuestions, calculateResults, examData, examId, queryClient, state.answers, state.timeRemaining, state.timedMode])
 
   useEffect(() => {
     if (!state.submitted) return
 
-    const res = calculateResults()
     const isSystemPlacement = Boolean(
       examData?.is_system_placement ||
       examData?.placement_type ||
@@ -287,10 +314,22 @@ export function useToeicExam(examId?: string) {
     )
 
     if (isSystemPlacement) {
-      queryClient.invalidateQueries({ queryKey: ['user', 'profile'] })
-      queryClient.invalidateQueries({ queryKey: ['activePlacementExams'] })
+      void queryClient.invalidateQueries({ queryKey: ['user', 'profile'] })
+      void queryClient.invalidateQueries({ queryKey: ['toeic-active-placement-exams'] })
     }
-  }, [state.submitted, calculateResults, examData, examId, queryClient])
+  }, [state.submitted, examData, examId, queryClient])
+
+  const handleSubmitAttemptAsync = useCallback(async (): Promise<boolean> => {
+    const submittedOk = await submitAttemptToBackend()
+    if (submittedOk) {
+      setState((prev) => ({ ...prev, submitted: true, showAnswer: true }))
+    }
+    return submittedOk
+  }, [submitAttemptToBackend])
+
+  useEffect(() => {
+    handleSubmitAttemptAsyncRef.current = handleSubmitAttemptAsync
+  }, [handleSubmitAttemptAsync])
 
   useEffect(() => {
     if (!state.started || state.submitted || !state.timedMode) return
@@ -298,9 +337,12 @@ export function useToeicExam(examId?: string) {
     timerRef.current = setInterval(() => {
       setState((prev) => {
         if (prev.timeRemaining <= 1) {
-          clearInterval(timerRef.current as NodeJS.Timeout)
-          toast.warning('Hết thời gian làm bài! Hệ thống đã tự động thu bài và chấm điểm các câu bạn đã làm.')
-          return { ...prev, timeRemaining: 0, submitted: true, showAnswer: true }
+          if (timerRef.current) clearInterval(timerRef.current)
+          setTimeout(() => {
+            toast.warning('Hết thời gian làm bài! Hệ thống đã tự động thu bài và chấm điểm các câu bạn đã làm.')
+            void handleSubmitAttemptAsyncRef.current()
+          }, 0)
+          return { ...prev, timeRemaining: 0 }
         }
         return { ...prev, timeRemaining: prev.timeRemaining - 1 }
       })
@@ -310,11 +352,6 @@ export function useToeicExam(examId?: string) {
       if (timerRef.current) clearInterval(timerRef.current)
     }
   }, [state.started, state.submitted, state.timedMode])
-
-  const handleSubmitAttemptAsync = useCallback(async () => {
-    setState((prev) => ({ ...prev, submitted: true, showAnswer: true }))
-    await submitAttemptToBackend()
-  }, [submitAttemptToBackend])
 
   const wasKickedOutRef = useRef(false)
   useEffect(() => {
@@ -357,12 +394,8 @@ export function useToeicExam(examId?: string) {
   }
 
   const handleSubmit = useCallback(() => {
-    setState((prev) => ({ ...prev, submitted: true, showAnswer: true }))
-  }, [])
-
-  useEffect(() => {
-    handleSubmitRef.current = handleSubmit
-  }, [handleSubmit])
+    void handleSubmitAttemptAsync()
+  }, [handleSubmitAttemptAsync])
 
   const handleRetry = () => {
     hasCompletedBackendSubmissionRef.current = false

@@ -109,6 +109,11 @@ export function ExamHistoryTable({
                     <Badge className={`${badgeClass} text-[10px] font-bold px-2 py-0.5 rounded-md`}>
                       {badgeText}
                     </Badge>
+                    {item.status === 'EXPIRED' && (
+                      <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                        Hết giờ
+                      </Badge>
+                    )}
                     <h3 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-primary transition-colors truncate">
                       {item.title}
                     </h3>

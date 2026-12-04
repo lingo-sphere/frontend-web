@@ -125,6 +125,7 @@ export function TestRunnerStartConfirmModal({
 export interface TestRunnerExitConfirmModalProps {
   isOpen: boolean
   isSaving?: boolean
+  answeredCount?: number
   onCancel: () => void
   onConfirmExit: () => void
 }
@@ -132,10 +133,13 @@ export interface TestRunnerExitConfirmModalProps {
 export function TestRunnerExitConfirmModal({
   isOpen,
   isSaving = false,
+  answeredCount,
   onCancel,
   onConfirmExit,
 }: TestRunnerExitConfirmModalProps) {
   if (!isOpen) return null
+
+  const hasAnswered = answeredCount === undefined || answeredCount > 0
 
   return (
     <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
@@ -146,12 +150,18 @@ export function TestRunnerExitConfirmModal({
           </div>
           <div>
             <h3 className="text-base font-extrabold text-text-primary">Xác nhận rời khỏi bài thi</h3>
-            <p className="text-xs text-text-secondary">Lưu tiến độ và nộp bài</p>
+            <p className="text-xs text-text-secondary">
+              {hasAnswered ? 'Tự động nộp bài và lưu vào lịch sử' : 'Thoát phiên làm bài hiện tại'}
+            </p>
           </div>
         </div>
 
         <p className="text-xs text-text-secondary leading-relaxed">
-          Hệ thống sẽ lưu lại kết quả những câu bạn đã làm. Các câu hỏi chưa làm sẽ mặc định được tính là trả lời sai. Bạn có chắc chắn muốn nộp bài và rời khỏi bài thi?
+          {hasAnswered
+            ? answeredCount !== undefined
+              ? `Bạn đã trả lời ${answeredCount} câu hỏi. Khi thoát, hệ thống sẽ tự động nộp bài và lưu kết quả vào Lịch sử bài kiểm tra. Các câu chưa làm sẽ không có điểm.`
+              : 'Hệ thống sẽ tự động nộp bài và lưu lại kết quả những câu bạn đã làm vào Lịch sử bài kiểm tra. Các câu hỏi chưa làm sẽ mặc định được tính là trả lời sai.'
+            : 'Bạn chưa trả lời câu hỏi nào. Bạn có chắc chắn muốn rời khỏi bài thi này không?'}
         </p>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -173,10 +183,12 @@ export function TestRunnerExitConfirmModal({
             {isSaving ? (
               <span className="flex items-center gap-1.5">
                 <Loader2 size={14} className="animate-spin" />
-                Đang lưu & thoát...
+                Đang nộp & thoát...
               </span>
+            ) : hasAnswered ? (
+              'Nộp bài & Thoát'
             ) : (
-              'Lưu kết quả & Thoát'
+              'Rời khỏi bài thi'
             )}
           </Button>
         </div>

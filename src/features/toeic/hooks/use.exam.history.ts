@@ -1,7 +1,7 @@
 // Hook quản lý dữ liệu lịch sử thi và bài kiểm tra của học viên bằng TanStack Query.
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useSyncExternalStore } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useToeicHistoryQuery, useCourseTestAttemptsQuery } from '@/features/toeic/hooks/use.toeic.query'
 import { useAllCoursesQuery } from '@/features/courses/hooks/use.courses.query'
@@ -63,13 +63,18 @@ export interface UnifiedTestAttempt {
   listeningScore?: number
   readingScore?: number
   isBestAttempt?: boolean
+  status?: string
 }
 
 export type ExamHistoryTab = 'ALL' | 'PLACEMENT' | 'CHAPTER_TEST' | 'FINAL_TEST'
 
 export function useExamHistory() {
   const queryClient = useQueryClient()
-  const [mounted, setMounted] = useState<boolean>(false)
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
   const [activeTab, setActiveTab] = useState<ExamHistoryTab>('ALL')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [currentPage, setCurrentPage] = useState<number>(1)
@@ -85,19 +90,15 @@ export function useExamHistory() {
     setCurrentPage(1)
   }, [])
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
   const isEnabled = mounted && authService.isAuthenticated()
 
   const toeicHistoryQuery = useToeicHistoryQuery(isEnabled)
   const courseAttemptsQuery = useCourseTestAttemptsQuery(isEnabled)
   const allCoursesQuery = useAllCoursesQuery(undefined, isEnabled)
 
-  const toeicAttempts = toeicHistoryQuery.data || []
-  const courseAttempts = courseAttemptsQuery.data || []
-  const allCourses = allCoursesQuery.data || []
+  const toeicAttempts = useMemo(() => toeicHistoryQuery.data ?? [], [toeicHistoryQuery.data])
+  const courseAttempts = useMemo(() => courseAttemptsQuery.data ?? [], [courseAttemptsQuery.data])
+  const allCourses = useMemo(() => allCoursesQuery.data ?? [], [allCoursesQuery.data])
 
   const courseTitleMap = useMemo(() => {
     const titleMap: Record<string, string> = {}
@@ -146,11 +147,12 @@ export function useExamHistory() {
         listeningScore: t.listening_scaled_score,
         readingScore: t.reading_scaled_score,
         isBestAttempt: t.is_best_attempt,
+        status: t.status,
       })
     })
 
     courseAttempts.forEach((c) => {
-      let testType = c.test_type
+      const testType = c.test_type
       let testName = 'Kiểm tra'
 
       if (c.test_type === 'final-test') {
