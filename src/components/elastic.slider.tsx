@@ -246,7 +246,6 @@ export function ElasticSlider({
     onChangeEnd,
   }
   const settingsRef = useRef(settings)
-  settingsRef.current = settings
 
   const snap = (raw: number) => {
     const s = settingsRef.current
@@ -431,14 +430,72 @@ export function ElasticSlider({
     s.onChange?.(next)
   }
 
+  const getMetrics = (event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
+    const rect = hitRef.current?.getBoundingClientRect()
+    if (!rect) {
+      return { pos: 0, len: Math.max(1, motion.current.length) }
+    }
+    const len = Math.max(1, settingsRef.current.vertical ? rect.height : rect.width)
+    motion.current.length = len
+    const pos = settingsRef.current.vertical ? rect.bottom - event.clientY : event.clientX - rect.left
+    return { pos, len }
+  }
+
+  const follow = (event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
+    const d = drag.current
+    if (!d) return
+    const m = motion.current
+    const s = settingsRef.current
+    const { pos, len } = getMetrics(event)
+    const fraction = d.from === null ? pos / len : d.from + (pos - d.origin) / len
+    const over = fraction < 0 ? -fraction * len : fraction > 1 ? (fraction - 1) * len : 0
+    if (over > 0 && s.maxStretch > 0) {
+      const side = fraction < 0 ? -1 : 1
+      if (!m.held || m.side !== side) pulse(side)
+      m.held = true
+      m.side = side
+      m.s = rubber(over, s.maxStretch)
+      m.vs = 0
+    } else if (m.held) {
+      m.held = false
+    }
+    commit(snap(s.lo + clamp(fraction, 0, 1) * s.span))
+  }
+
+  const release = (event?: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return
+    if (event && hitRef.current) {
+      try {
+        if (hitRef.current.hasPointerCapture(event.pointerId)) {
+          hitRef.current.releasePointerCapture(event.pointerId)
+        }
+      } catch {}
+    }
+    const m = motion.current
+    drag.current = null
+    m.dragging = false
+    m.held = false
+    hitRef.current?.removeAttribute('data-dragging')
+    refreshGoal()
+    settingsRef.current.onChangeEnd?.(currentRef.current)
+  }
+
   const snapRef = useRef(snap)
-  snapRef.current = snap
   const bumpRef = useRef(bump)
-  bumpRef.current = bump
   const commitRef = useRef(commit)
-  commitRef.current = commit
   const goalRef = useRef(refreshGoal)
-  goalRef.current = refreshGoal
+  const followRef = useRef(follow)
+  const releaseRef = useRef(release)
+
+  useIsoLayoutEffect(() => {
+    settingsRef.current = settings
+    snapRef.current = snap
+    bumpRef.current = bump
+    commitRef.current = commit
+    goalRef.current = refreshGoal
+    followRef.current = follow
+    releaseRef.current = release
+  })
 
   useIsoLayoutEffect(() => {
     const m = motion.current
@@ -523,42 +580,6 @@ export function ElasticSlider({
     }
   }, [])
 
-  const getMetrics = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const rect = hitRef.current?.getBoundingClientRect()
-    if (!rect) {
-      return { pos: 0, len: Math.max(1, motion.current.length) }
-    }
-    const len = Math.max(1, settingsRef.current.vertical ? rect.height : rect.width)
-    motion.current.length = len
-    const pos = settingsRef.current.vertical ? rect.bottom - event.clientY : event.clientX - rect.left
-    return { pos, len }
-  }
-
-  const along = (event: ReactPointerEvent<HTMLDivElement>) => {
-    return getMetrics(event).pos
-  }
-
-  const follow = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current
-    if (!d) return
-    const m = motion.current
-    const s = settingsRef.current
-    const { pos, len } = getMetrics(event)
-    const fraction = d.from === null ? pos / len : d.from + (pos - d.origin) / len
-    const over = fraction < 0 ? -fraction * len : fraction > 1 ? (fraction - 1) * len : 0
-    if (over > 0 && s.maxStretch > 0) {
-      const side = fraction < 0 ? -1 : 1
-      if (!m.held || m.side !== side) pulse(side)
-      m.held = true
-      m.side = side
-      m.s = rubber(over, s.maxStretch)
-      m.vs = 0
-    } else if (m.held) {
-      m.held = false
-    }
-    commit(snap(s.lo + clamp(fraction, 0, 1) * s.span))
-  }
-
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const hit = hitRef.current
     if (disabled || event.button !== 0 || !hit) return
@@ -586,33 +607,15 @@ export function ElasticSlider({
     follow(event)
   }
 
-  const release = (event?: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return
-    if (event && hitRef.current) {
-      try {
-        if (hitRef.current.hasPointerCapture(event.pointerId)) {
-          hitRef.current.releasePointerCapture(event.pointerId)
-        }
-      } catch {}
-    }
-    const m = motion.current
-    drag.current = null
-    m.dragging = false
-    m.held = false
-    hitRef.current?.removeAttribute('data-dragging')
-    refreshGoal()
-    settingsRef.current.onChangeEnd?.(currentRef.current)
-  }
-
   useEffect(() => {
     const handleGlobalPointerMove = (e: PointerEvent) => {
       if (drag.current && drag.current.id === e.pointerId) {
-        follow(e as unknown as ReactPointerEvent<HTMLDivElement>)
+        followRef.current(e)
       }
     }
     const handleGlobalPointerUp = (e: PointerEvent) => {
       if (drag.current && drag.current.id === e.pointerId) {
-        release()
+        releaseRef.current()
       }
     }
     window.addEventListener('pointermove', handleGlobalPointerMove)
