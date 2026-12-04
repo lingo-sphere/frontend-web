@@ -1,7 +1,7 @@
 // Component giao diện React ToeicQuestionCard hiển thị câu hỏi trắc nghiệm, bài viết và phần nói cho học viên.
 
 import { useTranslation } from 'react-i18next'
-import { Flag, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
+import { Flag, ChevronLeft, ChevronRight, Lightbulb, Headphones } from 'lucide-react'
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
@@ -9,6 +9,7 @@ import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { ToeicWritingEssayInput } from '@/features/toeic/components/toeic.writing.essay.input'
 import { ToeicSpeakingRecorderInput } from '@/features/toeic/components/toeic.speaking.recorder.input'
 import { ToeicMultipleChoiceOptions } from '@/features/toeic/components/toeic.multiple.choice.options'
+import { getListeningMaskMode } from '@/utils/listening.mask'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
 
 interface ToeicQuestionCardProps {
@@ -88,6 +89,17 @@ export function ToeicQuestionCard({
     }
   }
 
+  const listeningMaskMode =
+    !showAnswer && !isSubmitted
+      ? getListeningMaskMode({
+          partNumber: question.partNumber ?? currentPart,
+          skillType: question.skillType,
+          hasAudio: Boolean(question.audioMediaId || question.hasAudio),
+          hasImage: Boolean(question.imageMediaId || question.hasImage),
+          questionText: question.questionTextEn,
+        })
+      : null
+
   const effectivePartTip =
     partTip ||
     (isWriting
@@ -132,9 +144,21 @@ export function ToeicQuestionCard({
           <Flag size={20} />
         </Button>
         <CardContent className="p-4">
-          <p className="text-[14px] font-medium text-text-primary">
-            {isVietnamese ? 'Câu' : 'Q'} {question.questionNumber}: {question.questionTextEn}
-          </p>
+          {listeningMaskMode === 'part2' ? (
+            <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5 pr-10 text-[14px] font-medium text-text-primary">
+              <Headphones size={18} className="shrink-0 text-primary" />
+              <span>
+                {isVietnamese ? 'Câu' : 'Q'} {question.questionNumber}:{' '}
+                {isVietnamese
+                  ? 'Nghe câu hỏi và các câu trả lời trong audio, sau đó chọn đáp án phù hợp nhất.'
+                  : 'Listen to the question and responses in the audio, then choose the best answer.'}
+              </span>
+            </div>
+          ) : (
+            <p className="pr-10 text-[14px] font-medium text-text-primary">
+              {isVietnamese ? 'Câu' : 'Q'} {question.questionNumber}: {question.questionTextEn}
+            </p>
+          )}
 
           {question.imageMediaId && (
             <div className="my-3 max-w-md overflow-hidden rounded-xl border border-border">
@@ -153,6 +177,17 @@ export function ToeicQuestionCard({
                 title={isVietnamese ? 'Audio câu hỏi' : 'Question audio'}
               />
             </div>
+          )}
+
+          {listeningMaskMode === 'part1' && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+              <Headphones size={14} className="text-primary" />
+              <span>
+                {isVietnamese
+                  ? 'Nghe 4 câu mô tả trong audio và chọn đáp án khớp với bức ảnh (A, B, C hoặc D).'
+                  : 'Listen to the four statements in the audio and choose the best match (A, B, C, or D).'}
+              </span>
+            </p>
           )}
 
           {isWriting ? (
@@ -179,6 +214,7 @@ export function ToeicQuestionCard({
               correctOption={question.correctOption}
               showAnswer={showAnswer}
               isSubmitted={isSubmitted}
+              hideOptionText={Boolean(listeningMaskMode)}
               onSelectAnswer={onSelectAnswer}
             />
           )}

@@ -30,6 +30,8 @@ interface RawQuestionInput {
   media_url?: string | null
   audio_url?: string | null
   image_url?: string | null
+  part_number?: number
+  skill_type?: string
 }
 
 interface RawLessonInput {
@@ -294,7 +296,24 @@ export function mapCourseDataToWorkspace(
           image_url: imagePath ? resolveMediaUrl(imagePath) : '',
         }
       }),
-      post_mini_questions: Array.isArray(mod.post_mini_questions) ? mod.post_mini_questions : [],
+      post_mini_questions: Array.isArray(mod.post_mini_questions)
+        ? mod.post_mini_questions.map((q, qIdx) => {
+            const audioPath =
+              typeof q.audio_url === 'string'
+                ? q.audio_url
+                : typeof q.media_url === 'string'
+                  ? q.media_url
+                  : ''
+            const imagePath = typeof q.image_url === 'string' ? q.image_url : ''
+            return {
+              ...q,
+              id: String(q._id || q.id || `pmq_${modId}_${qIdx}`),
+              audio_url: audioPath ? resolveMediaUrl(audioPath) : '',
+              media_url: audioPath ? resolveMediaUrl(audioPath) : '',
+              image_url: imagePath ? resolveMediaUrl(imagePath) : '',
+            }
+          })
+        : [],
       test_questions: Array.isArray(mod.test_questions) ? mod.test_questions : [],
       challenge_duration_minutes: mod.challenge_duration_minutes || 15,
       challenge_passing_score: mod.challenge_passing_score || 80,
@@ -423,6 +442,8 @@ export function mapCourseDataToWorkspace(
             media_url: audioPath ? resolveMediaUrl(audioPath) : '',
             audio_url: audioPath ? resolveMediaUrl(audioPath) : '',
             image_url: q.image_url ? resolveMediaUrl(q.image_url) : '',
+            part_number: typeof q.part_number === 'number' ? q.part_number : undefined,
+            skill_type: typeof q.skill_type === 'string' ? q.skill_type : undefined,
           }
         })
       : [],

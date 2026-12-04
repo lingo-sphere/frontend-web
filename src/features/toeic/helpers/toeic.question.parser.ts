@@ -9,21 +9,12 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
     const questions: ToeicQuestion[] = []
     let qIndex = 1
 
-    const isSystemPlacement = Boolean(
-      examData.is_system_placement ||
-      examData.placement_type ||
-      Boolean(examData.code && examData.code.includes('placement')) ||
-      examData.title?.toLowerCase().includes('đầu vào') ||
-      examData.title?.toLowerCase().includes('placement')
-    )
-
     examData.questions.forEach((rawQ, idx) => {
       const q = rawQ as Record<string, unknown>
       const rawPart = q.part_number
       const isPartNumeric = typeof rawPart === 'number' || (typeof rawPart === 'string' && /^\d+$/.test(rawPart))
       const numericPartVal = isPartNumeric ? Number(rawPart) : undefined
       const hasGenuinePart =
-        !isSystemPlacement &&
         numericPartVal !== undefined &&
         numericPartVal >= 1 &&
         numericPartVal <= 7
