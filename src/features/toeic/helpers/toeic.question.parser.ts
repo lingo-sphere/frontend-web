@@ -75,18 +75,34 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
               })
               .filter((opt) => Boolean(opt.textEn.trim()))
 
-        const rawAudio = (q.media_url || q.audio_url || examData.audio_full_url || examData.audio_url) as string | undefined
-        const rawImage = (q.image_url || '') as string
-        const audioUrl = rawAudio ? resolveMediaUrl(rawAudio) : undefined
-        const imageUrl = rawImage ? resolveMediaUrl(rawImage) : ''
+        const questionOwnAudio = String(q.audio_url || q.media_url || '').trim()
+        const rawSkillType = String(q.skill_type || '').trim().toUpperCase()
 
         const finalSkillType: 'LISTENING' | 'READING' | 'SPEAKING' | 'WRITING' = isWriting
           ? 'WRITING'
           : isSpeaking
             ? 'SPEAKING'
-            : q.skill_type === 'LISTENING' || (!isWriting && !isSpeaking && Boolean(audioUrl)) || (hasGenuinePart && numericPartVal !== undefined && numericPartVal <= 4)
-              ? 'LISTENING'
-              : 'READING'
+            : rawSkillType === 'READING'
+              ? 'READING'
+              : rawSkillType === 'LISTENING'
+                ? 'LISTENING'
+                : hasGenuinePart && numericPartVal !== undefined
+                  ? numericPartVal <= 4
+                    ? 'LISTENING'
+                    : 'READING'
+                  : questionOwnAudio
+                    ? 'LISTENING'
+                    : 'READING'
+
+        const rawAudio =
+          finalSkillType === 'LISTENING'
+            ? questionOwnAudio || examData.audio_full_url || examData.audio_url
+            : finalSkillType === 'READING'
+              ? undefined
+              : questionOwnAudio || undefined
+        const rawImage = (q.image_url || '') as string
+        const audioUrl = rawAudio ? resolveMediaUrl(rawAudio) : undefined
+        const imageUrl = rawImage ? resolveMediaUrl(rawImage) : ''
 
         const finalQuestionType = isWriting
           ? 'WRITING'
@@ -143,9 +159,9 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
             correctOption: q.correct_answer || 'A',
             explanationEn: q.explanation,
             imageMediaId: q.image_url ? resolveMediaUrl(q.image_url) : undefined,
-            audioMediaId: q.audio_url ? resolveMediaUrl(q.audio_url) : undefined,
+            audioMediaId: p.part_number <= 4 && q.audio_url ? resolveMediaUrl(q.audio_url) : undefined,
             hasImage: Boolean(q.image_url),
-            hasAudio: Boolean(q.audio_url),
+            hasAudio: p.part_number <= 4 && Boolean(q.audio_url),
             difficultyLevel: 'MEDIUM',
             skillType: p.part_number <= 4 ? 'LISTENING' : 'READING',
             hasPassage: p.part_number >= 6,

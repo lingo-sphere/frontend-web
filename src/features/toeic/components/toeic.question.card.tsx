@@ -170,7 +170,7 @@ export function ToeicQuestionCard({
             </div>
           )}
 
-          {question.audioMediaId && (
+          {question.skillType !== 'READING' && question.audioMediaId && (
             <div className="my-3 max-w-xl">
               <CustomAudioPlayer
                 src={question.audioMediaId}

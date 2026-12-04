@@ -27,9 +27,14 @@ export function isUnauthorizedError(error: unknown): boolean {
 }
 
 export function isSessionKickoutMessage(message: string): boolean {
+  const lower = message.toLowerCase()
   return (
-    message.includes('thiết bị khác') ||
-    message.includes('đăng nhập trên một thiết bị')
+    lower.includes('thiết bị khác') ||
+    lower.includes('đăng nhập trên một thiết bị') ||
+    lower.includes('không còn hoạt động') ||
+    lower.includes('bị tạm khóa') ||
+    lower.includes('bị khóa') ||
+    lower.includes('account blocked')
   )
 }
 
