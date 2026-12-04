@@ -9,6 +9,7 @@ export interface CourseTestQuestion {
   correct_index?: number
   explanation?: string
   media_url?: string
+  audio_url?: string
   image_url?: string
   skill_type?: string
   part_number?: number

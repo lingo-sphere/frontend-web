@@ -2,8 +2,9 @@
 
 'use client'
 
-import { AlertCircle, Bot, Target, XCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Bot, Target, XCircle, CheckCircle, Loader2, Headphones } from 'lucide-react'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
+import { getListeningMaskMode } from '@/utils/listening.mask'
 import {
   CourseTestQuestion,
   AiExplanationDetail,
@@ -37,6 +38,24 @@ export function TestRunnerQuestionItem({
 }: TestRunnerQuestionItemProps) {
   const options = question.options ?? []
   const correctIdx = isSubmitted ? getCorrectOptionIndex(question, options) : -1
+  const mediaIsAudio = Boolean(
+    question.audio_url ||
+      (question.media_url &&
+        (question.media_url.match(/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i) ||
+          question.media_url.includes('audio') ||
+          question.media_url.includes('quiz-audio'))),
+  )
+  const resolvedAudioSrc = question.audio_url || (mediaIsAudio ? question.media_url : undefined)
+  const resolvedImageSrc = question.image_url || (!mediaIsAudio ? question.media_url : undefined)
+  const listeningMaskMode = !isSubmitted
+    ? getListeningMaskMode({
+        partNumber: question.part_number,
+        skillType: question.skill_type,
+        hasAudio: Boolean(resolvedAudioSrc),
+        hasImage: Boolean(resolvedImageSrc),
+        questionText: question.question_text,
+      })
+    : null
 
   return (
     <div
@@ -62,9 +81,16 @@ export function TestRunnerQuestionItem({
           {index + 1}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-text-primary leading-relaxed">
-            {question.question_text}
-          </p>
+          {listeningMaskMode === 'part2' ? (
+            <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-text-primary">
+              <Headphones size={16} className="shrink-0 text-primary" />
+              <span>Nghe câu hỏi và các câu trả lời trong audio, sau đó chọn đáp án phù hợp nhất.</span>
+            </div>
+          ) : (
+            <p className="text-sm font-semibold text-text-primary leading-relaxed">
+              {question.question_text}
+            </p>
+          )}
           {isSubmitted && (
             <div className="mt-2">
               {chosenIdx === correctIdx ? (
@@ -85,80 +111,119 @@ export function TestRunnerQuestionItem({
               )}
             </div>
           )}
-          {question.media_url &&
-            (question.media_url.match(/\.(mp3|wav|ogg|m4a|aac)(\?.*)?$/i) ||
-            question.media_url.includes('audio') ||
-            question.media_url.includes('quiz-audio') ? (
-              question.media_url !== testAudioUrl ? (
-                <div className="mt-2.5 max-w-xl">
-                  <CustomAudioPlayer
-                    src={question.media_url}
-                    title={`Audio câu ${index + 1}`}
-                  />
-                </div>
-              ) : null
-            ) : (
-              <div className="mt-3 max-w-xl xl:max-w-2xl rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-2xs">
-                <img
-                  src={question.media_url}
-                  alt={`Question ${index + 1}`}
-                  className="w-full object-contain max-h-80"
-                />
-              </div>
-            ))}
+          {resolvedImageSrc && (
+            <div className="mt-3 max-w-xl xl:max-w-2xl rounded-2xl overflow-hidden border border-border bg-surface-subtle shadow-2xs">
+              <img
+                src={resolvedImageSrc}
+                alt={`Question ${index + 1}`}
+                className="w-full object-contain max-h-80"
+              />
+            </div>
+          )}
+          {resolvedAudioSrc && resolvedAudioSrc !== testAudioUrl && (
+            <div className="mt-2.5 max-w-xl">
+              <CustomAudioPlayer
+                src={resolvedAudioSrc}
+                title={`Audio câu ${index + 1}`}
+              />
+            </div>
+          )}
+          {listeningMaskMode === 'part1' && (
+            <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+              <Headphones size={14} className="text-primary" />
+              <span>Nghe audio mô tả bức ảnh và chọn đáp án đúng (A, B, C hoặc D).</span>
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="space-y-2 pl-9">
-        {options.map((opt, optIdx) => {
-          const isSelected = chosenIdx === optIdx
-          const isCorrectAnswer = isSubmitted && optIdx === correctIdx
-          const isWrongSelected = isSubmitted && isSelected && optIdx !== correctIdx
-
-          return (
-            <button
-              key={optIdx}
-              type="button"
-              disabled={isSubmitted || isLocked}
-              onClick={() => onSelectOption(index, optIdx)}
-              className={`w-full p-3 rounded-xl border text-left text-xs font-medium transition-all flex items-center gap-3 cursor-pointer ${
-                isCorrectAnswer
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 font-bold'
-                  : isWrongSelected
-                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 line-through'
-                  : isSelected
-                  ? 'border-primary bg-primary/10 text-primary font-bold shadow-xs'
-                  : 'border-border/70 hover:border-primary/50 bg-surface-subtle/30 text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                  isCorrectAnswer
-                    ? 'bg-indigo-500 text-white'
-                    : isWrongSelected
-                    ? 'bg-rose-500 text-white'
-                    : isSelected
-                    ? 'bg-primary text-white'
-                    : 'bg-surface border border-border text-text-tertiary'
+      {listeningMaskMode ? (
+        <div
+          className={`grid gap-2.5 pl-9 ${
+            options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'
+          }`}
+        >
+          {options.map((_, optIdx) => {
+            const isSelected = chosenIdx === optIdx
+            const letter = String.fromCharCode(65 + optIdx)
+            return (
+              <button
+                key={optIdx}
+                type="button"
+                disabled={isSubmitted || isLocked}
+                aria-label={`Đáp án ${letter}`}
+                onClick={() => onSelectOption(index, optIdx)}
+                className={`flex min-h-13 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center text-xs font-bold transition-all cursor-pointer ${
+                  isSelected
+                    ? 'border-primary bg-primary/10 text-primary shadow-xs ring-1 ring-primary'
+                    : 'border-border/70 hover:border-primary/50 bg-surface-subtle/30 text-text-primary hover:bg-primary/5'
                 }`}
               >
-                {String.fromCharCode(65 + optIdx)}
-              </span>
-              <span className="flex-1">{opt}</span>
-              {isCorrectAnswer && (
-                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">
-                  Đáp án đúng
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                    isSelected
+                      ? 'bg-primary text-white'
+                      : 'bg-surface border border-border text-text-primary'
+                  }`}
+                >
+                  {letter}
                 </span>
-              )}
-              {isWrongSelected && (
-                <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">
-                  Lựa chọn của bạn
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="space-y-2 pl-9">
+          {options.map((opt, optIdx) => {
+            const isSelected = chosenIdx === optIdx
+            const isCorrectAnswer = isSubmitted && optIdx === correctIdx
+            const isWrongSelected = isSubmitted && isSelected && optIdx !== correctIdx
+
+            return (
+              <button
+                key={optIdx}
+                type="button"
+                disabled={isSubmitted || isLocked}
+                onClick={() => onSelectOption(index, optIdx)}
+                className={`w-full p-3 rounded-xl border text-left text-xs font-medium transition-all flex items-center gap-3 cursor-pointer ${
+                  isCorrectAnswer
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 font-bold'
+                    : isWrongSelected
+                    ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 line-through'
+                    : isSelected
+                    ? 'border-primary bg-primary/10 text-primary font-bold shadow-xs'
+                    : 'border-border/70 hover:border-primary/50 bg-surface-subtle/30 text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                    isCorrectAnswer
+                      ? 'bg-indigo-500 text-white'
+                      : isWrongSelected
+                      ? 'bg-rose-500 text-white'
+                      : isSelected
+                      ? 'bg-primary text-white'
+                      : 'bg-surface border border-border text-text-tertiary'
+                  }`}
+                >
+                  {String.fromCharCode(65 + optIdx)}
                 </span>
-              )}
-            </button>
-          )
-        })}
-      </div>
+                <span className="flex-1">{opt}</span>
+                {isCorrectAnswer && (
+                  <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">
+                    Đáp án đúng
+                  </span>
+                )}
+                {isWrongSelected && (
+                  <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">
+                    Lựa chọn của bạn
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {isSubmitted &&
         (() => {

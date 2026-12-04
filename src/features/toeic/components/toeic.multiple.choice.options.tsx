@@ -1,5 +1,4 @@
 // Component hiển thị danh sách các lựa chọn đáp án trắc nghiệm cho câu hỏi TOEIC.
-
 import { CheckCircle2, XCircle } from 'lucide-react'
 
 interface ToeicMultipleChoiceOptionsProps {
@@ -8,6 +7,7 @@ interface ToeicMultipleChoiceOptionsProps {
   correctOption?: string
   showAnswer: boolean
   isSubmitted: boolean
+  hideOptionText?: boolean
   onSelectAnswer: (key: string) => void
 }
 
@@ -17,8 +17,46 @@ export function ToeicMultipleChoiceOptions({
   correctOption,
   showAnswer,
   isSubmitted,
+  hideOptionText = false,
   onSelectAnswer,
 }: ToeicMultipleChoiceOptionsProps) {
+  const shouldHideText = hideOptionText && !showAnswer && !isSubmitted
+
+  if (shouldHideText) {
+    const optionCount = options?.length || 4
+    const gridClass = optionCount === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'
+
+    return (
+      <div className={`mt-4 grid gap-3 ${gridClass}`}>
+        {options?.map((option) => {
+          const isSelected = selectedOption === option.key
+          return (
+            <button
+              key={option.key}
+              type="button"
+              onClick={() => onSelectAnswer(option.key)}
+              disabled={isSubmitted}
+              aria-label={`Option ${option.key}`}
+              className={`flex min-h-14 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold transition-colors cursor-pointer ${
+                isSelected
+                  ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
+                  : 'border-border bg-surface text-text-primary hover:border-primary/50 hover:bg-primary/5'
+              }`}
+            >
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${
+                  isSelected ? 'bg-primary text-white' : 'bg-surface-subtle text-text-primary'
+                }`}
+              >
+                {option.key}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <div className="mt-4 space-y-2">
       {options?.map((option) => {

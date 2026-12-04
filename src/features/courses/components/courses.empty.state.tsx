@@ -240,7 +240,7 @@ export function CoursesEmptyState({
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-text-primary">{isVi ? 'Nhận thông báo ưu đãi' : 'Get Discount Alerts'}</p>
-                  <p className="text-xs text-text-tertiary">{isVi ? 'Cập nhật voucher giảm giá độc quyền' : 'Exclusive tuition promotion alerts'}</p>
+                  <p className="text-xs text-text-tertiary">{isVi ? 'Cập nhật khóa học và nội dung mới' : 'New courses and learning content'}</p>
                 </div>
               </div>
 
