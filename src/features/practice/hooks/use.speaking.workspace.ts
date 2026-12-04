@@ -88,6 +88,7 @@ export function useSpeakingWorkspace() {
   const [currentSubmission, setCurrentSubmission] = useState<SpeakingAttempt | null>(null)
   const [historyAttempts, setHistoryAttempts] = useState<SpeakingAttempt[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [gradingProgress, setGradingProgress] = useState<{ completed: number; pending: number } | undefined>(undefined)
   const [recordingState, setRecordingState] = useState<RecordingState>({
     phase: 'idle',
     preparationTimeLeft: 0,
@@ -346,6 +347,7 @@ export function useSpeakingWorkspace() {
       if (submittingRef.current) return
       submittingRef.current = true
       setIsSubmitting(true)
+      setGradingProgress(undefined)
       try {
       let audioBase64: string | undefined = undefined
       if (audioBlob) {
@@ -375,13 +377,18 @@ export function useSpeakingWorkspace() {
         speakingRequestRef.current = request
         await writeSkillDraft(draftKey, { ...request, payload }).catch(() => { })
         setPendingSpeaking({ payload })
-        backendResponse = await practiceService.submitSpeakingAttempt({ ...payload, request_id: request.id })
+        backendResponse = await practiceService.submitSpeakingAttempt({ ...payload, request_id: request.id }, value => {
+          const completed = Array.isArray(value.completed_turns) ? value.completed_turns.length : 0
+          const pending = Array.isArray(value.pending_turns) ? value.pending_turns.length : 0
+          setGradingProgress(completed || pending ? { completed, pending } : undefined)
+        })
         if (['PENDING', 'PROCESSING', 'FAILED'].includes(backendResponse?.status) && backendResponse?.request_id) {
           await writeSkillDraft(draftKey, undefined).catch(() => {});
           setPendingSpeaking(null);
           speakingRequestRef.current = null;
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
-          toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          if (backendResponse.status === 'FAILED') toast.warning(backendResponse.error || 'Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.');
+          else toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
           setView('history');
           navigate('/speaking/history');
           return;
@@ -601,7 +608,7 @@ export function useSpeakingWorkspace() {
     handleSubmitRecording,
     handlePracticeAgain,
     handleNextExercise,
-    isSubmitting,
+    isSubmitting, gradingProgress,
     isLoadingExercises, exercisesError, refetchExercises,
     isLoadingHistory, historyError, refetchHistory,
     discardPendingSpeaking,

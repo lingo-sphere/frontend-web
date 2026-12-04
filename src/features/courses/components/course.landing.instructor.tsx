@@ -25,7 +25,7 @@ export function CourseLandingInstructor({
     ratingCount: 0,
     studentsCount: 0,
     coursesCount: 1,
-    bio: 'Đội ngũ chuyên gia LingoSphere quy tụ các giảng viên 990 TOEIC / 8.5 IELTS với hơn 8 năm kinh nghiệm giảng dạy và luyện thi đại học, chứng chỉ quốc tế. Hệ thống phương pháp giảng dạy độc quyền theo lộ trình cá nhân hóa, kết hợp thực hành và phân tích đề thực chiến sát cấu trúc đề thi thật nhất.',
+    bio: 'Đội ngũ chuyên gia LingoSphere quy tụ các giảng viên 990 TOEIC với hơn 8 năm kinh nghiệm giảng dạy và luyện thi đại học, chứng chỉ quốc tế. Hệ thống phương pháp giảng dạy độc quyền theo lộ trình cá nhân hóa, kết hợp thực hành và phân tích đề thực chiến sát cấu trúc đề thi thật nhất.',
   }
 
   const currentInstructor = instructor || defaultInstructor

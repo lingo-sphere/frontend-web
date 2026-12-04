@@ -37,7 +37,7 @@ export function AiTutorWidget({ isOpen, onClose }: AiTutorWidgetProps) {
   const [messages, setMessages] = useState<AiChatMessage[]>([
     {
       role: 'assistant',
-      content: 'Xin chào! Tôi là Gia sư AI LingoSphere. Tôi chuyên hỗ trợ giải đáp ngữ pháp, tra cứu từ vựng, sửa lỗi câu và luyện thi TOEIC/IELTS bằng tiếng Anh. Bạn có câu hỏi nào hôm nay không?',
+      content: 'Xin chào! Tôi là Gia sư AI LingoSphere. Tôi chuyên hỗ trợ giải đáp ngữ pháp, tra cứu từ vựng, sửa lỗi câu và luyện thi TOEIC bằng tiếng Anh. Bạn có câu hỏi nào hôm nay không?',
     },
   ])
   const [input, setInput] = useState('')

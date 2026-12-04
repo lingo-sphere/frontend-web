@@ -8,6 +8,7 @@ interface AiGradingModalProps {
   isOpen: boolean
   isVietnamese?: boolean
   skill?: 'WRITING' | 'SPEAKING'
+  progress?: { completed: number; pending: number }
   onBackgroundExit?: () => void
 }
 
@@ -16,6 +17,7 @@ export function AiGradingModal({
   isVietnamese = true,
   skill = 'WRITING',
   onBackgroundExit,
+  progress,
 }: AiGradingModalProps) {
   const [hidden, setHidden] = useState(false)
   const [showExitOption, setShowExitOption] = useState(false)
@@ -74,6 +76,7 @@ export function AiGradingModal({
             ? 'Vui lòng chờ trong giây lát, không đóng hoặc thao tác khác trên trang.'
             : 'Please wait a moment and avoid navigating away or editing.'}
         </p>
+        {progress && <p role="status" className="text-xs text-text-secondary">{isVietnamese ? `Đã kiểm tra ${progress.completed}/${progress.completed + progress.pending} lượt` : `${progress.completed}/${progress.completed + progress.pending} turns checked`}</p>}
         {showExitOption && (
           <Button
             type="button"

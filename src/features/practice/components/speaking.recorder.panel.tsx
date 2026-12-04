@@ -1,8 +1,10 @@
 // Bảng điều khiển ghi âm, đồng hồ đếm ngược hoạt họa VoicePill và nghe lại bài nói của học viên.
+import { useEffect, useState } from 'react'
 import { PracticeRecordKey } from '@/features/practice/components/practice.keyboard'
 import { AiGradingModal } from '@/features/practice/components/ai.grading.modal'
 import { resolveSpeakingPolicy } from '@/features/practice/lib/speaking-policy'
-import { Loader2, Mic, RotateCcw, Square } from 'lucide-react'
+import { Loader2, Mic, Pause, Play, RotateCcw, Square } from 'lucide-react'
+import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio'
 import { Button } from '@/components/button'
 import { Card, CardContent } from '@/components/card'
 import type { SpeakingExercise, RecordingPhase } from '@/features/practice/types/speaking'
@@ -30,6 +32,7 @@ interface SpeakingRecorderPanelProps {
   canRetake: boolean
   takesUsed: number
   isSubmitting?: boolean
+  gradingProgress?: { completed: number; pending: number }
 }
 
 export function SpeakingRecorderPanel({
@@ -54,6 +57,7 @@ export function SpeakingRecorderPanel({
   onSubmit,
   canRetake, takesUsed,
   isSubmitting = false,
+  gradingProgress,
 }: SpeakingRecorderPanelProps) {
   const easyPrep = resolveSpeakingPolicy(exercise, 'EASY').preparation_time_seconds
   const medPrep = resolveSpeakingPolicy(exercise, 'MEDIUM').preparation_time_seconds
@@ -62,6 +66,20 @@ export function SpeakingRecorderPanel({
   const easySpeak = resolveSpeakingPolicy(exercise, 'EASY').response_time_seconds
   const medSpeak = resolveSpeakingPolicy(exercise, 'MEDIUM').response_time_seconds
   const hardSpeak = resolveSpeakingPolicy(exercise, 'HARD').response_time_seconds
+
+  const seekableAudioUrl = useSeekableAudioSrc(audioUrl)
+  const [currentTime, setCurrentTime] = useState(0)
+  const [playbackDuration, setPlaybackDuration] = useState(duration)
+
+  useEffect(() => {
+    setCurrentTime(0)
+    setPlaybackDuration(duration)
+  }, [seekableAudioUrl, duration])
+
+  const effectiveDuration =
+    playbackDuration > 0 && Number.isFinite(playbackDuration)
+      ? playbackDuration
+      : Math.max(duration, 0)
 
   return (
     <Card className="dashboard-card py-0">
@@ -198,46 +216,86 @@ export function SpeakingRecorderPanel({
             data-practice-media
             tabIndex={0}
             aria-label={isVietnamese ? "Nghe lại bản ghi · Space để phát/tạm dừng" : "Recording player · Space to play/pause"}
-            className="flex flex-col items-center justify-between gap-4 rounded-lg focus-visible:outline-2 focus-visible:outline-primary sm:flex-row"
+            className="flex flex-col gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <audio ref={audioRef} src={audioUrl} />
-            <div className="text-left">
-              <p className="text-[14px] font-semibold text-text-primary">
-                {isVietnamese ? 'Nghe lại bản ghi của bạn' : 'Review your recording'}
-              </p>
-              <p className="text-[12px] text-text-secondary tabular-nums">
-                {isVietnamese ? 'Thời gian ghi âm:' : 'Duration:'} {formatTime(duration)}
-              </p>
+            <audio
+              ref={audioRef}
+              src={seekableAudioUrl}
+              preload="metadata"
+              onLoadedMetadata={(e) => {
+                if (!Number.isFinite(e.currentTarget.duration)) {
+                  fixInfinityDuration(e.currentTarget)
+                } else if (e.currentTarget.duration > 0) {
+                  setPlaybackDuration(e.currentTarget.duration)
+                }
+              }}
+              onDurationChange={(e) => {
+                if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+                  setPlaybackDuration(e.currentTarget.duration)
+                }
+              }}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+              onEnded={() => setCurrentTime(0)}
+            />
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="text-left">
+                <p className="text-[14px] font-semibold text-text-primary">
+                  {isVietnamese ? 'Nghe lại bản ghi của bạn' : 'Review your recording'}
+                </p>
+                <p className="text-[12px] text-text-secondary tabular-nums">
+                  {formatTime(currentTime)} / {formatTime(effectiveDuration)}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                  variant="outline"
+                  className="gap-1.5 cursor-pointer"
+                  aria-label={isPlaying ? (isVietnamese ? 'Tạm dừng nghe lại' : 'Pause recording') : (isVietnamese ? 'Nghe lại bản ghi' : 'Play recording')}
+                  data-practice-action="play"
+                  onClick={onPlayPause}
+                >
+                  {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                  {isPlaying ? (isVietnamese ? 'Tạm dừng' : 'Pause') : (isVietnamese ? 'Nghe lại' : 'Listen')}
+                </Button>
+                <Button variant="outline" className="gap-1.5 cursor-pointer" onClick={onReset} disabled={isSubmitting}>
+                  <RotateCcw size={16} />
+                  {isVietnamese ? 'Làm lại' : 'Try Again'}
+                </Button>
+                <Button
+                  className="gap-2 bg-primary hover:bg-primary-hover min-w-[120px] cursor-pointer"
+                  data-practice-action="submit" onClick={onSubmit}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      {isVietnamese ? 'Đang chấm…' : 'Grading…'}
+                    </>
+                  ) : (
+                    isVietnamese ? 'Nộp bài' : 'Submit'
+                  )}
+                </Button>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                className="gap-1.5 cursor-pointer"
-                aria-label={isPlaying ? (isVietnamese ? 'Tạm dừng nghe lại' : 'Pause recording') : (isVietnamese ? 'Nghe lại bản ghi' : 'Play recording')}
-                data-practice-action="play"
-                onClick={onPlayPause}
-              >
-                {isPlaying ? (isVietnamese ? 'Tạm dừng' : 'Pause') : (isVietnamese ? 'Nghe lại' : 'Listen')}
-              </Button>
-              <Button variant="outline" className="gap-1.5 cursor-pointer" onClick={onReset} disabled={isSubmitting}>
-                <RotateCcw size={16} />
-                {isVietnamese ? 'Làm lại' : 'Try Again'}
-              </Button>
-              <Button
-                className="gap-2 bg-primary hover:bg-primary-hover min-w-[120px] cursor-pointer"
-                data-practice-action="submit" onClick={onSubmit}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    {isVietnamese ? 'Đang chấm…' : 'Grading…'}
-                  </>
-                ) : (
-                  isVietnamese ? 'Nộp bài' : 'Submit'
-                )}
-              </Button>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min={0}
+                max={Math.max(effectiveDuration, 0.1)}
+                step={0.05}
+                value={Math.min(currentTime, Math.max(effectiveDuration, 0.1))}
+                onChange={(e) => {
+                  const nextTime = Number(e.target.value)
+                  if (audioRef.current) {
+                    audioRef.current.currentTime = nextTime
+                  }
+                  setCurrentTime(nextTime)
+                }}
+                aria-label={isVietnamese ? 'Tua đoạn ghi âm' : 'Seek recording'}
+                className="h-1.5 w-full cursor-pointer accent-primary"
+              />
             </div>
           </div>
         )}
@@ -246,6 +304,7 @@ export function SpeakingRecorderPanel({
         isOpen={isSubmitting}
         isVietnamese={isVietnamese}
         skill="SPEAKING"
+        progress={gradingProgress}
       />
     </Card>
   )

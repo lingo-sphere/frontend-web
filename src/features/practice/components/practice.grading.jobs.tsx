@@ -128,7 +128,7 @@ export function PracticeGradingJobs({
               ? 'Đã gửi giáo viên hỗ trợ'
               : isFailed
               ? 'Chưa chấm được'
-              : 'AI đang chấm...'
+              : row.next_retry_at ? 'Đang chờ thử chấm lại' : 'AI đang chấm...'
 
           return (
             <article
@@ -157,9 +157,10 @@ export function PracticeGradingJobs({
                     })}
                   </span>
                 </div>
-                {isFailed && !supportActive && (
-                  <p className="truncate text-xs text-text-secondary">
-                    {row.error || 'Nội dung vẫn được giữ để thử chấm lại.'}
+                {!!row.pending_turns?.length && <p className="text-xs text-text-secondary">Đã kiểm tra {row.completed_turns?.length || 0} lượt; cần xử lý lượt {row.pending_turns.join(', ')}. Chưa có điểm tổng chính thức.</p>}
+                {(isFailed || row.next_retry_at) && (
+                  <p className="whitespace-normal break-words text-xs text-text-secondary">
+                    {row.next_retry_at ? 'Dịch vụ chấm tạm thời bận. Hệ thống sẽ thử lại; bạn không cần nộp lại bản thu.' : row.error || 'Nội dung vẫn được giữ để thử chấm lại.'}
                   </p>
                 )}
               </div>

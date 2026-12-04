@@ -104,7 +104,6 @@ export function PracticeReviewPanel({
           </label>
           <textarea
             id={`review-reason-${data.id}`}
-            minLength={10}
             maxLength={2000}
             required
             rows={3}
@@ -125,7 +124,7 @@ export function PracticeReviewPanel({
           <div className="flex gap-3">
             <button
               type="submit"
-              disabled={state.request.isPending || reason.trim().length < 10}
+              disabled={state.request.isPending || !reason.trim()}
               className="rounded-lg bg-primary px-4 py-2 font-semibold text-white transition-all duration-150 hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {state.request.isPending

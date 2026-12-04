@@ -64,7 +64,7 @@ Sai lầm phổ biến nhất của người mất gốc là lao ngay vào giả
     content: `
 ## 1. Bản Chất Của Bài Thi TOEIC Listening
 
-Phần thi Nghe hiểu TOEIC gồm 100 câu hỏi diễn ra trong 45 phút. Không giống như bài thi IELTS đòi hỏi chép chính tả từ ngữ phức tạp, TOEIC kiểm tra khả năng bắt thông tin nhanh và phân biệt bẫy ngữ âm trong môi trường giao tiếp công sở.
+Phần thi Nghe hiểu TOEIC gồm 100 câu hỏi diễn ra trong 45 phút, kiểm tra khả năng bắt thông tin nhanh và phân biệt bẫy ngữ âm trong môi trường giao tiếp công sở.
 
 ## 2. Part 1: Bẫy Tranh Tả Người Và Tả Vật
 

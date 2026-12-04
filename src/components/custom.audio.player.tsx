@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { resolveAudioUrl } from '@/utils/media.utils'
+import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio'
 
 export interface CustomAudioPlayerProps {
   src?: string | null
@@ -72,7 +73,8 @@ export function CustomAudioPlayer({
   const [speedIndex, setSpeedIndex] = useState(0)
   const [showVolumeSlider, setShowVolumeSlider] = useState(false)
 
-  const resolvedSrc = src ? resolveAudioUrl(src) : ''
+  const rawResolvedSrc = src ? resolveAudioUrl(src) : ''
+  const resolvedSrc = useSeekableAudioSrc(rawResolvedSrc)
 
   const syncDuration = useCallback(() => {
     if (audioRef.current && Number.isFinite(audioRef.current.duration)) {
@@ -95,11 +97,18 @@ export function CustomAudioPlayer({
     if (!audio) return
 
     const handleLoadedMetadata = () => {
+      if (!Number.isFinite(audio.duration)) {
+        fixInfinityDuration(audio)
+      }
       syncDuration()
       if (startTime && startTime > 0) {
         audio.currentTime = startTime
         setCurrentTime(startTime)
       }
+    }
+
+    const handleDurationChange = () => {
+      syncDuration()
     }
 
     const handleTimeUpdate = () => {
@@ -133,6 +142,7 @@ export function CustomAudioPlayer({
     }
 
     audio.addEventListener('loadedmetadata', handleLoadedMetadata)
+    audio.addEventListener('durationchange', handleDurationChange)
     audio.addEventListener('timeupdate', handleTimeUpdate)
     audio.addEventListener('waiting', handleWaiting)
     audio.addEventListener('canplay', handleCanPlay)
@@ -141,6 +151,7 @@ export function CustomAudioPlayer({
 
     return () => {
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
+      audio.removeEventListener('durationchange', handleDurationChange)
       audio.removeEventListener('timeupdate', handleTimeUpdate)
       audio.removeEventListener('waiting', handleWaiting)
       audio.removeEventListener('canplay', handleCanPlay)
