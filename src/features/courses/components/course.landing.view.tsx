@@ -14,8 +14,6 @@ import { CourseLandingPurchaseCard } from '@/features/courses/components/course.
 import { CourseLandingCurriculum } from '@/features/courses/components/course.landing.curriculum'
 import { CourseLandingInstructor } from '@/features/courses/components/course.landing.instructor'
 import { CourseLandingPreviewModal } from '@/features/courses/components/course.landing.preview.modal'
-import { LandingFooter } from '@/features/landing/components/landing.footer'
-import { landingLocales } from '@/features/landing/components/landing.locales'
 import { toast } from '@/store/toast.store'
 import { useLanguage } from '@/hooks/use.language'
 
@@ -41,7 +39,6 @@ export function CourseLandingView({
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null)
   const [isDescExpanded, setIsDescExpanded] = useState(false)
   const isLongDesc = (course.description?.trim().length || 0) > 400
-  const footerLocale = landingLocales[isVietnamese ? 'vi' : 'en']
 
   const defaultLearningOutcomes = [
     'Nắm vững toàn diện cấu trúc bài thi và bẫy thường gặp của bài thi TOEIC',
@@ -204,8 +201,6 @@ export function CourseLandingView({
           </div>
         </div>
       </div>
-
-      <LandingFooter t={footerLocale} />
 
       <CourseLandingPreviewModal
         open={Boolean(previewLesson)}

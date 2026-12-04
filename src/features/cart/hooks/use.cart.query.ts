@@ -15,10 +15,13 @@ export function useCartQuery(enabled = true) {
   })
 }
 
+const CART_MUTATION_KEY = ['cart', 'mutate'] as const
+
 export function useAddToCartMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: CART_MUTATION_KEY,
     mutationFn: (courseId: string) => cartService.addToCart(courseId),
     onMutate: async (courseId: string) => {
       await queryClient.cancelQueries({ queryKey: cartKeys.mine() })
@@ -38,13 +41,23 @@ export function useAddToCartMutation() {
       }
       return { previousCart }
     },
+    onSuccess: (updatedCart) => {
+      if (
+        updatedCart &&
+        queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1
+      ) {
+        queryClient.setQueryData<Cart>(cartKeys.mine(), updatedCart)
+      }
+    },
     onError: (_err, _courseId, context) => {
       if (context?.previousCart !== undefined) {
         queryClient.setQueryData(cartKeys.mine(), context.previousCart)
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      if (queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      }
     },
   })
 }
@@ -53,6 +66,7 @@ export function useRemoveFromCartMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: CART_MUTATION_KEY,
     mutationFn: (courseId: string) => cartService.removeFromCart(courseId),
     onMutate: async (courseId: string) => {
       await queryClient.cancelQueries({ queryKey: cartKeys.mine() })
@@ -74,13 +88,23 @@ export function useRemoveFromCartMutation() {
       }
       return { previousCart }
     },
+    onSuccess: (updatedCart) => {
+      if (
+        updatedCart &&
+        queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1
+      ) {
+        queryClient.setQueryData<Cart>(cartKeys.mine(), updatedCart)
+      }
+    },
     onError: (_err, _courseId, context) => {
       if (context?.previousCart !== undefined) {
         queryClient.setQueryData(cartKeys.mine(), context.previousCart)
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      if (queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      }
     },
   })
 }
@@ -89,6 +113,7 @@ export function useClearCartMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: CART_MUTATION_KEY,
     mutationFn: () => cartService.clearCart(),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: cartKeys.mine() })
@@ -103,13 +128,23 @@ export function useClearCartMutation() {
       }
       return { previousCart }
     },
+    onSuccess: (updatedCart) => {
+      if (
+        updatedCart &&
+        queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1
+      ) {
+        queryClient.setQueryData<Cart>(cartKeys.mine(), updatedCart)
+      }
+    },
     onError: (_err, _variables, context) => {
       if (context?.previousCart !== undefined) {
         queryClient.setQueryData(cartKeys.mine(), context.previousCart)
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      if (queryClient.isMutating({ mutationKey: CART_MUTATION_KEY }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: cartKeys.all })
+      }
     },
   })
 }

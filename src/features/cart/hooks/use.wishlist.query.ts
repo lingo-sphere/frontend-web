@@ -38,10 +38,13 @@ export function useWishlistQuery(enabled = true) {
   })
 }
 
+const WISHLIST_MUTATION_KEY = ['wishlist', 'mutate'] as const
+
 export function useToggleWishlistMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: WISHLIST_MUTATION_KEY,
     mutationFn: (courseId: string) => wishlistService.toggleWishlist(courseId),
     onMutate: async (courseId: string) => {
       await queryClient.cancelQueries({ queryKey: wishlistKeys.mine() })
@@ -59,13 +62,23 @@ export function useToggleWishlistMutation() {
       }
       return { previousWishlist }
     },
+    onSuccess: (result) => {
+      if (
+        result?.wishlist &&
+        queryClient.isMutating({ mutationKey: WISHLIST_MUTATION_KEY }) <= 1
+      ) {
+        queryClient.setQueryData<Wishlist>(wishlistKeys.mine(), result.wishlist)
+      }
+    },
     onError: (_err, _courseId, context) => {
       if (context?.previousWishlist !== undefined) {
         queryClient.setQueryData(wishlistKeys.mine(), context.previousWishlist)
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: wishlistKeys.all })
+      if (queryClient.isMutating({ mutationKey: WISHLIST_MUTATION_KEY }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: wishlistKeys.all })
+      }
     },
   })
 }
@@ -74,6 +87,7 @@ export function useRemoveWishlistMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: WISHLIST_MUTATION_KEY,
     mutationFn: (courseId: string) => wishlistService.removeFromWishlist(courseId),
     onMutate: async (courseId: string) => {
       await queryClient.cancelQueries({ queryKey: wishlistKeys.mine() })
@@ -88,13 +102,23 @@ export function useRemoveWishlistMutation() {
       }
       return { previousWishlist }
     },
+    onSuccess: (updatedWishlist) => {
+      if (
+        updatedWishlist &&
+        queryClient.isMutating({ mutationKey: WISHLIST_MUTATION_KEY }) <= 1
+      ) {
+        queryClient.setQueryData<Wishlist>(wishlistKeys.mine(), updatedWishlist)
+      }
+    },
     onError: (_err, _courseId, context) => {
       if (context?.previousWishlist !== undefined) {
         queryClient.setQueryData(wishlistKeys.mine(), context.previousWishlist)
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: wishlistKeys.all })
+      if (queryClient.isMutating({ mutationKey: WISHLIST_MUTATION_KEY }) <= 1) {
+        queryClient.invalidateQueries({ queryKey: wishlistKeys.all })
+      }
     },
   })
 }
