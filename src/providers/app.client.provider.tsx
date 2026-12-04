@@ -98,6 +98,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   const setUser = useAuthStore((s) => s.setUser)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const [kickoutMessage, setKickoutMessage] = useState<string | null>(null)
+  const [kickoutReason, setKickoutReason] = useState<'ACCOUNT_BLOCKED' | 'OTHER_DEVICE'>('OTHER_DEVICE')
   const [streamVersion, setStreamVersion] = useState<number>(0)
   const { celebration, closeCelebration } = useStreakNotification()
   const lastVerifiedAt = useRef<number>(0)
@@ -126,16 +127,28 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     dayjs.locale(currentLanguage)
   }, [currentLanguage])
 
-  const triggerKickout = (message?: string) => {
+  const triggerKickout = (message?: string, reason?: string) => {
     if (typeof window === 'undefined') return
-    if (Date.now() - lastVerifiedAt.current < 10000) {
+    const lower = (message || '').toLowerCase()
+    const isAccountBlocked =
+      reason === 'ACCOUNT_BLOCKED' ||
+      lower.includes('bị tạm khóa') ||
+      lower.includes('bị khóa') ||
+      lower.includes('không còn hoạt động') ||
+      lower.includes('account blocked')
+
+    if (!isAccountBlocked && Date.now() - lastVerifiedAt.current < 10000) {
       checkAuth()
       return
     }
-    const finalMsg =
-      message ||
-      t('common.sessionTerminatedDesc') ||
-      'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.'
+    const finalMsg = isAccountBlocked
+      ? message && message.toLowerCase().includes('khóa')
+        ? message
+        : 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
+      : message ||
+        t('common.sessionTerminatedDesc') ||
+        'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.'
+    setKickoutReason(isAccountBlocked ? 'ACCOUNT_BLOCKED' : 'OTHER_DEVICE')
     useAuthStore.getState().setKickout(finalMsg)
     authService.clearAuthStorage()
     setUser(null)
@@ -192,8 +205,8 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     }
 
     const handleSessionTerminated = (e: Event) => {
-      const customEvent = e as CustomEvent<{ message?: string }>
-      triggerKickout(customEvent.detail?.message)
+      const customEvent = e as CustomEvent<{ message?: string; reason?: string }>
+      triggerKickout(customEvent.detail?.message, customEvent.detail?.reason)
     }
 
     const handleUnauthorized = () => {
@@ -239,7 +252,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
         try {
           const data = JSON.parse(event.data)
           if (data.type === 'SESSION_TERMINATED') {
-            triggerKickout(data.message)
+            triggerKickout(data.message, data.reason)
           }
         } catch {
           void 0
@@ -287,7 +300,13 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
                   window.location.href = '/login'
                 }
               }}
-              title={t('common.sessionTerminatedTitle') || 'Tài khoản đã đăng nhập nơi khác'}
+              title={
+                kickoutReason === 'ACCOUNT_BLOCKED'
+                  ? currentLanguage === 'vi'
+                    ? 'Tài khoản đã bị tạm khóa'
+                    : 'Account Suspended'
+                  : t('common.sessionTerminatedTitle') || 'Tài khoản đã đăng nhập nơi khác'
+              }
               size="sm"
               zIndexClassName="z-[100000]"
               footer={

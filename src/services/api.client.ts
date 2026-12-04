@@ -7,6 +7,7 @@ import {
   ApiRequestError,
   extractErrorMessage,
   getErrorStatus,
+  isAccountBlockedMessage,
   isSessionKickoutMessage,
   isUnauthorizedError,
 } from '@/lib/auth-error'
@@ -176,10 +177,21 @@ apiClient.interceptors.response.use(
 
       if (isKickout && !isAuthEndpoint) {
         clearAllAuthTokens()
+        const isBlocked = isAccountBlockedMessage(errorMsg)
+        const resolvedMsg = isBlocked
+          ? 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
+          : errorMsg || 'Phiên đăng nhập đã bị đăng xuất từ thiết bị khác'
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('lingosphere:session_terminated', { detail: { message: errorMsg } }))
+          window.dispatchEvent(
+            new CustomEvent('lingosphere:session_terminated', {
+              detail: {
+                message: resolvedMsg,
+                reason: isBlocked ? 'ACCOUNT_BLOCKED' : 'OTHER_DEVICE',
+              },
+            }),
+          )
         }
-        return Promise.reject(new ApiRequestError(errorMsg || 'Phiên đăng nhập đã bị đăng xuất từ thiết bị khác', 401))
+        return Promise.reject(new ApiRequestError(resolvedMsg, 401))
       }
 
       if (isAuthEndpoint) {
@@ -236,14 +248,24 @@ apiClient.interceptors.response.use(
           const refreshStatus = getErrorStatus(refreshError)
 
           if (isSessionKickoutMessage(refreshMsg)) {
+            const isBlocked = isAccountBlockedMessage(refreshMsg)
             const kickoutErr = new ApiRequestError(
-              refreshMsg || 'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.',
+              isBlocked
+                ? 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
+                : refreshMsg || 'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.',
               401,
             )
             processQueue(kickoutErr, null)
             clearAllAuthTokens()
             if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('lingosphere:session_terminated', { detail: { message: kickoutErr.message } }))
+              window.dispatchEvent(
+                new CustomEvent('lingosphere:session_terminated', {
+                  detail: {
+                    message: kickoutErr.message,
+                    reason: isBlocked ? 'ACCOUNT_BLOCKED' : 'OTHER_DEVICE',
+                  },
+                }),
+              )
             }
             return Promise.reject(kickoutErr)
           }
