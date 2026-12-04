@@ -1,7 +1,7 @@
 // Trang giỏ hàng và thanh toán khóa học của học viên
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShoppingBag, ArrowLeft, Trash2, BookmarkCheck, Tag, ShieldCheck, Zap } from 'lucide-react'
 import { Button } from '@/components/button'
@@ -9,16 +9,13 @@ import { useCart } from '@/features/cart/hooks/use.cart.query'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { CourseCheckoutModal, type CheckoutCourseItem } from '@/features/courses/components/course.checkout.modal'
 import { CoursePlacementPromptModal } from '@/features/courses/components/course.placement.prompt.modal'
-import { toast } from '@/store/toast.store'
+import { useMounted } from '@/hooks/use.mounted'
 import { useNavigate } from '@/lib/navigation'
 import { CartItemCard } from '@/features/cart/components/cart.item.card'
 import { CartTrustBanner } from '@/features/cart/components/cart.trust.banner'
 import { CartOrderSummary } from '@/features/cart/components/cart.order.summary'
 import { CartRecommendedSection } from '@/features/cart/components/cart.recommended.section'
 import { resolveMediaUrl } from '@/utils/media.utils'
-import { VoucherSelectorModal } from '@/features/vouchers/components/voucher.selector.modal'
-import { voucherService } from '@/features/vouchers/services/voucher.service'
-import type { UserVoucher } from '@/features/vouchers/types/voucher'
 
 export default function CartPage() {
   const { i18n } = useTranslation()
@@ -26,18 +23,9 @@ export default function CartPage() {
   const navigate = useNavigate()
   const { isAuthenticated, user } = useAuthStore()
   const { cart, removeFromCart, clearCart } = useCart(isAuthenticated)
-  const [voucherCodeInput, setVoucherCodeInput] = useState('')
-  const [appliedVoucher, setAppliedVoucher] = useState<UserVoucher | null>(null)
-  const [showVoucherModal, setShowVoucherModal] = useState(false)
   const [showCheckoutModal, setShowCheckoutModal] = useState(false)
   const [showPlacementPromptModal, setShowPlacementPromptModal] = useState(false)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-
+  const mounted = useMounted()
   const items = cart?.items || []
 
   const originalTotal = items.reduce((acc, it) => {
@@ -59,51 +47,6 @@ export default function CartPage() {
   }, 0)
 
   const savings = Math.max(0, originalTotal - finalTotal)
-
-  const handleSelectVoucher = (voucher: UserVoucher) => {
-    setAppliedVoucher(voucher)
-    setVoucherCodeInput(voucher.code)
-    toast.success(
-      isVi
-        ? `Đã áp dụng thẻ ưu đãi ${voucher.code} (-${voucher.discount_percent}%) thành công!`
-        : `Applied voucher ${voucher.code} (-${voucher.discount_percent}%) successfully!`,
-      isVi ? 'Thẻ ưu đãi' : 'Voucher'
-    )
-  }
-
-  const handleApplyVoucherCode = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const trimmed = voucherCodeInput.trim().toUpperCase()
-    if (!trimmed) return
-
-    try {
-      const res = await voucherService.validateVoucher(trimmed, 'COURSE', finalTotal)
-      setAppliedVoucher(res.voucher)
-      toast.success(
-        isVi
-          ? `Đã áp dụng thẻ ưu đãi ${res.voucher.code} (-${res.voucher.discount_percent}%) thành công!`
-          : `Applied voucher ${res.voucher.code} (-${res.voucher.discount_percent}%) successfully!`,
-        isVi ? 'Thẻ ưu đãi' : 'Voucher'
-      )
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : isVi
-            ? 'Mã ưu đãi không hợp lệ hoặc đã hết hạn.'
-            : 'Invalid or expired voucher code.'
-      toast.error(msg, isVi ? 'Thẻ ưu đãi' : 'Voucher')
-    }
-  }
-
-  const handleRemoveVoucher = () => {
-    setAppliedVoucher(null)
-    setVoucherCodeInput('')
-    toast.info(
-      isVi ? 'Đã hủy áp dụng thẻ ưu đãi.' : 'Voucher removed.',
-      isVi ? 'Thẻ ưu đãi' : 'Voucher'
-    )
-  }
 
   const handleCheckout = () => {
     if (items.length === 0) return
@@ -188,8 +131,8 @@ export default function CartPage() {
 
               <p className="text-xs sm:text-sm text-text-secondary leading-relaxed max-w-xl">
                 {isVi
-                  ? 'Lưu lại các khóa học bạn quan tâm, đồng bộ giỏ hàng trên mọi thiết bị và áp dụng mã khuyến mãi học viên.'
-                  : 'Log in to save your selected courses, sync your cart across devices, and apply exclusive promo codes.'}
+                  ? 'Lưu lại các khóa học bạn quan tâm và đồng bộ giỏ hàng trên mọi thiết bị.'
+                  : 'Log in to save your selected courses and sync your cart across devices.'}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -231,16 +174,6 @@ export default function CartPage() {
 
               <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-subtle/80 border border-border/70 hover:border-purple-500/40 transition-all">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                  <Tag className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-text-primary">{isVi ? 'Mã ưu đãi độc quyền' : 'Exclusive Promo Codes'}</p>
-                  <p className="text-xs text-text-tertiary">{isVi ? 'Giảm đến 50% học phí thành viên' : 'Up to 50% tuition discount'}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-surface-subtle/80 border border-border/70 hover:border-purple-500/40 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -272,12 +205,12 @@ export default function CartPage() {
               <Tag className="w-4 h-4" />
             </div>
             <h4 className="text-sm font-bold text-text-primary">
-              {isVi ? '2. Áp dụng ưu đãi' : '2. Apply Discounts'}
+              {isVi ? '2. Kiểm tra đơn hàng' : '2. Review Your Order'}
             </h4>
             <p className="text-xs text-text-secondary leading-relaxed">
               {isVi
-                ? 'Nhập mã voucher học viên để nhận ưu đãi giảm giá tốt nhất cho đơn hàng.'
-                : 'Enter your student coupon code to receive the best tuition discount.'}
+                ? 'Kiểm tra danh sách khóa học và tổng thanh toán trước khi tạo đơn hàng.'
+                : 'Review your courses and total amount before creating your order.'}
             </p>
           </div>
 
@@ -403,14 +336,8 @@ export default function CartPage() {
                 originalTotal={originalTotal}
                 finalTotal={finalTotal}
                 savings={savings}
-                appliedVoucher={appliedVoucher}
-                voucherCodeInput={voucherCodeInput}
                 itemCount={items.length}
                 isVi={isVi}
-                onVoucherCodeChange={setVoucherCodeInput}
-                onApplyVoucherCode={handleApplyVoucherCode}
-                onRemoveVoucher={handleRemoveVoucher}
-                onOpenVoucherModal={() => setShowVoucherModal(true)}
                 onCheckout={handleCheckout}
               />
             </div>
@@ -423,21 +350,9 @@ export default function CartPage() {
           open={showCheckoutModal}
           onOpenChange={setShowCheckoutModal}
           courses={checkoutCourses}
-          voucherCode={appliedVoucher?.code}
           onSuccess={() => {
             navigate('/courses')
           }}
-        />
-      )}
-
-      {showVoucherModal && (
-        <VoucherSelectorModal
-          open={showVoucherModal}
-          onOpenChange={setShowVoucherModal}
-          selectedVoucherCode={appliedVoucher?.code || null}
-          orderType="COURSE"
-          isVi={isVi}
-          onSelectVoucher={handleSelectVoucher}
         />
       )}
 

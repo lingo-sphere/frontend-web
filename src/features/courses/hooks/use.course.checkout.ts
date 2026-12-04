@@ -21,7 +21,6 @@ export interface CheckoutCourseItem {
 interface UseCourseCheckoutOptions {
   open: boolean
   courses: CheckoutCourseItem[]
-  voucherCode?: string
   onOpenChange: (open: boolean) => void
   onSuccess?: () => void
   isVi: boolean
@@ -30,7 +29,6 @@ interface UseCourseCheckoutOptions {
 export function useCourseCheckout({
   open,
   courses,
-  voucherCode,
   onOpenChange,
   onSuccess,
   isVi,
@@ -168,14 +166,13 @@ export function useCourseCheckout({
       setErrorMessage(null)
 
       try {
-        const key = `${user.user_id}:${checkoutKey}:${voucherCode || 'none'}`
+        const key = `${user.user_id}:${checkoutKey}`
         if (initializationRef.current?.key !== key) {
           const promise = totalAmount <= 0
             ? Promise.all(selection.map(course => courseService.enrollCourse(course.id))).then(() => null)
             : subscriptionService.createPaymentOrder({
                 plan_slug: 'course', amount: totalAmount, order_type: 'COURSE',
                 course_ids: selection.map(course => course.id), billing_cycle: 'ONCE',
-                voucher_code: voucherCode,
               })
           initializationRef.current = { key, promise }
         }
@@ -216,7 +213,6 @@ export function useCourseCheckout({
     open,
     checkoutKey,
     totalAmount,
-    voucherCode,
     isAuthenticated,
     user,
     isVi,
