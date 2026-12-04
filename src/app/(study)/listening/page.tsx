@@ -15,6 +15,7 @@ import { AppSelect } from "@/components/select";
 import { ListeningContextFilter } from "@/features/practice/components/listening.context.filter";
 import { LISTENING_SUBTYPES, readListeningCatalog, listeningCatalogParams, type ListeningCatalogState } from "@/features/practice/utils/listening.catalog";
 import { ListeningPracticeWorkspace } from "@/features/practice/components/listening.practice.workspace";
+import type { ListeningSetupPreview } from "@/features/practice/components/listening.setup.card";
 import { ListeningHistory } from "@/features/practice/components/listening.history";
 import { ListeningPart1Card } from "@/features/practice/components/listening.part1.card";
 import { ListeningPracticeCard } from "@/features/practice/components/listening.practice.card";
@@ -271,10 +272,66 @@ export default function ListeningAppPage() {
   const handleClearFilters = () => updateCatalog({ context: "", difficulty: "ALL", cefr: "ALL", subtype: "ALL", page: 1 });
   const hasActiveFilters = difficultyFilter !== "ALL" || cefrFilter !== "ALL" || subTypeFilter !== "ALL" || Boolean(selectedContextId);
 
+  const categoryName = (tab: TabId, value?: string) => {
+    const item = LISTENING_SUBTYPES[tab].find(option => option.value === value);
+    return item ? (isVietnamese ? item.vi : item.en) : (isVietnamese ? "Chưa phân loại" : "Uncategorized");
+  };
+
   if (!historyView && (isSetup || resumeId)) {
     const tab = activeTab;
     const kind = tab === "DICTATION" ? "dictation" : tab.toLowerCase().replace('_', '') as ListeningKind;
-    const item = !resumeId && activeWorkspace?.type === activeTab && activeWorkspace.item?._id === setupExerciseId ? activeWorkspace.item : undefined;
+    const catalogItems: Array<Part1Item | Part2Item | Part3Item | Part4Item | DictationItem> =
+      tab === "PART_1"
+        ? (part1Data?.items || [])
+        : tab === "PART_2"
+        ? (part2Data?.items || [])
+        : tab === "PART_3"
+        ? (part3Data?.items || [])
+        : tab === "PART_4"
+        ? (part4Data?.items || [])
+        : (dictationData?.items || []);
+    const item = !resumeId
+      ? (activeWorkspace?.type === activeTab && activeWorkspace.item?._id === setupExerciseId
+          ? activeWorkspace.item
+          : setupExerciseId
+          ? catalogItems.find((entry) => entry._id === setupExerciseId)
+          : undefined)
+      : undefined;
+
+    const preview: ListeningSetupPreview | undefined = item
+      ? {
+          titleEn: item.title,
+          difficulty: item.difficulty_level,
+          cefrLevel: item.cefr_level,
+          categoryLabel:
+            tab === "PART_1" && "picture_type" in item && item.picture_type
+              ? categoryName(tab, item.picture_type)
+              : tab === "PART_2" && "question_type" in item && item.question_type
+              ? categoryName(tab, item.question_type)
+              : tab === "PART_3" && "conversation_type" in item && item.conversation_type
+              ? categoryName(tab, item.conversation_type)
+              : tab === "PART_4" && "talk_type" in item && item.talk_type
+              ? categoryName(tab, item.talk_type)
+              : undefined,
+          durationSeconds:
+            "audio_duration_seconds" in item
+              ? item.audio_duration_seconds
+              : "duration_seconds" in item
+              ? item.duration_seconds
+              : undefined,
+          questionCount:
+            "questions" in item && Array.isArray(item.questions)
+              ? item.questions.length
+              : undefined,
+          totalSegments: "total_segments" in item ? item.total_segments : undefined,
+          totalWords: "total_words" in item ? item.total_words : undefined,
+        }
+      : {
+          difficulty: difficultyFilter !== "ALL" ? difficultyFilter : undefined,
+          cefrLevel: cefrFilter !== "ALL" ? cefrFilter : undefined,
+          categoryLabel: subTypeFilter !== "ALL" ? categoryName(tab, subTypeFilter) : undefined,
+        };
+
     const close = () => {
       setActiveWorkspace(null);
       const params = new URLSearchParams(window.location.search); params.delete('session_id'); params.delete('practice'); params.delete('exercise_id');
@@ -287,40 +344,46 @@ export default function ListeningAppPage() {
       exerciseId={setupExerciseId}
       resumeId={resumeId}
       title={item ? (isVietnamese ? item.title_vi || item.title : item.title) : undefined}
+      preview={preview}
       filters={{ context_id: selectedContextId || undefined, difficulty: difficultyFilter === "ALL" ? undefined : difficultyFilter, cefr_level: cefrFilter === "ALL" ? undefined : cefrFilter, subtype: subTypeFilter === "ALL" ? undefined : subTypeFilter }}
       onStarted={id => { const params = new URLSearchParams(window.location.search); params.set('session_id', id); params.set('tab', tab); params.delete('practice'); params.delete('exercise_id'); window.history.replaceState(null, '', `${window.location.pathname}?${params}`); }}
       onBack={close}
     />;
   }
 
-  const categoryName = (tab: TabId, value?: string) => {
-    const item = LISTENING_SUBTYPES[tab].find(option => option.value === value);
-    return item ? (isVietnamese ? item.vi : item.en) : (isVietnamese ? "Chưa phân loại" : "Uncategorized");
-  };
-
   const currentTabInfo = TABS.find((t) => t.id === activeTab) || TABS[0];
+  const isViewingHistoryResult = historyView && Boolean(searchParams.get('result_id'));
 
   return (
-    <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
-      
-      <SectionHeading
-        eyebrow={isVietnamese ? "Luyện nghe" : "Listening practice"}
-        title={
-          isVietnamese
-            ? "Trung tâm luyện nghe tiếng Anh"
-            : "Listening Practice Hub"
-        }
-        description={
-          isVietnamese
-            ? "Luyện TOEIC Part 1–4 và nghe chép chính tả. Chọn chủ đề để luyện theo ngữ cảnh trong từng dạng bài."
-            : "Practice TOEIC Parts 1–4 and dictation. Filter by topic to practice real-life contexts in each section."
-        }
-      />
+    <main
+      className={
+        isViewingHistoryResult
+          ? "w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:h-[calc(100dvh-72px)] lg:overflow-hidden"
+          : "w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6"
+      }
+    >
+      {!isViewingHistoryResult && (
+        <>
+          <SectionHeading
+            eyebrow={isVietnamese ? "Luyện nghe" : "Listening practice"}
+            title={
+              isVietnamese
+                ? "Trung tâm luyện nghe tiếng Anh"
+                : "Listening Practice Hub"
+            }
+            description={
+              isVietnamese
+                ? "Luyện TOEIC Part 1–4 và nghe chép chính tả. Chọn chủ đề để luyện theo ngữ cảnh trong từng dạng bài."
+                : "Practice TOEIC Parts 1–4 and dictation. Filter by topic to practice real-life contexts in each section."
+            }
+          />
 
-      <nav aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="flex flex-wrap gap-2">
-        <Button variant={historyView ? 'outline' : 'default'} aria-current={!historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: null, result_id: null, result_kind: null })}>{isVietnamese ? 'Danh sách bài nghe' : 'Listening exercises'}</Button>
-        <Button variant={historyView ? 'default' : 'outline'} aria-current={historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: 'history', result_id: null, result_kind: null })}>{isVietnamese ? 'Lịch sử làm bài' : 'Submission history'}</Button>
-      </nav>
+          <nav aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="flex flex-wrap gap-2">
+            <Button variant={historyView ? 'outline' : 'default'} aria-current={!historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: null, result_id: null, result_kind: null })}>{isVietnamese ? 'Danh sách bài nghe' : 'Listening exercises'}</Button>
+            <Button variant={historyView ? 'default' : 'outline'} aria-current={historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: 'history', result_id: null, result_kind: null })}>{isVietnamese ? 'Lịch sử làm bài' : 'Submission history'}</Button>
+          </nav>
+        </>
+      )}
       {historyView ? <ListeningHistory navigate={navigateHistory} /> : <>
       {userId && pending.isError && <div role="alert" className="rounded-xl border border-border p-4 text-sm">{isVietnamese ? "Không tải được phiên đang làm." : "Could not load unfinished sessions."} <Button variant="ghost" size="sm" onClick={() => void pending.refetch()}>{isVietnamese ? "Thử lại phiên đang làm" : "Retry unfinished sessions"}</Button></div>}
       {Array.isArray(pending.data) && pending.data.length > 0 && <section aria-label={isVietnamese ? "Phiên đang làm" : "Unfinished sessions"} className="rounded-2xl border border-border bg-card p-4 space-y-3">

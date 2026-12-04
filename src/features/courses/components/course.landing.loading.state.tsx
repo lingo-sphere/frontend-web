@@ -1,34 +1,11 @@
-// Skeleton loading state chuan xac cho trang tong quan khoa hoc Landing Page khi hoc vien chua mua khoa hoc.
+// Skeleton loading state chuẩn xác cho trang xem trước khóa học khi học viên chưa mua khóa học.
 'use client'
 
-import { ArrowLeft, Play, ShoppingCart } from 'lucide-react'
+import { Play } from 'lucide-react'
 
-interface CourseLandingLoadingStateProps {
-  onBack?: () => void
-}
-
-export function CourseLandingLoadingState({ onBack }: CourseLandingLoadingStateProps) {
+export function CourseLandingLoadingState() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased animate-in fade-in duration-150">
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white px-4 sm:px-8 py-3 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Khám phá các khóa học</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl text-slate-400">
-            <ShoppingCart className="w-5 h-5 opacity-40" />
-          </div>
-          <div className="h-7 w-20 rounded-xl bg-slate-800 animate-pulse" />
-        </div>
-      </header>
+    <div className="min-h-[calc(100vh-72px)] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased animate-in fade-in duration-150">
 
       <div className="w-full bg-slate-900 dark:bg-slate-950 text-slate-100 py-8 lg:py-12 border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -131,7 +108,7 @@ export function CourseLandingLoadingState({ onBack }: CourseLandingLoadingStateP
           </div>
 
           <div className="lg:col-span-4 lg:-mt-72 relative z-20 order-1 lg:order-2">
-            <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden sticky top-20 z-20 space-y-5">
+            <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden sticky top-[88px] z-20 space-y-5">
               <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center">
                 <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center animate-pulse">
                   <Play className="w-7 h-7 fill-white/40 text-white/40 ml-1" />

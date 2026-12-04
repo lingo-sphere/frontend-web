@@ -35,7 +35,7 @@ export function GrammarTopicCard({
       className="group relative min-h-[255px] w-full cursor-pointer select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex flex-col justify-between"
     >
       <svg
-        className="pointer-events-none absolute top-0 left-0 z-10 h-[62px] w-[66%] min-w-[185px] max-w-[235px]"
+        className="pointer-events-none absolute top-0 left-0 z-10 h-[62px] w-[72%] min-w-[205px] max-w-[265px]"
         viewBox="0 0 220 62"
         preserveAspectRatio="none"
         fill="none"
@@ -111,7 +111,7 @@ export function GrammarTopicCard({
           <div className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             <span
               title={categoryLabel}
-              className="block text-[10.5px] font-black uppercase tracking-wider leading-none text-white whitespace-nowrap max-w-[75px] truncate"
+              className="block text-[10.5px] font-black uppercase tracking-wider leading-none text-white whitespace-nowrap"
             >
               {categoryLabel}
             </span>
@@ -178,7 +178,7 @@ export function GrammarTopicCard({
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <Compass size={10} strokeWidth={2.4} />
             </div>
-            <span className="text-[11px] font-bold truncate max-w-[80px] whitespace-nowrap flex-shrink-0">{categoryLabel}</span>
+            <span className="text-[11px] font-bold whitespace-nowrap">{categoryLabel}</span>
           </div>
         </div>
 

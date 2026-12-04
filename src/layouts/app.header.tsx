@@ -30,6 +30,10 @@ import {
   useMarkAllNotificationsAsReadMutation,
 } from "@/features/notifications/hooks/use.notifications.query";
 import { useLanguage } from "@/hooks/use.language";
+import {
+  FLY_TARGETS,
+  useFlyAnimationStore,
+} from "@/store/fly.animation.store";
 
 export { getRemainingSubscriptionText } from "@/layouts/header.utils";
 
@@ -49,6 +53,10 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
   const { data: wishlist } = useWishlistQuery(isAuthenticated);
   const cartItemCount = cart?.total_items || cart?.items?.length || 0;
   const wishlistCount = wishlist?.total_items || wishlist?.items?.length || 0;
+  const cartPulseKey = useFlyAnimationStore((state) => state.cartPulseKey);
+  const wishlistPulseKey = useFlyAnimationStore(
+    (state) => state.wishlistPulseKey
+  );
   const navigate = useNavigate();
   const [hoveredHeaderMenu, setHoveredHeaderMenu] = useState<string | null>(
     null
@@ -61,7 +69,8 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
   );
   const { mutate: markNotificationAsRead } =
     useMarkNotificationAsReadMutation();
-  const { mutate: markAllNotificationsAsRead } = useMarkAllNotificationsAsReadMutation();
+  const { mutate: markAllNotificationsAsRead } =
+    useMarkAllNotificationsAsReadMutation();
   const { data: gamification } = useGamificationProfileQuery(isAuthenticated);
   const streak = gamification?.current_streak ?? user?.streak_count ?? 0;
 
@@ -96,7 +105,8 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
 
   const isVipUser = Boolean(
     user?.is_premium ||
-      (user?.subscription_expires_at && new Date(user.subscription_expires_at) > new Date()) ||
+      (user?.subscription_expires_at &&
+        new Date(user.subscription_expires_at) > new Date()) ||
       user?.role === "INSTRUCTOR" ||
       user?.role === "ADMIN"
   );
@@ -185,6 +195,7 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
           >
             <Button
               aria-label={isVi ? "Danh sách yêu thích" : "Wishlist"}
+              data-fly-target={FLY_TARGETS.wishlist}
               className={`relative h-9 w-9 rounded-xl border transition-all cursor-pointer ${
                 hoveredHeaderMenu === "wishlist"
                   ? "border-red-500/40 bg-red-500/10 text-red-500 shadow-xs"
@@ -194,9 +205,30 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
               size="icon"
               variant="outline"
             >
-              <Heart size={17} />
+              {wishlistPulseKey > 0 && (
+                <span
+                  key={`wish-ripple-${wishlistPulseKey}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-xl animate-fly-ripple-heart"
+                />
+              )}
+              <span
+                key={`wish-icon-${wishlistPulseKey}`}
+                className={
+                  wishlistPulseKey > 0
+                    ? "inline-flex items-center justify-center animate-fly-heart-impact"
+                    : "inline-flex items-center justify-center"
+                }
+              >
+                <Heart size={17} />
+              </span>
               {mounted && wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm">
+                <span
+                  key={`wish-badge-${wishlistPulseKey}`}
+                  className={`absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ${
+                    wishlistPulseKey > 0 ? "animate-fly-target-pop" : ""
+                  }`}
+                >
                   {wishlistCount > 9 ? "9+" : wishlistCount}
                 </span>
               )}
@@ -211,6 +243,7 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
           >
             <Button
               aria-label={isVi ? "Giỏ hàng" : "Shopping Cart"}
+              data-fly-target={FLY_TARGETS.cart}
               className={`relative h-9 w-9 rounded-xl border transition-all cursor-pointer ${
                 hoveredHeaderMenu === "cart"
                   ? "border-primary/40 bg-primary/10 text-primary shadow-xs"
@@ -220,9 +253,30 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
               size="icon"
               variant="outline"
             >
-              <ShoppingCart size={17} />
+              {cartPulseKey > 0 && (
+                <span
+                  key={`cart-ripple-${cartPulseKey}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-xl animate-fly-ripple-primary"
+                />
+              )}
+              <span
+                key={`cart-icon-${cartPulseKey}`}
+                className={
+                  cartPulseKey > 0
+                    ? "inline-flex items-center justify-center animate-fly-target-pop"
+                    : "inline-flex items-center justify-center"
+                }
+              >
+                <ShoppingCart size={17} />
+              </span>
               {mounted && cartItemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white shadow-sm">
+                <span
+                  key={`cart-badge-${cartPulseKey}`}
+                  className={`absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white shadow-sm ${
+                    cartPulseKey > 0 ? "animate-fly-target-pop" : ""
+                  }`}
+                >
                   {cartItemCount > 9 ? "9+" : cartItemCount}
                 </span>
               )}
@@ -265,7 +319,7 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
             onCloseHover={() => setHoveredHeaderMenu(null)}
             onLanguageToggle={toggleLanguage}
             currentLanguage={languageLabel as "VI" | "EN"}
-            onOpenAuth={() => navigate('/login')}
+            onOpenAuth={() => navigate("/login")}
             onOpenUpgrade={() => setUpgradeOpen(true)}
             onLogout={() => logout()}
           />

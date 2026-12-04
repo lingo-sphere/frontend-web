@@ -25,6 +25,7 @@ import { getUserScoreLevelInfo } from '@/features/user/utils/user.score.utils'
 import { userService } from '@/features/user/services/user.service'
 import { formatDate } from '@/lib/format'
 import { PlacementExamCard } from '@/features/toeic/components/placement.exam.card'
+import { TestRunnerStartConfirmModal } from '@/features/courses/components/test.runner.confirm.modal'
 
 export default function PlacementTestPage() {
   const { i18n } = useTranslation()
@@ -34,6 +35,8 @@ export default function PlacementTestPage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const [showEditScoreModal, setShowEditScoreModal] = useState(false)
+  const [pendingConfirmExam, setPendingConfirmExam] = useState<BackendToeicExam | null>(null)
+  const [isEnteringExam, setIsEnteringExam] = useState(false)
   const [selectedTab, setSelectedTab] = useState<'2SKILLS' | '4SKILLS' | null>(null)
   const activeTab: '2SKILLS' | '4SKILLS' =
     selectedTab ?? (user?.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS')
@@ -155,7 +158,27 @@ export default function PlacementTestPage() {
       navigate(`/login?returnUrl=/toeic/exam/${examId}`)
       return
     }
-    navigate(`/toeic/exam/${examId}`)
+    const targetExam = placementExams.find((item) => item._id === examId)
+    if (!targetExam) {
+      navigate(`/toeic/exam/${examId}`)
+      return
+    }
+    setPendingConfirmExam(targetExam)
+  }
+
+  const pendingExamIs4Skills = Boolean(
+    pendingConfirmExam &&
+      (pendingConfirmExam.skills_enabled === 'ALL' ||
+        pendingConfirmExam.skills_enabled === 'LRSW' ||
+        pendingConfirmExam.placement_type === '4SKILLS' ||
+        pendingConfirmExam.code?.includes('4skills'))
+  )
+
+  const handleConfirmStartExam = () => {
+    if (!pendingConfirmExam || isEnteringExam) return
+    const targetExamId = pendingConfirmExam._id
+    setIsEnteringExam(true)
+    navigate(`/toeic/exam/${targetExamId}?autostart=1`)
   }
 
   return (
@@ -408,6 +431,35 @@ export default function PlacementTestPage() {
           )}
         </div>
       </main>
+
+      {pendingConfirmExam && (
+        <TestRunnerStartConfirmModal
+          isOpen={Boolean(pendingConfirmExam)}
+          title={pendingConfirmExam.title}
+          description={pendingConfirmExam.description}
+          durationMinutes={
+            pendingConfirmExam.duration_minutes || (pendingExamIs4Skills ? 60 : 40)
+          }
+          totalQuestions={
+            pendingConfirmExam.total_questions || (pendingExamIs4Skills ? 60 : 40)
+          }
+          is4Skills={pendingExamIs4Skills}
+          skillsText={
+            pendingExamIs4Skills
+              ? isVietnamese
+                ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
+                : '4 Skills (L, R, S, W)'
+              : isVietnamese
+                ? '2 Kỹ năng (Nghe & Đọc)'
+                : '2 Skills (Listening & Reading)'
+          }
+          isLoading={isEnteringExam}
+          onCancel={() => {
+            if (!isEnteringExam) setPendingConfirmExam(null)
+          }}
+          onConfirmStart={handleConfirmStartExam}
+        />
+      )}
 
       {showEditScoreModal && (
         <UserScoreEditModal

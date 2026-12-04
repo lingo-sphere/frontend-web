@@ -24,6 +24,8 @@ import { CourseScheduleBanner } from '@/features/courses/components/course.sched
 import { CourseScheduleModal } from '@/features/courses/components/course.schedule.modal'
 import { CourseLandingView } from '@/features/courses/components/course.landing.view'
 import { CourseLandingLoadingState } from '@/features/courses/components/course.landing.loading.state'
+import { LandingFooter } from '@/features/landing/components/landing.footer'
+import { landingLocales } from '@/features/landing/components/landing.locales'
 import { courseService } from '@/features/courses/services/course.service'
 import { courseMiniPlayerStore } from '@/features/courses/store/course.mini.player.store'
 import { useCourseWorkspace } from '@/features/courses/hooks/use.course.workspace'
@@ -95,7 +97,7 @@ export function CourseDetailClient({
     user,
     isAuthenticated,
     isInCart,
-  } = useCourseWorkspace(courseId, initialIsEnrolled)
+  } = useCourseWorkspace(courseId)
 
   const isVipUser = Boolean(
     user?.is_premium ||
@@ -205,15 +207,15 @@ export function CourseDetailClient({
   }
 
   if (isLoading) {
-    if (hasFullAccess) {
+    if (hasFullAccess || (isAuthenticated && initialIsEnrolled)) {
       return <CourseLoadingState onBack={handleBack} />
     }
-    return <CourseLandingLoadingState onBack={handleBack} />
+    return <CourseLandingLoadingState />
   }
 
   if (isError || !course) {
     return (
-      <div className="min-h-screen bg-surface-secondary text-text-primary flex flex-col items-center justify-center p-4 antialiased">
+      <div className="min-h-[calc(100vh-72px)] bg-surface-secondary text-text-primary flex flex-col items-center justify-center p-4 antialiased">
         <AppResult
           status="404"
           title="404"
@@ -235,8 +237,6 @@ export function CourseDetailClient({
           isInCart={isInCart(course.id)}
           isAddingToCart={isAddingToCart}
           isAuthenticated={isAuthenticated}
-          userName={user?.full_name ?? undefined}
-          userAvatar={user?.avatar_url ?? undefined}
         />
 
         {showRatingModal && (
@@ -295,7 +295,7 @@ export function CourseDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-background text-text-primary flex flex-col antialiased">
+    <div className="min-h-[calc(100vh-72px)] bg-background text-text-primary flex flex-col antialiased">
       <CourseWorkspaceHeader
         courseTitle={course.title}
         onBack={handleBack}
@@ -305,7 +305,7 @@ export function CourseDetailClient({
       />
 
       <div className="flex-1 flex flex-col lg:flex-row w-full overflow-hidden relative">
-        <div className="flex-1 flex flex-col overflow-y-auto scroll-smooth max-h-[calc(100vh-3.5rem)] transition-all duration-300">
+        <div className="flex-1 flex flex-col overflow-y-auto scroll-smooth lg:max-h-[calc(100vh-7.5rem)] transition-all duration-300">
           {hasFullAccess || Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) ? (
             <div className="flex flex-col">
               {!hasFullAccess && Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) && (
@@ -554,6 +554,8 @@ export function CourseDetailClient({
           }}
         />
       </div>
+
+      <LandingFooter t={landingLocales[isVietnamese ? 'vi' : 'en']} />
 
       {showRatingModal && (
         <CourseRatingModal

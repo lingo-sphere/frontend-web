@@ -14,6 +14,7 @@ import { buildCourseUrl } from '@/features/courses/lib/course.url'
 import { formatCurrency } from '@/lib/format'
 import { usePreventScrollChain } from '@/hooks/use.prevent.scroll.chain'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
+import { triggerFlyToCart } from '@/store/fly.animation.store'
 
 interface HeaderWishlistHoverProps {
   isOpen: boolean
@@ -52,6 +53,15 @@ export function HeaderWishlistHover({ isOpen }: HeaderWishlistHoverProps) {
       navigate('/cart')
       return
     }
+    const courseItem = items.find((c) => c.id === courseId)
+    const thumbnailEl =
+      e.currentTarget.closest('[data-wishlist-item]')?.querySelector('img') ??
+      e.currentTarget
+    triggerFlyToCart({
+      sourceEl: thumbnailEl,
+      thumbnailUrl: resolveMediaUrl(courseItem?.thumbnail) || IMAGE_FALLBACK_PLACEHOLDER,
+      title: courseItem?.title,
+    })
     await addToCart(courseId)
     toast.success(
       isVi ? 'Đã thêm vào giỏ hàng!' : 'Added to cart!',
@@ -117,6 +127,7 @@ export function HeaderWishlistHover({ isOpen }: HeaderWishlistHoverProps) {
               return (
                 <div
                   key={course.id}
+                  data-wishlist-item=""
                   onClick={() => navigate(buildCourseUrl(course))}
                   className="p-3 hover:bg-surface-subtle/70 transition-colors cursor-pointer group relative flex items-start gap-3"
                 >

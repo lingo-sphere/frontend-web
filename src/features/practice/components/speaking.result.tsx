@@ -1,38 +1,45 @@
+// Trang kết quả luyện nói Speaking bố cục toàn chiều rộng với thẻ điểm số, chi tiết lượt thoại và phân tích AI/giáo viên.
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft,
   Play,
   Pause,
-  RotateCcw,
-  ChevronRight,
   ChevronDown,
-  ChevronUp,
-  CheckCircle2,
-  XCircle,
-  Volume2,
   Target,
   Activity,
   FileText,
   BookOpen,
-  Users,
   Copy,
   Check,
   X,
-  Layers,
-  Quote,
+  AlertTriangle,
+  Sparkles,
+  Headphones,
+  ClipboardList,
+  UserCheck,
+  Bot,
 } from 'lucide-react'
 import { Button } from '@/components/button'
-import { Badge } from '@/components/badge'
 import { usePracticeReview } from '@/features/practice/hooks/use.practice.review'
 import { PracticeReviewPanel } from '@/features/practice/components/practice.review.panel'
 import { WritingTaskAssessmentView } from '@/features/practice/components/writing.task.assessment'
 import { SpeakingLearningFeedback } from '@/features/practice/components/speaking.learning.feedback'
 import { SpeakingVocabularySaving } from '@/features/practice/components/speaking.vocabulary.saving'
+import { SpeakingResultHero } from '@/features/practice/components/speaking.result.hero'
+import { SpeakingResultDialogueTurns } from '@/features/practice/components/speaking.result.dialogue.turns'
+import {
+  SpeakingCriteriaBreakdownPanel,
+  SpeakingLegacyAnalysisItem,
+} from '@/features/practice/components/speaking.result.criteria.panel'
 import { speakingIssueWordTarget } from '@/features/practice/lib/speaking-vocabulary'
-import type { SpeakingAttempt, SpeakingExercise, SpeakingLearningIssue } from '@/features/practice/types/speaking'
+import type {
+  SpeakingAttempt,
+  SpeakingExercise,
+  SpeakingLearningIssue,
+} from '@/features/practice/types/speaking'
 import { resolveMediaUrlAsync } from '@/utils/media.utils'
 
 interface SpeakingResultProps {
@@ -42,6 +49,12 @@ interface SpeakingResultProps {
   onPracticeAgain: () => void
   onPracticeIssue?: (issue: SpeakingLearningIssue) => void
   onNextExercise: () => void
+}
+
+function formatTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60)
+  const secs = Math.floor(seconds % 60)
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 }
 
 export function SpeakingResult({
@@ -64,7 +77,7 @@ export function SpeakingResult({
   const turnAudioRef = useRef<HTMLAudioElement | null>(null)
   const [rightTab, setRightTab] = useState<'assessment' | 'criteria'>('assessment')
   const [copiedTranscript, setCopiedTranscript] = useState(false)
-  const [imageUrl, setImageUrl] = useState<string>('')
+  const [resolvedImage, setResolvedImage] = useState<{ mediaId: string; url: string } | null>(null)
   const [isImagePreviewOpen, setIsImagePreviewOpen] = useState(false)
 
   const reviewState = usePracticeReview(
@@ -73,20 +86,28 @@ export function SpeakingResult({
     Number.isFinite(submission.overall_score)
   )
   const evaluation = submission.ai_evaluation
+  const shouldLoadPicture = Boolean(
+    exercise.prompt_media_id && exercise.exercise_type === 'DESCRIBE_PICTURE'
+  )
+  const imageUrl =
+    shouldLoadPicture &&
+    resolvedImage &&
+    resolvedImage.mediaId === exercise.prompt_media_id
+      ? resolvedImage.url
+      : ''
 
   useEffect(() => {
-    let isMounted = true
     const mediaId = exercise.prompt_media_id
     if (!mediaId || exercise.exercise_type !== 'DESCRIBE_PICTURE') {
-      setImageUrl('')
       return
     }
+    let isMounted = true
     resolveMediaUrlAsync(mediaId)
       .then((url) => {
-        if (isMounted) setImageUrl(url || '')
+        if (isMounted) setResolvedImage({ mediaId, url: url || '' })
       })
       .catch(() => {
-        if (isMounted) setImageUrl('')
+        if (isMounted) setResolvedImage({ mediaId, url: '' })
       })
     return () => {
       isMounted = false
@@ -182,7 +203,7 @@ export function SpeakingResult({
     audio.play().catch(() => setPlayingTurnKey(null))
   }
 
-  const speakBotModelSpeechSynthesis = (text: string, turnKey: string) => {
+  const speakBotModelSpeechSynthesis = (text: string) => {
     if (!('speechSynthesis' in window)) {
       setPlayingTurnKey(null)
       return
@@ -219,14 +240,14 @@ export function SpeakingResult({
           const audio = new Audio(resolved)
           turnAudioRef.current = audio
           audio.onended = () => setPlayingTurnKey(null)
-          audio.onerror = () => speakBotModelSpeechSynthesis(textEn, turnKey)
+          audio.onerror = () => speakBotModelSpeechSynthesis(textEn)
           await audio.play()
           return
         }
       } catch {}
     }
 
-    speakBotModelSpeechSynthesis(textEn, turnKey)
+    speakBotModelSpeechSynthesis(textEn)
   }
 
   const exType = (exercise.exercise_type || 'READ_ALOUD').toUpperCase()
@@ -238,9 +259,13 @@ export function SpeakingResult({
   const toScore100 = (val: number) => {
     const num = val || 0
     if (
-      ['speaking-v2', 'azure-speaking-v1', 'speaking-v3', 'speaking-v4'].includes(submission.grading_version || '') ||
+      ['speaking-v2', 'azure-speaking-v1', 'speaking-v3', 'speaking-v4'].includes(
+        submission.grading_version || ''
+      ) ||
       submission.grading_version?.startsWith('teacher:') ||
-      ['speaking-v2', 'azure-speaking-v1', 'speaking-v3', 'speaking-v4'].includes(evaluation?.grading_version || '')
+      ['speaking-v2', 'azure-speaking-v1', 'speaking-v3', 'speaking-v4'].includes(
+        evaluation?.grading_version || ''
+      )
     ) {
       return num
     }
@@ -257,7 +282,7 @@ export function SpeakingResult({
   ]
   const scores = submission.grading_version?.startsWith('teacher:')
     ? []
-    : allScores.filter((s) => s.visible)
+    : allScores.filter((s) => s.visible).map(({ label, value }) => ({ label, value }))
 
   const handlePlayAudio = async () => {
     let audioSrc = submission.audio_url || submission.recording_media_id
@@ -297,13 +322,6 @@ export function SpeakingResult({
         .then(() => setIsPlaying(true))
         .catch(() => setIsPlaying(false))
     }
-  }
-
-  const getScoreColor = (value: number) => {
-    const val = toScore100(value)
-    if (val >= 80) return 'text-indigo-600 dark:text-indigo-400'
-    if (val >= 60) return 'text-amber-600 dark:text-amber-400'
-    return 'text-rose-600 dark:text-rose-400'
   }
 
   const getScoreBg = (value: number) => {
@@ -376,274 +394,261 @@ export function SpeakingResult({
     reviewState.query.data?.review?.teacher_grading?.task_assessment ||
     evaluation?.task_assessment
 
+  const scenario = exercise.dialogue_scenario
+  const hasPromptContent = Boolean(
+    imageUrl ||
+      exercise.source_text ||
+      exercise.prompt_text_en ||
+      exercise.prompt_text_vi ||
+      scenario?.setting ||
+      scenario?.setting_vi ||
+      scenario?.overall_goals_vi?.length
+  )
+
+  const transcriptionWarnings = evaluation?.transcription_warnings || []
+  const hasTranscriptionWarnings = transcriptionWarnings.length > 0
+  const hasReviewPanel = reviewState.enabled
+
   return (
-    <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-5 sm:px-6">
-      {/* Top Navigation Bar (Synced with WritingResult) */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary transition cursor-pointer"
+    <main className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+      <SpeakingResultHero
+        submission={submission}
+        exercise={exercise}
+        vi={vi}
+        toeic={toeic}
+        isDialogue={isDialogue}
+        overallScore100={overallScore100}
+        rawScore={evaluation?.raw_score}
+        maxScore={evaluation?.max_score}
+        scores={scores}
+        effectiveDurationText={formatTime(effectiveDuration)}
+        wordCount={wordCount}
+        learningIssuesCount={learningIssuesCount}
+        submittedAtText={submittedAtText}
+        onBack={onBack}
+        onPracticeAgain={onPracticeAgain}
+        onNextExercise={onNextExercise}
+      />
+
+      {(hasReviewPanel || hasTranscriptionWarnings) && (
+        <div
+          className={`grid grid-cols-1 gap-5 items-stretch ${
+            hasReviewPanel && hasTranscriptionWarnings ? 'xl:grid-cols-12' : ''
+          }`}
         >
-          <ArrowLeft size={16} />
-          {vi ? 'Quay lại danh sách' : 'Back to exercises'}
-        </button>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onPracticeAgain}
-            className="flex items-center gap-1.5"
-          >
-            <RotateCcw size={14} />
-            {vi ? 'Luyện lại' : 'Try again'}
-          </Button>
-          <Button
-            size="sm"
-            onClick={onNextExercise}
-            className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white shadow-xs"
-          >
-            {vi ? 'Bài tiếp theo' : 'Next exercise'}
-            <ChevronRight size={15} />
-          </Button>
-        </div>
-      </div>
-
-      {/* TOP SUMMARY SCORE BANNER (Stitch Layout) */}
-      <section className="w-full rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-5">
-        {/* Left Metadata & Context */}
-        <div className="flex flex-col gap-2.5 min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-            <span className="rounded-md bg-primary/10 px-2.5 py-0.5 font-bold text-primary uppercase tracking-wide">
-              {toeic
-                ? vi
-                  ? 'Nhiệm vụ TOEIC Speaking'
-                  : 'TOEIC Speaking'
-                : exercise.exercise_type
-                ? exercise.exercise_type.replace(/_/g, ' ')
-                : 'Speaking'}
-            </span>
-            {exercise.cefr_level && (
-              <Badge variant="secondary" className="text-[11px] font-semibold">
-                CEFR {exercise.cefr_level}
-              </Badge>
-            )}
-            <Badge variant="outline" className="text-[11px] font-semibold">
-              {vi ? 'Lần' : 'Attempt'} {submission.attempt_number || 1}
-            </Badge>
-            {submission.is_best_attempt && (
-              <span className="inline-flex items-center rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                {vi ? 'Điểm cao nhất' : 'Best score'}
-              </span>
-            )}
-            {submittedAtText && (
-              <span className="text-text-tertiary">• {submittedAtText}</span>
-            )}
-          </div>
-
-          <h1 className="text-lg sm:text-xl font-extrabold text-text-primary tracking-tight">
-            {vi && exercise.title_vi ? exercise.title_vi : exercise.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-primary">
-                {formatTime(effectiveDuration)}
-              </strong>{' '}
-              {vi ? 'thu âm' : 'recorded'}
-            </span>
-            {isDialogue && submission.dialogue_turns_results?.length ? (
-              <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-                <strong className="text-text-primary">
-                  {submission.dialogue_turns_results.length}
-                </strong>{' '}
-                {vi ? 'lượt thoại' : 'turns'}
-              </span>
-            ) : (
-              <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-                <strong className="text-text-primary">{wordCount}</strong>{' '}
-                {vi ? 'từ nhận dạng' : 'words'}
-              </span>
-            )}
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 border border-border/60">
-              <strong className="text-text-primary">{learningIssuesCount}</strong>{' '}
-              {vi ? 'điểm lưu ý' : 'issues'}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Scoring Grid */}
-        <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
-          {/* Overall Score Dark Badge */}
-          <div className="flex flex-col items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-950 text-white px-5 py-3 min-w-[132px] shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
-              {toeic ? 'TOEIC Band' : 'Overall Score'}
-            </span>
-            <div className="mt-0.5 text-2xl sm:text-3xl font-black tracking-tight">
-              {toeic && evaluation?.raw_score !== undefined && evaluation?.max_score !== undefined
-                ? `${evaluation.raw_score}/${evaluation.max_score}`
-                : Math.round(overallScore100)}
+          {hasReviewPanel && (
+            <div className={hasTranscriptionWarnings ? 'xl:col-span-7' : ''}>
+              <PracticeReviewPanel
+                state={reviewState}
+                className="h-full space-y-3 rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/55 via-surface to-surface dark:from-indigo-950/25 dark:via-surface dark:to-surface p-5 text-sm shadow-xs"
+              />
             </div>
-            <span className="mt-0.5 text-[11px] font-medium text-indigo-300">
-              {exercise.cefr_level ? `CEFR ${exercise.cefr_level}` : '/ 100'}
-            </span>
-          </div>
+          )}
 
-          {/* Sub-criteria mini cards */}
-          {scores.length > 0 && (
+          {hasTranscriptionWarnings && (
             <div
-              className={`grid gap-2 flex-1 sm:flex-initial ${
-                scores.length <= 2
-                  ? 'grid-cols-2'
-                  : scores.length <= 4
-                  ? 'grid-cols-2 sm:grid-cols-4'
-                  : 'grid-cols-2 sm:grid-cols-3'
+              role="status"
+              className={`flex flex-col justify-between gap-3 rounded-3xl border border-amber-300/90 bg-amber-50/85 p-5 text-sm text-amber-950 shadow-xs dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-100 ${
+                hasReviewPanel ? 'xl:col-span-5' : ''
               }`}
             >
-              {scores.map((item) => {
-                const val = Math.round(item.value)
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-xl bg-surface-subtle/70 border border-border/70 p-2.5 flex flex-col justify-between min-w-[92px]"
-                  >
-                    <span className="text-[11px] font-bold text-text-secondary truncate">
-                      {item.label}
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  <AlertTriangle size={18} />
+                </div>
+                <div className="space-y-1">
+                  <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                    {vi
+                      ? 'Cần nghe lại một số đoạn nhận dạng chưa chắc chắn'
+                      : 'Some recognized speech needs checking'}
+                  </p>
+                  <p className="text-xs sm:text-[13px] leading-relaxed text-amber-900/90 dark:text-amber-200/90">
+                    {vi
+                      ? 'Kết quả có phần nhận dạng độ tin cậy thấp. Hãy đối chiếu với audio gốc; hệ thống không dùng phần lời chưa chắc chắn để kết luận lỗi ngữ pháp hoặc từ vựng.'
+                      : 'Some speech was recognized with low confidence. Check the original recording; uncertain speech is excluded from grammar and vocabulary error findings.'}
+                  </p>
+                </div>
+              </div>
+
+              {exercise.exercise_type === 'SHORT_DIALOGUE' && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-amber-300/60 pt-3 dark:border-amber-800/50">
+                  <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                    {vi ? 'Lượt cần kiểm tra:' : 'Turns to check:'}
+                  </span>
+                  {transcriptionWarnings.map((row) => (
+                    <span
+                      key={row.turn_number}
+                      className="rounded-lg border border-amber-300 bg-white/80 px-2.5 py-0.5 text-xs font-extrabold text-amber-900 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
+                    >
+                      {vi ? `Lượt ${row.turn_number}` : `Turn ${row.turn_number}`}
                     </span>
-                    <div className="mt-1 flex items-baseline justify-between gap-1">
-                      <span className="text-sm font-extrabold text-text-primary tabular-nums">
-                        {val}
-                      </span>
-                      <span className="text-[10px] text-text-tertiary">/100</span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full rounded-full bg-border/60 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          val >= 80
-                            ? 'bg-indigo-500'
-                            : val >= 60
-                            ? 'bg-primary'
-                            : 'bg-amber-500'
-                        }`}
-                        style={{ width: `${Math.min(100, Math.max(5, val))}%` }}
-                      />
-                    </div>
-                  </div>
-                )
-              })}
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
-      </section>
-
-      {/* Teacher Review Status Panel */}
-      <PracticeReviewPanel state={reviewState} />
-
-      {!!evaluation?.transcription_warnings?.length && (
-        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-          <p className="font-semibold">{vi ? 'Cần nghe lại một số đoạn nhận dạng chưa chắc chắn' : 'Some recognized speech needs checking'}</p>
-          <p className="mt-1">{vi ? 'Kết quả có phần nhận dạng độ tin cậy thấp. Hãy đối chiếu với audio gốc; hệ thống không dùng phần lời chưa chắc chắn để kết luận lỗi ngữ pháp hoặc từ vựng.' : 'Some speech was recognized with low confidence. Check the original recording; uncertain speech is excluded from grammar and vocabulary error findings.'}</p>
-          {exercise.exercise_type === 'SHORT_DIALOGUE' && <p className="mt-1">{vi ? 'Lượt cần kiểm tra: ' : 'Turns to check: '}{evaluation.transcription_warnings.map(row => row.turn_number).join(', ')}</p>}
-        </div>
       )}
 
-      {/* MAIN DUAL-COLUMN WORKSPACE (7 Left / 5 Right) */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (7 COLS): PROMPT + SPEECH PLAYBACK & TRANSCRIPT + AI FEEDBACK */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
-          {/* Prompt & Requirements Collapsible Card */}
-          <details open className="group rounded-2xl border border-border bg-surface p-5 shadow-xs">
-            <summary className="flex items-start justify-between gap-3 cursor-pointer list-none">
-              <div className="space-y-1 min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                  {vi ? 'Đề bài & Yêu cầu' : 'Prompt & Requirements'}
-                </span>
-              </div>
-              <ChevronDown className="w-4 h-4 text-text-tertiary shrink-0 mt-1 transition-transform group-open:rotate-180" />
-            </summary>
+      <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          {hasPromptContent && (
+            <details
+              open
+              className="group rounded-3xl border border-border/80 bg-surface p-5 shadow-xs sm:p-6"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <ClipboardList size={16} />
+                  </div>
+                  <span className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
+                    {vi ? 'Đề bài & Yêu cầu' : 'Prompt & Requirements'}
+                  </span>
+                </div>
+                <ChevronDown className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-open:rotate-180" />
+              </summary>
 
-            <div className="mt-4 pt-4 border-t border-border/60 space-y-4 text-xs sm:text-sm text-text-secondary">
-              {imageUrl && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setIsImagePreviewOpen(true)}
-                    className="block w-full overflow-hidden rounded-xl border border-border bg-surface-subtle cursor-pointer"
-                  >
-                    <img
-                      src={imageUrl}
-                      alt={exercise.title}
-                      className="max-h-72 w-full object-contain"
-                    />
-                  </button>
-                  {isImagePreviewOpen && (
-                    <div
-                      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-                      onClick={() => setIsImagePreviewOpen(false)}
+              <div className="mt-4 space-y-4 border-t border-border/70 pt-4 text-xs sm:text-sm text-text-secondary">
+                {imageUrl && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setIsImagePreviewOpen(true)}
+                      className="relative block h-64 w-full overflow-hidden rounded-2xl border border-border bg-surface-subtle cursor-pointer sm:h-72"
                     >
-                      <button
-                        type="button"
-                        aria-label={vi ? 'Đóng ảnh' : 'Close image'}
-                        onClick={() => setIsImagePreviewOpen(false)}
-                        className="absolute top-4 right-4 rounded-full bg-white/20 p-2 text-white hover:bg-white/40 cursor-pointer"
-                      >
-                        <X className="h-6 w-6" />
-                      </button>
-                      <img
+                      <Image
+                        unoptimized
+                        fill
+                        sizes="(min-width: 1024px) 55vw, 100vw"
                         src={imageUrl}
                         alt={exercise.title}
-                        className="max-h-[90vh] max-w-[90vw] object-contain rounded-xl shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
+                        className="object-contain"
                       />
-                    </div>
-                  )}
-                </div>
-              )}
+                    </button>
+                    {isImagePreviewOpen && (
+                      <div
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                        onClick={() => setIsImagePreviewOpen(false)}
+                      >
+                        <button
+                          type="button"
+                          aria-label={vi ? 'Đóng ảnh' : 'Close image'}
+                          onClick={() => setIsImagePreviewOpen(false)}
+                          className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white hover:bg-white/40 cursor-pointer"
+                        >
+                          <X className="h-6 w-6" />
+                        </button>
+                        <div
+                          className="relative h-[85vh] w-[90vw]"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Image
+                            unoptimized
+                            fill
+                            sizes="90vw"
+                            src={imageUrl}
+                            alt={exercise.title}
+                            className="rounded-xl object-contain"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-              {exercise.source_text && (
-                <div className="rounded-xl bg-surface-subtle/60 border border-border/60 p-3.5 space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                    {vi ? 'Đoạn văn mẫu' : 'Source text'}
-                  </span>
-                  <p className="whitespace-pre-wrap leading-relaxed text-text-primary">
-                    {exercise.source_text}
-                  </p>
-                  {vi && exercise.source_text_vi && (
-                    <p className="whitespace-pre-wrap text-xs italic text-text-secondary">
-                      {exercise.source_text_vi}
-                    </p>
-                  )}
-                </div>
-              )}
+                {scenario && (
+                  <div className="space-y-3 rounded-2xl border border-border/70 bg-surface-subtle/50 p-4">
+                    {(scenario.setting_vi || scenario.setting) && (
+                      <p className="text-sm font-medium leading-relaxed text-text-primary">
+                        {vi && scenario.setting_vi ? scenario.setting_vi : scenario.setting}
+                      </p>
+                    )}
 
-              {(exercise.prompt_text_en || exercise.prompt_text_vi) && (
-                <div className="rounded-xl border border-border/70 bg-surface-subtle/70 p-4">
-                  <span className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                    {vi ? 'Đề bài' : 'Prompt'}
-                  </span>
-                  {exercise.prompt_text_en && (
-                    <p className="whitespace-pre-wrap text-sm sm:text-[15px] font-medium leading-relaxed text-text-primary">
-                      {exercise.prompt_text_en}
-                    </p>
-                  )}
-                  {vi && exercise.prompt_text_vi && (
-                    <p className="mt-2.5 border-t border-border/60 pt-2.5 whitespace-pre-wrap text-xs sm:text-[13px] leading-relaxed text-text-secondary">
-                      {exercise.prompt_text_vi}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </details>
+                    {(scenario.user_role || scenario.ai_role) && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {scenario.user_role && (
+                          <span className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-300">
+                            <UserCheck size={13} />
+                            <span>
+                              {vi ? 'Bạn thủ vai:' : 'Your role:'} {scenario.user_role}
+                            </span>
+                          </span>
+                        )}
+                        {scenario.ai_role && (
+                          <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary">
+                            <Bot size={13} className="text-primary" />
+                            <span>
+                              {vi ? 'AI Bot:' : 'AI Bot:'} {scenario.ai_role}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    )}
 
-          {/* Speech Audio & Transcript Card (Non-Dialogue) */}
+                    {!!scenario.overall_goals_vi?.length && (
+                      <div className="space-y-1.5 border-t border-border/60 pt-3">
+                        <span className="block text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary">
+                          {vi ? 'Mục tiêu giao tiếp' : 'Communication goals'}
+                        </span>
+                        <ul className="list-disc space-y-1 pl-5 text-xs sm:text-[13px] leading-relaxed text-text-secondary">
+                          {scenario.overall_goals_vi.map((goal, idx) => (
+                            <li key={idx}>{goal}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {exercise.source_text && (
+                  <div className="space-y-1.5 rounded-2xl border border-border/60 bg-surface-subtle/60 p-4">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-text-tertiary">
+                      {vi ? 'Đoạn văn mẫu' : 'Source text'}
+                    </span>
+                    <p className="whitespace-pre-wrap leading-relaxed text-text-primary">
+                      {exercise.source_text}
+                    </p>
+                    {vi && exercise.source_text_vi && (
+                      <p className="whitespace-pre-wrap text-xs italic text-text-secondary">
+                        {exercise.source_text_vi}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {(exercise.prompt_text_en || exercise.prompt_text_vi) && (
+                  <div className="rounded-2xl border border-border/70 bg-surface-subtle/60 p-4">
+                    <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-text-tertiary">
+                      {vi ? 'Đề bài' : 'Prompt'}
+                    </span>
+                    {exercise.prompt_text_en && (
+                      <p className="whitespace-pre-wrap text-sm sm:text-[15px] font-medium leading-relaxed text-text-primary">
+                        {exercise.prompt_text_en}
+                      </p>
+                    )}
+                    {vi && exercise.prompt_text_vi && (
+                      <p className="mt-2.5 whitespace-pre-wrap border-t border-border/60 pt-2.5 text-xs sm:text-[13px] leading-relaxed text-text-secondary">
+                        {exercise.prompt_text_vi}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </details>
+          )}
+
           {!isDialogue && (
-            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/70">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                  {vi ? 'Bài nói & Bản gỡ băng của bạn' : 'Your Recording & Transcript'}
-                </h2>
+            <section className="space-y-4 rounded-3xl border border-border/80 bg-surface p-5 shadow-xs sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Headphones size={16} />
+                  </div>
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
+                    {vi ? 'Bài nói & Bản gỡ băng của bạn' : 'Your Recording & Transcript'}
+                  </h2>
+                </div>
                 {transcriptText && (
                   <Button
                     variant="ghost"
@@ -654,30 +659,29 @@ export function SpeakingResult({
                     {copiedTranscript ? (
                       <>
                         <Check size={13} className="mr-1 text-indigo-500" />
-                        {vi ? 'Đã chép' : 'Copied'}
+                        <span>{vi ? 'Đã chép' : 'Copied'}</span>
                       </>
                     ) : (
                       <>
                         <Copy size={13} className="mr-1" />
-                        {vi ? 'Sao chép' : 'Copy'}
+                        <span>{vi ? 'Sao chép' : 'Copy'}</span>
                       </>
                     )}
                   </Button>
                 )}
               </div>
 
-              {/* Compact Audio Player Bar */}
-              <div className="flex items-center gap-3 rounded-xl bg-surface-subtle/70 p-3 sm:p-3.5 border border-border/60">
+              <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-surface-subtle/70 p-3.5">
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-10 w-10 shrink-0 rounded-full bg-surface shadow-xs hover:bg-primary hover:text-white transition cursor-pointer"
+                  className="h-10 w-10 shrink-0 rounded-full bg-surface shadow-xs transition hover:bg-primary hover:text-white cursor-pointer"
                   onClick={handlePlayAudio}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                   {isPlaying ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
                 </Button>
-                <div className="flex-1 space-y-1">
+                <div className="flex-1">
                   <div className="h-2 w-full overflow-hidden rounded-full bg-border/80">
                     <div
                       className="h-full rounded-full bg-primary"
@@ -690,33 +694,34 @@ export function SpeakingResult({
                     />
                   </div>
                 </div>
-                <span className="text-xs font-medium text-text-secondary tabular-nums shrink-0">
+                <span className="shrink-0 text-xs font-semibold text-text-secondary tabular-nums">
                   {formatTime(playbackPosition)} / {formatTime(effectiveDuration)}
                 </span>
               </div>
 
-              {/* Transcript Content */}
-              <div className="text-[15px] leading-[1.85] text-text-primary select-text">
+              <div className="select-text text-[15px] leading-[1.85] text-text-primary">
                 {transcriptText ? (
                   <p className="whitespace-pre-wrap">{transcriptText}</p>
                 ) : (
-                  <p className="italic text-text-tertiary text-sm">
-                    {vi ? 'Không ghi nhận được lời nói trong bản thu.' : 'No speech transcript captured.'}
+                  <p className="text-sm italic text-text-tertiary">
+                    {vi
+                      ? 'Không ghi nhận được lời nói trong bản thu.'
+                      : 'No speech transcript captured.'}
                   </p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs text-text-secondary">
                 <div className="flex flex-wrap items-center gap-4">
                   <span>
                     {vi ? 'Thời lượng:' : 'Duration:'}{' '}
-                    <strong className="text-text-primary">
+                    <strong className="text-text-primary tabular-nums">
                       {formatTime(effectiveDuration)}
                     </strong>
                   </span>
                   <span>
                     {vi ? 'Số từ:' : 'Words:'}{' '}
-                    <strong className="text-text-primary">{wordCount}</strong>
+                    <strong className="text-text-primary tabular-nums">{wordCount}</strong>
                   </span>
                 </div>
                 <span className="font-semibold text-indigo-600 dark:text-indigo-400">
@@ -726,191 +731,61 @@ export function SpeakingResult({
             </section>
           )}
 
-          {/* Dialogue Turn-by-Turn Breakdown (SHORT_DIALOGUE) */}
-          {isDialogue && submission.dialogue_turns_results && submission.dialogue_turns_results.length > 0 && (
-            <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-border/70">
-                <div className="flex items-center gap-2">
-                  <Users size={17} className="text-primary" />
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                    {vi ? 'Chi tiết từng lượt đối thoại' : 'Turn-by-turn Dialogue'}
-                  </h2>
-                </div>
-                <Badge variant="outline" className="text-xs">
-                  {submission.difficulty_chosen || 'MEDIUM'}
-                </Badge>
-              </div>
-
-              <div className="space-y-3">
-                {submission.dialogue_turns_results.map((storedTurn) => {
-                  const aiTurn = evaluation?.turn_evaluations?.find(
-                    (row) => row.turn_number === storedTurn.turn_number
-                  )
-                  const savedAudio = storedTurn.audio_data?.startsWith('data:audio/') ? storedTurn.audio_data : undefined
-                  const audioUrl = storedTurn.audio_url?.startsWith('blob:') ? savedAudio : storedTurn.audio_url || savedAudio
-                  const turnRes = {
-                    ...storedTurn,
-                    audio_url: audioUrl,
-                    goal_accomplished: aiTurn?.goal_accomplished,
-                    user_transcription: aiTurn?.user_transcript,
-                    better_alternative: aiTurn?.better_alternative,
-                    feedback: aiTurn?.feedback,
-                  }
-                  const turnScenario = exercise.dialogue_scenario?.turns.find(
-                    (t) => t.turn_number === turnRes.turn_number
-                  )
-
-                  return (
-                    <div
-                      key={turnRes.turn_number}
-                      className="rounded-xl border border-border bg-surface-subtle/30 p-4 text-xs sm:text-sm space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between font-semibold">
-                        <span className="text-primary font-bold">
-                          {vi ? 'Lượt' : 'Turn'} {turnRes.turn_number}:{' '}
-                          {turnScenario?.speaker_name || (vi ? 'Bạn nói' : 'Your turn')}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                            turnRes.goal_accomplished === 'YES'
-                              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
-                              : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                          }`}
-                        >
-                          {turnRes.goal_accomplished === 'YES'
-                            ? vi
-                              ? 'Đạt mục tiêu'
-                              : 'Goal met'
-                            : vi
-                            ? 'Cần cải thiện'
-                            : 'Needs work'}
-                        </span>
-                      </div>
-
-                      {turnScenario?.user_guidance && (
-                        <p className="text-xs text-text-secondary">
-                          <strong className="text-text-primary">{vi ? 'Mục tiêu: ' : 'Goal: '}</strong>
-                          {turnScenario.user_guidance.turn_goal_vi || turnScenario.user_guidance.goal_vi}
-                        </p>
-                      )}
-
-                      <div className="rounded-lg bg-surface p-3 border border-border/60 text-text-primary">
-                        &quot;{turnRes.user_transcription || '[Không ghi nhận câu thoại]'}&quot;
-                      </div>
-
-                      {turnRes.better_alternative && (
-                        <div className="text-xs sm:text-sm text-indigo-800 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-lg p-2.5 border border-indigo-200 dark:border-indigo-900/50">
-                          <span className="font-bold mr-1">
-                            {vi ? 'Diễn đạt tự nhiên hơn:' : 'Better phrasing:'}
-                          </span>
-                          {turnRes.better_alternative}
-                        </div>
-                      )}
-
-                      {turnRes.feedback && (
-                        <p className="text-xs sm:text-sm text-text-secondary">{turnRes.feedback}</p>
-                      )}
-
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
-                        {(turnRes.audio_url || turnRes.recording_media_id) && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handlePlayTurnAudio(
-                                `user-${turnRes.turn_number}`,
-                                turnRes.audio_url,
-                                turnRes.recording_media_id
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
-                          >
-                            {playingTurnKey === `user-${turnRes.turn_number}` ? (
-                              <>
-                                <Pause size={13} className="animate-pulse" />
-                                <span>{vi ? 'Tạm dừng' : 'Pause'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Play size={13} fill="currentColor" />
-                                <span>{vi ? 'Nghe lại giọng bạn' : 'Play My Voice'}</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-
-                        {turnScenario?.text_en && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handlePlayTurnBotModel(
-                                `bot-${turnRes.turn_number}`,
-                                turnScenario.text_en,
-                                turnScenario.prompt_audio_id
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-surface hover:bg-surface-subtle text-text-secondary hover:text-text-primary px-3 py-1.5 text-xs font-medium transition cursor-pointer"
-                          >
-                            {playingTurnKey === `bot-${turnRes.turn_number}` ? (
-                              <>
-                                <Pause size={13} className="text-primary animate-pulse" />
-                                <span className="text-primary font-semibold">
-                                  {vi ? 'Đang phát mẫu...' : 'Playing Model...'}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Volume2 size={13} />
-                                <span>{vi ? 'Nghe phát âm chuẩn' : 'Native Model'}</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
+          {isDialogue && (
+            <SpeakingResultDialogueTurns
+              submission={submission}
+              exercise={exercise}
+              vi={vi}
+              playingTurnKey={playingTurnKey}
+              onPlayTurnAudio={handlePlayTurnAudio}
+              onPlayTurnBotModel={handlePlayTurnBotModel}
+            />
           )}
 
-          {/* Overall AI Feedback Card (Synced with WritingResult's bottom-left primary/5 card) */}
-          <section className="rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:p-6 shadow-xs space-y-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
-              {vi ? 'Nhận xét tổng thể từ AI' : 'Overall AI Feedback'}
-            </h2>
-            <div className="rounded-xl bg-surface p-4 text-[14px] leading-relaxed text-text-primary whitespace-pre-wrap border border-border/60">
+          <section className="space-y-3 rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/6 via-surface to-surface p-5 shadow-xs sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Sparkles size={16} />
+              </div>
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-primary">
+                {vi ? 'Nhận xét tổng thể từ AI' : 'Overall AI Feedback'}
+              </h2>
+            </div>
+            <div className="whitespace-pre-wrap rounded-2xl border border-border/70 bg-surface p-4 text-sm leading-relaxed text-text-primary">
               {evaluation?.overall_feedback || evaluation?.detailed_feedback ? (
                 evaluation.overall_feedback || evaluation.detailed_feedback
               ) : (
                 <span className="italic text-text-tertiary">
-                  {vi ? 'Chưa có nhận xét tổng thể cho lượt này.' : 'Overall feedback unavailable.'}
+                  {vi
+                    ? 'Chưa có nhận xét tổng thể cho lượt này.'
+                    : 'Overall feedback unavailable.'}
                 </span>
               )}
             </div>
           </section>
         </div>
 
-        {/* RIGHT COLUMN (5 COLS): INTERACTIVE EXAMINER & DIAGNOSTICS */}
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Tab Switcher inside Right Panel (Synced with WritingResult) */}
-          <div className="grid grid-cols-2 rounded-xl bg-surface-subtle p-1 border border-border">
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="grid grid-cols-2 rounded-2xl border border-border/80 bg-surface-subtle/80 p-1.5 shadow-2xs">
             <button
               type="button"
               onClick={() => setRightTab('assessment')}
-              className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer ${
                 rightTab === 'assessment'
-                  ? 'bg-surface text-primary shadow-2xs'
+                  ? 'bg-surface text-primary shadow-xs ring-1 ring-border/70'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              {vi ? `Sửa lỗi & Luyện tập (${learningIssuesCount})` : `Fixes & Practice (${learningIssuesCount})`}
+              {vi
+                ? `Sửa lỗi & Luyện tập (${learningIssuesCount})`
+                : `Fixes & Practice (${learningIssuesCount})`}
             </button>
             <button
               type="button"
               onClick={() => setRightTab('criteria')}
-              className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition-all cursor-pointer ${
                 rightTab === 'criteria'
-                  ? 'bg-surface text-primary shadow-2xs'
+                  ? 'bg-surface text-primary shadow-xs ring-1 ring-border/70'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -919,20 +794,23 @@ export function SpeakingResult({
           </div>
 
           {rightTab === 'assessment' ? (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {activeAssessment && (
                 <WritingTaskAssessmentView
                   skill="SPEAKING"
                   assessment={activeAssessment}
-                  policy={reviewState.query.data?.review?.teacher_grading?.score_policy || evaluation?.score_policy}
+                  policy={
+                    reviewState.query.data?.review?.teacher_grading?.score_policy ||
+                    evaluation?.score_policy
+                  }
                   source={
                     reviewState.query.data?.review?.teacher_grading
                       ? vi
                         ? 'Đánh giá giáo viên hiện tại'
                         : 'Current teacher assessment'
                       : vi
-                      ? 'Đánh giá AI'
-                      : 'AI assessment'
+                        ? 'Đánh giá AI'
+                        : 'AI assessment'
                   }
                 />
               )}
@@ -970,56 +848,52 @@ export function SpeakingResult({
               ) : !evaluation?.grading_version ? (
                 <div className="space-y-3">
                   {evaluation?.pronunciation_analysis && (
-                    <AnalysisItem
+                    <SpeakingLegacyAnalysisItem
                       icon={Target}
                       title={vi ? 'Phân tích phát âm' : 'Pronunciation Analysis'}
                       score={evaluation.pronunciation_analysis.score}
                       issues={evaluation.pronunciation_analysis.issues}
                       suggestions={evaluation.pronunciation_analysis.suggestions}
-                      scoreColor={getScoreColor}
                       scoreBg={getScoreBg}
                       isVietnamese={vi}
                     />
                   )}
                   {evaluation?.fluency_analysis && (
-                    <AnalysisItem
+                    <SpeakingLegacyAnalysisItem
                       icon={Activity}
                       title={vi ? 'Phân tích lưu loát' : 'Fluency Analysis'}
                       score={evaluation.fluency_analysis.score}
                       issues={evaluation.fluency_analysis.issues}
                       suggestions={evaluation.fluency_analysis.suggestions}
-                      scoreColor={getScoreColor}
                       scoreBg={getScoreBg}
                       isVietnamese={vi}
                     />
                   )}
                   {evaluation?.grammar_analysis && (
-                    <AnalysisItem
+                    <SpeakingLegacyAnalysisItem
                       icon={FileText}
                       title={vi ? 'Phân tích ngữ pháp' : 'Grammar Analysis'}
                       score={evaluation.grammar_analysis.score}
                       issues={evaluation.grammar_analysis.issues}
                       suggestions={evaluation.grammar_analysis.suggestions}
-                      scoreColor={getScoreColor}
                       scoreBg={getScoreBg}
                       isVietnamese={vi}
                     />
                   )}
                   {evaluation?.vocabulary_analysis && (
-                    <AnalysisItem
+                    <SpeakingLegacyAnalysisItem
                       icon={BookOpen}
                       title={vi ? 'Phân tích từ vựng' : 'Vocabulary Analysis'}
                       score={evaluation.vocabulary_analysis.score}
                       issues={evaluation.vocabulary_analysis.issues}
                       suggestions={evaluation.vocabulary_analysis.suggestions}
-                      scoreColor={getScoreColor}
                       scoreBg={getScoreBg}
                       isVietnamese={vi}
                     />
                   )}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-border bg-surface p-6 text-center space-y-1.5">
+                <div className="space-y-1.5 rounded-3xl border border-border/80 bg-surface p-6 text-center shadow-xs">
                   <h3 className="text-sm font-bold text-text-primary">
                     {vi ? 'Không phát hiện lỗi sai nào!' : 'No errors detected!'}
                   </h3>
@@ -1032,259 +906,15 @@ export function SpeakingResult({
               )}
             </div>
           ) : (
-            <div className="space-y-5">
-              <SpeakingEvaluationCard submission={submission} toScore100={toScore100} vi={vi} />
-
-              {/* Unified Action Plan Card (Synced with WritingResult) */}
-              <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-3">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-                  {vi ? 'Tổng hợp & Định hướng' : 'Summary & Action Plan'}
-                </h2>
-                <div className="divide-y divide-border/60">
-                  {insightGroups.map(({ title, dot, items }) => (
-                    <div key={title} className="py-3 first:pt-1 last:pb-1 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full shrink-0 ${dot}`} />
-                        <h3 className="text-xs sm:text-sm font-bold text-text-primary">{title}</h3>
-                      </div>
-                      {items.length > 0 ? (
-                        <ul className="space-y-1 pl-4 list-disc text-xs sm:text-[13px] text-text-secondary leading-relaxed">
-                          {items.map((item, idx) => (
-                            <li key={idx}>{item}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="pl-4 text-xs text-text-tertiary italic">
-                          {vi ? 'Không có ghi chú thêm.' : 'No additional points.'}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
+            <SpeakingCriteriaBreakdownPanel
+              submission={submission}
+              toScore100={toScore100}
+              vi={vi}
+              insightGroups={insightGroups}
+            />
           )}
         </div>
       </div>
     </main>
   )
-}
-
-function AnalysisItem({
-  icon: IconComponent,
-  title,
-  score,
-  issues,
-  suggestions,
-  scoreBg,
-  isVietnamese,
-}: {
-  icon: React.ComponentType<{ size?: number; className?: string }>
-  title: string
-  score: number
-  issues: string[]
-  suggestions: string[]
-  scoreColor: (v: number) => string
-  scoreBg: (v: number) => string
-  isVietnamese: boolean
-}) {
-  const [expanded, setExpanded] = useState(false)
-
-  return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden transition">
-      <button
-        type="button"
-        onClick={() => setExpanded(!expanded)}
-        className="flex w-full items-center justify-between p-3.5 text-left hover:bg-surface-subtle/50 transition cursor-pointer"
-      >
-        <div className="flex items-center gap-2.5">
-          <IconComponent size={18} className="text-primary" />
-          <span className="text-sm font-semibold text-text-primary">{title}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`rounded-md border px-2 py-0.5 text-xs font-bold ${scoreBg(score)}`}>
-            {score.toFixed(1)}
-          </span>
-          {expanded ? (
-            <ChevronUp size={15} className="text-text-secondary" />
-          ) : (
-            <ChevronDown size={15} className="text-text-secondary" />
-          )}
-        </div>
-      </button>
-
-      {expanded && (
-        <div className="border-t border-border/70 bg-surface-subtle/30 p-3.5 space-y-3 text-xs sm:text-sm">
-          {issues.length > 0 && (
-            <div>
-              <p className="mb-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
-                {isVietnamese ? 'Vấn đề cần lưu ý:' : 'Issues:'}
-              </p>
-              <ul className="space-y-1.5">
-                {issues.map((issue, i) => (
-                  <li key={i} className="flex items-start gap-1.5 text-text-secondary">
-                    <XCircle size={13} className="mt-0.5 shrink-0 text-rose-500" />
-                    <span>{issue}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {suggestions.length > 0 && (
-            <div>
-              <p className="mb-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                {isVietnamese ? 'Gợi ý cải thiện:' : 'Suggestions:'}
-              </p>
-              <ul className="space-y-1">
-                {suggestions.map((suggestion, i) => (
-                  <li key={i} className="flex items-start gap-1.5 text-text-secondary">
-                    <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-indigo-500" />
-                    <span>{suggestion}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function SpeakingEvaluationCard({
-  submission,
-  toScore100,
-  vi,
-}: {
-  submission: SpeakingAttempt
-  toScore100: (val: number) => number
-  vi: boolean
-}) {
-  const criteria = [
-    ['pronunciation', 'pronunciation_score', 'Phát âm', 'Pronunciation'],
-    ['fluency', 'fluency_score', 'Lưu loát', 'Fluency'],
-    ['grammatical_accuracy', 'grammar_score', 'Ngữ pháp', 'Grammatical accuracy'],
-    ['lexical_resource', 'vocabulary_score', 'Từ vựng', 'Lexical resource'],
-    ['task_achievement', 'content_score', 'Đáp ứng yêu cầu', 'Task achievement'],
-    ['naturalness', 'coherence_score', 'Diễn đạt tự nhiên', 'Naturalness'],
-  ] as const
-
-  const getTone = (score: number) => {
-    if (score >= 80) return { bar: 'bg-indigo-500', badge: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300' }
-    if (score >= 65) return { bar: 'bg-primary', badge: 'bg-primary/10 text-primary' }
-    if (score >= 50) return { bar: 'bg-amber-500', badge: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300' }
-    return { bar: 'bg-rose-500', badge: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300' }
-  }
-
-  return (
-    <section
-      aria-label={vi ? 'Sáu tiêu chí Speaking' : 'Six speaking criteria'}
-      className="space-y-4"
-    >
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Layers size={16} />
-        </div>
-        <h2 className="text-sm font-bold uppercase tracking-wider text-text-secondary">
-          {vi ? 'Phân tích 6 tiêu chí chi tiết' : '6-Criteria Breakdown'}
-        </h2>
-      </div>
-
-      {submission.ai_evaluation?.grading_standard === 'TOEIC' && (
-        <p className="rounded-xl border border-border bg-surface-subtle/50 p-3 text-xs text-text-secondary">
-          {vi
-            ? 'Các chỉ số này dùng để phân tích điểm mạnh - điểm yếu cho bài nói, không phải điểm thành phần TOEIC chính thức.'
-            : 'These diagnostics explain your speaking strengths and gaps. They are not official TOEIC subscores.'}
-        </p>
-      )}
-
-      <div className="min-w-0 space-y-2">
-        {criteria.map(([key, field, labelVi, labelEn]) => {
-          const rawScore = submission.ai_evaluation?.criteria_scores?.[key] ?? submission[field]
-          const detail = submission.ai_evaluation?.criteria_feedback?.[key]
-          const numeric = typeof rawScore === 'number' && Number.isFinite(rawScore)
-          const value = numeric ? Math.min(100, Math.max(0, Math.round(toScore100(rawScore)))) : 0
-          const tone = getTone(value)
-
-          return (
-            <details
-              key={key}
-              className="group min-w-0 overflow-hidden rounded-xl border border-border/80 bg-surface open:border-primary/30"
-            >
-              <summary className="cursor-pointer list-none rounded-xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-                <h3 className="flex min-w-0 items-center gap-3 text-sm">
-                  <span className="min-w-0 flex-1 break-words font-semibold leading-snug text-text-primary">
-                    {vi ? labelVi : labelEn}
-                  </span>
-                  <span
-                    className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${
-                      numeric ? tone.badge : 'bg-surface-subtle text-text-secondary'
-                    }`}
-                  >
-                    {numeric ? `${value}/100` : rawScore === null ? 'N/A' : '—'}
-                  </span>
-                  <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-text-secondary group-open:rotate-180" />
-                </h3>
-              </summary>
-
-              <div className="min-w-0 space-y-3 border-t border-border/60 px-4 py-3 text-sm">
-                {numeric && (
-                  <div
-                    role="progressbar"
-                    aria-label={vi ? labelVi : labelEn}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={value}
-                    className="h-1.5 overflow-hidden rounded-full bg-surface-subtle"
-                  >
-                    <div className={`h-full rounded-full ${tone.bar}`} style={{ width: `${value}%` }} />
-                  </div>
-                )}
-
-                {detail?.comment ? (
-                  <p className="whitespace-pre-wrap break-words leading-relaxed text-text-secondary">
-                    {detail.comment}
-                  </p>
-                ) : (
-                  <p className="text-text-secondary">
-                    {rawScore === null
-                      ? vi
-                        ? 'Tiêu chí này không áp dụng cho dạng bài này.'
-                        : 'This criterion does not apply to this task.'
-                      : vi
-                      ? 'Chưa có nhận xét chi tiết cho tiêu chí này.'
-                      : 'Detailed feedback is not available for this criterion.'}
-                  </p>
-                )}
-
-                {!!detail?.evidence?.length && (
-                  <div className="min-w-0 space-y-2">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
-                      <Quote size={13} aria-hidden="true" className="shrink-0 text-primary" />
-                      {vi ? 'Trích dẫn từ bài nói' : 'Evidence from your speech'}
-                    </p>
-                    {detail.evidence.map((quote, index) => (
-                      <blockquote
-                        key={index}
-                        lang="en"
-                        className="whitespace-pre-wrap break-words rounded-r-lg border-l-2 border-primary/50 bg-surface-subtle/50 px-3 py-2 text-sm italic leading-relaxed text-text-primary"
-                      >
-                        “{quote}”
-                      </blockquote>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </details>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
-function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 }

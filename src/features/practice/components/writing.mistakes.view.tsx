@@ -13,7 +13,12 @@ import {
   ArrowRight,
   Pause,
   Play,
+  Calendar,
+  Target,
+  CheckCircle2,
+  PauseCircle,
 } from "lucide-react";
+import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
 import { Button } from "@/components/button";
 import { AppSelect } from "@/components/select";
 import { Card, CardContent } from "@/components/card";
@@ -193,27 +198,66 @@ export function WritingMistakesView() {
         </p>
       </div>
       {query.data && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            [vi ? "Đến hạn ôn" : "Due", query.data.summary.due],
-            [
-              vi ? "Mục đang theo dõi" : "Tracked targets",
-              query.data.summary.total,
-            ],
-            [
-              vi ? "Vận dụng ổn định" : "Stable application",
-              query.data.summary.stable,
-            ],
-            [vi ? "Tạm dừng" : "Paused", query.data.summary.paused],
-          ].map(([name, value]) => (
-            <Card key={name}>
-              <CardContent className="p-4">
-                <p className="text-2xl font-semibold">{value}</p>
-                <p className="text-sm text-text-secondary">{name}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <MistakeStatCards
+          items={[
+            {
+              id: "writing-due",
+              label: vi ? "Đến hạn ôn" : "Due",
+              value: query.data.summary.due,
+              subtitle: vi
+                ? "Mục tiêu cần vận dụng lại hôm nay"
+                : "Targets ready for spaced review",
+              badge:
+                query.data.summary.due > 0
+                  ? vi
+                    ? "▲ Ưu tiên"
+                    : "▲ Priority"
+                  : vi
+                  ? "✓ Xong"
+                  : "✓ Done",
+              badgeTone: query.data.summary.due > 0 ? "danger" : "positive",
+              icon: Calendar,
+              tone: "rose",
+            },
+            {
+              id: "writing-total",
+              label: vi ? "Mục đang theo dõi" : "Tracked targets",
+              value: query.data.summary.total,
+              subtitle: vi
+                ? "Tổng mục tiêu từ các bài đã chấm"
+                : "Total targets from graded writing",
+              badge: `• ${query.data.summary.total}`,
+              badgeTone: "neutral",
+              icon: Target,
+              tone: "indigo",
+            },
+            {
+              id: "writing-stable",
+              label: vi ? "Vận dụng ổn định" : "Stable application",
+              value: query.data.summary.stable,
+              subtitle: vi
+                ? "Đã tự vận dụng đúng trong bài mới"
+                : "Applied independently in new tasks",
+              badge:
+                query.data.summary.total > 0
+                  ? `${Math.round((query.data.summary.stable / query.data.summary.total) * 100)}%`
+                  : "0%",
+              badgeTone: "positive",
+              icon: CheckCircle2,
+              tone: "emerald",
+            },
+            {
+              id: "writing-paused",
+              label: vi ? "Tạm dừng" : "Paused",
+              value: query.data.summary.paused,
+              subtitle: vi
+                ? "Tạm ẩn khỏi danh sách nhắc lịch"
+                : "Temporarily paused from reminders",
+              icon: PauseCircle,
+              tone: "amber",
+            },
+          ]}
+        />
       )}
       {query.data?.pending_submissions || sync.isPending ? (
         <div

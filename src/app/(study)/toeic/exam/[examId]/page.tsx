@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from '@/lib/navigation'
+import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
 import { RotateCcw, Sparkles } from 'lucide-react'
 import { ToeicExamEmptyState } from '@/features/toeic/components/toeic.exam.empty.state'
 import { useToeicExam } from '@/features/toeic/hooks/use.toeic.exam'
@@ -26,6 +26,8 @@ export default function ToeicExamAppPage() {
   const { i18n } = useTranslation()
   const navigate = useNavigate()
   const { examId } = useParams<{ examId?: string }>()
+  const searchParams = useSearchParams()
+  const shouldAutoStart = searchParams?.get('autostart') === '1'
   const isVietnamese = i18n.language === 'vi'
 
   const {
@@ -47,7 +49,7 @@ export default function ToeicExamAppPage() {
     calculateResults,
     evaluatedAnswers,
     isSubmittingAttempt,
-  } = useToeicExam(examId)
+  } = useToeicExam(examId, shouldAutoStart)
 
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
@@ -259,6 +261,30 @@ export default function ToeicExamAppPage() {
     )
   }
 
+  if (!state.started && !state.submitted) {
+    return (
+      <div className="min-h-[calc(100vh-72px)] bg-surface-secondary">
+        <TestRunnerStartConfirmModal
+          isOpen
+          title={examData?.title || 'Đề thi TOEIC'}
+          description={examData?.description}
+          durationMinutes={
+            examData?.duration_minutes || (is4SkillsExam ? 60 : 40)
+          }
+          totalQuestions={allQuestions.length}
+          is4Skills={is4SkillsExam}
+          skillsText={
+            is4SkillsExam
+              ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
+              : '2 Kỹ năng (Nghe & Đọc)'
+          }
+          onCancel={() => navigate('/placement-test')}
+          onConfirmStart={startExam}
+        />
+      </div>
+    )
+  }
+
   const currentQuestion = allQuestions[state.currentQuestionIndex]
 
   const isWriting =
@@ -339,24 +365,6 @@ export default function ToeicExamAppPage() {
           onGoToQuestion={goToQuestion}
         />
       </div>
-
-      <TestRunnerStartConfirmModal
-        isOpen={!state.started && !state.submitted}
-        title={examData?.title || 'Đề thi TOEIC'}
-        description={examData?.description}
-        durationMinutes={
-          examData?.duration_minutes || (is4SkillsExam ? 60 : 40)
-        }
-        totalQuestions={allQuestions.length}
-        is4Skills={is4SkillsExam}
-        skillsText={
-          is4SkillsExam
-            ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
-            : '2 Kỹ năng (Nghe & Đọc)'
-        }
-        onCancel={() => navigate('/placement-test')}
-        onConfirmStart={startExam}
-      />
 
       <TestRunnerSubmitConfirmModal
         isOpen={showSubmitConfirm}

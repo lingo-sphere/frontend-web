@@ -27,7 +27,7 @@ export function CourseWorkspaceHeader({
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-md">
+    <header className="sticky top-[72px] z-30 flex h-12 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-sm">
       <div className="flex items-center gap-3 overflow-hidden">
         <button
           onClick={onBack}

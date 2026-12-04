@@ -1,14 +1,14 @@
-// Component hiển thị danh mục điều hướng thanh bên cho học viên.
-
+// Component hiển thị danh mục điều hướng thanh bên giữ nguyên cấu trúc DOM để đóng mở mượt mà không giựt khung.
 'use client'
 
 import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
-import { useLocation } from '@/lib/navigation'
+import { useLocation, useNavigate } from '@/lib/navigation'
 import { useTranslation } from 'react-i18next'
 import { useMounted } from '@/hooks/use.mounted'
 import { Icon } from '@/components/icon.map'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 import { SidebarBranchedSubmenu } from '@/layouts/sidebar.branched.submenu'
 import type { NavGroup, NavItem } from '@/config/navigation.config'
 
@@ -50,6 +50,7 @@ export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNav
   const { i18n } = useTranslation()
   const mounted = useMounted()
   const location = useLocation()
+  const navigate = useNavigate()
   const currentPath = location.pathname
   const currentSearch = location.search
 
@@ -132,169 +133,191 @@ export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNav
     setExpandedItem((prev) => (prev === id ? null : id))
   }
 
+  const labelTransitionClass = collapsed
+    ? 'pointer-events-none -translate-x-2 opacity-0 duration-150'
+    : 'translate-x-0 opacity-100 duration-200 delay-75'
+
   return (
-    <nav aria-label="Primary navigation" className={`min-h-0 flex-1 overflow-y-auto py-2 pr-0.5 space-y-1 ${collapsed ? 'scrollbar-none' : ''}`}>
+    <nav
+      aria-label="Primary navigation"
+      className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden py-2 scrollbar-none"
+    >
       {groups.map((group, groupIdx) => (
         <div key={group.id} className="space-y-1">
           {groupIdx > 0 && (
-            <div className={`my-2 border-t border-border ${collapsed ? 'mx-1' : 'mx-2'}`} />
+            <div className="mx-1.5 my-2 border-t border-border" />
           )}
-          {!collapsed && (group.titleVi || group.titleEn) && (
+
+          {(group.titleVi || group.titleEn) && (
             <div
-              suppressHydrationWarning
-              className="pt-1 pb-1 px-3 text-[10.5px] font-extrabold uppercase tracking-wider text-text-tertiary"
+              aria-hidden={collapsed}
+              className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
+              }`}
             >
-              {isVietnamese ? group.titleVi : group.titleEn}
+              <div className="min-h-0 overflow-hidden">
+                <div
+                  suppressHydrationWarning
+                  className="whitespace-nowrap px-3 pb-1 pt-1 text-[10.5px] font-extrabold uppercase tracking-wider text-text-tertiary"
+                >
+                  {isVietnamese ? group.titleVi : group.titleEn}
+                </div>
+              </div>
             </div>
           )}
+
           <div className="space-y-1">
             {group.items.map((item) => {
               const active = isItemActive(item)
               const hasChildren = Boolean(item.children && item.children.length > 0)
               const isExpanded = expandedItem === item.id
+              const showSubmenu = isExpanded && !collapsed
               const label = isVietnamese ? item.labelVi : item.labelEn
               const itemRoute = routeMap[item.id] || item.path
 
-              if (collapsed) {
-                return (
-                  <div key={item.id} className="relative group/collapsed flex items-center justify-center">
-                    <Link
-                      href={itemRoute}
-                      prefetch={true}
-                      onClick={() => {
-                        setExpandedItem(null)
-                        onNavigate(item.id)
-                      }}
-                      className={`relative w-full flex items-center justify-center p-1.5 rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] cursor-pointer ${
-                        active ? 'bg-primary-soft' : 'hover:bg-surface-hover'
-                      }`}
-                      title={label}
-                    >
-                      {active && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-primary rounded-r-full" />
-                      )}
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 ${
-                          active
-                            ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/30'
-                            : 'bg-surface-subtle text-text-secondary group-hover/collapsed:scale-110 group-hover/collapsed:bg-primary-soft group-hover/collapsed:text-primary'
-                        }`}
-                      >
-                        <Icon className="w-4.5 h-4.5" name={item.icon} size={18} />
-                      </div>
-                    </Link>
-
-                    <div className="pointer-events-none opacity-0 group-hover/collapsed:opacity-100 group-hover/collapsed:pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 ml-2.5 z-50 px-3 py-1.5 rounded-xl bg-surface border border-border shadow-xl text-xs font-bold text-text-primary whitespace-nowrap transition-all duration-200">
-                      {label}
-                      {hasChildren && (
-                        <span className="ml-1 text-[10px] text-text-tertiary">({item.children?.length})</span>
-                      )}
-                    </div>
-                  </div>
-                )
-              }
+              const iconBoxClass = active
+                ? hasChildren && !collapsed
+                  ? 'bg-primary/10 text-primary'
+                  : 'bg-primary text-primary-foreground shadow-sm shadow-primary/25'
+                : 'bg-surface-subtle text-text-secondary group-hover:bg-primary-soft group-hover:text-primary'
 
               if (!hasChildren) {
                 return (
-                  <Link
-                    key={item.id}
-                    href={itemRoute}
-                    prefetch={true}
-                    onClick={() => {
-                      setExpandedItem(null)
-                      onNavigate(item.id)
-                    }}
-                    className={`group relative w-full flex items-center justify-between px-2.5 py-2 rounded-2xl text-xs sm:text-[13px] transition-all cursor-pointer ${
-                      active ? 'bg-primary-soft' : 'hover:bg-surface-hover'
-                    }`}
-                  >
-                    {active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-primary rounded-r-full" />
-                    )}
-
-                    <div className="flex items-center gap-3 min-w-0 pl-1">
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                          active
-                            ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/25'
-                            : 'bg-surface-subtle text-text-secondary group-hover:bg-surface-hover group-hover:text-text-primary'
+                  <Tooltip key={item.id} open={collapsed ? undefined : false}>
+                    <TooltipTrigger asChild>
+                      <Link
+                        href={itemRoute}
+                        prefetch={true}
+                        onClick={() => {
+                          setExpandedItem(null)
+                          onNavigate(item.id)
+                        }}
+                        aria-label={label}
+                        className={`group relative flex h-11 w-full items-center overflow-hidden rounded-2xl text-xs sm:text-[13px] transition-colors duration-200 cursor-pointer ${
+                          active ? 'bg-primary-soft' : 'hover:bg-surface-hover'
                         }`}
                       >
-                        <Icon className="w-4 h-4" name={item.icon} size={16} />
-                      </div>
-                      <span
-                        className={`truncate ${
-                          active
-                            ? 'text-primary font-bold'
-                            : 'text-text-secondary font-medium group-hover:text-text-primary'
-                        }`}
-                        suppressHydrationWarning
-                      >
-                        {label}
-                      </span>
-                    </div>
+                        {active && (
+                          <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                        )}
 
-                    {item.badge && (
-                      <div className="flex items-center shrink-0 pr-1">
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-                          {item.badge}
+                        <span className="flex w-[47px] shrink-0 items-center justify-center">
+                          <span
+                            className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 ${iconBoxClass}`}
+                          >
+                            <Icon className="h-[17px] w-[17px]" name={item.icon} size={17} />
+                          </span>
                         </span>
-                      </div>
+
+                        <div
+                          aria-hidden={collapsed}
+                          className={`flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden pr-2.5 pl-1 transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${labelTransitionClass}`}
+                        >
+                          <span
+                            className={`truncate whitespace-nowrap ${
+                              active
+                                ? 'font-bold text-primary'
+                                : 'font-medium text-text-secondary group-hover:text-text-primary'
+                            }`}
+                            suppressHydrationWarning
+                          >
+                            {label}
+                          </span>
+
+                          {item.badge && (
+                            <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                      </Link>
+                    </TooltipTrigger>
+                    {collapsed && (
+                      <TooltipContent side="right" sideOffset={10}>
+                        {label}
+                      </TooltipContent>
                     )}
-                  </Link>
+                  </Tooltip>
                 )
               }
 
               return (
                 <div key={item.id} className="space-y-0.5">
-                  <button
-                    className="group relative w-full flex items-center justify-between px-2.5 py-2 rounded-2xl text-xs sm:text-[13px] transition-all cursor-pointer hover:bg-surface-hover"
-                    onClick={() => toggleExpand(item.id)}
-                    type="button"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 pl-1">
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
-                          active
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-surface-subtle text-text-secondary group-hover:bg-surface-hover group-hover:text-text-primary'
+                  <Tooltip open={collapsed ? undefined : false}>
+                    <TooltipTrigger asChild>
+                      <button
+                        className={`group relative flex h-11 w-full items-center overflow-hidden rounded-2xl text-xs sm:text-[13px] transition-colors duration-200 cursor-pointer ${
+                          active && collapsed ? 'bg-primary-soft' : 'hover:bg-surface-hover'
                         }`}
+                        onClick={() => {
+                          if (collapsed) {
+                            setExpandedItem(null)
+                            onNavigate(item.id)
+                            navigate(itemRoute)
+                            return
+                          }
+                          toggleExpand(item.id)
+                        }}
+                        aria-label={label}
+                        type="button"
                       >
-                        <Icon className="w-4 h-4" name={item.icon} size={16} />
-                      </div>
-                      <span
-                        className={`truncate ${
-                          active
-                            ? 'text-primary font-bold'
-                            : 'text-text-secondary font-medium group-hover:text-text-primary'
-                        }`}
-                        suppressHydrationWarning
-                      >
-                        {label}
-                      </span>
-                    </div>
+                        {active && collapsed && (
+                          <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                        )}
 
-                    <div className="flex items-center gap-1.5 shrink-0 pr-1">
-                      {item.badge && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-                          {item.badge}
+                        <span className="flex w-[47px] shrink-0 items-center justify-center">
+                          <span
+                            className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 ${iconBoxClass}`}
+                          >
+                            <Icon className="h-[17px] w-[17px]" name={item.icon} size={17} />
+                          </span>
                         </span>
-                      )}
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                          isExpanded
-                            ? 'rotate-0 text-primary opacity-100'
-                            : `-rotate-90 ${active ? 'text-primary opacity-90' : 'text-text-tertiary opacity-60'}`
-                        }`}
-                      />
-                    </div>
-                  </button>
+
+                        <div
+                          aria-hidden={collapsed}
+                          className={`flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden pr-2.5 pl-1 transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${labelTransitionClass}`}
+                        >
+                          <span
+                            className={`truncate whitespace-nowrap ${
+                              active
+                                ? 'font-bold text-primary'
+                                : 'font-medium text-text-secondary group-hover:text-text-primary'
+                            }`}
+                            suppressHydrationWarning
+                          >
+                            {label}
+                          </span>
+
+                          <span className="flex shrink-0 items-center gap-1.5">
+                            {item.badge && (
+                              <span className="rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                                {item.badge}
+                              </span>
+                            )}
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                isExpanded
+                                  ? 'rotate-0 text-primary opacity-100'
+                                  : `-rotate-90 ${active ? 'text-primary opacity-90' : 'text-text-tertiary opacity-60'}`
+                              }`}
+                            />
+                          </span>
+                        </div>
+                      </button>
+                    </TooltipTrigger>
+                    {collapsed && (
+                      <TooltipContent side="right" sideOffset={10}>
+                        <span>{label}</span>
+                        <span className="ml-1 opacity-75">({item.children?.length})</span>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
 
                   <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                      isExpanded
+                    className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      showSubmenu
                         ? 'grid-rows-[1fr] opacity-100'
-                        : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                        : 'pointer-events-none grid-rows-[0fr] opacity-0'
                     }`}
                   >
                     <div className="min-h-0 overflow-hidden">
@@ -302,7 +325,7 @@ export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNav
                         items={item.children!}
                         isChildActive={isChildActive}
                         onNavigate={onNavigate}
-                        isExpanded={isExpanded}
+                        isExpanded={showSubmenu}
                         isVietnamese={isVietnamese}
                       />
                     </div>

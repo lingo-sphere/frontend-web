@@ -23,10 +23,8 @@ export function ScrollToTopButton({ embedded = false }: ScrollToTopButtonProps) 
   const [scrollProgress, setScrollProgress] = useState(0)
 
   useEffect(() => {
-    setIsVisible(false)
-    setScrollProgress(0)
-
     let ticking = false
+    let rafId: number | null = null
 
     const updateScroll = () => {
       const winScroll = window.scrollY || document.documentElement.scrollTop || 0
@@ -36,20 +34,24 @@ export function ScrollToTopButton({ embedded = false }: ScrollToTopButtonProps) 
       setIsVisible(winScroll > 300)
       setScrollProgress(currentProgress)
       ticking = false
+      rafId = null
     }
 
     const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(updateScroll)
+        rafId = window.requestAnimationFrame(updateScroll)
         ticking = true
       }
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
-    updateScroll()
+    onScroll()
 
     return () => {
       window.removeEventListener('scroll', onScroll)
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+      }
     }
   }, [pathname])
 
@@ -59,7 +61,7 @@ export function ScrollToTopButton({ embedded = false }: ScrollToTopButtonProps) 
 
   const isStandalone =
     pathname.startsWith('/verify-email') ||
-    pathname.startsWith('/course/')
+    /^\/course\/[^/]+\/exam(\/|$)/.test(pathname)
 
   const positionClasses = embedded
     ? 'relative flex items-center justify-center'

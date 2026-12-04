@@ -29,6 +29,7 @@ import {
 } from '@/features/practice/hooks/use.mistake.query'
 import { toast } from '@/store/toast.store'
 import { MistakeVaultCard } from '@/features/practice/components/mistake.vault.card'
+import { MistakeStatCards } from '@/features/practice/components/mistake.stat.cards'
 import { MistakeReviewModal } from '@/features/practice/components/mistake.review.modal'
 import { TopicDrillModal } from '@/features/practice/components/topic.drill.modal'
 import { SpeakingMistakesView } from '@/features/practice/components/speaking.mistakes.view'
@@ -78,13 +79,23 @@ export default function MistakeVaultPage() {
     }
   }, [mounted, isAuthLoading, isAuthenticated, navigate, isVi])
 
-  useEffect(() => {
+  const [prevUrlParams, setPrevUrlParams] = useState({
+    urlTopic,
+    urlDomain,
+    urlSection,
+  })
+  if (
+    prevUrlParams.urlTopic !== urlTopic ||
+    prevUrlParams.urlDomain !== urlDomain ||
+    prevUrlParams.urlSection !== urlSection
+  ) {
+    setPrevUrlParams({ urlTopic, urlDomain, urlSection })
     if (urlTopic) setSelectedTopic(urlTopic)
     if (urlDomain) setSelectedDomain(urlDomain)
     if (urlSection === 'SPEAKING' || urlSection === 'WRITING' || urlSection === 'OBJECTIVE') {
       setActiveSection(urlSection as MainMistakeSection)
     }
-  }, [urlTopic, urlDomain, urlSection])
+  }
 
   const queryParams = useMemo(() => {
     return {
@@ -243,47 +254,71 @@ export default function MistakeVaultPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary font-medium">
-                <BookOpen size={14} className="text-indigo-600 dark:text-indigo-400" />
-                <span>{isVi ? 'Tổng câu đã ghi nhận' : 'Total Recorded'}</span>
-              </div>
-              <div className="text-2xl font-black text-text-primary">
-                {summary.total_all}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-              <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
-                <Calendar size={14} />
-                <span>{isVi ? 'Cần ôn hôm nay' : 'Due Today'}</span>
-              </div>
-              <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
-                {summary.total_due_today}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-              <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                <Flame size={14} />
-                <span>{isVi ? 'Đang rèn luyện' : 'In Practice'}</span>
-              </div>
-              <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
-                {summary.total_practicing + summary.total_need_practice}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-              <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                <Award size={14} />
-                <span>{isVi ? 'Đã làm chủ hoàn toàn' : 'Mastered'}</span>
-              </div>
-              <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
-                {summary.total_mastered}
-              </div>
-            </div>
-          </div>
+          <MistakeStatCards
+            items={[
+              {
+                id: 'total',
+                label: isVi ? 'Tổng câu đã ghi nhận' : 'Total Recorded',
+                value: summary.total_all,
+                subtitle: isVi
+                  ? 'Tổng câu đang theo dõi trong sổ tay'
+                  : 'Questions tracked in your vault',
+                badge: '• SRS SM-2',
+                badgeTone: 'neutral',
+                icon: BookOpen,
+                tone: 'indigo',
+              },
+              {
+                id: 'due',
+                label: isVi ? 'Cần ôn hôm nay' : 'Due Today',
+                value: summary.total_due_today,
+                subtitle: isVi
+                  ? 'Đến hạn ôn tập lặp lại ngắt quãng'
+                  : 'Due for spaced review today',
+                badge:
+                  summary.total_due_today > 0
+                    ? isVi
+                      ? '▲ Ưu tiên'
+                      : '▲ Priority'
+                    : isVi
+                    ? '✓ Đã xong'
+                    : '✓ Caught up',
+                badgeTone: summary.total_due_today > 0 ? 'danger' : 'positive',
+                icon: Calendar,
+                tone: 'rose',
+              },
+              {
+                id: 'practicing',
+                label: isVi ? 'Đang rèn luyện' : 'In Practice',
+                value: summary.total_practicing + summary.total_need_practice,
+                subtitle: isVi
+                  ? 'Đang tích lũy chuỗi đúng 3 lần liên tiếp'
+                  : 'Building a 3-streak of correct hits',
+                badge:
+                  summary.total_all > 0
+                    ? `${Math.round(((summary.total_practicing + summary.total_need_practice) / summary.total_all) * 100)}%`
+                    : '0%',
+                badgeTone: 'accent',
+                icon: Flame,
+                tone: 'amber',
+              },
+              {
+                id: 'mastered',
+                label: isVi ? 'Đã làm chủ hoàn toàn' : 'Mastered',
+                value: summary.total_mastered,
+                subtitle: isVi
+                  ? 'Hoàn thành 3 lần trả lời đúng liên tiếp'
+                  : 'Mastered with 3 consecutive hits',
+                badge:
+                  summary.total_all > 0
+                    ? `${Math.round((summary.total_mastered / summary.total_all) * 100)}%`
+                    : '0%',
+                badgeTone: 'positive',
+                icon: Award,
+                tone: 'emerald',
+              },
+            ]}
+          />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border">
             <div className="flex flex-wrap items-center gap-1.5">

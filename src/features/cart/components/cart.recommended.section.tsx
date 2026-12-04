@@ -10,6 +10,7 @@ import { buildCourseUrl } from '@/features/courses/lib/course.url'
 import { formatCurrency } from '@/lib/format'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { toast } from '@/store/toast.store'
+import { triggerFlyToCart } from '@/store/fly.animation.store'
 import type { Course } from '@/types/api.types'
 
 interface CartRecommendedSectionProps {
@@ -56,9 +57,22 @@ export function CartRecommendedSection({
     return null
   }
 
-  const handleAddCourse = async (course: Course) => {
+  const handleAddCourse = async (course: Course, e: React.MouseEvent<HTMLButtonElement>) => {
     const courseId = course._id
     if (!courseId) return
+
+    const thumbnailEl =
+      e.currentTarget.closest('[data-recommended-course-card]')?.querySelector('img') ??
+      e.currentTarget
+    const thumbnailUrl =
+      resolveMediaUrl(course.thumbnail_url) ||
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600'
+
+    triggerFlyToCart({
+      sourceEl: thumbnailEl,
+      thumbnailUrl,
+      title: course.title,
+    })
 
     setAddingCourseId(courseId)
     try {
@@ -109,6 +123,7 @@ export function CartRecommendedSection({
           return (
             <div
               key={courseId}
+              data-recommended-course-card=""
               className="group rounded-2xl border border-border/80 bg-surface p-4 flex flex-col justify-between transition-all duration-200 hover:border-purple-500/40 hover:shadow-md space-y-3"
             >
               <div className="space-y-3">
@@ -166,7 +181,7 @@ export function CartRecommendedSection({
                 </div>
 
                 <button
-                  onClick={() => handleAddCourse(c)}
+                  onClick={(e) => handleAddCourse(c, e)}
                   disabled={isCurrentlyAdding}
                   className="px-3 py-2 rounded-xl bg-purple-600/10 hover:bg-purple-600 text-purple-600 dark:text-purple-400 hover:text-white font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 border border-purple-500/20 disabled:opacity-50"
                 >

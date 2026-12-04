@@ -34,10 +34,8 @@ import {
   Play,
   Pause,
   HelpCircle,
-  Users,
   Clock,
   Send,
-  Check,
   X,
 } from "lucide-react";
 import type {
@@ -48,6 +46,7 @@ import type {
 } from "@/features/practice/types/speaking";
 import { resolveMediaUrlAsync } from "@/utils/media.utils";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
+import { SpeakingDialogueSetupCard } from "@/features/practice/components/speaking.dialogue.setup.card";
 
 interface SpeakingDialogueWorkspaceProps {
   exercise: SpeakingExercise;
@@ -1074,192 +1073,34 @@ export function SpeakingDialogueWorkspace({
     setShowExitConfirm(false);
   };
 
-  // =========================================================================
-  // GIAO DIỆN 1: MÀN HÌNH CHỌN MỨC ĐỘ & PREVIEW BỐI CẢNH (TRƯỚC KHI BẮT ĐẦU)
-  // =========================================================================
   if (!isStarted) {
     return (
-      <PracticeKeyboard as="main" features={['record','submit']} data-speaking-workspace className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <div className="mt-4 mb-5 flex items-center justify-between gap-4">
+      <PracticeKeyboard
+        as="main"
+        features={['record', 'submit']}
+        data-speaking-workspace
+        className="w-full px-4 py-4 sm:px-6 lg:px-8 space-y-4"
+        headerSlot={
           <button
             type="button"
-            data-practice-action="exit" onClick={onBack}
-            className="flex items-center gap-2 text-[14px] text-text-secondary hover:text-primary cursor-pointer"
+            data-practice-action="exit"
+            onClick={onBack}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-card px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition-all hover:border-primary/40 hover:text-text-primary cursor-pointer"
           >
-            <ArrowLeft size={18} />
-            {isVietnamese ? "Quay lại danh sách" : "Back to list"}
+            <ArrowLeft size={15} />
+            <span>{isVietnamese ? "Quay lại danh sách" : "Back to list"}</span>
           </button>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-7 shadow-sm">
-          {/* Header & Badges */}
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-5">
-            <div>
-              <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold text-primary">
-                {isVietnamese ? "Hội thoại tương tác" : "Interactive Dialogue"}
-              </span>
-              <h1 className="mt-2.5 text-[22px] font-bold leading-snug text-text-primary">
-                {exercise.title}
-              </h1>
-              {exercise.title_vi && (
-                <p className="mt-1 text-[14px] text-text-secondary">
-                  {exercise.title_vi}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-stretch">
-          <section aria-label={isVietnamese ? "Đề bài và hướng dẫn" : "Task and instructions"} className="flex">
-          {/* Bối cảnh tình huống cụ thể (Setting & Roles) */}
-          <div className="flex w-full flex-col justify-between rounded-xl border border-primary/20 bg-primary/[0.03] p-5">
-            <div>
-              <h3 className="mb-2 text-[14px] font-bold text-text-primary">
-                {isVietnamese ? "Tình huống giao tiếp" : "Scenario Setting"}
-              </h3>
-              <p className="text-[13px] leading-relaxed text-text-secondary">
-                {scenario?.setting_vi ||
-                  scenario?.setting ||
-                  exercise.description}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[12px]">
-                <div className="flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50/80 px-3 py-1.5 text-blue-700 font-medium">
-                  <span>{isVietnamese ? "Bạn thủ vai:" : "You play:"}</span>
-                  <span className="font-bold">
-                    {scenario?.user_role || "Customer"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/80 px-3 py-1.5 text-indigo-700 font-medium">
-                  <span>{isVietnamese ? "AI Bot:" : "AI Bot:"}</span>
-                  <span className="font-bold">
-                    {scenario?.ai_role || "Assistant"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {scenario?.overall_goals_vi &&
-              scenario.overall_goals_vi.length > 0 && (
-                <div className="mt-4 border-t border-primary/10 pt-3.5 text-[12px] text-text-secondary">
-                  <span className="font-semibold text-text-primary">
-                    {isVietnamese
-                      ? "Mục tiêu giao tiếp của bạn:"
-                      : "Your Communication Goals:"}
-                  </span>
-                  <ul className="mt-1.5 list-inside list-disc space-y-1 text-text-secondary">
-                    {scenario.overall_goals_vi.map((goal, idx) => (
-                      <li key={idx}>{goal}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-          </div>
-
-          </section>
-          <section aria-label={isVietnamese ? "Chuẩn bị hội thoại" : "Conversation preparation"} className="flex min-w-0 flex-col justify-between">
-          {/* Bộ chọn 3 mức độ thích ứng (Scaffolding Levels) */}
-          <div className="mb-6">
-            <label className="mb-2.5 block text-[13px] font-bold text-text-primary">
-              {isVietnamese
-                ? "Chọn mức độ hỗ trợ luyện tập:"
-                : "Choose Practice Scaffolding Level:"}
-            </label>
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-              {/* Mức DỄ */}
-              <button
-                type="button"
-                onClick={() => setSelectedDifficulty("EASY")}
-                className={`relative flex flex-col rounded-xl border p-3.5 text-left transition cursor-pointer ${
-                  selectedDifficulty === "EASY"
-                    ? "border-indigo-500 bg-indigo-50/50 shadow-sm ring-2 ring-indigo-500/20"
-                    : "border-border bg-surface hover:bg-surface-subtle"
-                }`}
-              >
-                <div className="flex items-center justify-between font-bold text-[13px] text-indigo-700">
-                  <span>🟢 {isVietnamese ? "Dễ" : "Easy"}</span>
-                  {selectedDifficulty === "EASY" && <Check size={16} />}
-                </div>
-                <p className="mt-1 text-[11px] font-medium text-indigo-900">
-                  {isVietnamese
-                    ? "Nhìn câu mẫu & Đọc theo"
-                    : "Assisted Read-Along"}
-                </p>
-                <p className="mt-1 text-[11px] text-text-tertiary">
-                  {isVietnamese
-                    ? "Hiện đầy đủ câu tiếng Anh + dịch nghĩa. Thích hợp luyện ngữ điệu."
-                    : "Shows full English script + translation. Focus on delivery."}
-                </p>
-              </button>
-
-              {/* Mức TRUNG BÌNH */}
-              <button
-                type="button"
-                onClick={() => setSelectedDifficulty("MEDIUM")}
-                className={`relative flex flex-col rounded-xl border p-3.5 text-left transition cursor-pointer ${
-                  selectedDifficulty === "MEDIUM"
-                    ? "border-amber-500 bg-amber-50/50 shadow-sm ring-2 ring-amber-500/20"
-                    : "border-border bg-surface hover:bg-surface-subtle"
-                }`}
-              >
-                <div className="flex items-center justify-between font-bold text-[13px] text-amber-700">
-                  <span>🟡 {isVietnamese ? "Trung bình" : "Medium"}</span>
-                  {selectedDifficulty === "MEDIUM" && <Check size={16} />}
-                </div>
-                <p className="mt-1 text-[11px] font-medium text-amber-900">
-                  {isVietnamese ? "Gợi ý từ khóa & Mẫu câu" : "Guided Speaking"}
-                </p>
-                <p className="mt-1 text-[11px] text-text-tertiary">
-                  {isVietnamese
-                    ? "Ẩn câu mẫu, chỉ hiện nhiệm vụ và cụm từ gợi ý. Bạn tự dựng câu."
-                    : "Hides full script. Shows goal + suggested phrase hints."}
-                </p>
-              </button>
-
-              {/* Mức KHÓ */}
-              <button
-                type="button"
-                onClick={() => setSelectedDifficulty("HARD")}
-                className={`relative flex flex-col rounded-xl border p-3.5 text-left transition cursor-pointer ${
-                  selectedDifficulty === "HARD"
-                    ? "border-red-500 bg-red-50/50 shadow-sm ring-2 ring-red-500/20"
-                    : "border-border bg-surface hover:bg-surface-subtle"
-                }`}
-              >
-                <div className="flex items-center justify-between font-bold text-[13px] text-red-700">
-                  <span>🔴 {isVietnamese ? "Khó" : "Hard"}</span>
-                  {selectedDifficulty === "HARD" && <Check size={16} />}
-                </div>
-                <p className="mt-1 text-[11px] font-medium text-red-900">
-                  {isVietnamese
-                    ? "Tự thoại 100% (Phản xạ)"
-                    : "Independent Role-play"}
-                </p>
-                <p className="mt-1 text-[11px] text-text-tertiary">
-                  {isVietnamese
-                    ? "Ẩn toàn bộ câu mẫu & từ vựng. Tự nghe Bot và tự đối thoại."
-                    : "Zero scaffolding. Listen to Bot and respond freely."}
-                </p>
-              </button>
-            </div>
-          </div>
-
-          {/* Nút Khởi động (User Gesture) */}
-          <button
-            type="button"
-            data-practice-action="record" onClick={handleStartPractice}
-                disabled={isSubmitting || preparingSubmission}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-[15px] font-bold text-white shadow-md hover:bg-primary/90 transition cursor-pointer"
-          >
-            <Play size={18} fill="currentColor" />
-            <span>
-              {isVietnamese ? "Bắt đầu cuộc hội thoại" : "Start Conversation"}
-            </span>
-            <PracticeRecordKey/>
-          </button>
-          </section>
-          </div>
-        </div>
+        }
+      >
+        <SpeakingDialogueSetupCard
+          exercise={exercise}
+          scenario={scenario}
+          selectedDifficulty={selectedDifficulty}
+          isVietnamese={isVietnamese}
+          isBusy={isSubmitting || preparingSubmission}
+          onSelectDifficulty={setSelectedDifficulty}
+          onStart={handleStartPractice}
+        />
       </PracticeKeyboard>
     );
   }

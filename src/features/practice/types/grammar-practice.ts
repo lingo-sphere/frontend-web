@@ -31,6 +31,7 @@ export interface GrammarTopicItem {
   name_vi?: string
   category: string
   cefr_level: string
+  context_id?: string
   structure_pattern?: string
   description_vi?: string
   total_questions: number

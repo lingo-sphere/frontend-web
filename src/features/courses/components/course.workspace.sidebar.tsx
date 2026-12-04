@@ -60,7 +60,7 @@ export function CourseWorkspaceSidebar({
   )
 
   return (
-    <div className="w-full lg:w-[420px] xl:w-[440px] shrink-0 border-l border-border bg-surface flex flex-col max-h-[calc(100vh-3.5rem)] shadow-xl animate-in slide-in-from-right-4 duration-200">
+    <div className="w-full lg:w-[420px] xl:w-[440px] shrink-0 border-l border-border bg-surface flex flex-col lg:max-h-[calc(100vh-7.5rem)] shadow-xl animate-in slide-in-from-right-4 duration-200">
       <div className="border-b border-border bg-surface-subtle/40 px-4 py-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80 shadow-xs">

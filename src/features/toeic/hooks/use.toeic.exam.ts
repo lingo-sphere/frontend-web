@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { courseService } from '@/features/courses/services/course.service'
-import { examService } from '@/features/toeic/services/exam.service'
+import { examService, type BackendToeicExam } from '@/features/toeic/services/exam.service'
 import { useToeicExamDetailQuery } from '@/features/toeic/hooks/use.toeic.query'
 import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
 import { progressKeys } from '@/features/progress/keys/progress.keys'
@@ -48,14 +48,16 @@ export interface ExamState {
   timedMode: boolean
 }
 
-export function useToeicExam(examId?: string) {
+export function useToeicExam(examId?: string, autoStart = false) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: examData = null, isLoading: isLoadingExam } = useToeicExamDetailQuery(
     examId || '',
     Boolean(examId)
   )
-  const [allQuestions, setAllQuestions] = useState<ToeicQuestion[]>([])
+  const [allQuestions, setAllQuestions] = useState<ToeicQuestion[]>(() =>
+    examData ? parseQuestionsFromExamData(examData, [1, 2, 3, 4, 5, 6, 7]) : []
+  )
   const [state, setState] = useState<ExamState>({
     mode: 'FULL',
     selectedParts: [1, 2, 3, 4, 5, 6, 7],
@@ -63,7 +65,7 @@ export function useToeicExam(examId?: string) {
     answers: {},
     flagged: [],
     timeRemaining: 120 * 60,
-    started: false,
+    started: autoStart,
     submitted: false,
     showAnswer: false,
     timedMode: true,
@@ -90,6 +92,31 @@ export function useToeicExam(examId?: string) {
   const isSubmittingAttemptBackendRef = useRef(false)
   const hasCompletedBackendSubmissionRef = useRef(false)
   const handleSubmitAttemptAsyncRef = useRef<() => Promise<boolean>>(async () => false)
+
+  const initiateBackendAttempt = useCallback((exam: BackendToeicExam, targetExamId: string) => {
+    const isSystemPlacement = Boolean(
+      exam.is_system_placement ||
+      exam.placement_type ||
+      Boolean(exam.code && exam.code.includes('placement')) ||
+      exam.title?.toLowerCase().includes('đầu vào') ||
+      exam.title?.toLowerCase().includes('placement') ||
+      targetExamId.includes('placement')
+    )
+
+    const authUser = useAuthStore.getState().user
+    if (authUser && !attemptIdRef.current) {
+      examService
+        .startExamAttempt(targetExamId, {
+          attempt_type: isSystemPlacement ? 'PLACEMENT' : 'FULL_TEST',
+        })
+        .then((attemptRes) => {
+          if (attemptRes && attemptRes.attempt_id) {
+            attemptIdRef.current = attemptRes.attempt_id
+          }
+        })
+        .catch(() => {})
+    }
+  }, [])
 
   useEffect(() => {
     if (!examData || initializedExamIdRef.current === examData._id) return
@@ -129,12 +156,21 @@ export function useToeicExam(examId?: string) {
       answers: {},
       flagged: [],
       timeRemaining: time,
-      started: false,
+      started: autoStart,
       submitted: false,
       showAnswer: false,
       timedMode: true,
     })
-  }, [examData, examId])
+
+    if (autoStart && examId) {
+      initiateBackendAttempt(examData, examId)
+      if (typeof window !== 'undefined' && window.location.search.includes('autostart=')) {
+        const nextUrl = new URL(window.location.href)
+        nextUrl.searchParams.delete('autostart')
+        window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`)
+      }
+    }
+  }, [examData, examId, autoStart, initiateBackendAttempt])
 
   const startExam = useCallback(() => {
     setState((prev) => {
@@ -143,30 +179,8 @@ export function useToeicExam(examId?: string) {
     })
 
     if (!examData || !examId) return
-
-    const isSystemPlacement = Boolean(
-      examData.is_system_placement ||
-      examData.placement_type ||
-      Boolean(examData.code && examData.code.includes('placement')) ||
-      examData.title?.toLowerCase().includes('đầu vào') ||
-      examData.title?.toLowerCase().includes('placement') ||
-      examId.includes('placement')
-    )
-
-    const authUser = useAuthStore.getState().user
-    if (authUser && !attemptIdRef.current) {
-      examService
-        .startExamAttempt(examId, {
-          attempt_type: isSystemPlacement ? 'PLACEMENT' : 'FULL_TEST',
-        })
-        .then((attemptRes) => {
-          if (attemptRes && attemptRes.attempt_id) {
-            attemptIdRef.current = attemptRes.attempt_id
-          }
-        })
-        .catch(() => {})
-    }
-  }, [examData, examId])
+    initiateBackendAttempt(examData, examId)
+  }, [examData, examId, initiateBackendAttempt])
 
   const calculateResults = useCallback((): ExamResultMetrics => {
     const computed = calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers)
@@ -400,7 +414,7 @@ export function useToeicExam(examId?: string) {
   }, [handleSubmitAttemptAsync])
 
   useEffect(() => {
-    if (!state.started || state.submitted || !state.timedMode) return
+    if (!state.started || state.submitted || !state.timedMode || allQuestions.length === 0) return
 
     timerRef.current = setInterval(() => {
       setState((prev) => {
@@ -419,7 +433,7 @@ export function useToeicExam(examId?: string) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [state.started, state.submitted, state.timedMode])
+  }, [state.started, state.submitted, state.timedMode, allQuestions.length])
 
   const wasKickedOutRef = useRef(false)
   useEffect(() => {

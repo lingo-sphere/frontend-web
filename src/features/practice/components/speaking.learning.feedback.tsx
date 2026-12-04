@@ -1,3 +1,4 @@
+// Khối hiển thị danh sách lỗi phát âm, ngữ pháp, từ vựng và chi tiết âm vị Azure Speech của bài nói.
 'use client'
 
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,6 @@ export function SpeakingLearningFeedback({
   issues,
   assessments,
   onPlay,
-  onPractice,
   renderSaveAction,
   attemptId,
   className,
@@ -43,7 +43,7 @@ export function SpeakingLearningFeedback({
 
   return (
     <section
-      className={className || "my-6 rounded-2xl border border-border bg-surface p-4 sm:p-6"}
+      className={className || "rounded-3xl border border-border/80 bg-surface p-5 shadow-xs"}
       aria-labelledby="speaking-learning-feedback"
     >
       <div className="mb-2">
@@ -71,9 +71,8 @@ export function SpeakingLearningFeedback({
         </p>
       )}
 
-      {/* Filter Tabs */}
       <div
-        className="my-3 flex flex-wrap gap-1.5 border-b border-border/60 pb-3"
+        className="my-3.5 flex flex-wrap gap-1.5 border-b border-border/60 pb-3.5"
         aria-label={vi ? 'Lọc loại lỗi' : 'Filter error types'}
       >
         {Object.entries(labels).map(([value, label]) => {

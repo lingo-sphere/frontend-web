@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Search, Clock, ArrowRight, Mic, Volume2, Play } from 'lucide-react'
+import { ArrowLeft, Search, ArrowRight, Mic, Volume2, Play } from 'lucide-react'
 import { AppSelect } from '@/components/select'
 import { Pagination } from '@/components/pagination'
 import { PracticeDifficultyFilter } from '@/features/practice/components/practice.difficulty.filter'
@@ -184,13 +184,10 @@ function ExerciseCard({
   typeLabels: Record<string, string>
   isVietnamese: boolean
 }) {
-  const estimatedMinutes = exercise.estimated_minutes ?? Math.max(1, Math.ceil(((exercise.preparation_time_seconds ?? 0) + (exercise.response_time_seconds ?? 0)) / 60))
   const displayTitle = isVietnamese ? (exercise.title_vi || exercise.title) : exercise.title
   const displayDescription = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? `Chủ đề: ${exercise.topic_name}` : 'Luyện kỹ năng nói tiếng Anh giao tiếp chuẩn quốc tế.')
   const cefrLevel = exercise.cefr_level || 'B1'
   const typeLabel = typeLabels[exercise.exercise_type] || exercise.exercise_type
-  const prepTime = exercise.preparation_time_seconds || 30
-  const respTime = exercise.response_time_seconds || 60
   const exerciseCode = `#SP-${String(exercise.id).slice(-3).toUpperCase()}`
 
   return (
@@ -210,7 +207,7 @@ function ExerciseCard({
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
           BÀI NÓI {cefrLevel}
         </span>
-        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] max-w-[130px] truncate">
+        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] whitespace-nowrap">
           {typeLabel}
         </span>
       </div>
@@ -254,19 +251,21 @@ function ExerciseCard({
         </div>
       </div>
 
-      <div className="absolute bottom-2 left-4 z-10">
+      <div className="absolute bottom-2 left-3.5 z-10">
         <span className="font-mono text-[10px] font-bold text-text-tertiary">
           {exerciseCode}
         </span>
       </div>
 
-      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
-        <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
-          <span className="truncate max-w-[85px]">{exercise.topic_name || typeLabel}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span>AI CHẤM ĐIỂM</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="flex items-center gap-1 font-black">
+      <div className="absolute right-0 bottom-0 left-[62px] z-30 flex h-7 items-center rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
+        <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white">
+          <span className="whitespace-nowrap">{exercise.topic_name || typeLabel}</span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="whitespace-nowrap shrink-0">
+            {isVietnamese ? 'CHẤM AI' : 'AI SCORE'}
+          </span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap font-black">
             <span>{isVietnamese ? 'LUYỆN TẬP' : 'PRACTICE'}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>

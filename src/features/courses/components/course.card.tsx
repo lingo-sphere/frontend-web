@@ -32,6 +32,10 @@ import { buildCourseUrl } from '@/features/courses/lib/course.url'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
 import { formatCurrency, formatNumber } from '@/lib/format'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
+import {
+  triggerFlyToCart,
+  triggerFlyToWishlist,
+} from '@/store/fly.animation.store'
 
 interface CourseCardProps {
   course: CourseCardData
@@ -67,6 +71,7 @@ export function CourseCard({
   const isAlreadyInCart = isInCart(course.id)
   const queryClient = useQueryClient()
   const menuRef = useRef<HTMLDivElement>(null)
+  const thumbnailContainerRef = useRef<HTMLDivElement>(null)
 
   const handlePrefetch = () => {
     if (course.id) {
@@ -111,6 +116,11 @@ export function CourseCard({
       )
       onCloseMenu()
       return
+    }
+    if (!isFavorite) {
+      triggerFlyToWishlist({
+        sourceEl: e.currentTarget,
+      })
     }
     onToggleWishlist(course.id, e)
     onCloseMenu()
@@ -163,6 +173,11 @@ export function CourseCard({
       navigate('/cart')
       return
     }
+    triggerFlyToCart({
+      sourceEl: thumbnailContainerRef.current ?? e.currentTarget,
+      thumbnailUrl: resolveMediaUrl(course.thumbnail) || IMAGE_FALLBACK_PLACEHOLDER,
+      title: course.title,
+    })
     setIsAdding(true)
     try {
       await addToCart(course.id)
@@ -209,7 +224,10 @@ export function CourseCard({
       onMouseEnter={handlePrefetch}
       className="group relative flex flex-col justify-between rounded-[20px] border border-border/80 bg-white dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-[#5b4df2]/40 dark:hover:border-[#5b4df2]/40 cursor-pointer overflow-hidden focus:outline-none focus:ring-2 focus:ring-[#5b4df2]/40"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[20px] bg-slate-100 dark:bg-zinc-900">
+      <div
+        ref={thumbnailContainerRef}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[20px] bg-slate-100 dark:bg-zinc-900"
+      >
         <Link
           href={buildCourseUrl(course)}
           onClick={(e) => e.stopPropagation()}

@@ -1,3 +1,4 @@
+// Lớp xử lý phím tắt bàn phím chạy nền cho các màn hình luyện tập kỹ năng mà không hiển thị bảng hướng dẫn.
 'use client'
 
 import {
@@ -9,6 +10,7 @@ import {
 } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useTranslation } from 'react-i18next'
+import { Send } from 'lucide-react'
 import { Button } from '@/components/button'
 import { practiceKeyAction } from '@/features/practice/lib/practice-keyboard'
 
@@ -16,33 +18,26 @@ type Feature =
   'answers' | 'navigate' | 'check' | 'save' | 'submit' | 'record' | 'audio'
 const preference = 'practice-keyboard-characters'
 const letterPreference = 'practice-keyboard-letters'
-let letterOverride: boolean | undefined
 const readLetters = () => {
   try {
-    return letterOverride ?? localStorage.getItem(letterPreference) === 'on'
+    return localStorage.getItem(letterPreference) === 'on'
   } catch {
-    return letterOverride ?? false
+    return false
   }
 }
 const changed = 'practice-keyboard-preference'
-let characterOverride: boolean | undefined
 const readPreference = () => {
   try {
-    return characterOverride ?? localStorage.getItem(preference) !== 'off'
+    return localStorage.getItem(preference) !== 'off'
   } catch {
-    return characterOverride ?? true
+    return true
   }
 }
 const subscribe = (listener: () => void) => {
-  const external = () => {
-    characterOverride = undefined
-    letterOverride = undefined
-    listener()
-  }
-  window.addEventListener('storage', external)
+  window.addEventListener('storage', listener)
   window.addEventListener(changed, listener)
   return () => {
-    window.removeEventListener('storage', external)
+    window.removeEventListener('storage', listener)
     window.removeEventListener(changed, listener)
   }
 }
@@ -58,14 +53,14 @@ const editable = (node: Element) =>
     'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"],[role="slider"],[role="spinbutton"]',
   )
 
-/** A scoped keyboard layer: every action clicks the existing, enabled UI control. */
 export function PracticeKeyboard({
   children,
   className,
   as: Tag = 'div',
-  features = [],
   enterMode = false,
   withinGroup = false,
+  headerSlot,
+  features,
   ...props
 }: {
   children: ReactNode
@@ -74,15 +69,15 @@ export function PracticeKeyboard({
   features?: Feature[]
   enterMode?: boolean
   withinGroup?: boolean
+  headerSlot?: ReactNode
   'data-speaking-workspace'?: boolean
 }) {
+  void features
   const { i18n } = useTranslation(),
     vi = i18n.language.startsWith('vi')
   const root = useRef<HTMLElement | null>(null),
-    help = useRef<HTMLDetailsElement>(null),
     active = useRef<HTMLElement | null>(null)
-  const beforeHelp = useRef<HTMLElement | null>(null),
-    pending = useRef<HTMLElement | null>(null)
+  const pending = useRef<HTMLElement | null>(null)
   const [navigationNote, setNavigationNote] = useState('')
   const [confirm, setConfirm] = useState(false)
   const characters = useSyncExternalStore(subscribe, readPreference, () => true)
@@ -91,6 +86,7 @@ export function PracticeKeyboard({
     Array.from(
       scope.querySelectorAll<HTMLElement>(`[data-practice-action="${action}"]`),
     ).find(available)
+
   useEffect(() => {
     const scope = root.current
     if (!scope) return
@@ -125,9 +121,9 @@ export function PracticeKeyboard({
     }
     refresh()
     const observer = new MutationObserver(() => {
-      const changed = active.current && !scope.contains(active.current)
+      const hasChanged = active.current && !scope.contains(active.current)
       refresh()
-      if (changed) setNavigationNote('')
+      if (hasChanged) setNavigationNote('')
     })
     observer.observe(scope, { childList: true, subtree: true })
     const onKey = (event: KeyboardEvent) => {
@@ -159,41 +155,13 @@ export function PracticeKeyboard({
         }
         return
       }
-      // Help can be dismissed while its preference checkbox has focus.
-      if (
-        help.current?.open &&
-        event.key === 'Escape' &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
-        event.preventDefault()
-        help.current.open = false
-        beforeHelp.current?.focus()
-        return
-      }
       const key = practiceKeyAction(
         event,
         editable(target),
         characters,
         letters,
       )
-      if (!key) return
-      if (help.current?.open) {
-        if (key.action === 'help' || key.action === 'exit') {
-          event.preventDefault()
-          help.current.open = false
-          beforeHelp.current?.focus()
-        }
-        return
-      }
-      if (key.action === 'help') {
-        event.preventDefault()
-        beforeHelp.current = document.activeElement as HTMLElement
-        help.current!.open = true
-        help.current!.querySelector('summary')?.focus()
-        return
-      }
+      if (!key || key.action === 'help') return
       if (
         (key.action === 'enter' || key.action === 'play') &&
         !(
@@ -303,7 +271,6 @@ export function PracticeKeyboard({
         requestAnimationFrame(() => {
           if (root.current === scope) activate(questions()[0], true)
         })
-      // Keep keyboard focus on the question rather than an unrelated toolbar.
       if (key.action === 'answer') {
         control.focus({ preventScroll: true })
         control.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -319,86 +286,7 @@ export function PracticeKeyboard({
       document.removeEventListener('keydown', onKey)
     }
   }, [characters, letters, enterMode, withinGroup, vi])
-  const rows: [string, string][] = [
-    [
-      'Tab / Shift+Tab',
-      vi ? 'Di chuyển giữa các nút và ô nhập' : 'Move between controls',
-    ],
-    [
-      'Esc',
-      vi
-        ? 'Đóng hộp thoại hoặc yêu cầu rời bài'
-        : 'Close a dialog or request exit',
-    ],
-    ...(characters
-      ? [
-          ['?', vi ? 'Mở/đóng hướng dẫn' : 'Toggle shortcut help'] as [
-            string,
-            string,
-          ],
-        ]
-      : []),
-  ]
-  if (features.includes('answers'))
-    rows.push([
-      '1, 2, 3…',
-      vi
-        ? 'Cách chính: chọn theo số ghi trên đáp án của câu đang thao tác'
-        : 'Primary: choose the numbered option in the active question',
-    ])
-  if (features.includes('answers') && letters)
-    rows.push([
-      'A–I',
-      vi
-        ? 'Cách phụ: chọn theo chữ đáp án khi đã bật'
-        : 'Optional: select by option letter when enabled',
-    ])
-  if (features.includes('navigate'))
-    rows.push([
-      '← / →',
-      withinGroup
-        ? vi
-          ? 'Chỉ đổi câu trong nhóm hiện tại; không tự chuyển nhóm'
-          : 'Questions in this group only; never changes groups'
-        : vi
-          ? 'Câu/đoạn trước hoặc tiếp theo'
-          : 'Previous or next question/segment',
-    ])
-  if (features.includes('navigate') && withinGroup)
-    rows.push([
-      'Shift + ← / →',
-      vi
-        ? 'Chuyển nhóm bài nghe trước / tiếp theo'
-        : 'Previous / next listening group',
-    ])
-  if (features.includes('check'))
-    rows.push([
-      'Enter',
-      vi
-        ? 'Kiểm tra; chuyển câu sau khi đã kiểm tra. Không tự nộp.'
-        : 'Check; advance after checking. Never submits.',
-    ])
-  if (features.includes('save'))
-    rows.push(['Ctrl/⌘ + S', vi ? 'Lưu bản nháp' : 'Save draft'])
-  if (features.includes('submit'))
-    rows.push([
-      'Ctrl/⌘ + Enter',
-      vi ? 'Mở xác nhận nộp bài' : 'Open submission confirmation',
-    ])
-  if (features.includes('record'))
-    rows.push([
-      'R',
-      vi
-        ? 'Thực hiện đúng thao tác trên nút đang có nhãn R'
-        : 'Perform the action labeled R on the current button',
-    ])
-  if (features.includes('audio'))
-    rows.push([
-      'Space',
-      vi
-        ? 'Phát/tạm dừng khi focus ở trình phát'
-        : 'Play/pause while focused on the audio player',
-    ])
+
   return (
     <Tag
       ref={(node) => {
@@ -408,76 +296,12 @@ export function PracticeKeyboard({
       {...props}
       data-practice-workspace
     >
-      <details
-        ref={help}
-        className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-secondary [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-primary"
-      >
-        <summary className="cursor-pointer select-none font-medium">
-          {vi ? 'Phím tắt bàn phím' : 'Keyboard shortcuts'}{' '}
-          {characters && (
-            <kbd className="ml-2 rounded border border-border px-1">?</kbd>
-          )}
-        </summary>
-        <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-          {rows.map(([keys, label]) => (
-            <div key={keys} className="flex items-start gap-3">
-              <dt>
-                <kbd className="whitespace-nowrap rounded border border-border px-1.5 font-mono">
-                  {keys}
-                </kbd>
-              </dt>
-              <dd>{label}</dd>
-            </div>
-          ))}
-        </dl>
-        <label className="mt-3 flex min-h-9 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={characters}
-            onChange={(event) => {
-              characterOverride = event.target.checked
-              try {
-                localStorage.setItem(
-                  preference,
-                  event.target.checked ? 'on' : 'off',
-                )
-              } catch {}
-              window.dispatchEvent(new Event(changed))
-            }}
-          />
-          {vi
-            ? 'Bật phím chữ/số để chọn đáp án và ghi âm'
-            : 'Enable single character answer/recording shortcuts'}
-        </label>
-        {features.includes('answers') && (
-          <label className="flex min-h-9 items-center gap-2">
-            <input
-              type="checkbox"
-              checked={letters}
-              disabled={!characters}
-              onChange={(event) => {
-                letterOverride = event.target.checked
-                try {
-                  localStorage.setItem(
-                    letterPreference,
-                    event.target.checked ? 'on' : 'off',
-                  )
-                } catch {}
-                window.dispatchEvent(new Event(changed))
-              }}
-            />
-            {vi
-              ? 'Dùng thêm phím chữ A–I (tùy chọn); mặc định chọn bằng số'
-              : 'Also enable A–I letters (optional); numbers are the default'}
-          </label>
-        )}
-        <p className="mt-1">
-          {vi
-            ? 'Phím chữ, số, mũi tên và dấu cách không can thiệp khi bạn đang nhập nội dung. Chỉ thao tác được với nút đang khả dụng.'
-            : 'Typing is preserved in text fields. Shortcuts only activate available controls.'}
-        </p>
-      </details>
-      {withinGroup && (
+      {headerSlot && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5">
+          {headerSlot}
+        </div>
+      )}
+      {withinGroup && navigationNote && (
         <p
           role="status"
           aria-live="polite"
@@ -495,23 +319,31 @@ export function PracticeKeyboard({
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[10000] bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[10001] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-surface p-6 shadow-xl">
-            <Dialog.Title className="text-lg font-semibold text-text-primary">
-              {vi ? 'Nộp bài để chấm?' : 'Submit for grading?'}
-            </Dialog.Title>
-            <Dialog.Description className="mt-2 text-sm text-text-secondary">
-              {vi
-                ? 'Kiểm tra lại câu trả lời trước khi xác nhận. Phím tắt chưa gửi bài.'
-                : 'Review your answers before confirming. The shortcut has not submitted your work.'}
-            </Dialog.Description>
-            <div className="mt-5 flex justify-end gap-3">
+          <Dialog.Overlay className="fixed inset-0 z-[10000] bg-slate-950/50 backdrop-blur-xs" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[10001] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border bg-surface p-6 shadow-2xl">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Send className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <Dialog.Title className="text-lg font-bold text-text-primary">
+                  {vi ? 'Nộp bài để chấm?' : 'Submit for grading?'}
+                </Dialog.Title>
+                <Dialog.Description className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                  {vi
+                    ? 'Kiểm tra lại câu trả lời trước khi xác nhận. Phím tắt chưa gửi bài.'
+                    : 'Review your answers before confirming. The shortcut has not submitted your work.'}
+                </Dialog.Description>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-2.5">
               <Dialog.Close asChild>
-                <Button variant="outline">
+                <Button variant="outline" className="rounded-xl">
                   {vi ? 'Tiếp tục làm' : 'Keep working'}
                 </Button>
               </Dialog.Close>
               <Button
+                className="rounded-xl"
                 onClick={() => {
                   const button = pending.current
                   pending.current = null
@@ -548,7 +380,6 @@ export function PracticeOptionKey({ index }: { index: number }) {
   ) : null
 }
 
-/** The action name remains the button text; show R only when it is enabled. */
 export function PracticeRecordKey() {
   const enabled = useSyncExternalStore(subscribe, readPreference, () => true)
   return enabled ? (

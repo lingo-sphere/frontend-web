@@ -1,7 +1,7 @@
 // Card thanh toan va dang ky hoc sticky ben phai giao dien landing page khoa hoc.
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Play,
   ShoppingCart,
@@ -17,6 +17,7 @@ import {
 import type { Course } from '@/features/courses/types/course'
 import { getCourseEffectivePrice } from '@/features/courses/helpers/course.workspace.adapter'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { triggerFlyToCart } from '@/store/fly.animation.store'
 
 interface CourseLandingPurchaseCardProps {
   course: Course
@@ -25,6 +26,7 @@ interface CourseLandingPurchaseCardProps {
   onOpenPreview: () => void
   isInCart: boolean
   isAddingToCart: boolean
+  isAuthenticated?: boolean
 }
 
 export function CourseLandingPurchaseCard({
@@ -34,8 +36,10 @@ export function CourseLandingPurchaseCard({
   onOpenPreview,
   isInCart,
   isAddingToCart,
+  isAuthenticated = false,
 }: CourseLandingPurchaseCardProps) {
   const [isCopied, setIsCopied] = useState(false)
+  const thumbnailRef = useRef<HTMLDivElement>(null)
 
   const effectivePrice = getCourseEffectivePrice(course)
   const originalPrice = (course.price || 0) > effectivePrice ? (course.price || 0) : 0
@@ -59,9 +63,21 @@ export function CourseLandingPurchaseCard({
     }
   }
 
+  const handleAddToCartClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (isAuthenticated && !isInCart && !isAddingToCart) {
+      triggerFlyToCart({
+        sourceEl: thumbnailRef.current ?? e.currentTarget,
+        thumbnailUrl: thumbnailSrc,
+        title: course.title,
+      })
+    }
+    onAddToCart()
+  }
+
   return (
     <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden space-y-5 transition-all duration-200">
       <div
+        ref={thumbnailRef}
         onClick={onOpenPreview}
         className="relative aspect-video w-full overflow-hidden cursor-pointer group bg-slate-950"
       >
@@ -116,7 +132,7 @@ export function CourseLandingPurchaseCard({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onAddToCart}
+              onClick={handleAddToCartClick}
               disabled={isAddingToCart || isInCart}
               className={`flex-1 py-3 px-4 rounded-2xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 isInCart

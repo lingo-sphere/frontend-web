@@ -16,6 +16,8 @@ import {
 import type { Course, Lesson } from '@/features/courses/types/course'
 import { getCourseEffectivePrice } from '@/features/courses/helpers/course.workspace.adapter'
 import { CoursePreviewVideoPlayer } from '@/features/courses/components/course.preview.video.player'
+import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
+import { triggerFlyToCart } from '@/store/fly.animation.store'
 
 interface CourseLandingPreviewModalProps {
   open: boolean
@@ -28,6 +30,7 @@ interface CourseLandingPreviewModalProps {
   onAddToCart?: () => void
   isInCart?: boolean
   isAddingToCart?: boolean
+  isAuthenticated?: boolean
 }
 
 function formatDurationSeconds(sec?: number): string {
@@ -48,14 +51,13 @@ export function CourseLandingPreviewModal({
   onAddToCart,
   isInCart = false,
   isAddingToCart = false,
+  isAuthenticated = false,
 }: CourseLandingPreviewModalProps) {
-  const [currentLesson, setCurrentLesson] = useState<Lesson | null>(lesson)
-
-  useEffect(() => {
-    if (lesson) {
-      setCurrentLesson(lesson)
-    }
-  }, [lesson])
+  const [selectedPreview, setSelectedPreview] = useState<{
+    baseLessonId: string | null
+    lesson: Lesson
+  } | null>(null)
+  const baseLessonId = lesson?.id ?? null
 
   useEffect(() => {
     if (open) {
@@ -111,7 +113,10 @@ export function CourseLandingPreviewModal({
     return items
   }, [course, lesson])
 
-  const activeLesson = currentLesson || lesson
+  const activeLesson =
+    selectedPreview && selectedPreview.baseLessonId === baseLessonId
+      ? selectedPreview.lesson
+      : lesson
 
   const rawVideoSrc =
     activeLesson?.videoUrl ||
@@ -224,7 +229,9 @@ export function CourseLandingPreviewModal({
                     <button
                       key={item.lesson.id || idx}
                       type="button"
-                      onClick={() => setCurrentLesson(item.lesson)}
+                      onClick={() =>
+                        setSelectedPreview({ baseLessonId, lesson: item.lesson })
+                      }
                       className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
                         isActive
                           ? 'bg-gradient-to-r from-indigo-950/60 to-purple-950/60 border-indigo-500/70 shadow-md shadow-indigo-950/50 text-white ring-1 ring-indigo-500/40'
@@ -316,7 +323,20 @@ export function CourseLandingPreviewModal({
             {onAddToCart && (
               <button
                 type="button"
-                onClick={onAddToCart}
+                onClick={(e) => {
+                  if (isAuthenticated && !isInCart && !isAddingToCart) {
+                    const rawThumb =
+                      (course?.thumbnail && course.thumbnail.trim()) ||
+                      (course?.thumbnail_url && course.thumbnail_url.trim()) ||
+                      ''
+                    triggerFlyToCart({
+                      sourceEl: e.currentTarget,
+                      thumbnailUrl: rawThumb ? resolveMediaUrl(rawThumb) : IMAGE_FALLBACK_PLACEHOLDER,
+                      title: course?.title || courseTitle,
+                    })
+                  }
+                  onAddToCart()
+                }}
                 disabled={isAddingToCart || isInCart}
                 className={`flex-1 sm:flex-initial px-4 py-3 rounded-2xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   isInCart

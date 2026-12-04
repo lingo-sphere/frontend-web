@@ -11,6 +11,7 @@ import { FloatingActionsDock } from '@/components/floating.actions.dock'
 import { ScrollToTopButton } from '@/components/scroll.to.top.button'
 import { GlobalRouteGuard } from '@/components/auth/global.route.guard'
 import { GlobalCourseMiniPlayer } from '@/features/courses/components/global.course.mini.player'
+import { FlyAnimationLayer } from '@/components/fly.animation.layer'
 
 function FloatingActionsDockContainer() {
   const pathname = usePathname() || '/'
@@ -40,7 +41,7 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
     pathname === '/' ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/verify-email') ||
-    pathname.startsWith('/course/')
+    /^\/course\/[^/]+\/exam(\/|$)/.test(pathname)
 
   const sidebarMargin = sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[252px]'
 
@@ -59,7 +60,9 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
               <Sidebar mobile />
             </SheetContent>
           </Sheet>
-          <div className={`min-h-screen ${sidebarMargin} transition-[margin] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]`}>
+          <div
+            className={`min-h-screen ${sidebarMargin} transition-[margin-left] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[margin-left]`}
+          >
             <UtilityHeader onAction={showAction} />
             {children}
           </div>
@@ -69,6 +72,7 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
         </div>
       )}
       <GlobalCourseMiniPlayer />
+      <FlyAnimationLayer />
     </>
   )
 }

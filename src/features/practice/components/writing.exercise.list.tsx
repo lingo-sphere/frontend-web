@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
   Search,
-  Clock,
   ArrowRight,
   FileText,
   PenTool,
@@ -223,7 +222,6 @@ function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
   const mainTitle = isVietnamese && exercise.title_vi ? exercise.title_vi : exercise.title
   const description = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? `Chủ đề: ${exercise.topic_name}` : 'Luyện kỹ năng viết bài chuẩn TOEIC Writing.')
   const cefrLevel = exercise.cefr_level || 'B1'
-  const estimatedMinutes = exercise.estimated_minutes || (exercise.exercise_type === 'EXPRESS_OPINION' ? 30 : exercise.exercise_type === 'WRITE_EMAIL' ? 20 : 8)
   const wordTargetText = exercise.min_words && exercise.max_words
     ? `${exercise.min_words}-${exercise.max_words} từ`
     : exercise.min_words
@@ -248,7 +246,7 @@ function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
           BÀI VIẾT {cefrLevel}
         </span>
-        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] max-w-[130px] truncate">
+        <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] whitespace-nowrap">
           {typeInfo.badge}
         </span>
       </div>
@@ -295,19 +293,21 @@ function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
         </div>
       </div>
 
-      <div className="absolute bottom-2 left-4 z-10">
+      <div className="absolute bottom-2 left-3.5 z-10">
         <span className="font-mono text-[10px] font-bold text-text-tertiary">
           {exerciseCode}
         </span>
       </div>
 
-      <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
-        <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
-          <span className="truncate max-w-[85px]">{typeInfo.tag}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="truncate max-w-[85px]">{exercise.topic_name || (isVietnamese ? 'BÀI VIẾT' : 'ESSAY')}</span>
-          <span className="text-indigo-100/60">|</span>
-          <span className="flex items-center gap-1 font-black">
+      <div className="absolute right-0 bottom-0 left-[64px] z-30 flex h-7 items-center rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
+        <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white">
+          <span className="whitespace-nowrap shrink-0">{typeInfo.tag}</span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="whitespace-nowrap">
+            {exercise.topic_name || (isVietnamese ? 'BÀI VIẾT' : 'ESSAY')}
+          </span>
+          <span className="text-indigo-100/60 shrink-0">|</span>
+          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap font-black">
             <span>{isVietnamese ? 'LUYỆN TẬP' : 'PRACTICE'}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>
