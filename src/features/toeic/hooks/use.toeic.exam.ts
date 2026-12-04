@@ -70,6 +70,11 @@ export function useToeicExam(examId?: string) {
   })
 
   const [evaluatedAnswers, setEvaluatedAnswers] = useState<Record<number, EvaluatedAnswerItem>>({})
+  const [backendScaledScores, setBackendScaledScores] = useState<{
+    total?: number
+    listening?: number
+    reading?: number
+  } | null>(null)
   const [isSubmittingAttempt, setIsSubmittingAttempt] = useState<boolean>(false)
 
   const [recommendedCourses, setRecommendedCourses] = useState<
@@ -164,8 +169,15 @@ export function useToeicExam(examId?: string) {
   }, [examData, examId])
 
   const calculateResults = useCallback((): ExamResultMetrics => {
-    return calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers)
-  }, [allQuestions, state.answers, evaluatedAnswers])
+    const computed = calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers)
+    if (!backendScaledScores) return computed
+    return {
+      ...computed,
+      estimatedTotal: backendScaledScores.total ?? computed.estimatedTotal,
+      estimatedListening: backendScaledScores.listening ?? computed.estimatedListening,
+      estimatedReading: backendScaledScores.reading ?? computed.estimatedReading,
+    }
+  }, [allQuestions, state.answers, evaluatedAnswers, backendScaledScores])
 
   const submitAttemptToBackend = useCallback(async (): Promise<boolean> => {
     if (isSubmittingAttemptBackendRef.current) return false
@@ -175,16 +187,6 @@ export function useToeicExam(examId?: string) {
       toast.error('Vui lòng đăng nhập để nộp bài thi và lưu kết quả vào hệ thống!')
       return false
     }
-
-    const res = calculateResults()
-    Analytics.examSubmitted({
-      examId: examId || '',
-      examTitle: examData?.title || '',
-      totalScore: res.estimatedTotal,
-      listeningScore: res.estimatedListening,
-      readingScore: res.estimatedReading,
-      mode: state.timedMode ? 'timed' : 'practice',
-    })
 
     const isSystemPlacement = Boolean(
       examData?.is_system_placement ||
@@ -223,6 +225,10 @@ export function useToeicExam(examId?: string) {
     const timeSpent = Math.max(1, totalSeconds - state.timeRemaining)
 
     let didSubmit = false
+    let hydratedQuestions = allQuestions
+    let nextEvalMap: Record<number, EvaluatedAnswerItem> = evaluatedAnswers
+    let nextScaledScores: { total?: number; listening?: number; reading?: number } | null = null
+
     try {
       isSubmittingAttemptBackendRef.current = true
       setIsSubmittingAttempt(true)
@@ -243,21 +249,66 @@ export function useToeicExam(examId?: string) {
       const submitRes = await examService.submitExamAttempt(currentAttemptId, formattedAnswers, timeSpent)
       hasCompletedBackendSubmissionRef.current = true
       didSubmit = true
-      if (submitRes && Array.isArray((submitRes as Record<string, unknown>).answers)) {
-        const rawAnswers = (submitRes as Record<string, unknown>).answers as Array<Record<string, unknown>>
-        const evalMap: Record<number, EvaluatedAnswerItem> = {}
-        rawAnswers.forEach((ans) => {
-          const qNum = typeof ans.question_number === 'number' ? ans.question_number : Number(ans.question_number)
-          if (qNum) {
-            evalMap[qNum] = {
-              whisper_transcript: typeof ans.whisper_transcript === 'string' ? ans.whisper_transcript : undefined,
-              ai_score: typeof ans.ai_score === 'number' ? ans.ai_score : undefined,
-              ai_feedback: ans.ai_feedback as EvaluatedAnswerItem['ai_feedback'],
-              is_correct: typeof ans.is_correct === 'boolean' ? ans.is_correct : undefined,
-            }
+      if (submitRes && typeof submitRes === 'object') {
+        const submitObj = submitRes as Record<string, unknown>
+        if (
+          typeof submitObj.total_scaled_score === 'number' ||
+          typeof submitObj.listening_scaled_score === 'number' ||
+          typeof submitObj.reading_scaled_score === 'number'
+        ) {
+          nextScaledScores = {
+            total: typeof submitObj.total_scaled_score === 'number' ? submitObj.total_scaled_score : undefined,
+            listening: typeof submitObj.listening_scaled_score === 'number' ? submitObj.listening_scaled_score : undefined,
+            reading: typeof submitObj.reading_scaled_score === 'number' ? submitObj.reading_scaled_score : undefined,
           }
-        })
-        setEvaluatedAnswers(evalMap)
+          setBackendScaledScores(nextScaledScores)
+        }
+
+        if (Array.isArray(submitObj.answers)) {
+          const rawAnswers = submitObj.answers as Array<Record<string, unknown>>
+          const evalMap: Record<number, EvaluatedAnswerItem> = {}
+          const keyByNumber = new Map<number, { correctOption: string; explanation?: string }>()
+          const keyById = new Map<string, { correctOption: string; explanation?: string }>()
+
+          rawAnswers.forEach((ans) => {
+            const qNum = typeof ans.question_number === 'number' ? ans.question_number : Number(ans.question_number)
+            const qId = typeof ans.question_id === 'string' ? ans.question_id : ''
+            const correctOpt = String(ans.correct_option || ans.correct_answer || '').trim().toUpperCase()
+            const explanation = typeof ans.explanation === 'string' && ans.explanation.trim()
+              ? ans.explanation.trim()
+              : undefined
+
+            if (correctOpt || explanation) {
+              if (qNum) keyByNumber.set(qNum, { correctOption: correctOpt, explanation })
+              if (qId) keyById.set(qId, { correctOption: correctOpt, explanation })
+            }
+
+            if (qNum) {
+              evalMap[qNum] = {
+                whisper_transcript: typeof ans.whisper_transcript === 'string' ? ans.whisper_transcript : undefined,
+                ai_score: typeof ans.ai_score === 'number' ? ans.ai_score : undefined,
+                ai_feedback: ans.ai_feedback as EvaluatedAnswerItem['ai_feedback'],
+                is_correct: typeof ans.is_correct === 'boolean' ? ans.is_correct : undefined,
+              }
+            }
+          })
+
+          nextEvalMap = evalMap
+          setEvaluatedAnswers(evalMap)
+
+          if (keyByNumber.size > 0 || keyById.size > 0) {
+            hydratedQuestions = allQuestions.map((q) => {
+              const matched = keyById.get(q.id) || keyByNumber.get(q.questionNumber)
+              if (!matched) return q
+              return {
+                ...q,
+                correctOption: matched.correctOption || q.correctOption,
+                explanationEn: matched.explanation || q.explanationEn,
+              }
+            })
+            setAllQuestions(hydratedQuestions)
+          }
+        }
       }
       void queryClient.invalidateQueries({ queryKey: toeicKeys.all })
       void queryClient.invalidateQueries({ queryKey: ['toeic-active-placement-exams'] })
@@ -273,6 +324,23 @@ export function useToeicExam(examId?: string) {
       isSubmittingAttemptBackendRef.current = false
       setIsSubmittingAttempt(false)
     }
+
+    const computedRes = calculateToeicExamResults(hydratedQuestions, state.answers, nextEvalMap)
+    const res: ExamResultMetrics = {
+      ...computedRes,
+      estimatedTotal: nextScaledScores?.total ?? computedRes.estimatedTotal,
+      estimatedListening: nextScaledScores?.listening ?? computedRes.estimatedListening,
+      estimatedReading: nextScaledScores?.reading ?? computedRes.estimatedReading,
+    }
+
+    Analytics.examSubmitted({
+      examId: examId || '',
+      examTitle: examData?.title || '',
+      totalScore: res.estimatedTotal,
+      listeningScore: res.estimatedListening,
+      readingScore: res.estimatedReading,
+      mode: state.timedMode ? 'timed' : 'practice',
+    })
 
     setIsLoadingRecommendations(true)
     const weakSkills: string[] = []
@@ -299,7 +367,7 @@ export function useToeicExam(examId?: string) {
       })
 
     return didSubmit
-  }, [allQuestions, calculateResults, examData, examId, queryClient, state.answers, state.timeRemaining, state.timedMode])
+  }, [allQuestions, evaluatedAnswers, examData, examId, queryClient, state.answers, state.timeRemaining, state.timedMode])
 
   useEffect(() => {
     if (!state.submitted) return
@@ -400,6 +468,11 @@ export function useToeicExam(examId?: string) {
   const handleRetry = () => {
     hasCompletedBackendSubmissionRef.current = false
     attemptIdRef.current = null
+    setEvaluatedAnswers({})
+    setBackendScaledScores(null)
+    setAllQuestions((prev) =>
+      prev.map((q) => ({ ...q, correctOption: '', explanationEn: undefined }))
+    )
     const time =
       typeof examData?.duration_minutes === 'number' && examData.duration_minutes > 0
         ? examData.duration_minutes * 60

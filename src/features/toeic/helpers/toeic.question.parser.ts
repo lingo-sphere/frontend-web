@@ -119,7 +119,12 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
           questionType: finalQuestionType,
           questionTextEn: qText || `Question ${qIndex}`,
           options: mappedOptions,
-          correctOption: String(q.correct_answer || (mappedOptions[0]?.key || 'A')).trim().toUpperCase(),
+          correctOption:
+            typeof q.correct_answer === 'string' && q.correct_answer.trim()
+              ? q.correct_answer.trim().toUpperCase()
+              : typeof q.correct_option === 'string' && q.correct_option.trim()
+                ? q.correct_option.trim().toUpperCase()
+                : '',
           explanationEn: typeof q.explanation === 'string' ? q.explanation : undefined,
           imageMediaId: imageUrl || undefined,
           audioMediaId: audioUrl || undefined,
@@ -156,7 +161,10 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
             questionType: 'MULTIPLE_CHOICE',
             questionTextEn: q.question_text || `Question ${q.question_number}`,
             options: q.options.map((opt) => ({ key: opt.key, textEn: opt.text })),
-            correctOption: q.correct_answer || 'A',
+            correctOption:
+              typeof q.correct_answer === 'string' && q.correct_answer.trim()
+                ? q.correct_answer.trim().toUpperCase()
+                : '',
             explanationEn: q.explanation,
             imageMediaId: q.image_url ? resolveMediaUrl(q.image_url) : undefined,
             audioMediaId: p.part_number <= 4 && q.audio_url ? resolveMediaUrl(q.audio_url) : undefined,
