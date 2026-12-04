@@ -451,7 +451,11 @@ export function ElasticSlider({
       paint()
       return
     }
-    kick()
+    if (Math.abs(m.p - m.target) > 0.0001 || m.dragging) {
+      kick()
+    } else {
+      paint()
+    }
   }, [current, lo, span])
 
   useIsoLayoutEffect(() => {
@@ -511,7 +515,12 @@ export function ElasticSlider({
 
   useEffect(() => {
     const m = motion.current
-    return () => cancelAnimationFrame(m.raf)
+    return () => {
+      if (m.raf) {
+        cancelAnimationFrame(m.raf)
+        m.raf = 0
+      }
+    }
   }, [])
 
   const getMetrics = (event: ReactPointerEvent<HTMLDivElement>) => {

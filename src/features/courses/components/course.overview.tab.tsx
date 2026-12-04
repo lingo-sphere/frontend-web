@@ -1,95 +1,128 @@
-// Component hien thi thong tin tong quan khoa hoc, muc tieu va tai lieu giao trinh dinh kem.
-
+// Tab hiển thị thông tin tổng quan khóa học, mục tiêu kiến thức, giáo trình đính kèm và giảng viên hướng dẫn.
 'use client'
 
-import { Award, Check, Clock, Star, Users, User, FileText, ExternalLink, Download } from 'lucide-react'
+import Image from 'next/image'
+import {
+  Award,
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  Star,
+  User,
+  Users,
+} from 'lucide-react'
 import type { Course } from '@/features/courses/types/course'
+import { resolveMediaUrl } from '@/utils/media.utils'
 
 interface CourseOverviewTabProps {
   course: Course
 }
 
 export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
-  const ratingValue = Number(course.rating || 5).toFixed(1)
+  const ratingValue = Number(course.rating || 0)
+  const ratingDisplay = ratingValue > 0 ? ratingValue.toFixed(1) : '5.0'
   const ratingCount = course.ratingCount || 0
   const studentsCount = course.studentsCount || 0
   const duration = course.duration || '0 giây'
 
   const objectives =
-    course.whatYouWillLearn ||
-    course.overview?.whatYouWillLearn || [
-      'Nắm vững toàn bộ kiến thức trọng tâm của khóa học.',
-      'Cải thiện và nâng cao phản xạ ngôn ngữ thực tế.',
-      'Luyện tập qua các bài giảng video và bài tập kiểm tra chuyên sâu.',
-      'Đạt chuẩn mục tiêu điểm số và trình độ mong muốn.',
-    ]
+    course.whatYouWillLearn && course.whatYouWillLearn.length > 0
+      ? course.whatYouWillLearn
+      : course.overview?.whatYouWillLearn &&
+          course.overview.whatYouWillLearn.length > 0
+        ? course.overview.whatYouWillLearn
+        : []
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
-      <div className="space-y-3">
-        <h2 className="text-xl sm:text-2xl font-bold text-text-primary leading-snug">
-          {course.title}
-        </h2>
-        <p className="text-sm text-text-secondary leading-relaxed">
-          {course.description || 'Khóa học cung cấp kiến thức nền tảng và chuyên sâu giúp học viên tiến bộ nhanh chóng.'}
-        </p>
+    <div className="space-y-5 animate-in fade-in duration-200">
+      <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs sm:p-6">
+        <div className="space-y-2">
+          <h2 className="text-lg font-black tracking-tight text-text-primary sm:text-xl">
+            {course.title}
+          </h2>
+          {course.description && (
+            <p className="text-sm leading-relaxed text-text-secondary">
+              {course.description}
+            </p>
+          )}
+        </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-text-secondary pt-2">
-          <div className="flex items-center gap-1.5 text-warning">
-            <span className="font-extrabold text-sm">{ratingValue}</span>
-            <div className="flex">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={13}
-                  fill={i < Math.round(Number(ratingValue)) ? 'currentColor' : 'none'}
-                  className={i < Math.round(Number(ratingValue)) ? 'text-warning' : 'text-text-tertiary/40'}
-                />
-              ))}
-            </div>
-            <span className="text-text-tertiary">
-              ({ratingCount.toLocaleString('vi-VN')} đánh giá)
+        <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/75 via-card to-card p-3.5 dark:border-amber-800/50 dark:from-amber-950/35">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm">
+              <Star size={17} className="fill-white" />
             </span>
+            <div>
+              <div className="text-sm font-black text-amber-700 tabular-nums dark:text-amber-300">
+                {ratingDisplay} / 5.0
+              </div>
+              <div className="text-[11px] font-semibold text-text-secondary">
+                {ratingCount.toLocaleString('vi-VN')} đánh giá
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-text-secondary">
-            <Users size={14} className="text-primary" />
-            <span>{studentsCount.toLocaleString('vi-VN')} học viên đã đăng ký</span>
+          <div className="flex items-center gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/75 via-card to-card p-3.5 dark:border-indigo-800/50 dark:from-indigo-950/35">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-white shadow-sm">
+              <Users size={17} />
+            </span>
+            <div>
+              <div className="text-sm font-black text-indigo-700 tabular-nums dark:text-indigo-300">
+                {studentsCount.toLocaleString('vi-VN')}
+              </div>
+              <div className="text-[11px] font-semibold text-text-secondary">
+                Học viên đã đăng ký
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-text-secondary">
-            <Clock size={14} className="text-primary" />
-            <span>{duration} tổng thời lượng</span>
+          <div className="flex items-center gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/75 via-card to-card p-3.5 dark:border-sky-800/50 dark:from-sky-950/35">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm">
+              <Clock size={17} />
+            </span>
+            <div>
+              <div className="text-sm font-black text-sky-700 tabular-nums dark:text-sky-300">
+                {duration}
+              </div>
+              <div className="text-[11px] font-semibold text-text-secondary">
+                Tổng thời lượng bài giảng
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {course.document_url && (
-        <div className="rounded-2xl border border-purple-200 dark:border-purple-900/50 bg-purple-50/50 dark:bg-purple-950/20 p-5 sm:p-6 space-y-3 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start sm:items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
+        <section className="rounded-[24px] border border-violet-200/85 bg-gradient-to-r from-violet-50/80 via-card to-indigo-50/50 p-5 shadow-2xs sm:p-6 dark:border-violet-800/50 dark:from-violet-950/35 dark:via-card dark:to-indigo-950/25">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3.5 sm:items-center">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/20">
                 <FileText size={22} />
               </div>
-              <div className="space-y-1">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+              <div className="space-y-0.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                   Giáo trình & Cẩm nang học tập
                 </span>
-                <h4 className="text-sm sm:text-base font-bold text-text-primary">
-                  {course.document_name || 'Cẩm nang & Tài liệu tổng quan toàn khóa học (PDF)'}
+                <h4 className="text-sm font-black text-text-primary sm:text-base">
+                  {course.document_name ||
+                    'Cẩm nang & Tài liệu tổng quan toàn khóa học (PDF)'}
                 </h4>
                 <p className="text-xs text-text-secondary">
-                  Tài liệu học tập chính thức do đội ngũ giảng viên biên soạn kèm khóa học.
+                  Tài liệu học tập chính thức do đội ngũ giảng viên biên soạn kèm
+                  khóa học.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <a
                 href={course.document_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 cursor-pointer"
               >
                 <FileText size={14} />
                 <span>Xem tài liệu</span>
@@ -100,61 +133,102 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
                 download={course.document_name || 'giao-trinh-khoa-hoc'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 hover:bg-purple-50 text-purple-700 dark:text-purple-300 text-xs font-bold transition-all cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-violet-200 bg-card px-4 text-xs font-extrabold text-violet-700 transition hover:bg-violet-50 dark:border-violet-800/60 dark:text-violet-300 dark:hover:bg-violet-950/50 cursor-pointer"
               >
                 <Download size={14} />
                 <span>Tải về</span>
               </a>
             </div>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-sm">
-        <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-          <Award className="text-primary" size={18} />
-          <span>Mục tiêu kiến thức đạt được trong khóa học</span>
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {objectives.map((item, idx) => (
-            <div key={idx} className="flex items-start gap-2.5 text-xs text-text-secondary leading-relaxed">
-              <Check className="text-primary shrink-0 mt-0.5" size={15} />
-              <span>{item}</span>
+      {objectives.length > 0 && (
+        <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+              <Award size={18} />
+            </span>
+            <div>
+              <h3 className="text-sm font-black text-text-primary sm:text-base">
+                Mục tiêu kiến thức đạt được trong khóa học
+              </h3>
+              <p className="text-xs text-text-tertiary">
+                Các kỹ năng và chuẩn đầu ra bạn sẽ làm chủ sau khi hoàn thành
+              </p>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {objectives.map((item, idx) => (
+              <div
+                key={idx}
+                className="flex items-start gap-2.5 rounded-xl border border-border/75 bg-surface-subtle/40 p-3 text-xs leading-relaxed text-text-secondary"
+              >
+                <CheckCircle2
+                  className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  size={15}
+                />
+                <span className="font-medium text-text-primary">{item}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {course.instructor && (
-        <div className="rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-sm">
-          <h3 className="text-base font-bold text-text-primary">Giảng viên hướng dẫn</h3>
-          <div className="flex flex-col sm:flex-row items-start gap-4">
+        <section className="rounded-[24px] border border-border/85 bg-gradient-to-r from-indigo-50/55 via-card to-card p-5 shadow-2xs sm:p-6 dark:from-indigo-950/25">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+              <GraduationCap size={16} />
+            </span>
+            <h3 className="text-sm font-black text-text-primary sm:text-base">
+              Giảng viên hướng dẫn
+            </h3>
+          </div>
+
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             {course.instructor.avatar ? (
-              <img
-                src={course.instructor.avatar}
-                alt={course.instructor.name}
-                className="h-16 w-16 rounded-2xl object-cover border border-border shadow-xs"
-              />
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border shadow-sm ring-4 ring-card">
+                <Image
+                  src={resolveMediaUrl(course.instructor.avatar)}
+                  alt={course.instructor.name}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
             ) : (
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold text-xl shadow-xs shrink-0">
-                {course.instructor.name?.charAt(0)?.toUpperCase() || <User size={24} />}
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-xl font-black text-white shadow-md ring-4 ring-card">
+                {course.instructor.name?.charAt(0)?.toUpperCase() || (
+                  <User size={24} />
+                )}
               </div>
             )}
 
-            <div className="space-y-1.5 flex-1">
-              <div className="text-sm font-bold text-text-primary">{course.instructor.name}</div>
-              <div className="text-xs text-primary font-medium">{course.instructor.title}</div>
-              <div className="flex items-center gap-4 text-[11px] text-text-tertiary pt-1">
-                <span className="flex items-center gap-1 font-bold text-warning">
-                  <Star size={12} fill="currentColor" />
-                  <span>5.0</span>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-base font-black text-text-primary">
+                  {course.instructor.name}
                 </span>
-                <span>•</span>
-                <span>Giảng viên hàng đầu LingoSphere</span>
+                {course.instructor.title && (
+                  <span className="rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    {course.instructor.title}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-secondary">
+                <span className="inline-flex items-center gap-1 font-extrabold text-amber-600 dark:text-amber-400">
+                  <Star size={12} className="fill-amber-400 text-amber-500" />
+                  <span>{ratingDisplay}</span>
+                </span>
+                <span className="text-text-tertiary">•</span>
+                <span>Đội ngũ chuyên môn LingoSphere</span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   )

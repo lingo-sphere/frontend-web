@@ -1,11 +1,20 @@
-// Thanh ben phai hien thi danh sach cac chuong bai hoc va Tai lieu khoa hoc.
-
+// Thanh bên phải hiển thị tiến độ học tập, danh sách chương bài học và tài liệu khóa học.
 'use client'
 
-import { PanelRightClose, CheckCircle2, FileText } from 'lucide-react'
+import {
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  PanelRightClose,
+} from 'lucide-react'
 import { CourseSidebarContent } from '@/features/courses/components/course.sidebar.content'
 import { CourseSidebarDocuments } from '@/features/courses/components/course.sidebar.documents'
-import type { Chapter, Course, Lesson, CourseProgressDetailInfo } from '@/features/courses/types/course'
+import type {
+  Chapter,
+  Course,
+  CourseProgressDetailInfo,
+  Lesson,
+} from '@/features/courses/types/course'
 
 export type SidebarTab = 'content' | 'documents' | 'ai'
 
@@ -26,7 +35,7 @@ interface CourseWorkspaceSidebarProps {
   onTakeTest: (
     chapter: Chapter | null,
     testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test',
-    isRetry?: boolean
+    isRetry?: boolean,
   ) => void
   onOpenPracticeQuiz?: (chapter: Chapter, lesson: Lesson) => void
 }
@@ -50,59 +59,78 @@ export function CourseWorkspaceSidebar({
 }: CourseWorkspaceSidebarProps) {
   if (!isOpen) return null
 
-  const totalLessons = course.chapters.reduce((acc, ch) => acc + ch.lessons.length, 0)
+  const totalLessons = course.chapters.reduce(
+    (acc, ch) => acc + ch.lessons.length,
+    0,
+  )
   const completedLessons = course.chapters.reduce(
-    (acc, ch) => acc + ch.lessons.filter((l) => l.status === 'completed').length,
-    0
+    (acc, ch) =>
+      acc + ch.lessons.filter((l) => l.status === 'completed').length,
+    0,
   )
   const progressPercent = Math.round(
-    (completedLessons / Math.max(totalLessons, 1)) * 100
+    (completedLessons / Math.max(totalLessons, 1)) * 100,
   )
 
   return (
-    <div className="w-full lg:w-[420px] xl:w-[440px] shrink-0 border-l border-border bg-surface flex flex-col lg:max-h-[calc(100vh-7.5rem)] shadow-xl animate-in slide-in-from-right-4 duration-200">
-      <div className="border-b border-border bg-surface-subtle/40 px-4 py-3 space-y-2.5">
+    <aside className="flex w-full shrink-0 flex-col border-t border-border/85 bg-card shadow-lg animate-in slide-in-from-right-4 duration-200 lg:h-full lg:w-[400px] lg:border-l lg:border-t-0 xl:w-[430px]">
+      <div className="space-y-3 border-b border-border/80 bg-gradient-to-b from-surface-subtle/70 to-card px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80 shadow-xs">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-border/85 bg-surface-subtle/80 p-1">
             <button
+              type="button"
               onClick={() => onTabChange('content')}
-              className={`rounded-lg px-3 py-1.5 text-xs transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition cursor-pointer ${
                 activeTab === 'content'
-                  ? 'bg-primary text-white shadow-xs font-bold'
-                  : 'text-text-secondary hover:text-text-primary font-medium'
+                  ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] font-extrabold text-white shadow-sm'
+                  : 'font-bold text-text-secondary hover:text-text-primary'
               }`}
             >
-              Nội dung khóa học
+              <BookOpen size={13} />
+              <span className="truncate">Nội dung khóa học</span>
             </button>
             <button
+              type="button"
               onClick={() => onTabChange('documents')}
-              className={`rounded-lg px-3 py-1.5 text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs transition cursor-pointer ${
                 activeTab === 'documents' || activeTab === 'ai'
-                  ? 'bg-primary text-white shadow-xs font-bold'
-                  : 'text-text-secondary hover:text-text-primary font-medium'
+                  ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] font-extrabold text-white shadow-sm'
+                  : 'font-bold text-text-secondary hover:text-text-primary'
               }`}
             >
               <FileText size={13} />
-              <span>Tài liệu khóa học</span>
+              <span className="truncate">Tài liệu khóa học</span>
             </button>
           </div>
 
           <button
+            type="button"
             onClick={onCloseSidebar}
-            className="p-1.5 rounded-xl text-text-tertiary hover:text-text-primary hover:bg-surface transition-colors cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-text-tertiary transition hover:border-border hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
             title="Đóng thanh bên"
           >
             <PanelRightClose size={16} />
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-[11px] font-bold text-text-secondary">Tiến độ bài học</span>
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
-            <CheckCircle2 size={12} />
-            <span>
-              {completedLessons}/{totalLessons} bài ({progressPercent}%)
+        <div className="space-y-2 rounded-xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50/75 via-card to-sky-50/45 px-3.5 py-2.5 dark:border-indigo-800/50 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/25">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
+              Tiến độ bài học
             </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 tabular-nums dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
+              <CheckCircle2 size={11} />
+              <span>
+                {completedLessons}/{totalLessons} bài ({progressPercent}%)
+              </span>
+            </span>
+          </div>
+
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-indigo-100/90 dark:bg-indigo-950/80">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#232DC4] to-[#6366f1] transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </div>
       </div>
@@ -118,7 +146,9 @@ export function CourseWorkspaceSidebar({
           modulesProgress={progressDetail?.modules_progress}
           finalTestQuestionsCount={course.final_test_questions?.length || 0}
           finalTestScore={progressDetail?.course_progress?.final_test_score}
-          finalTestAttempts={progressDetail?.course_progress?.final_test_attempts}
+          finalTestAttempts={
+            progressDetail?.course_progress?.final_test_attempts
+          }
           finalTestAudioUrl={course.final_test_audio_url}
           finalTestSpeakingPrompt={course.final_test_speaking_prompt}
           finalTestSpeakingFileUrl={course.final_test_speaking_file_url}
@@ -140,6 +170,6 @@ export function CourseWorkspaceSidebar({
           onOpenPracticeQuiz={onOpenPracticeQuiz}
         />
       )}
-    </div>
+    </aside>
   )
 }

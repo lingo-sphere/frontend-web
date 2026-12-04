@@ -90,7 +90,7 @@ export function CourseSidebarContent({
     })
 
   return (
-    <div className="flex-1 overflow-y-auto divide-y divide-border/60">
+    <div className="flex-1 space-y-3 overflow-y-auto bg-surface-subtle/30 p-3 scrollbar-thin">
       {chapters.map((chapter, chIdx) => {
         const isExpanded = expandedChapters.includes(chapter.id)
         const currentOrder = Number(chapter.order || chIdx + 1)
