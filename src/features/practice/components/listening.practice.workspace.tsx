@@ -12,6 +12,7 @@ import { AnimatedTimer } from '@/components/animated.timer'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
 import { ListeningSavedResult } from '@/features/practice/components/listening.saved.result'
 import { useListeningMedia } from '@/features/practice/hooks/use.listening.media'
+import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio'
 import { listeningLifecycleService } from '@/features/practice/services/listening-lifecycle.service'
 import { useListeningLifecycle } from '@/features/practice/hooks/use.listening.lifecycle'
 import type {
@@ -598,6 +599,7 @@ function ListeningSegmentAudio({
 }) {
   const audio = useRef<HTMLAudioElement>(null)
   const media = useListeningMedia(group.audio)
+  const seekableMediaUrl = useSeekableAudioSrc(media.url)
   const { i18n } = useTranslation(),
     vi = i18n.language === 'vi'
   const [playing, setPlaying] = useState(false),
@@ -747,18 +749,29 @@ function ListeningSegmentAudio({
     <div data-practice-media tabIndex={0} aria-label={vi ? "Trình phát audio · Space để phát/tạm dừng" : "Audio player · Space to play/pause"} className="space-y-2 rounded-lg focus-visible:outline-2 focus-visible:outline-primary">
       <audio
         ref={audio}
-        src={media.url}
+        src={seekableMediaUrl}
         preload="metadata"
         onLoadedMetadata={(event) => {
-          setDuration(group.end ?? event.currentTarget.duration)
+          if (!Number.isFinite(event.currentTarget.duration)) {
+            fixInfinityDuration(event.currentTarget)
+          }
+          const resolvedDuration = Number.isFinite(event.currentTarget.duration)
+            ? event.currentTarget.duration
+            : 0
+          setDuration(group.end ?? resolvedDuration)
           event.currentTarget.currentTime = Math.max(
             group.start,
             Math.min(
               position || group.start,
-              group.end ?? event.currentTarget.duration,
+              group.end ?? resolvedDuration,
             ),
           )
           event.currentTarget.playbackRate = speed
+        }}
+        onDurationChange={(event) => {
+          if (Number.isFinite(event.currentTarget.duration)) {
+            setDuration(group.end ?? event.currentTarget.duration)
+          }
         }}
         onPlay={(event) => {
           if (!authorized.current || disabled) event.currentTarget.pause()
@@ -796,12 +809,36 @@ function ListeningSegmentAudio({
           // Keep an already granted listen so loading/retrying the same audio does not spend another replay.
         }}
       />
-      <progress
-        className="block h-1.5 w-full overflow-hidden rounded-full accent-primary"
-        aria-label={vi ? 'Tiến độ audio' : 'Audio progress'}
-        value={Math.max(0, mediaTime - group.start)}
-        max={Math.max(1, duration - group.start)}
-      />
+      <div className="flex items-center gap-2.5">
+        <input
+          type="range"
+          min={group.start}
+          max={Math.max(group.start + 0.1, group.end ?? duration)}
+          step={0.1}
+          value={Math.min(
+            Math.max(mediaTime, group.start),
+            Math.max(group.start + 0.1, group.end ?? duration),
+          )}
+          disabled={disabled || pending || completionFailed || (!authorized.current && exhausted)}
+          onChange={(event) => {
+            const targetTime = Number(event.target.value)
+            if (audio.current) {
+              audio.current.currentTime = targetTime
+            }
+            setMediaTime(targetTime)
+            onPosition(targetTime)
+          }}
+          aria-label={vi ? 'Tua tiến độ audio' : 'Seek audio progress'}
+          className="h-1.5 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-60"
+        />
+        <span className="shrink-0 text-[11px] font-mono text-text-secondary tabular-nums">
+          {Math.floor(Math.max(0, mediaTime - group.start) / 60)}:
+          {String(Math.floor(Math.max(0, mediaTime - group.start) % 60)).padStart(2, '0')}
+          {' / '}
+          {Math.floor(Math.max(0, (group.end ?? duration) - group.start) / 60)}:
+          {String(Math.floor(Math.max(0, (group.end ?? duration) - group.start) % 60)).padStart(2, '0')}
+        </span>
+      </div>
       <div className="flex flex-wrap items-center gap-1">
         <Button variant="ghost" size="icon" data-practice-action={kind === 'part3' || kind === 'part4' ? undefined : 'previous'} aria-label={kind === 'dictation' ? (vi ? 'Đoạn trước' : 'Previous segment') : kind === 'part3' || kind === 'part4' ? (vi ? 'Audio: nhóm trước' : 'Audio: previous group') : (vi ? 'Câu trước' : 'Previous question')} title={vi ? 'Trước' : 'Previous'} disabled={disabled || pending || !onPrevious} onClick={onPrevious}><ChevronLeft aria-hidden="true" /></Button>
         <Button variant="ghost" size="icon" aria-label={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} title={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} disabled={disabled || pending || completionFailed || (!group.unlimitedReplay && state.starts > 0 && remaining <= 0)} onClick={() => void play({ start_time: group.start, end_time: group.end ?? duration })}><RotateCcw aria-hidden="true" /></Button>

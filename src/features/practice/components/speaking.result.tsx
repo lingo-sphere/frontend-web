@@ -540,6 +540,14 @@ export function SpeakingResult({
       {/* Teacher Review Status Panel */}
       <PracticeReviewPanel state={reviewState} />
 
+      {!!evaluation?.transcription_warnings?.length && (
+        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+          <p className="font-semibold">{vi ? 'Cần nghe lại một số đoạn nhận dạng chưa chắc chắn' : 'Some recognized speech needs checking'}</p>
+          <p className="mt-1">{vi ? 'Kết quả có phần nhận dạng độ tin cậy thấp. Hãy đối chiếu với audio gốc; hệ thống không dùng phần lời chưa chắc chắn để kết luận lỗi ngữ pháp hoặc từ vựng.' : 'Some speech was recognized with low confidence. Check the original recording; uncertain speech is excluded from grammar and vocabulary error findings.'}</p>
+          {exercise.exercise_type === 'SHORT_DIALOGUE' && <p className="mt-1">{vi ? 'Lượt cần kiểm tra: ' : 'Turns to check: '}{evaluation.transcription_warnings.map(row => row.turn_number).join(', ')}</p>}
+        </div>
+      )}
+
       {/* MAIN DUAL-COLUMN WORKSPACE (7 Left / 5 Right) */}
       <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (7 COLS): PROMPT + SPEECH PLAYBACK & TRANSCRIPT + AI FEEDBACK */}

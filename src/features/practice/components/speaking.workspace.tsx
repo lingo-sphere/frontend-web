@@ -33,6 +33,7 @@ interface SpeakingWorkspaceProps {
   ) => void
   onBack: () => void
   isSubmitting?: boolean
+  gradingProgress?: { completed: number; pending: number }
 }
 
 interface ISpeechRecognitionResult {
@@ -69,6 +70,7 @@ export function SpeakingWorkspace({
   onSubmit,
   onBack,
   isSubmitting = false,
+  gradingProgress,
 }: SpeakingWorkspaceProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
@@ -83,6 +85,7 @@ export function SpeakingWorkspace({
         onBack={onBack}
         onSubmit={onSubmit}
         isSubmitting={isSubmitting}
+      gradingProgress={gradingProgress}
       />
     )
   }
@@ -97,11 +100,12 @@ export function SpeakingWorkspace({
       onSubmit={onSubmit}
       onBack={onBack}
       isSubmitting={isSubmitting}
+      gradingProgress={gradingProgress}
     />
   )
 }
 
-function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onUpdateRecording, onSubmit, onBack, isSubmitting }: SpeakingWorkspaceProps) {
+function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onUpdateRecording, onSubmit, onBack, isSubmitting, gradingProgress }: SpeakingWorkspaceProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
   const [selectedTier, setSelectedTier] = useState<'EASY' | 'MEDIUM' | 'HARD'>(initialTier || exercise.difficulty_level || 'MEDIUM')
@@ -497,6 +501,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
             onReset={handleReset}
             onSubmit={handleSubmit}
             isSubmitting={isSubmitting}
+            gradingProgress={gradingProgress}
           />
 
         </section>
