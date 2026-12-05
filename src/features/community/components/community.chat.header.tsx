@@ -35,17 +35,22 @@ export function CommunityChatHeader({
   onClose,
   onUnpinMessage,
 }: CommunityChatHeaderProps) {
+  const displayTitle = room?.title ?? 'Chat Cộng Đồng'
+
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border/80 dark:border-white/10 bg-surface-subtle/80 dark:bg-[#162424]/90 px-4 py-3 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-1.5">
-          <span className="flex items-center gap-1.5 rounded-full bg-primary/10 dark:bg-primary/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary dark:text-blue-300 border border-primary/25 dark:border-blue-400/40 shadow-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
-            Chat Cộng Đồng
+      <div className="flex items-center justify-between gap-2 border-b border-border/80 dark:border-white/10 bg-surface-subtle/80 dark:bg-[#162424]/90 px-4 py-3 backdrop-blur-md shrink-0">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <span
+            title={displayTitle}
+            className="inline-flex items-center gap-1.5 max-w-full rounded-full bg-primary/10 dark:bg-primary/20 px-3 py-1 text-[11px] font-bold tracking-wide text-primary dark:text-blue-300 border border-primary/25 dark:border-blue-400/40 shadow-xs"
+          >
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500 animate-pulse" />
+            <span className="truncate">{displayTitle}</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-text-secondary dark:text-text-tertiary">
+        <div className="flex items-center gap-1 shrink-0 text-text-secondary dark:text-text-tertiary">
           <button
             type="button"
             title="Thông tin phòng"
@@ -93,9 +98,11 @@ export function CommunityChatHeader({
 
       {showRoomInfo && (
         <div className="border-b border-border/80 dark:border-white/10 bg-surface-subtle/90 dark:bg-[#162323] p-3 text-xs text-text-secondary shrink-0">
-          <div className="flex items-center justify-between font-semibold">
-            <span className="text-text-primary">{room?.title || 'Kênh thảo luận chung'}</span>
-            <span className="flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400">
+          <div className="flex items-center justify-between gap-2 font-semibold">
+            <span className="text-text-primary min-w-0 truncate" title={displayTitle}>
+              {displayTitle}
+            </span>
+            <span className="flex items-center gap-1 shrink-0 text-[11px] text-indigo-600 dark:text-indigo-400">
               <span className="h-2 w-2 rounded-full bg-indigo-500"></span>
               {onlineCount} đang online
             </span>

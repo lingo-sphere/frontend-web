@@ -397,14 +397,31 @@ export function CourseCard({
       <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-0.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={12} className="text-amber-400 fill-amber-400" />
-              ))}
-            </div>
-            <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-              {course.rating.toFixed(1)}
-            </span>
+            {course.ratingCount > 0 && course.rating > 0 ? (
+              <>
+                <div className="flex items-center gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={12}
+                      className={
+                        i < Math.round(course.rating)
+                          ? 'text-amber-400 fill-amber-400'
+                          : 'text-slate-300 dark:text-slate-600'
+                      }
+                    />
+                  ))}
+                </div>
+                <span className="text-xs font-black text-slate-800 dark:text-slate-100 tabular-nums">
+                  {course.rating.toFixed(1)}
+                </span>
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                <Star size={12} className="text-slate-300 dark:text-slate-600" />
+                <span>{isVi ? 'Chưa có đánh giá' : 'No ratings yet'}</span>
+              </span>
+            )}
           </div>
 
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -418,24 +435,28 @@ export function CourseCard({
           </h3>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f0eefa] dark:bg-[#5b4df2]/20 border border-[#5b4df2]/30 text-[#5b4df2] dark:text-[#8b7eff] font-bold text-[10px] overflow-hidden flex-shrink-0">
-            <Users size={12} className="text-[#5b4df2] dark:text-[#8b7eff]" />
+        {course.instructor && (
+          <div className="flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f0eefa] dark:bg-[#5b4df2]/20 border border-[#5b4df2]/30 text-[#5b4df2] dark:text-[#8b7eff] font-bold text-[10px] overflow-hidden flex-shrink-0">
+              <Users size={12} className="text-[#5b4df2] dark:text-[#8b7eff]" />
+            </div>
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-1">
+              {course.instructor}
+            </span>
           </div>
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-300 line-clamp-1">
-            {course.instructor}
-          </span>
-        </div>
+        )}
 
         <div className="flex items-center gap-3 sm:gap-4 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             <Tv size={13} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
             <span>{course.totalLessons} {isVi ? 'bài giảng' : 'lessons'}</span>
           </span>
-          <span className="flex items-center gap-1.5 whitespace-nowrap">
-            <Clock size={13} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
-            <span>{course.duration}</span>
-          </span>
+          {course.duration && (
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <Clock size={13} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
+              <span>{course.duration}</span>
+            </span>
+          )}
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             <BarChart2 size={13} className="text-slate-400 dark:text-slate-500 flex-shrink-0" />
             <span>{levelLabel}</span>

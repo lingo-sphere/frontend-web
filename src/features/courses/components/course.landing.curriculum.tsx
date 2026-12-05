@@ -22,7 +22,7 @@ interface CourseLandingCurriculumProps {
 }
 
 function formatDurationSeconds(sec?: number): string {
-  if (!sec || sec <= 0) return '5:00'
+  if (!sec || sec <= 0) return ''
   const m = Math.floor(sec / 60)
   const s = Math.floor(sec % 60)
   return `${m}:${s < 10 ? '0' : ''}${s}`
@@ -70,8 +70,12 @@ export function CourseLandingCurriculum({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-          <span>{chapters.length} phần</span> • <span>{totalLessons} bài giảng</span> •{' '}
-          <span>{totalDuration} tổng thời lượng</span>
+          <span>{chapters.length} phần</span> • <span>{totalLessons} bài giảng</span>
+          {totalDuration && totalDuration !== '0 phút' ? (
+            <>
+              {' '}• <span>{totalDuration} tổng thời lượng</span>
+            </>
+          ) : null}
         </div>
 
         <button
@@ -88,7 +92,7 @@ export function CourseLandingCurriculum({
           const isExpanded = expandedChapterIds.includes(chapter.id)
           const lessons = chapter.lessons || []
           const chapterDurationSec = lessons.reduce(
-            (acc, l) => acc + (typeof l.duration === 'number' ? l.duration : 300),
+            (acc, l) => acc + (typeof l.duration === 'number' && l.duration > 0 ? l.duration : 0),
             0
           )
           const chapterDurationText = formatDurationSeconds(chapterDurationSec)
@@ -114,7 +118,12 @@ export function CourseLandingCurriculum({
                 </div>
 
                 <div className="text-right text-xs text-slate-400 shrink-0 whitespace-nowrap">
-                  <span>{lessons.length} bài giảng</span> • <span>{chapterDurationText}</span>
+                  <span>{lessons.length} bài giảng</span>
+                  {chapterDurationText ? (
+                    <>
+                      {' '}• <span>{chapterDurationText}</span>
+                    </>
+                  ) : null}
                 </div>
               </button>
 
@@ -169,9 +178,11 @@ export function CourseLandingCurriculum({
                               <Lock className="w-3.5 h-3.5" />
                             </button>
                           )}
-                          <span className="text-[11px] text-slate-400 font-mono">
-                            {durationText}
-                          </span>
+                          {durationText && (
+                            <span className="text-[11px] text-slate-400 font-mono">
+                              {durationText}
+                            </span>
+                          )}
                         </div>
                       </div>
                     )

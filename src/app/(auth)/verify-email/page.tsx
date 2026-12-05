@@ -2,6 +2,7 @@
 'use client'
 
 import { Suspense, useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from '@/lib/navigation'
 import { motion } from 'motion/react'
@@ -249,8 +250,15 @@ function VerifyEmailContent() {
         className="relative w-full max-w-md overflow-hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl backdrop-blur-2xl z-10 space-y-6"
       >
         <div className="flex items-center justify-center gap-2.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-blue-400 text-white font-black text-xl shadow-lg shadow-indigo-500/25">
-            L
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-tr from-primary/90 to-primary p-1.5 shadow-lg shadow-primary/25">
+            <Image
+              src="/assets/lingosphere-logo.png"
+              alt="LingoSphere logo"
+              width={32}
+              height={32}
+              priority
+              className="h-full w-full rounded-xl object-contain"
+            />
           </div>
           <span className="text-2xl font-black text-white tracking-tight">
             Lingo<span className="text-indigo-400">Sphere</span>

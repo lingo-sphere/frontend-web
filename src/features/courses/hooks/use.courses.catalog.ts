@@ -109,14 +109,17 @@ export function useCoursesCatalog() {
     return liveCourses.map((c) => {
       const raw = c as unknown as Record<string, unknown>
       const is4Skills = c.category === 'TOEIC_4_SKILLS'
-      const durationHrs = Math.max(
-        1,
-        Math.round(
-          (Number(raw.total_duration_minutes) ||
-            (Number(raw.total_lessons) || 0) * 15 ||
-            60) / 60
-        )
-      )
+      const totalSeconds = Number(raw.total_duration_seconds || 0)
+      const totalMinutes =
+        totalSeconds > 0
+          ? Math.round(totalSeconds / 60)
+          : Number(raw.total_duration_minutes || 0)
+      const durationText =
+        totalMinutes >= 60
+          ? `${Math.floor(totalMinutes / 60)} giờ${totalMinutes % 60 > 0 ? ` ${totalMinutes % 60} phút` : ''}`
+          : totalMinutes > 0
+            ? `${totalMinutes} phút`
+            : ''
 
       const rawPrice = Number(raw.price ?? 0)
       const rawDiscount = Number(raw.discount_price ?? 0)
@@ -132,26 +135,26 @@ export function useCoursesCatalog() {
         originalPrice = rawDiscount
       }
 
+      const ratingCount = Number(raw.rating_count || raw.reviews_count || 0)
+      const ratingValue =
+        ratingCount > 0 ? Number(raw.rating || raw.rating_avg || 0) : 0
+
       return {
         id: String(c.id || raw._id || c.slug || ''),
         slug: c.slug,
         title: c.title,
-        instructor: String(
-          raw.author_name || raw.instructor_name || 'Đội ngũ Giảng viên LingoSphere'
-        ),
-        thumbnail:
-          resolveMediaUrl(c.thumbnail_url) ||
-          'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800&auto=format&fit=crop',
+        instructor: String(raw.author_name || raw.instructor_name || '').trim(),
+        thumbnail: resolveMediaUrl(c.thumbnail_url) || '',
         category: c.category || 'TOEIC_2_SKILLS',
         description: c.description || '',
-        duration: `${durationHrs} giờ`,
+        duration: durationText,
         totalLessons: Number(c.total_lessons) || 0,
         chapters:
           Number(raw.total_modules) ||
           (Array.isArray(c.chapters) ? c.chapters.length : 0),
         students: Number(c.students_count ?? raw.students_count ?? 0),
-        rating: Number(raw.rating || raw.rating_avg || 5.0),
-        ratingCount: Number(raw.rating_count || raw.reviews_count || 0),
+        rating: ratingValue,
+        ratingCount,
         price: finalPrice,
         discountPrice: originalPrice > finalPrice ? originalPrice : undefined,
         targetScore: Number(raw.target_score) || 0,

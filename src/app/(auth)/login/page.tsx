@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion } from 'motion/react'
 import { useGoogleLogin } from '@react-oauth/google'
 import { useTranslation } from 'react-i18next'
@@ -140,8 +141,15 @@ function LoginPageContent() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-blue-300 text-slate-950 font-black text-2xl shadow-lg shadow-indigo-500/30 ring-2 ring-indigo-300/40">
-              L
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-tr from-primary/90 to-primary p-1.5 shadow-lg shadow-primary/30 ring-2 ring-indigo-300/40">
+              <Image
+                src="/assets/lingosphere-logo.png"
+                alt="LingoSphere logo"
+                width={36}
+                height={36}
+                priority
+                className="h-full w-full rounded-xl object-contain"
+              />
             </div>
             <div>
               <span className="text-2xl font-black text-white tracking-tight">

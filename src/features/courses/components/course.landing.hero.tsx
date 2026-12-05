@@ -1,7 +1,7 @@
-// Component hero banner hien thi tieu de, danh gia, hoc vien va giang vien khoa hoc phong cach Udemy.
+// Component hero banner hiển thị tiêu đề, đánh giá thật, học viên và người tạo khóa học.
 'use client'
 
-import { Star, Users, Clock, Globe, ChevronRight } from 'lucide-react'
+import { ChevronRight, Clock, Globe, Star, Users } from 'lucide-react'
 import type { Course } from '@/features/courses/types/course'
 
 interface CourseLandingHeroProps {
@@ -10,95 +10,130 @@ interface CourseLandingHeroProps {
 }
 
 export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
-  const ratingValue = Number(course.rating || 5.0).toFixed(1)
   const ratingCount = course.ratingCount ?? 0
+  const ratingNumber = Number(course.rating ?? 0)
+  const hasRating = ratingCount > 0 && ratingNumber > 0
   const studentsCount = course.studentsCount ?? 0
-  const instructorName = course.instructor?.name || 'Đội ngũ Giảng viên LingoSphere'
-  const categoryName = course.category || 'TOEIC Chuẩn Quốc Tế'
+  const instructorName = course.instructor?.name || ''
+  const categoryName =
+    course.category === 'TOEIC_4_SKILLS'
+      ? 'TOEIC 4 Kỹ Năng'
+      : course.category === 'TOEIC_2_SKILLS'
+        ? 'TOEIC 2 Kỹ Năng'
+        : course.category || ''
   const updatedDate = course.updatedAt
-    ? new Date(course.updatedAt).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })
-    : 'Tháng 6/2026'
+    ? new Date(course.updatedAt).toLocaleDateString('vi-VN', {
+        month: 'long',
+        year: 'numeric',
+      })
+    : ''
 
   return (
-    <div className="w-full bg-slate-900 dark:bg-slate-950 text-slate-100 py-8 lg:py-12 border-b border-slate-800">
-      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="lg:w-7/12 space-y-4">
-          <nav className="flex items-center gap-1.5 text-xs text-indigo-300 font-semibold flex-wrap">
+    <div className="w-full border-b border-slate-800 bg-slate-900 py-8 text-slate-100 dark:bg-slate-950 lg:py-12">
+      <div className="mx-auto max-w-[1536px] px-4 sm:px-6 lg:px-8 xl:px-12">
+        <div className="space-y-4 lg:w-7/12">
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-indigo-300">
             <button
               type="button"
               onClick={onBack}
-              className="hover:underline cursor-pointer transition-colors"
+              className="cursor-pointer transition-colors hover:underline"
             >
               Khóa học
             </button>
-            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-            <span className="hover:underline cursor-pointer">{categoryName}</span>
-            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-            <span className="text-slate-400 truncate max-w-[200px] sm:max-w-xs">{course.title}</span>
+            {categoryName && (
+              <>
+                <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+                <span>{categoryName}</span>
+              </>
+            )}
+            <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+            <span className="max-w-[200px] truncate text-slate-400 sm:max-w-xs">
+              {course.title}
+            </span>
           </nav>
 
           <div className="space-y-3">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+            <h1 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
               {course.title}
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-              {course.description ||
-                'Chinh phục mục tiêu tiếng Anh và bài thi chuẩn quốc tế với lộ trình bài bản, thực chiến từ cơ bản đến nâng cao cùng LingoSphere.'}
-            </p>
+            {course.description && (
+              <p className="text-sm font-normal leading-relaxed text-slate-300 sm:text-base">
+                {course.description}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {course.is_bestseller ? (
-              <span className="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-xs">
+              <span className="rounded-md bg-amber-400 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
                 Bán chạy nhất
               </span>
             ) : null}
             {course.target_score ? (
-              <span className="px-2.5 py-1 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-bold">
-                🎯 Mục tiêu: {course.target_score}+ TOEIC
+              <span className="rounded-md border border-blue-400/30 bg-blue-500/20 px-2.5 py-1 text-xs font-bold text-blue-300">
+                Mục tiêu: {course.target_score}+ TOEIC
               </span>
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-300 pt-1">
-            <div className="flex items-center gap-1.5 text-amber-400">
-              <span className="font-black text-sm text-amber-300">{ratingValue}</span>
-              <div className="flex">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    size={14}
-                    fill={i < Math.round(Number(ratingValue)) ? 'currentColor' : 'none'}
-                    className={i < Math.round(Number(ratingValue)) ? 'text-amber-400' : 'text-slate-600'}
-                  />
-                ))}
-              </div>
-              <span className="text-indigo-300 underline cursor-pointer">
-                {ratingCount > 0
-                  ? `(${ratingCount.toLocaleString('vi-VN')} xếp hạng)`
-                  : '(Chưa có xếp hạng)'}
-              </span>
+          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-slate-300">
+            <div className="flex items-center gap-1.5">
+              {hasRating ? (
+                <>
+                  <span className="text-sm font-black text-amber-300 tabular-nums">
+                    {ratingNumber.toFixed(1)}
+                  </span>
+                  <div className="flex">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        size={14}
+                        fill={i < Math.round(ratingNumber) ? 'currentColor' : 'none'}
+                        className={
+                          i < Math.round(ratingNumber)
+                            ? 'text-amber-400'
+                            : 'text-slate-600'
+                        }
+                      />
+                    ))}
+                  </div>
+                  <span className="text-indigo-300">
+                    ({ratingCount.toLocaleString('vi-VN')} đánh giá)
+                  </span>
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-slate-400">
+                  <Star size={14} className="text-slate-500" />
+                  <span>Chưa có đánh giá</span>
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-1 text-slate-300">
               <Users size={14} className="text-indigo-400" />
-              <span>{studentsCount.toLocaleString('vi-VN')} học viên</span>
+              <span className="tabular-nums">
+                {studentsCount.toLocaleString('vi-VN')} học viên
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-1">
-            <div>
-              Được tạo bởi{' '}
-              <span className="text-indigo-300 font-bold underline cursor-pointer">
-                {instructorName}
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-300">
+            {instructorName && (
+              <div>
+                Được tạo bởi{' '}
+                <span className="font-bold text-indigo-300">
+                  {instructorName}
+                </span>
+              </div>
+            )}
 
-            <div className="flex items-center gap-1">
-              <Clock size={13} className="text-slate-400" />
-              <span>Cập nhật gần đây nhất {updatedDate}</span>
-            </div>
+            {updatedDate && (
+              <div className="flex items-center gap-1">
+                <Clock size={13} className="text-slate-400" />
+                <span>Cập nhật gần đây nhất {updatedDate}</span>
+              </div>
+            )}
 
             <div className="flex items-center gap-1">
               <Globe size={13} className="text-slate-400" />

@@ -22,11 +22,12 @@ interface CourseOverviewTabProps {
 }
 
 export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
-  const ratingValue = Number(course.rating || 0)
-  const ratingDisplay = ratingValue > 0 ? ratingValue.toFixed(1) : '5.0'
   const ratingCount = course.ratingCount || 0
+  const ratingValue = ratingCount > 0 ? Number(course.rating || 0) : 0
+  const hasRating = ratingCount > 0 && ratingValue > 0
   const studentsCount = course.studentsCount || 0
-  const duration = course.duration || '0 giây'
+  const duration =
+    course.duration && course.duration !== '0 phút' ? course.duration : ''
 
   const objectives =
     course.whatYouWillLearn && course.whatYouWillLearn.length > 0
@@ -57,7 +58,7 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <div className="text-sm font-black text-amber-700 tabular-nums dark:text-amber-300">
-                {ratingDisplay} / 5.0
+                {hasRating ? `${ratingValue.toFixed(1)} / 5.0` : 'Chưa có đánh giá'}
               </div>
               <div className="text-[11px] font-semibold text-text-secondary">
                 {ratingCount.toLocaleString('vi-VN')} đánh giá
@@ -85,10 +86,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <div className="text-sm font-black text-sky-700 tabular-nums dark:text-sky-300">
-                {duration}
+                {duration || `${course.totalLessons} bài giảng`}
               </div>
               <div className="text-[11px] font-semibold text-text-secondary">
-                Tổng thời lượng bài giảng
+                {duration ? 'Tổng thời lượng bài giảng' : `${course.totalChapters} chương học`}
               </div>
             </div>
           </div>
@@ -219,13 +220,31 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-secondary">
-                <span className="inline-flex items-center gap-1 font-extrabold text-amber-600 dark:text-amber-400">
-                  <Star size={12} className="fill-amber-400 text-amber-500" />
-                  <span>{ratingDisplay}</span>
+                {course.instructor.ratingCount > 0 && course.instructor.rating > 0 ? (
+                  <span className="inline-flex items-center gap-1 font-extrabold text-amber-600 dark:text-amber-400">
+                    <Star size={12} className="fill-amber-400 text-amber-500" />
+                    <span className="tabular-nums">
+                      {course.instructor.rating.toFixed(1)}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="text-text-tertiary">Chưa có đánh giá</span>
+                )}
+                <span className="text-text-tertiary">•</span>
+                <span className="tabular-nums">
+                  {course.instructor.coursesCount.toLocaleString('vi-VN')} khóa học
                 </span>
                 <span className="text-text-tertiary">•</span>
-                <span>Đội ngũ chuyên môn LingoSphere</span>
+                <span className="tabular-nums">
+                  {course.instructor.studentsCount.toLocaleString('vi-VN')} học viên
+                </span>
               </div>
+
+              {course.instructor.bio && (
+                <p className="pt-1 text-xs leading-relaxed text-text-secondary">
+                  {course.instructor.bio}
+                </p>
+              )}
             </div>
           </div>
         </section>
