@@ -1,6 +1,7 @@
 // Skeleton loading state chuẩn xác cho trang Workspace học tập và chi tiết bài giảng khóa học.
 'use client'
 
+import Image from 'next/image'
 import { ArrowLeft, Star, Share2, PanelRightClose, Play, FileText, Lock, Trophy } from 'lucide-react'
 
 interface CourseLoadingStateProps {
@@ -73,8 +74,14 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
 
             <div className="bg-surface border-b border-border/80 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-6 h-6 rounded-full bg-surface-subtle flex items-center justify-center text-[10px] font-bold text-text-tertiary">
-                  L
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/90 p-0.5">
+                  <Image
+                    src="/assets/lingosphere-logo.png"
+                    alt="LingoSphere logo"
+                    width={20}
+                    height={20}
+                    className="h-full w-full rounded-full object-contain"
+                  />
                 </div>
                 <div className="h-4 w-48 sm:w-72 rounded-md bg-surface-subtle animate-pulse" />
               </div>

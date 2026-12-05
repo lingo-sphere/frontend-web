@@ -1,8 +1,19 @@
-// Component hiển thị thông tin giảng viên và đánh giá học viên trên trang tổng quan khóa học.
+// Component hiển thị thông tin thật của người tạo khóa học và đánh giá thực tế từ học viên.
 'use client'
 
-import { Star, Award, Users, BookOpen, ThumbsUp, CheckCircle2 } from 'lucide-react'
-import type { CourseInstructor, CourseReviewItem } from '@/features/courses/types/course'
+import Image from 'next/image'
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Star,
+  ThumbsUp,
+  Users,
+} from 'lucide-react'
+import type {
+  CourseInstructor,
+  CourseReviewItem,
+} from '@/features/courses/types/course'
 
 interface CourseLandingInstructorProps {
   instructor?: CourseInstructor
@@ -14,144 +25,211 @@ interface CourseLandingInstructorProps {
 export function CourseLandingInstructor({
   instructor,
   reviews = [],
-  rating = 5.0,
+  rating = 0,
   ratingCount = 0,
 }: CourseLandingInstructorProps) {
-  const defaultInstructor: CourseInstructor = {
-    name: 'Đội ngũ Giảng viên LingoSphere',
-    title: 'Chuyên gia Luyện thi & Giảng dạy Ngoại ngữ Chuẩn Quốc tế',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    rating: 5.0,
-    ratingCount: 0,
-    studentsCount: 0,
-    coursesCount: 1,
-    bio: 'Đội ngũ chuyên gia LingoSphere quy tụ các giảng viên 990 TOEIC với hơn 8 năm kinh nghiệm giảng dạy và luyện thi đại học, chứng chỉ quốc tế. Hệ thống phương pháp giảng dạy độc quyền theo lộ trình cá nhân hóa, kết hợp thực hành và phân tích đề thực chiến sát cấu trúc đề thi thật nhất.',
-  }
-
-  const currentInstructor = instructor || defaultInstructor
-  const instructorAvatar =
-    currentInstructor.avatar && currentInstructor.avatar.trim() !== ''
-      ? currentInstructor.avatar
-      : defaultInstructor.avatar
+  const hasCourseRating = ratingCount > 0 && rating > 0
+  const instructorRatingCount = instructor?.ratingCount ?? 0
+  const hasInstructorRating =
+    Boolean(instructor) && instructorRatingCount > 0 && (instructor?.rating ?? 0) > 0
 
   return (
     <div className="space-y-12 pt-6">
-      <section className="space-y-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Giảng viên hướng dẫn</h2>
-        
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
-              {currentInstructor.name}
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400 text-sm mt-0.5">{currentInstructor.title}</p>
-          </div>
+      {instructor && instructor.name && (
+        <section className="space-y-6">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Giảng viên hướng dẫn
+          </h2>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            {instructorAvatar ? (
-              <img
-                src={instructorAvatar}
-                alt={currentInstructor.name}
-                className="w-24 h-24 rounded-full object-cover ring-4 ring-indigo-500/20 shadow-md"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center text-2xl ring-4 ring-indigo-500/20 shadow-md">
-                {(currentInstructor.name || 'L').charAt(0).toUpperCase()}
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-700 dark:text-slate-300">
-              <div className="flex items-center gap-2">
-                <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span><strong className="font-semibold">{currentInstructor.rating}</strong> xếp hạng giảng viên</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-indigo-500" />
-                <span><strong className="font-semibold">{currentInstructor.ratingCount !== undefined && currentInstructor.ratingCount > 0 ? currentInstructor.ratingCount.toLocaleString() : ratingCount > 0 ? ratingCount.toLocaleString() : '0'}</strong> đánh giá</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-blue-500" />
-                <span><strong className="font-semibold">{currentInstructor.studentsCount.toLocaleString()}</strong> học viên</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-purple-500" />
-                <span><strong className="font-semibold">{currentInstructor.coursesCount}</strong> khóa học</span>
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                {instructor.name}
+              </h3>
+              {instructor.title && (
+                <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+                  {instructor.title}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+              {instructor.avatar ? (
+                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-md ring-4 ring-indigo-500/20">
+                  <Image
+                    src={instructor.avatar}
+                    alt={instructor.name}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-2xl font-black text-white shadow-md ring-4 ring-indigo-500/20">
+                  {instructor.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2">
+                  <Star
+                    className={`h-4 w-4 ${
+                      hasInstructorRating
+                        ? 'fill-amber-500 text-amber-500'
+                        : 'text-slate-400'
+                    }`}
+                  />
+                  {hasInstructorRating ? (
+                    <span>
+                      <strong className="font-semibold tabular-nums">
+                        {instructor.rating.toFixed(1)}
+                      </strong>{' '}
+                      xếp hạng giảng viên
+                    </span>
+                  ) : (
+                    <span className="text-slate-500 dark:text-slate-400">
+                      Chưa có xếp hạng
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Award className="h-4 w-4 text-indigo-500" />
+                  <span>
+                    <strong className="font-semibold tabular-nums">
+                      {instructorRatingCount.toLocaleString('vi-VN')}
+                    </strong>{' '}
+                    đánh giá
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-blue-500" />
+                  <span>
+                    <strong className="font-semibold tabular-nums">
+                      {instructor.studentsCount.toLocaleString('vi-VN')}
+                    </strong>{' '}
+                    học viên
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-purple-500" />
+                  <span>
+                    <strong className="font-semibold tabular-nums">
+                      {instructor.coursesCount.toLocaleString('vi-VN')}
+                    </strong>{' '}
+                    khóa học
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
-            <p>{currentInstructor.bio}</p>
+            {instructor.bio && (
+              <div className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base whitespace-pre-line">
+                <p>{instructor.bio}</p>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="space-y-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Star className="w-6 h-6 text-amber-500 fill-amber-500" />
-              <span>{rating.toFixed(1)} xếp hạng khóa học</span>
-              <span className="text-slate-400 font-normal text-lg">
-                ({ratingCount > 0 ? `${ratingCount.toLocaleString()} xếp hạng` : 'Chưa có xếp hạng'})
-              </span>
-            </h2>
-          </div>
+      <section className="space-y-6 border-t border-slate-200 pt-6 dark:border-slate-800">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <h2 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <Star
+              className={`h-6 w-6 ${
+                hasCourseRating
+                  ? 'fill-amber-500 text-amber-500'
+                  : 'text-slate-400'
+              }`}
+            />
+            {hasCourseRating ? (
+              <>
+                <span className="tabular-nums">{rating.toFixed(1)} xếp hạng khóa học</span>
+                <span className="text-lg font-normal text-slate-400">
+                  ({ratingCount.toLocaleString('vi-VN')} đánh giá)
+                </span>
+              </>
+            ) : (
+              <>
+                <span>Đánh giá khóa học</span>
+                <span className="text-lg font-normal text-slate-400">
+                  (Chưa có đánh giá)
+                </span>
+              </>
+            )}
+          </h2>
         </div>
 
         {reviews.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 shadow-sm space-y-3"
+                className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/50"
               >
                 <div className="flex items-center gap-3">
                   {rev.authorAvatar ? (
-                    <img
-                      src={rev.authorAvatar}
-                      alt={rev.author}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
+                    <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
+                      <Image
+                        src={rev.authorAvatar}
+                        alt={rev.author}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center text-sm">
-                      {rev.author.charAt(0).toUpperCase()}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                      {(rev.author || 'H').charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div>
-                    <h4 className="font-semibold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
-                      {rev.author}
-                      <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500" />
+                    <h4 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      <span>{rev.author}</span>
+                      <CheckCircle2 className="h-3.5 w-3.5 text-indigo-500" />
                     </h4>
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                       <div className="flex text-amber-500">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-3 h-3 ${i < rev.rating ? 'fill-amber-500' : 'text-slate-300 dark:text-slate-600'}`}
+                            className={`h-3 w-3 ${
+                              i < rev.rating
+                                ? 'fill-amber-500'
+                                : 'text-slate-300 dark:text-slate-600'
+                            }`}
                           />
                         ))}
                       </div>
-                      <span>{rev.date}</span>
+                      {rev.date && <span>{rev.date}</span>}
                     </div>
                   </div>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {rev.content}
-                </p>
-                <div className="pt-2 flex items-center gap-2 text-xs text-slate-400">
-                  <span>Học viên đã hoàn thành khóa học</span>
-                  <button className="ml-auto hover:text-slate-600 dark:hover:text-slate-200 flex items-center gap-1">
-                    <ThumbsUp className="w-3.5 h-3.5" /> Hữu ích
-                  </button>
+                {rev.content && (
+                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {rev.content}
+                  </p>
+                )}
+                <div className="flex items-center gap-2 pt-2 text-xs text-slate-400">
+                  <span>Học viên đã đăng ký khóa học</span>
+                  <span className="ml-auto inline-flex items-center gap-1 text-slate-400">
+                    <ThumbsUp className="h-3.5 w-3.5" />
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="p-8 text-center rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800">
-            <Star className="w-10 h-10 text-amber-400 fill-amber-400 mx-auto mb-2 opacity-60" />
-            <p className="text-slate-600 dark:text-slate-400 font-medium">Khóa học mới xuất bản và nhận được đánh giá cao từ học viên trải nghiệm sớm.</p>
-            <p className="text-xs text-slate-400 mt-1">Các đánh giá mới sẽ được kiểm duyệt và hiển thị tại đây.</p>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/50">
+            <Star className="mx-auto mb-2 h-9 w-9 text-slate-300 dark:text-slate-600" />
+            <p className="font-medium text-slate-600 dark:text-slate-400">
+              Chưa có đánh giá nào từ học viên cho khóa học này.
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Đánh giá từ học viên đã ghi danh sẽ được hiển thị tại đây.
+            </p>
           </div>
         )}
       </section>

@@ -1,7 +1,8 @@
 // Component bảo vệ và kiểm soát quyền truy cập toàn bộ các trang nội bộ của Web Client.
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { authService } from '@/features/auth/services/auth.service'
@@ -23,13 +24,18 @@ function isPublicRoute(pathname: string): boolean {
   return false
 }
 
+const emptySubscribe = () => () => {}
+
 export function GlobalRouteGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/'
   const { user, isAuthenticated, isLoading, isKickedOut } = useAuthStore()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  )
 
   useEffect(() => {
-    setMounted(true)
     const token = authService.getAccessToken()
     if (token && !storage.cookie.get(STORAGE_KEYS.ACCESS_TOKEN)) {
       storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, token, { days: 1 })
@@ -63,8 +69,15 @@ export function GlobalRouteGuard({ children }: { children: ReactNode }) {
     return (
       <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background text-text-primary">
         <div className="relative flex items-center justify-center mb-5">
-          <div className="h-16 w-16 rounded-3xl bg-gradient-to-tr from-indigo-500 to-blue-400 flex items-center justify-center text-slate-950 font-black text-2xl shadow-xl shadow-indigo-500/20 ring-4 ring-indigo-500/10 animate-pulse">
-            L
+          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-tr from-primary/90 to-primary p-2 shadow-xl shadow-primary/25 ring-4 ring-primary/10 animate-pulse">
+            <Image
+              src="/assets/lingosphere-logo.png"
+              alt="LingoSphere logo"
+              width={48}
+              height={48}
+              priority
+              className="h-full w-full rounded-2xl object-contain"
+            />
           </div>
           <div className="absolute -inset-3 rounded-3xl border-2 border-primary/30 border-t-primary animate-spin" />
         </div>

@@ -159,11 +159,13 @@ export interface Chapter {
 }
 
 export interface CourseInstructor {
+  authorId?: string
   name: string
+  email?: string
   title: string
   avatar: string
   rating: number
-  ratingCount?: number
+  ratingCount: number
   studentsCount: number
   coursesCount: number
   bio: string
@@ -233,6 +235,7 @@ export interface Course {
   description: string
   duration: string
   duration_minutes?: number
+  totalDurationSeconds?: number
   totalChapters: number
   totalLessons: number
   totalHours?: number

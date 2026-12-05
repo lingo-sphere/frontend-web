@@ -76,6 +76,13 @@ interface RawModuleInput {
   writing_file_url?: string
 }
 
+export interface RawInstructorStatsInput {
+  courses_count?: number
+  students_count?: number
+  rating?: number
+  rating_count?: number
+}
+
 export interface RawCourseInput {
   _id?: string
   id?: string
@@ -91,11 +98,19 @@ export interface RawCourseInput {
   rating?: number
   rating_count?: number
   students_count?: number
+  total_duration_seconds?: number
+  total_duration_minutes?: number
   is_bestseller?: boolean
   what_you_will_learn?: string[]
+  requirements?: string[]
+  target_audience?: string[]
+  author_id?: string
   author_name?: string
+  author_email?: string
   author_avatar?: string
+  author_title?: string
   author_bio?: string
+  instructor_stats?: RawInstructorStatsInput
   final_test_questions?: Array<Record<string, unknown>>
   final_test_duration_minutes?: number
   final_test_audio_url?: string
@@ -110,11 +125,15 @@ export interface RawCourseInput {
   discount_price?: number
   thumbnail_url?: string
   thumbnail?: string
+  created_at?: string | Date
+  updated_at?: string | Date
 }
 
 export interface RawReviewInput {
   _id?: string
   id?: string
+  user_name?: string
+  user_avatar?: string
   author_name?: string
   author?: string
   author_avatar?: string
@@ -219,7 +238,7 @@ export function mapCourseDataToWorkspace(
         chapterId: modId,
         order: l.order_index ?? (lIdx + 1),
         title: String(l.title || `Bài ${lIdx + 1}`),
-        duration: typeof l.duration_seconds === 'number' ? l.duration_seconds : 600,
+        duration: typeof l.duration_seconds === 'number' ? l.duration_seconds : 0,
         type: (l.lesson_type === 'audio' || l.lesson_type === 'reading' || l.lesson_type === 'mixed' ? l.lesson_type : 'video') as Lesson['type'],
         status: isCompleted ? 'completed' : (l.status as Lesson['status']) || 'available',
         progress: isCompleted ? 100 : l.progress || 0,
@@ -337,19 +356,26 @@ export function mapCourseDataToWorkspace(
   })
 
   const totalLes = mappedChapters.reduce((acc, ch) => acc + ch.lessons.length, 0)
-  const totalDurationSec = mappedChapters.reduce(
+  const lessonsDurationSec = mappedChapters.reduce(
     (acc, ch) => acc + ch.lessons.reduce((lAcc, l) => lAcc + (Number(l.duration) || 0), 0),
     0
   )
+  const totalDurationSec =
+    lessonsDurationSec > 0
+      ? lessonsDurationSec
+      : Number(courseObj.total_duration_seconds || 0)
 
-  const mappedReviews: CourseReviewItem[] = (reviewsRes?.reviews || []).map((r: RawReviewInput) => ({
-    id: String(r._id || r.id),
-    author: String(r.author_name || r.author || 'Học viên'),
-    avatar: r.author_avatar || '',
-    rating: Number(r.rating) || 5,
-    date: r.created_at ? new Date(r.created_at).toLocaleDateString('vi-VN') : 'Gần đây',
-    content: String(r.content || ''),
-  }))
+  const mappedReviews: CourseReviewItem[] = (reviewsRes?.reviews || []).map((r: RawReviewInput) => {
+    const rawAvatar = r.user_avatar || r.author_avatar || ''
+    return {
+      id: String(r._id || r.id),
+      author: String(r.user_name || r.author_name || r.author || 'Học viên'),
+      authorAvatar: rawAvatar ? resolveMediaUrl(rawAvatar) : undefined,
+      rating: Number(r.rating) || 0,
+      date: r.created_at ? new Date(r.created_at).toLocaleDateString('vi-VN') : '',
+      content: String(r.content || ''),
+    }
+  })
 
   const mappedNotes: NoteItem[] = (Array.isArray(notesRes) ? notesRes : []).map((n: RawNoteInput) => ({
     id: String(n._id || n.id),
@@ -385,43 +411,90 @@ export function mapCourseDataToWorkspace(
     })),
   }))
 
+  const resolvedRatingCount =
+    typeof reviewsRes?.rating_count === 'number'
+      ? reviewsRes.rating_count
+      : Number(courseObj.rating_count || 0)
+
+  const resolvedRating =
+    resolvedRatingCount > 0
+      ? typeof reviewsRes?.rating === 'number'
+        ? reviewsRes.rating
+        : Number(courseObj.rating || 0)
+      : 0
+
+  const instructorStats = courseObj.instructor_stats
+  const instructorRatingCount =
+    typeof instructorStats?.rating_count === 'number'
+      ? instructorStats.rating_count
+      : resolvedRatingCount
+  const instructorRating =
+    instructorRatingCount > 0
+      ? typeof instructorStats?.rating === 'number'
+        ? instructorStats.rating
+        : resolvedRating
+      : 0
+
+  const rawAuthorName = String(courseObj.author_name || '').trim()
+  const rawAuthorAvatar = String(courseObj.author_avatar || '').trim()
+  const rawUpdatedAt = courseObj.updated_at || courseObj.created_at
+  const formattedUpdatedAt =
+    rawUpdatedAt instanceof Date
+      ? rawUpdatedAt.toISOString()
+      : typeof rawUpdatedAt === 'string' && rawUpdatedAt.trim() !== ''
+        ? rawUpdatedAt
+        : undefined
+
   return {
     id: String(courseObj._id || courseObj.id || courseId),
     slug: courseObj.slug ? String(courseObj.slug) : courseId,
-    title: String(courseObj.title || 'Khóa học LingoSphere'),
+    title: String(courseObj.title || ''),
     description: String(courseObj.description || ''),
-    duration: formatExactDuration(totalDurationSec),
+    duration: totalDurationSec > 0 ? formatExactDuration(totalDurationSec) : '',
+    totalDurationSeconds: totalDurationSec,
     totalChapters: mappedChapters.length,
     totalLessons: totalLes,
     document_url: courseObj.document_url ? resolveMediaUrl(courseObj.document_url) : '',
     document_name: courseObj.document_name || '',
-    rating: typeof reviewsRes?.rating === 'number' && typeof reviewsRes.rating_count === 'number' && reviewsRes.rating_count > 0
-      ? reviewsRes.rating
-      : (typeof courseObj.rating === 'number' ? courseObj.rating : 5.0),
-    ratingCount: typeof reviewsRes?.rating_count === 'number'
-      ? reviewsRes.rating_count
-      : Number(courseObj.rating_count || 0),
+    rating: resolvedRating,
+    ratingCount: resolvedRatingCount,
     studentsCount: Number(courseObj.students_count || 0),
     is_bestseller: Boolean(courseObj.is_bestseller),
+    updatedAt: formattedUpdatedAt,
     whatYouWillLearn: Array.isArray(courseObj.what_you_will_learn)
       ? (courseObj.what_you_will_learn as string[])
       : [],
     chapters: mappedChapters,
-    instructor: {
-      name: String(courseObj.author_name || 'Đội ngũ Giảng viên LingoSphere'),
-      title: 'Giảng viên chuyên môn',
-      avatar: String(courseObj.author_avatar || ''),
-      rating: typeof courseObj.rating === 'number' ? courseObj.rating : 5.0,
-      studentsCount: Number(courseObj.students_count || 0),
-      coursesCount: 1,
-      bio: String(courseObj.author_bio || 'Chuyên gia giảng dạy ngôn ngữ giàu kinh nghiệm thực chiến.'),
-    },
+    instructor: rawAuthorName
+      ? {
+          authorId: courseObj.author_id ? String(courseObj.author_id) : undefined,
+          name: rawAuthorName,
+          email: courseObj.author_email ? String(courseObj.author_email) : undefined,
+          title: String(courseObj.author_title || '').trim(),
+          avatar: rawAuthorAvatar ? resolveMediaUrl(rawAuthorAvatar) : '',
+          rating: instructorRating,
+          ratingCount: instructorRatingCount,
+          studentsCount:
+            typeof instructorStats?.students_count === 'number'
+              ? instructorStats.students_count
+              : Number(courseObj.students_count || 0),
+          coursesCount:
+            typeof instructorStats?.courses_count === 'number'
+              ? instructorStats.courses_count
+              : 1,
+          bio: String(courseObj.author_bio || '').trim(),
+        }
+      : undefined,
     overview: {
       whatYouWillLearn: Array.isArray(courseObj.what_you_will_learn)
         ? (courseObj.what_you_will_learn as string[])
         : [],
-      requirements: ['Có máy tính hoặc điện thoại kết nối internet.'],
-      targetAudience: ['Học viên muốn nâng cao trình độ nhanh chóng và bài bản.'],
+      requirements: Array.isArray(courseObj.requirements)
+        ? (courseObj.requirements as string[])
+        : [],
+      targetAudience: Array.isArray(courseObj.target_audience)
+        ? (courseObj.target_audience as string[])
+        : [],
     },
     reviews: mappedReviews,
     qna: mappedQnA,

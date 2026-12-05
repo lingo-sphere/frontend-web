@@ -1,13 +1,9 @@
-// Trang tổng quan và xem trước chi tiết khóa học cho học viên chưa đăng ký tích hợp khung giao diện chung của website.
+// Trang tổng quan và xem trước chi tiết khóa học cho học viên chưa đăng ký chỉ sử dụng dữ liệu thật từ hệ thống.
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react'
+import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import type { Course, Lesson } from '@/features/courses/types/course'
 import { CourseLandingHero } from '@/features/courses/components/course.landing.hero'
 import { CourseLandingPurchaseCard } from '@/features/courses/components/course.landing.purchase.card'
@@ -40,27 +36,18 @@ export function CourseLandingView({
   const [isDescExpanded, setIsDescExpanded] = useState(false)
   const isLongDesc = (course.description?.trim().length || 0) > 400
 
-  const defaultLearningOutcomes = [
-    'Nắm vững toàn diện cấu trúc bài thi và bẫy thường gặp của bài thi TOEIC',
-    'Làm chủ hơn 1.200+ từ vựng học thuật & cụm diễn đạt thực chiến theo từng chủ đề',
-    'Tối ưu hóa tốc độ làm bài với phương pháp quản lý thời gian độc quyền của LingoSphere',
-    'Thực hành phản xạ với ngân hàng đề thi mô phỏng định dạng chuẩn mới nhất',
-    'Tự tin đạt mục tiêu điểm số cam kết đầu ra ngay sau khi hoàn thành khóa học',
-    'Nhận phân tích điểm mạnh, điểm yếu và gợi ý luyện tập cá nhân hóa qua từng chặng học',
-  ]
-
   const learningOutcomes =
     course.whatYouWillLearn && course.whatYouWillLearn.length > 0
       ? course.whatYouWillLearn
-      : course.overview?.whatYouWillLearn && course.overview.whatYouWillLearn.length > 0
-      ? course.overview.whatYouWillLearn
-      : defaultLearningOutcomes
+      : course.overview?.whatYouWillLearn &&
+          course.overview.whatYouWillLearn.length > 0
+        ? course.overview.whatYouWillLearn
+        : []
 
-  const requirements = course.overview?.requirements || [
-    'Máy tính để bàn, laptop hoặc điện thoại thông minh có kết nối Internet ổn định.',
-    'Tai nghe phục vụ tốt cho các bài luyện nghe Listening và phát âm Speaking.',
-    'Sự kiên trì, cam kết dành tối thiểu 45-60 phút mỗi ngày để theo sát lộ trình khóa học.',
-  ]
+  const requirements =
+    course.overview?.requirements && course.overview.requirements.length > 0
+      ? course.overview.requirements
+      : []
 
   const firstPreviewLesson = useMemo(() => {
     for (const chapter of course.chapters || []) {
@@ -81,7 +68,7 @@ export function CourseLandingView({
         isVietnamese
           ? 'Khóa học này hiện chưa có video xem trước miễn phí.'
           : 'This course does not have a free preview video available yet.',
-        isVietnamese ? 'Thông báo' : 'Notice'
+        isVietnamese ? 'Thông báo' : 'Notice',
       )
     }
   }
@@ -96,87 +83,99 @@ export function CourseLandingView({
   }
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="flex min-h-[calc(100vh-72px)] flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <CourseLandingHero
         course={course}
         onBack={() => router.push('/courses')}
       />
 
-      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 lg:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10">
-          <div className="lg:col-span-8 space-y-10 order-2 lg:order-1">
-            <section className="rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 bg-white dark:bg-slate-900 shadow-xs space-y-4">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                Bạn sẽ học được gì
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {learningOutcomes.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3">
-                    <div className="mt-0.5 w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+      <div className="mx-auto w-full max-w-[1536px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12 xl:px-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 xl:gap-10">
+          <div className="order-2 space-y-10 lg:order-1 lg:col-span-8">
+            {learningOutcomes.length > 0 && (
+              <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
+                  Bạn sẽ học được gì
+                </h2>
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  {learningOutcomes.map((item, idx) => (
+                    <div key={idx} className="flex items-start gap-3">
+                      <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950/80 dark:text-indigo-400">
+                        <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                      </div>
+                      <span className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
+                        {item}
+                      </span>
                     </div>
-                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                      {item}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <section className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
                 Nội dung khóa học
               </h2>
               <CourseLandingCurriculum
                 chapters={course.chapters || []}
                 totalLessons={course.totalLessons || 0}
-                totalDuration={course.duration || '24 giờ'}
+                totalDuration={course.duration || ''}
                 onOpenPreviewLesson={(lesson) => setPreviewLesson(lesson)}
               />
             </section>
 
-            <section className="space-y-4 pt-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                Yêu cầu
-              </h2>
-              <ul className="space-y-2.5">
-                {requirements.map((req, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0" />
-                    <span>{req}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {requirements.length > 0 && (
+              <section className="space-y-4 pt-2">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
+                  Yêu cầu
+                </h2>
+                <ul className="space-y-2.5">
+                  {requirements.map((req, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 sm:text-sm"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-            <section className="space-y-4 pt-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                Mô tả khóa học
-              </h2>
-              <div className="relative">
-                <div
-                  className={`text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line transition-all ${
-                    !isDescExpanded && isLongDesc ? 'max-h-48 overflow-hidden mask-fade-bottom' : ''
-                  }`}
-                >
-                  <p>{course.description || 'Chưa có mô tả cho khóa học này.'}</p>
+            {course.description && (
+              <section className="space-y-4 pt-2">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
+                  Mô tả khóa học
+                </h2>
+                <div className="relative">
+                  <div
+                    className={`whitespace-pre-line text-xs leading-relaxed text-slate-600 transition-all dark:text-slate-300 sm:text-sm ${
+                      !isDescExpanded && isLongDesc
+                        ? 'mask-fade-bottom max-h-48 overflow-hidden'
+                        : ''
+                    }`}
+                  >
+                    <p>{course.description}</p>
+                  </div>
+
+                  {isLongDesc && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDescExpanded(!isDescExpanded)}
+                      className="mt-3 inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400 sm:text-sm"
+                    >
+                      <span>{isDescExpanded ? 'Thu gọn' : 'Xem thêm'}</span>
+                      {isDescExpanded ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </button>
+                  )}
                 </div>
-
-                {isLongDesc && (
-                  <button
-                    type="button"
-                    onClick={() => setIsDescExpanded(!isDescExpanded)}
-                    className="mt-3 text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer inline-flex items-center gap-1"
-                  >
-                    <span>{isDescExpanded ? 'Thu gọn' : 'Xem thêm'}</span>
-                    {isDescExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
-                )}
-              </div>
-            </section>
+              </section>
+            )}
 
             <CourseLandingInstructor
               instructor={course.instructor}
@@ -186,7 +185,7 @@ export function CourseLandingView({
             />
           </div>
 
-          <div className="lg:col-span-4 lg:-mt-72 relative z-20 order-1 lg:order-2">
+          <div className="relative z-20 order-1 lg:order-2 lg:col-span-4 lg:-mt-72">
             <div className="sticky top-[88px]">
               <CourseLandingPurchaseCard
                 course={course}
