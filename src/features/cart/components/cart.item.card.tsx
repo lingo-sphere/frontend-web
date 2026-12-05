@@ -8,6 +8,7 @@ import { formatCurrency } from '@/lib/format'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { useWishlist } from '@/features/cart/hooks/use.wishlist.query'
 import { toast } from '@/store/toast.store'
+import { triggerFlyToWishlist } from '@/store/fly.animation.store'
 
 interface CartItemCardProps {
   item: CartItem
@@ -28,6 +29,11 @@ export function CartItemCard({ item, isVi, onRemove, onNavigate }: CartItemCardP
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.stopPropagation()
+    if (!isFavorite) {
+      triggerFlyToWishlist({
+        sourceEl: e.currentTarget,
+      })
+    }
     try {
       await toggleWishlist(item.course_id)
       toast.success(

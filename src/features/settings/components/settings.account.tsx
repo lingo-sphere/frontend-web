@@ -1,18 +1,23 @@
-// Component tab cài đặt tài khoản cá nhân và đổi mật khẩu bảo mật.
+// Tab cài đặt thông tin định danh tài khoản cá nhân và đổi mật khẩu bảo mật.
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import {
-  Lock,
+  CheckCircle2,
   Eye,
   EyeOff,
-  CheckCircle2,
+  KeyRound,
   Loader2,
+  Lock,
+  Mail,
+  Phone,
+  ShieldCheck,
+  User as UserIcon,
 } from 'lucide-react'
-import { Card, CardContent } from '@/components/card'
-import { Button } from '@/components/button'
 import { Input } from '@/components/input'
 import { authService } from '@/features/auth/services/auth.service'
+import { SettingsSectionCard } from '@/features/settings/components/settings.ui'
 import { toast } from '@/store/toast.store'
 import type { User } from '@/types/api.types'
 import { resolveMediaUrl } from '@/utils/media.utils'
@@ -43,33 +48,45 @@ export function SettingsAccountTab({
   const [showNewPass, setShowNewPass] = useState(false)
   const [isChangingPass, setIsChangingPass] = useState(false)
 
+  const hasMinLength = newPassword.length >= 6
+  const passwordsMatch =
+    confirmPassword.length > 0 && newPassword === confirmPassword
+
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!oldPassword) {
       toast.warning(
-        isVi ? 'Vui lòng nhập mật khẩu hiện tại.' : 'Please enter your current password.',
-        isVi ? 'Thiếu thông tin' : 'Missing input'
+        isVi
+          ? 'Vui lòng nhập mật khẩu hiện tại.'
+          : 'Please enter your current password.',
+        isVi ? 'Thiếu thông tin' : 'Missing input',
       )
       return
     }
-    if (!newPassword || newPassword.length < 6) {
+    if (!hasMinLength) {
       toast.warning(
-        isVi ? 'Mật khẩu mới phải có tối thiểu 6 ký tự.' : 'New password must be at least 6 characters.',
-        isVi ? 'Mật khẩu yếu' : 'Weak password'
+        isVi
+          ? 'Mật khẩu mới phải có tối thiểu 6 ký tự.'
+          : 'New password must be at least 6 characters.',
+        isVi ? 'Mật khẩu yếu' : 'Weak password',
       )
       return
     }
     if (newPassword !== confirmPassword) {
       toast.warning(
-        isVi ? 'Mật khẩu xác nhận không trùng khớp.' : 'Confirmation password does not match.',
-        isVi ? 'Không trùng khớp' : 'Mismatch'
+        isVi
+          ? 'Mật khẩu xác nhận không trùng khớp.'
+          : 'Confirmation password does not match.',
+        isVi ? 'Không trùng khớp' : 'Mismatch',
       )
       return
     }
     if (!authUser?.user_id) {
       toast.error(
-        isVi ? 'Vui lòng đăng nhập lại để đổi mật khẩu.' : 'Please re-login to change password.',
-        isVi ? 'Lỗi xác thực' : 'Authentication error'
+        isVi
+          ? 'Vui lòng đăng nhập lại để đổi mật khẩu.'
+          : 'Please re-login to change password.',
+        isVi ? 'Lỗi xác thực' : 'Authentication error',
       )
       return
     }
@@ -81,17 +98,25 @@ export function SettingsAccountTab({
         new_password: newPassword,
       })
       toast.success(
-        isVi ? 'Đổi mật khẩu thành công! Tài khoản của bạn đã được bảo vệ.' : 'Password updated successfully!',
-        isVi ? 'Đổi mật khẩu' : 'Security'
+        isVi
+          ? 'Đổi mật khẩu thành công! Tài khoản của bạn đã được bảo vệ.'
+          : 'Password updated successfully!',
+        isVi ? 'Đổi mật khẩu' : 'Security',
       )
       setOldPassword('')
       setNewPassword('')
+      setConfirmPassword('')
     } catch (error: unknown) {
-      const apiErr = error as { response?: { data?: { message?: string } }; message?: string }
+      const apiErr = error as {
+        response?: { data?: { message?: string } }
+        message?: string
+      }
       const msg =
         apiErr?.response?.data?.message ||
         apiErr?.message ||
-        (isVi ? 'Mật khẩu hiện tại không đúng hoặc lỗi hệ thống.' : 'Current password incorrect.')
+        (isVi
+          ? 'Mật khẩu hiện tại không đúng hoặc lỗi hệ thống.'
+          : 'Current password incorrect.')
       toast.error(msg, isVi ? 'Lỗi đổi mật khẩu' : 'Error')
     } finally {
       setIsChangingPass(false)
@@ -100,182 +125,225 @@ export function SettingsAccountTab({
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-2xl border-border bg-surface shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-border bg-surface-subtle/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 rounded-full bg-slate-900 text-white font-bold text-xl flex items-center justify-center overflow-hidden ring-4 ring-primary/20 shadow-md shrink-0">
-              {authUser?.avatar_url ? (
-                <img src={resolveMediaUrl(authUser.avatar_url)} alt={authUser.full_name} className="h-full w-full object-cover" />
-              ) : (
-                <span>{initials}</span>
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-text-primary">
-                  {authUser?.full_name}
-                </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold border border-indigo-500/20">
-                  <CheckCircle2 size={11} />
-                  {isVi ? 'Đã xác thực' : 'Verified'}
-                </span>
+      <section className="overflow-hidden rounded-[26px] border border-border/85 bg-card shadow-2xs transition-shadow hover:shadow-sm">
+        <div className="relative overflow-hidden border-b border-border/75 bg-gradient-to-r from-indigo-50/85 via-card to-sky-50/55 p-5 sm:p-6 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/25">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-400/15 blur-2xl" />
+
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-xl font-black text-white shadow-md ring-4 ring-card">
+                {authUser?.avatar_url ? (
+                  <Image
+                    src={resolveMediaUrl(authUser.avatar_url)}
+                    alt={authUser.full_name}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : (
+                  <span>{initials}</span>
+                )}
               </div>
-              <p className="text-xs text-text-tertiary mt-0.5">{authUser?.email}</p>
-              <p className="text-[11px] font-medium text-text-secondary mt-1">
-                {isVi ? 'Vai trò: ' : 'Role: '}
-                <span className="font-bold text-primary uppercase text-[10px] bg-primary/10 px-2 py-0.5 rounded-md">
-                  {authUser?.role}
-                </span>
-              </p>
+
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-lg font-black tracking-tight text-text-primary">
+                    {authUser?.full_name}
+                  </h2>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <CheckCircle2 size={11} />
+                    <span>{isVi ? 'Đã xác thực' : 'Verified'}</span>
+                  </span>
+                </div>
+
+                <p className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+                  <Mail size={12} className="text-text-tertiary" />
+                  <span className="truncate">{authUser?.email}</span>
+                </p>
+
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="text-[11px] font-semibold text-text-tertiary">
+                    {isVi ? 'Vai trò:' : 'Role:'}
+                  </span>
+                  <span className="rounded-md border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    {authUser?.role}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <CardContent className="p-5 sm:p-6 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                {isVi ? 'Họ và tên hiển thị' : 'Full Name'}
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-1.5 text-xs font-extrabold text-text-secondary">
+                <UserIcon size={13} className="text-indigo-600 dark:text-indigo-400" />
+                <span>{isVi ? 'Họ và tên hiển thị' : 'Full Name'}</span>
               </label>
               <Input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={isVi ? 'Nhập họ và tên...' : 'Enter your name...'}
-                className="h-10 rounded-xl bg-background border-border text-xs sm:text-sm font-medium focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl border-border/90 bg-surface-subtle/40 text-xs font-semibold transition focus:bg-card focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                {isVi ? 'Số điện thoại' : 'Phone Number'}
+            <div className="space-y-1.5">
+              <label className="flex items-center gap-1.5 text-xs font-extrabold text-text-secondary">
+                <Phone size={13} className="text-sky-600 dark:text-sky-400" />
+                <span>{isVi ? 'Số điện thoại' : 'Phone Number'}</span>
               </label>
               <Input
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder={isVi ? '09xx xxx xxx' : '+84 xxx...'}
-                className="h-10 rounded-xl bg-background border-border text-xs sm:text-sm font-medium focus:ring-2 focus:ring-primary/20"
+                className="h-11 rounded-xl border-border/90 bg-surface-subtle/40 text-xs font-semibold transition focus:bg-card focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-text-secondary mb-1.5">
-              {isVi ? 'Địa chỉ Email đăng nhập' : 'Login Email'}
+          <div className="space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-extrabold text-text-secondary">
+              <Mail size={13} className="text-violet-600 dark:text-violet-400" />
+              <span>{isVi ? 'Địa chỉ Email đăng nhập' : 'Login Email'}</span>
             </label>
             <div className="relative">
               <Input
                 value={authUser?.email || ''}
                 disabled
-                className="h-10 rounded-xl bg-surface-subtle border-border text-xs sm:text-sm font-medium text-text-tertiary cursor-not-allowed pr-10"
+                className="h-11 cursor-not-allowed rounded-xl border-border/80 bg-surface-subtle/75 pr-28 text-xs font-semibold text-text-tertiary sm:text-sm"
               />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-indigo-500" title="Email chính thức">
-                <CheckCircle2 size={16} />
-              </div>
+              <span className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-lg border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <ShieldCheck size={12} />
+                <span>{isVi ? 'Bảo vệ' : 'Protected'}</span>
+              </span>
             </div>
-            <p className="text-[11px] text-text-tertiary mt-1">
+            <p className="text-[11.5px] text-text-tertiary">
               {isVi
                 ? 'Email dùng để đăng nhập và nhận thông báo quan trọng. Không thể tự ý thay đổi vì lý do an toàn.'
                 : 'Email is used for sign-in and recovery notices.'}
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="rounded-2xl border-border bg-surface shadow-xs overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-border bg-surface-subtle/30 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Lock size={18} />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-text-primary">
-                {isVi ? 'Đổi mật khẩu tài khoản' : 'Change Password'}
-              </h3>
-              <p className="text-xs text-text-tertiary">
-                {isVi ? 'Cập nhật mật khẩu định kỳ để bảo vệ tài khoản tốt nhất' : 'Keep your account secure'}
-              </p>
+      <SettingsSectionCard
+        icon={KeyRound}
+        tone="amber"
+        title={isVi ? 'Đổi mật khẩu tài khoản' : 'Change Password'}
+        description={
+          isVi
+            ? 'Cập nhật mật khẩu định kỳ để bảo vệ tài khoản an toàn tối đa'
+            : 'Keep your account secure with a strong password'
+        }
+      >
+        <form onSubmit={handleChangePassword} className="space-y-4">
+          <div className="max-w-md space-y-1.5">
+            <label className="flex items-center gap-1.5 text-xs font-extrabold text-text-secondary">
+              <Lock size={13} className="text-amber-600 dark:text-amber-400" />
+              <span>{isVi ? 'Mật khẩu hiện tại' : 'Current Password'}</span>
+            </label>
+            <div className="relative">
+              <Input
+                type={showOldPass ? 'text' : 'password'}
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="••••••••"
+                className="h-11 rounded-xl border-border/90 bg-surface-subtle/40 pr-10 text-xs focus:bg-card focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowOldPass(!showOldPass)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary transition hover:text-text-primary cursor-pointer"
+              >
+                {showOldPass ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
           </div>
-        </div>
 
-        <CardContent className="p-5 sm:p-6">
-          <form onSubmit={handleChangePassword} className="space-y-4 max-w-xl">
-            <div>
-              <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                {isVi ? 'Mật khẩu hiện tại' : 'Current Password'}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-extrabold text-text-secondary">
+                {isVi ? 'Mật khẩu mới' : 'New Password'}
               </label>
               <div className="relative">
                 <Input
-                  type={showOldPass ? 'text' : 'password'}
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
+                  type={showNewPass ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="h-10 rounded-xl bg-background border-border text-xs sm:text-sm pr-10 focus:ring-2 focus:ring-primary/20"
+                  className="h-11 rounded-xl border-border/90 bg-surface-subtle/40 pr-10 text-xs focus:bg-card focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowOldPass(!showOldPass)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary cursor-pointer"
+                  onClick={() => setShowNewPass(!showNewPass)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary transition hover:text-text-primary cursor-pointer"
                 >
-                  {showOldPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showNewPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                  {isVi ? 'Mật khẩu mới' : 'New Password'}
-                </label>
-                <div className="relative">
-                  <Input
-                    type={showNewPass ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="h-10 rounded-xl bg-background border-border text-xs sm:text-sm pr-10 focus:ring-2 focus:ring-primary/20"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPass(!showNewPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary cursor-pointer"
-                  >
-                    {showNewPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-extrabold text-text-secondary">
+                {isVi ? 'Xác nhận mật khẩu mới' : 'Confirm New Password'}
+              </label>
+              <Input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className="h-11 rounded-xl border-border/90 bg-surface-subtle/40 text-xs focus:bg-card focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              />
+            </div>
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                  {isVi ? 'Xác nhận mật khẩu mới' : 'Confirm New Password'}
-                </label>
-                <Input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="h-10 rounded-xl bg-background border-border text-xs sm:text-sm focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition ${
+                  hasMinLength
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : 'border-border/80 bg-surface-subtle text-text-tertiary'
+                }`}
+              >
+                <CheckCircle2 size={12} />
+                <span>{isVi ? 'Tối thiểu 6 ký tự' : 'At least 6 chars'}</span>
+              </span>
+
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition ${
+                  passwordsMatch
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : 'border-border/80 bg-surface-subtle text-text-tertiary'
+                }`}
+              >
+                <CheckCircle2 size={12} />
+                <span>{isVi ? 'Khớp mật khẩu xác nhận' : 'Matches confirmation'}</span>
+              </span>
             </div>
 
-            <Button
+            <button
               type="submit"
               disabled={isChangingPass}
-              className="rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 h-10 transition-colors shadow-sm shadow-primary/20 cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-5 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:brightness-105 disabled:opacity-60 cursor-pointer"
             >
               {isChangingPass ? (
                 <>
-                  <Loader2 size={15} className="animate-spin mr-2" />
+                  <Loader2 size={14} className="animate-spin" />
                   <span>{isVi ? 'Đang cập nhật...' : 'Updating...'}</span>
                 </>
               ) : (
-                <span>{isVi ? 'Cập nhật mật khẩu' : 'Update Password'}</span>
+                <>
+                  <KeyRound size={14} />
+                  <span>{isVi ? 'Cập nhật mật khẩu' : 'Update Password'}</span>
+                </>
               )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+            </button>
+          </div>
+        </form>
+      </SettingsSectionCard>
     </div>
   )
 }

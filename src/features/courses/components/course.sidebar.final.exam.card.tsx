@@ -1,6 +1,16 @@
-// Card kích hoạt và hiển thị trạng thái bài thi tốt nghiệp cuối khóa trong thanh bên.
+// Thẻ bài thi tốt nghiệp cuối khóa (Exit Test) trong thanh mục lục bên phải.
+'use client'
 
-import { CheckCircle2, Crown, FileText, Lock, Mic, RotateCcw, Trophy, Volume2 } from 'lucide-react'
+import {
+  CheckCircle2,
+  Crown,
+  FileText,
+  Lock,
+  Mic,
+  RotateCcw,
+  Trophy,
+  Volume2,
+} from 'lucide-react'
 import type { FinalTestAttemptItem } from '@/features/courses/types/course'
 
 interface CourseSidebarFinalExamCardProps {
@@ -36,119 +46,129 @@ export function CourseSidebarFinalExamCard({
     finalTestScore !== undefined && finalTestScore !== null
       ? finalTestScore
       : Array.isArray(finalTestAttempts) && finalTestAttempts.length > 0
-        ? Math.max(...finalTestAttempts.map((a: FinalTestAttemptItem) => Number(a?.score || 0)))
+        ? Math.max(
+            ...finalTestAttempts.map((a: FinalTestAttemptItem) =>
+              Number(a?.score || 0),
+            ),
+          )
         : 0
 
   const hasCompletedTest =
-    (finalTestScore !== undefined && finalTestScore !== null && finalTestScore > 0) ||
+    (finalTestScore !== undefined &&
+      finalTestScore !== null &&
+      finalTestScore > 0) ||
     (Array.isArray(finalTestAttempts) && finalTestAttempts.length > 0)
 
   const isUnlocked = isEnrolled && (allChaptersPassed || hasCompletedTest)
 
   return (
-    <div className="pt-2">
-      <div
-        onClick={isEnrolled ? onTakeTest : undefined}
-        className={`p-3.5 rounded-2xl border transition-all ${
-          !isEnrolled
-            ? 'border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-800/20 opacity-70 cursor-not-allowed'
-            : !isUnlocked
-              ? 'border-amber-500/25 bg-amber-500/5 opacity-80 cursor-pointer'
+    <div
+      onClick={isEnrolled ? onTakeTest : undefined}
+      className={`group space-y-2.5 rounded-2xl border p-4 transition-all ${
+        !isEnrolled
+          ? 'border-border/80 bg-surface-subtle/60 opacity-75 cursor-not-allowed'
+          : !isUnlocked
+            ? 'border-amber-200/90 bg-gradient-to-br from-amber-50/75 via-card to-card hover:border-amber-300 cursor-pointer dark:border-amber-900/50 dark:from-amber-950/30'
+            : hasCompletedTest
+              ? 'border-emerald-200/90 bg-gradient-to-br from-emerald-50/80 via-card to-card shadow-2xs hover:border-emerald-300 cursor-pointer dark:border-emerald-800/50 dark:from-emerald-950/35'
+              : 'border-indigo-300/90 bg-gradient-to-br from-indigo-50/85 via-card to-violet-50/45 shadow-xs hover:border-indigo-400 hover:shadow-sm cursor-pointer dark:border-indigo-800/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/25'
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
+            !isUnlocked
+              ? 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/20'
               : hasCompletedTest
-                ? 'border-indigo-500/50 bg-gradient-to-r from-indigo-500/15 via-indigo-500/5 to-surface hover:border-indigo-500/70 shadow-xs cursor-pointer'
-                : 'border-indigo-500/40 bg-gradient-to-r from-indigo-500/15 via-indigo-500/5 to-surface hover:border-indigo-500/60 shadow-xs cursor-pointer'
-        } flex items-center justify-between gap-3 group`}
-      >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${
-              !isUnlocked
-                ? 'bg-amber-500/80'
-                : hasCompletedTest
-                  ? 'bg-indigo-600 shadow-indigo-600/30'
-                  : 'bg-indigo-600 shadow-indigo-600/30'
-            }`}
-          >
+                ? 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-600/20'
+                : 'bg-gradient-to-br from-[#232DC4] to-[#7c3aed] shadow-indigo-600/25'
+          }`}
+        >
+          {!isUnlocked ? (
+            <Lock size={16} />
+          ) : hasCompletedTest ? (
+            <CheckCircle2 size={18} />
+          ) : (
+            <Trophy size={18} />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-black text-text-primary">
+              Bài thi tốt nghiệp cuối khóa (Exit Test)
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             {!isUnlocked ? (
-              <Lock size={14} />
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
+                <Lock size={9} />
+                <span>Đang khóa</span>
+              </span>
             ) : hasCompletedTest ? (
-              <CheckCircle2 size={16} />
-            ) : (
-              <Trophy size={16} />
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Crown size={10} className="text-amber-500" />
+                <span>Kỷ lục: {displayScore}%</span>
+              </span>
+            ) : null}
+
+            {Boolean(finalTestAudioUrl) && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-sky-200/80 bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300">
+                <Volume2 size={9} />
+                <span>Audio đề thi</span>
+              </span>
+            )}
+
+            {Boolean(finalTestSpeakingPrompt || finalTestSpeakingFileUrl) && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-rose-200/80 bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300">
+                <Mic size={9} />
+                <span>Speaking</span>
+              </span>
+            )}
+
+            {Boolean(finalTestWritingPrompt || finalTestWritingFileUrl) && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-violet-200/80 bg-violet-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-violet-700 dark:border-violet-800/60 dark:bg-violet-950/60 dark:text-violet-300">
+                <FileText size={9} />
+                <span>Writing</span>
+              </span>
             )}
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`text-xs font-bold transition-colors whitespace-nowrap ${
-                  hasCompletedTest
-                    ? 'text-indigo-700 dark:text-indigo-300'
-                    : 'text-text-primary group-hover:text-indigo-600'
-                }`}
-              >
-                Bài thi tốt nghiệp cuối khóa (Exit Test)
-              </span>
-              {!isUnlocked ? (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                  <Lock size={9} />
-                  Khóa
-                </span>
-              ) : hasCompletedTest ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 shrink-0">
-                  <Crown size={10} className="text-amber-500 shrink-0" />
-                  <span>Kỷ lục: {displayScore}%</span>
-                </span>
-              ) : null}
-              {Boolean(finalTestAudioUrl) && (
-                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 shrink-0">
-                  <Volume2 size={9} className="text-indigo-500" />
-                  <span>Audio đề thi</span>
-                </span>
-              )}
-              {Boolean(finalTestSpeakingPrompt || finalTestSpeakingFileUrl) && (
-                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-pink-50 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300 border border-pink-200/60 shrink-0">
-                  <Mic size={9} className="text-pink-500" />
-                  <span>Speaking</span>
-                </span>
-              )}
-              {Boolean(finalTestWritingPrompt || finalTestWritingFileUrl) && (
-                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200/60 shrink-0">
-                  <FileText size={9} className="text-purple-500" />
-                  <span>Writing</span>
-                </span>
-              )}
-            </div>
-            <p className="text-[10px] text-text-tertiary mt-0.5 truncate">
-              {!isEnrolled
-                ? 'Khóa • Cần mua hoặc đăng ký khóa học để mở khóa bài thi tốt nghiệp'
-                : !isUnlocked
-                  ? 'Khóa • Cần vượt qua bài test thử thách của tất cả các chương để mở khóa'
-                  : hasCompletedTest
-                    ? `👑 Kỷ lục cao nhất: ${displayScore}%${Array.isArray(finalTestAttempts) && finalTestAttempts.length > 0 ? ` • ${finalTestAttempts.length} lần thi` : ''} • Bấm để xem lịch sử & thi lại`
-                    : `${finalTestQuestionsCount} câu • Đánh giá năng lực toàn khóa để cấp chứng chỉ`}
-            </p>
-          </div>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2.5 border-t border-border/60 pt-2.5">
+        <p className="min-w-0 flex-1 text-[11px] leading-snug text-text-secondary">
+          {!isEnrolled
+            ? 'Cần đăng ký khóa học để mở khóa bài thi tốt nghiệp'
+            : !isUnlocked
+              ? 'Vượt qua bài test thử thách của tất cả các chương để mở khóa'
+              : hasCompletedTest
+                ? `Cao nhất: ${displayScore}%${Array.isArray(finalTestAttempts) && finalTestAttempts.length > 0 ? ` • ${finalTestAttempts.length} lần thi` : ''}`
+                : `${finalTestQuestionsCount} câu • Đánh giá năng lực toàn khóa để cấp chứng chỉ`}
+        </p>
 
         {isEnrolled ? (
           !isUnlocked ? (
-            <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
-              <Lock size={11} /> Khóa
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+              <Lock size={11} />
+              <span>Khóa</span>
             </span>
           ) : hasCompletedTest ? (
-            <span className="px-3.5 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-700 dark:text-indigo-300 font-bold text-xs border border-indigo-500/30 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
-              <RotateCcw size={12} />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-extrabold text-emerald-700 transition group-hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <RotateCcw size={11} />
               <span>Thi lại</span>
             </span>
           ) : (
-            <span className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm shadow-indigo-600/20 transition-all whitespace-nowrap shrink-0 flex items-center gap-1">
-              <Trophy size={12} />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-gradient-to-r from-[#232DC4] to-[#7c3aed] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition group-hover:brightness-105">
+              <Trophy size={11} />
               <span>Bắt đầu làm</span>
             </span>
           )
         ) : (
-          <span className="px-2.5 py-1 rounded-xl bg-slate-500/15 text-slate-400 font-bold text-xs flex items-center gap-1 whitespace-nowrap shrink-0">
-            <Lock size={11} /> Khóa
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-surface-subtle px-2.5 py-1 text-[11px] font-bold text-text-tertiary">
+            <Lock size={11} />
+            <span>Khóa</span>
           </span>
         )}
       </div>

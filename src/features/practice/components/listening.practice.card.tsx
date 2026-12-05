@@ -118,8 +118,8 @@ export function ListeningPracticeCard({
       className="group relative min-h-[255px] w-full cursor-pointer select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex flex-col justify-between"
     >
       <svg
-        className="pointer-events-none absolute top-0 left-0 z-10 h-[62px] w-[66%] min-w-[185px] max-w-[235px]"
-        viewBox="0 0 220 62"
+        className="pointer-events-none absolute top-0 left-0 z-10 h-[62px] w-[72%] min-w-[235px] max-w-[275px]"
+        viewBox="0 0 260 62"
         preserveAspectRatio="none"
         fill="none"
         aria-hidden="true"
@@ -135,18 +135,18 @@ export function ListeningPracticeCard({
           </filter>
         </defs>
         <path
-          d="M 0 0 L 215 0 C 195 4 175 16 155 32 C 135 48 90 62 0 62 Z"
+          d="M 0 0 L 254 0 C 236 6 222 20 204 36 C 182 55 125 62 0 62 Z"
           fill={`url(#greenGrad-${item._id})`}
         />
         <path
-          d="M 0 62 C 90 62 135 48 155 32 C 175 16 195 4 215 0"
+          d="M 0 62 C 125 62 182 55 204 36 C 222 20 236 6 254 0"
           stroke="#A5B4FC"
           strokeWidth="5"
           strokeOpacity="0.5"
           fill="none"
         />
         <path
-          d="M 0 62 C 90 62 135 48 155 32 C 175 16 195 4 215 0"
+          d="M 0 62 C 125 62 182 55 204 36 C 222 20 236 6 254 0"
           stroke="white"
           strokeWidth="2.5"
           strokeLinecap="round"
@@ -183,8 +183,8 @@ export function ListeningPracticeCard({
         />
       </svg>
 
-      <div className="relative z-20 flex items-start justify-between px-3 pt-2 pb-0">
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+      <div className="relative z-20 flex items-start justify-between gap-2 px-3 pt-2 pb-0">
+        <div className="flex items-center gap-1.5 min-w-0">
           <div className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-white/20 backdrop-blur-md border border-white/40 text-white shadow-xs flex-shrink-0">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white/20 stroke-white" strokeWidth="2">
               <path d="M12 2l7.5 4.5v9L12 20l-7.5-4.5v-9L12 2z" strokeLinejoin="round" />
@@ -197,7 +197,7 @@ export function ListeningPracticeCard({
             </span>
             <span
               title={categoryName}
-              className="block text-[9px] font-bold text-indigo-100 mt-0.5 whitespace-nowrap max-w-[75px] truncate"
+              className="block text-[9px] font-bold text-indigo-100 mt-0.5 leading-tight whitespace-nowrap"
             >
               {categoryName}
             </span>
@@ -213,55 +213,55 @@ export function ListeningPracticeCard({
 
       <div className="relative z-20 px-5 sm:px-6 pt-3 space-y-2">
         <div>
-          <h4 className="text-[15px] sm:text-base font-black tracking-tight text-slate-900 dark:text-white line-clamp-1">
+          <h4 className="text-[15px] sm:text-base font-black tracking-tight leading-snug text-slate-900 dark:text-white">
             {title}
           </h4>
           <div className="h-[2px] w-8 rounded-full bg-indigo-500/50 group-hover:w-14 group-hover:bg-indigo-500 transition-all duration-300 mt-1 mb-1" />
-          <p className="text-xs font-medium text-text-tertiary line-clamp-1">
+          <p className="text-xs font-medium leading-snug text-text-tertiary">
             {subtitle}
           </p>
         </div>
 
         {type === 'PART_2' && (
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-center justify-between text-xs shadow-2xs gap-2">
+          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex flex-wrap items-center justify-between text-xs shadow-2xs gap-x-2 gap-y-1">
             <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
-              <Headphones size={13} className="text-indigo-600 dark:text-indigo-400" />
+              <Headphones size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
               <span>{isVietnamese ? 'Hỏi & Đáp nhanh' : 'Quick Q & A'}</span>
             </span>
-            <span className="font-semibold text-text-tertiary text-[11px] truncate text-right">
+            <span className="font-semibold text-text-tertiary text-[11px] leading-snug text-right">
               {isVietnamese ? 'Bẫy distractor phân tích' : 'Distractor analysis'}
             </span>
           </div>
         )}
 
         {type === 'PART_3' && (
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-center justify-between text-xs shadow-2xs gap-2">
-            <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5 truncate max-w-[180px]">
-              <Users size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
-              <span className="truncate">{p3Speakers}</span>
+          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-start justify-between text-xs shadow-2xs gap-2">
+            <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-start gap-1.5 flex-1 min-w-0 leading-snug">
+              <Users size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-[2px]" />
+              <span className="break-words">{p3Speakers}</span>
             </span>
-            <span className="font-semibold text-text-tertiary text-[11px] flex-shrink-0 whitespace-nowrap">
+            <span className="font-semibold text-text-tertiary text-[11px] flex-shrink-0 whitespace-nowrap leading-snug mt-[1px]">
               {questionCount} {isVietnamese ? 'câu hỏi' : 'Qs'}
             </span>
           </div>
         )}
 
         {type === 'PART_4' && (
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-center justify-between text-xs shadow-2xs gap-2">
-            <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5 truncate max-w-[180px]">
-              <Mic size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
-              <span className="truncate">{p4Speaker}</span>
+          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-start justify-between text-xs shadow-2xs gap-2">
+            <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-start gap-1.5 flex-1 min-w-0 leading-snug">
+              <Mic size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-[2px]" />
+              <span className="break-words">{p4Speaker}</span>
             </span>
-            <span className="font-semibold text-text-tertiary text-[11px] flex-shrink-0 whitespace-nowrap">
+            <span className="font-semibold text-text-tertiary text-[11px] flex-shrink-0 whitespace-nowrap leading-snug mt-[1px]">
               {questionCount} {isVietnamese ? 'câu hỏi' : 'Qs'}
             </span>
           </div>
         )}
 
         {type === 'DICTATION' && (
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex items-center justify-between text-xs shadow-2xs gap-2">
+          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 flex flex-wrap items-center justify-between text-xs shadow-2xs gap-x-2 gap-y-1">
             <span className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
-              <FileEdit size={13} className="text-indigo-600 dark:text-indigo-400" />
+              <FileEdit size={13} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
               <span>{dictSegments} {isVietnamese ? 'câu chính tả' : 'segments'}</span>
             </span>
             <span className="font-semibold text-text-tertiary text-[11px] whitespace-nowrap">

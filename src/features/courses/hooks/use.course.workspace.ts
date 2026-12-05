@@ -39,7 +39,7 @@ import {
   formatExactDuration,
 } from '@/features/courses/helpers/course.workspace.adapter'
 
-export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean = false) {
+export function useCourseWorkspace(courseId: string) {
   const user = useAuthStore((s) => s.user)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const { addToCart, isInCart } = useCart(isAuthenticated)
@@ -55,44 +55,45 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
   )
 
   const { isEnrolled: checkIsEnrolledByList } = useUserEnrollments(isAuthenticated)
-  const isEnrolledInList = checkIsEnrolledByList(courseId)
+  const isEnrolledInList = isAuthenticated && checkIsEnrolledByList(courseId)
 
   const { data: enrollmentStatusRes, isLoading: isEnrollmentLoading } = useCourseEnrollmentStatusQuery(
     courseId,
     isAuthenticated && !isEnrolledInList && !isVipUser
   )
 
+  const [overrideEnrolled, setOverrideEnrolled] = useState<boolean | null>(null)
+  const isEnrolled = !isAuthenticated
+    ? false
+    : overrideEnrolled ??
+      (isVipUser ||
+        isEnrolledInList ||
+        Boolean(enrollmentStatusRes?.is_enrolled))
+
   const { data: progressData } = useCourseProgressQuery(
     courseId,
-    Boolean(courseId && isAuthenticated)
+    Boolean(courseId && isAuthenticated && isEnrolled)
   )
-
-  const [overrideEnrolled, setOverrideEnrolled] = useState<boolean | null>(null)
-  const isEnrolled =
-    overrideEnrolled ??
-    (isVipUser ||
-      isEnrolledInList ||
-      Boolean(enrollmentStatusRes?.is_enrolled) ||
-      Boolean(progressData?.course_progress) ||
-      Boolean(progressData?.completed_lesson_ids?.length) ||
-      (enrollmentStatusRes === undefined && initialIsEnrolled))
 
   useEffect(() => {
     if (typeof window === 'undefined' || !courseId) return
     try {
       const key = STORAGE_KEYS.COURSE_ENROLLED(courseId)
-      if (isVipUser || isEnrolledInList || enrollmentStatusRes?.is_enrolled || overrideEnrolled) {
+      if (!isVipUser) {
+        storage.cookie.remove(STORAGE_KEYS.IS_PRIVILEGED, '/')
+      }
+      if (isEnrolled) {
         localStorage.setItem(key, 'true')
         storage.cookie.set(key, 'true', { days: 30, path: '/' })
         if (isVipUser) {
           storage.cookie.set(STORAGE_KEYS.IS_PRIVILEGED, 'true', { days: 30, path: '/' })
         }
-      } else if (enrollmentStatusRes && !enrollmentStatusRes.is_enrolled && !isEnrolledInList && !isVipUser) {
+      } else if (!isAuthenticated || (!isEnrollmentLoading && enrollmentStatusRes && !enrollmentStatusRes.is_enrolled)) {
         localStorage.removeItem(key)
         storage.cookie.remove(key, '/')
       }
     } catch {}
-  }, [courseId, isVipUser, isEnrolledInList, enrollmentStatusRes, overrideEnrolled])
+  }, [courseId, isAuthenticated, isVipUser, isEnrolled, isEnrollmentLoading, enrollmentStatusRes])
 
   const { data: reviewsData } = useCourseReviewsQuery(courseId, Boolean(rawCourse))
   const { data: qnaData } = useCourseQnAQuery(courseId, Boolean(rawCourse))
@@ -181,6 +182,13 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
     progressDetail,
     lockedChapterIdSet,
   })
+  const {
+    currentLesson: navCurrentLesson,
+    setCurrentChapter: setNavCurrentChapter,
+    setCurrentLesson: setNavCurrentLesson,
+    setExpandedChapters: setNavExpandedChapters,
+  } = navigation
+  const navCurrentLessonId = navCurrentLesson?.id
 
   const modals = useCourseWorkspaceModals({
     course: activeCourse,
@@ -243,6 +251,18 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
       })
     })
 
+    if (!isEnrolled) {
+      if (!isEnrollmentLoading && typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        if (url.searchParams.has('lesson') || url.searchParams.has('lessonId')) {
+          url.searchParams.delete('lesson')
+          url.searchParams.delete('lessonId')
+          window.history.replaceState(null, '', url.toString())
+        }
+      }
+      return
+    }
+
     const allFlat: Array<{ chapter: Chapter; lesson: Lesson }> = []
     structured.chapters.forEach((ch) => {
       ch.lessons.forEach((les) => {
@@ -250,7 +270,7 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
       })
     })
 
-    let targetId: string | undefined = navigation.currentLesson?.id
+    let targetId: string | undefined = navCurrentLessonId
 
     if (!targetId && typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search)
@@ -280,9 +300,9 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
     if (matchedItem) {
       const targetChapter = matchedItem.chapter
       const targetLesson = matchedItem.lesson
-      navigation.setCurrentChapter(targetChapter)
-      navigation.setCurrentLesson(targetLesson)
-      navigation.setExpandedChapters((prev) =>
+      setNavCurrentChapter(targetChapter)
+      setNavCurrentLesson(targetLesson)
+      setNavExpandedChapters((prev) =>
         prev.includes(targetChapter.id) ? prev : [...prev, targetChapter.id]
       )
       if (typeof window !== 'undefined') {
@@ -294,7 +314,7 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
         }
       }
     }
-  }, [rawCourse, isEnrolled, progressData, reviewsData, qnaData, notesData, courseId])
+  }, [rawCourse, isEnrolled, isEnrollmentLoading, progressData, reviewsData, qnaData, notesData, courseId, navCurrentLessonId, setNavCurrentChapter, setNavCurrentLesson, setNavExpandedChapters])
 
   useEffect(() => {
     if (progressData) {
@@ -312,7 +332,7 @@ export function useCourseWorkspace(courseId: string, initialIsEnrolled: boolean 
 
   const isLoading =
     (isCourseLoading || (!activeCourse && !isCourseError)) ||
-    (isAuthenticated && isEnrollmentLoading && !isEnrolledInList && !initialIsEnrolled)
+    (isAuthenticated && isEnrollmentLoading && !isEnrolledInList && !isVipUser)
 
   const setIsEnrolled = useCallback(
     (val: boolean) => {

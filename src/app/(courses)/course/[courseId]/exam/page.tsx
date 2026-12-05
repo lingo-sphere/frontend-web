@@ -50,10 +50,10 @@ function CourseExamContent() {
 
   const { data: fetchedCourse, isLoading: isCourseLoading } = useCourseDetailQuery(courseId, Boolean(courseId))
   const { data: enrollmentRes, isLoading: isEnrollmentLoading } = useCourseEnrollmentStatusQuery(courseId, Boolean(courseId && isAuthenticated))
-  const { data: progressRes } = useCourseProgressQuery(courseId, Boolean(courseId && isAuthenticated))
+  const isEnrolled = Boolean(enrollmentRes?.is_enrolled)
+  const { data: progressRes } = useCourseProgressQuery(courseId, Boolean(courseId && isAuthenticated && isEnrolled))
 
   const isLoading = isAuthLoading || isCourseLoading || isEnrollmentLoading
-  const isEnrolled = Boolean(enrollmentRes?.is_enrolled)
 
   const course: Course | null = useMemo(() => {
     if (!fetchedCourse || !courseId) return null

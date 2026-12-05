@@ -81,6 +81,8 @@ export function useCourseTestRunner({
 
   const [sessionQuestions, setSessionQuestions] = useState<CourseTestQuestion[] | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
+  const [isStartingSession, setIsStartingSession] = useState(false)
+  const [sessionInitDone, setSessionInitDone] = useState(false)
   const [skillSubmissions, setSkillSubmissions] = useState<SpeakingSubmissionResponse[]>([])
   const [awaitingGrading, setAwaitingGrading] = useState(false)
   const [skillScores, setSkillScores] = useState<Record<string, number>>({})
@@ -311,6 +313,8 @@ export function useCourseTestRunner({
     setTimeLeft(effectiveDurationMinutes * 60)
     setHasAutoSubmitted(false)
 
+    setIsStartingSession(true)
+    setSessionInitDone(false)
     courseService
       .startCourseTestSession(courseId, chapter?.id || 'final', {
         test_type: testType,
@@ -341,6 +345,10 @@ export function useCourseTestRunner({
         }
       })
       .catch((error) => toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi'))
+      .finally(() => {
+        setIsStartingSession(false)
+        setSessionInitDone(true)
+      })
   }, [
     courseId,
     testType,
@@ -700,6 +708,7 @@ export function useCourseTestRunner({
       setTimeLeft(totalSecs)
       setHasAutoSubmitted(false)
 
+      setIsStartingSession(true)
       courseService
         .startCourseTestSession(courseId, chapter?.id || 'final', {
           test_type: testType,
@@ -730,6 +739,10 @@ export function useCourseTestRunner({
           }
         })
         .catch(() => {})
+        .finally(() => {
+          setIsStartingSession(false)
+          setSessionInitDone(true)
+        })
       return
     }
 
@@ -737,6 +750,7 @@ export function useCourseTestRunner({
 
     setTimeLeft(totalSecs)
     setHasAutoSubmitted(false)
+    setIsStartingSession(true)
 
     courseService
       .startCourseTestSession(courseId, chapter?.id || 'final', {
@@ -789,6 +803,10 @@ export function useCourseTestRunner({
         }
       })
       .catch((error) => toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi'))
+      .finally(() => {
+        setIsStartingSession(false)
+        setSessionInitDone(true)
+      })
   }, [
     effectiveDurationMinutes,
     isOpen,
@@ -836,7 +854,11 @@ export function useCourseTestRunner({
   }, [isOpen, isSubmitted, handleSubmitTest])
 
   return {
-    sessionId, skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles,
+    sessionId,
+    isStartingSession,
+    sessionInitDone,
+    effectiveDurationMinutes,
+    skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles,
     is4Skills,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,

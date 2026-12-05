@@ -1,22 +1,25 @@
-// Thẻ hiển thị điểm trình độ đánh giá đầu vào và mục tiêu TOEIC trong trang hồ sơ cá nhân.
+// Thẻ hiển thị điểm trình độ đánh giá đầu vào, tiến độ mục tiêu TOEIC và lưới 4 kỹ năng trong hồ sơ cá nhân.
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  AlertCircle,
+  ArrowRight,
   Award,
-  Sparkles,
   BookOpen,
   FileEdit,
-  ShieldCheck,
-  AlertCircle,
-  TrendingUp,
   Layers,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react'
-import { Card, CardContent } from '@/components/card'
 import { UserScoreEditModal } from '@/features/user/components/user.score.edit.modal'
 import { UserSkillScoreGrid } from '@/features/user/components/user.skill.score.grid'
-import { getUserScoreLevelInfo, type UserScoreData } from '@/features/user/utils/user.score.utils'
+import {
+  getUserScoreLevelInfo,
+  type UserScoreData,
+} from '@/features/user/utils/user.score.utils'
 import { userService } from '@/features/user/services/user.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
@@ -26,103 +29,147 @@ interface UserScoreCardProps {
   onScoresUpdated?: (newScores: Partial<UserScoreData>) => void
 }
 
-export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProps) {
+function resolveScoresByMode(userScores: UserScoreData, is4Skills: boolean) {
+  const isStored4Skills = userScores.skillsType === '4SKILLS'
+
+  if (is4Skills) {
+    return {
+      total:
+        (userScores.placement_4skills_test_score ??
+          (isStored4Skills ? userScores.totalScore : 0)) ||
+        0,
+      listening:
+        (userScores.placement_4skills_listening_score ??
+          (isStored4Skills ? userScores.listeningScore : 0)) ||
+        0,
+      reading:
+        (userScores.placement_4skills_reading_score ??
+          (isStored4Skills ? userScores.readingScore : 0)) ||
+        0,
+      speaking:
+        (userScores.placement_4skills_speaking_score ??
+          (isStored4Skills ? userScores.speakingScore : 0)) ||
+        0,
+      writing:
+        (userScores.placement_4skills_writing_score ??
+          (isStored4Skills ? userScores.writingScore : 0)) ||
+        0,
+      target:
+        (userScores.target_toeic_4skills_score ??
+          (isStored4Skills ? userScores.targetScore : 0)) ||
+        0,
+    }
+  }
+
+  return {
+    total:
+      (userScores.placement_2skills_test_score ??
+        (!isStored4Skills ? userScores.totalScore : 0)) ||
+      0,
+    listening:
+      (userScores.placement_2skills_listening_score ??
+        (!isStored4Skills ? userScores.listeningScore : 0)) ||
+      0,
+    reading:
+      (userScores.placement_2skills_reading_score ??
+        (!isStored4Skills ? userScores.readingScore : 0)) ||
+      0,
+    speaking: 0,
+    writing: 0,
+    target:
+      (userScores.target_toeic_2skills_score ??
+        (!isStored4Skills ? userScores.targetScore : 0)) ||
+      0,
+  }
+}
+
+export function UserScoreCard({
+  userScores,
+  onScoresUpdated,
+}: UserScoreCardProps) {
   const router = useRouter()
   const [showEditModal, setShowEditModal] = useState<boolean>(false)
   const { data: activePlacements = [] } = useActivePlacementExamsQuery()
 
   const has2Skills = activePlacements.some(
-    (p) => p.is_published !== false && (p.skills_enabled === 'LR' || p.placement_type === '2SKILLS')
+    (p) =>
+      p.is_published !== false &&
+      (p.skills_enabled === 'LR' || p.placement_type === '2SKILLS'),
   )
   const has4Skills = activePlacements.some(
-    (p) => p.is_published !== false && (p.skills_enabled === 'ALL' || p.placement_type === '4SKILLS')
-  )
-  const [selectedSkillsType, setSelectedSkillsType] = useState<'2SKILLS' | '4SKILLS'>(
-    userScores.skillsType === '4SKILLS' ? '4SKILLS' : '2SKILLS'
+    (p) =>
+      p.is_published !== false &&
+      (p.skills_enabled === 'ALL' || p.placement_type === '4SKILLS'),
   )
 
-  useEffect(() => {
-    if (userScores.skillsType) {
-      setSelectedSkillsType(userScores.skillsType === '4SKILLS' ? '4SKILLS' : '2SKILLS')
-    }
-  }, [userScores.skillsType])
+  const baseSkillsType: '2SKILLS' | '4SKILLS' =
+    userScores.skillsType === '4SKILLS' ? '4SKILLS' : '2SKILLS'
+  const [skillsSelection, setSkillsSelection] = useState<{
+    base: '2SKILLS' | '4SKILLS'
+    value: '2SKILLS' | '4SKILLS'
+  }>({ base: baseSkillsType, value: baseSkillsType })
+
+  const selectedSkillsType =
+    skillsSelection.base === baseSkillsType
+      ? skillsSelection.value
+      : baseSkillsType
 
   const is4Skills = selectedSkillsType === '4SKILLS'
   const maxScore = is4Skills ? 1390 : 990
 
-  const displayTotal = is4Skills
-    ? (userScores.placement_4skills_test_score ?? (userScores.skillsType === '4SKILLS' ? userScores.totalScore : 0)) || 0
-    : (userScores.placement_2skills_test_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.totalScore : 0)) || 0
-
-  const listeningScore = is4Skills
-    ? (userScores.placement_4skills_listening_score ?? (userScores.skillsType === '4SKILLS' ? userScores.listeningScore : 0)) || 0
-    : (userScores.placement_2skills_listening_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.listeningScore : 0)) || 0
-
-  const readingScore = is4Skills
-    ? (userScores.placement_4skills_reading_score ?? (userScores.skillsType === '4SKILLS' ? userScores.readingScore : 0)) || 0
-    : (userScores.placement_2skills_reading_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.readingScore : 0)) || 0
-
-  const speakingScore = is4Skills
-    ? (userScores.placement_4skills_speaking_score ?? (userScores.skillsType === '4SKILLS' ? userScores.speakingScore : 0)) || 0
-    : 0
-
-  const writingScore = is4Skills
-    ? (userScores.placement_4skills_writing_score ?? (userScores.skillsType === '4SKILLS' ? userScores.writingScore : 0)) || 0
-    : 0
-
-  const displayTarget = is4Skills
-    ? (userScores.target_toeic_4skills_score ?? (userScores.skillsType === '4SKILLS' ? userScores.targetScore : 0)) || 0
-    : (userScores.target_toeic_2skills_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.targetScore : 0)) || 0
+  const {
+    total: displayTotal,
+    listening: listeningScore,
+    reading: readingScore,
+    speaking: speakingScore,
+    writing: writingScore,
+    target: displayTarget,
+  } = resolveScoresByMode(userScores, is4Skills)
 
   const isManuallyEdited = userScores.isManuallyEdited ?? false
   const hasTested = Boolean(
     displayTotal > 0 ||
-    listeningScore > 0 ||
-    readingScore > 0 ||
-    speakingScore > 0 ||
-    writingScore > 0 ||
-    userScores.testedAt
+      listeningScore > 0 ||
+      readingScore > 0 ||
+      speakingScore > 0 ||
+      writingScore > 0 ||
+      userScores.testedAt,
   )
   const totalScore = hasTested
-    ? (displayTotal || (is4Skills ? listeningScore + readingScore + speakingScore + writingScore : listeningScore + readingScore))
+    ? displayTotal ||
+      (is4Skills
+        ? listeningScore + readingScore + speakingScore + writingScore
+        : listeningScore + readingScore)
     : 0
 
   const hasTargetScore = Boolean(
-    displayTarget > 0 &&
-    (hasTested || isManuallyEdited)
+    displayTarget > 0 && (hasTested || isManuallyEdited),
   )
 
+  const scoreRatio = Math.min(100, Math.round((totalScore / maxScore) * 100))
+  const targetRatio =
+    hasTargetScore && displayTarget > 0
+      ? Math.min(100, Math.round((totalScore / displayTarget) * 100))
+      : 0
+  const gaugeRadius = 30
+  const gaugeCircumference = 2 * Math.PI * gaugeRadius
+  const gaugeOffset =
+    gaugeCircumference - (scoreRatio / 100) * gaugeCircumference
+
   const handleSelectSkillsType = async (type: '2SKILLS' | '4SKILLS') => {
-    setSelectedSkillsType(type)
+    setSkillsSelection({ base: baseSkillsType, value: type })
     const isNow4 = type === '4SKILLS'
-    const newTotal = isNow4
-      ? (userScores.placement_4skills_test_score ?? (userScores.skillsType === '4SKILLS' ? userScores.totalScore : 0)) || 0
-      : (userScores.placement_2skills_test_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.totalScore : 0)) || 0
-    const newListening = isNow4
-      ? (userScores.placement_4skills_listening_score ?? (userScores.skillsType === '4SKILLS' ? userScores.listeningScore : 0)) || 0
-      : (userScores.placement_2skills_listening_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.listeningScore : 0)) || 0
-    const newReading = isNow4
-      ? (userScores.placement_4skills_reading_score ?? (userScores.skillsType === '4SKILLS' ? userScores.readingScore : 0)) || 0
-      : (userScores.placement_2skills_reading_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.readingScore : 0)) || 0
-    const newSpeaking = isNow4
-      ? (userScores.placement_4skills_speaking_score ?? (userScores.skillsType === '4SKILLS' ? userScores.speakingScore : 0)) || 0
-      : 0
-    const newWriting = isNow4
-      ? (userScores.placement_4skills_writing_score ?? (userScores.skillsType === '4SKILLS' ? userScores.writingScore : 0)) || 0
-      : 0
-    const newTarget = isNow4
-      ? (userScores.target_toeic_4skills_score ?? (userScores.skillsType === '4SKILLS' ? userScores.targetScore : 0)) || 0
-      : (userScores.target_toeic_2skills_score ?? (userScores.skillsType !== '4SKILLS' ? userScores.targetScore : 0)) || 0
+    const nextScores = resolveScoresByMode(userScores, isNow4)
 
     const updatePayload = {
       placement_skills_type: type,
-      placement_test_score: newTotal,
-      placement_listening_score: newListening,
-      placement_reading_score: newReading,
-      placement_speaking_score: isNow4 ? newSpeaking : undefined,
-      placement_writing_score: isNow4 ? newWriting : undefined,
-      target_toeic_score: newTarget > 0 ? newTarget : undefined,
-      current_estimated_score: newTotal,
+      placement_test_score: nextScores.total,
+      placement_listening_score: nextScores.listening,
+      placement_reading_score: nextScores.reading,
+      placement_speaking_score: isNow4 ? nextScores.speaking : undefined,
+      placement_writing_score: isNow4 ? nextScores.writing : undefined,
+      target_toeic_score: nextScores.target > 0 ? nextScores.target : undefined,
+      current_estimated_score: nextScores.total,
     }
 
     try {
@@ -139,12 +186,12 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
           ...userScores,
           ...updatePayload,
           skillsType: type,
-          totalScore: newTotal,
-          listeningScore: newListening,
-          readingScore: newReading,
-          speakingScore: newSpeaking,
-          writingScore: newWriting,
-          targetScore: newTarget,
+          totalScore: nextScores.total,
+          listeningScore: nextScores.listening,
+          readingScore: nextScores.reading,
+          speakingScore: nextScores.speaking,
+          writingScore: nextScores.writing,
+          targetScore: nextScores.target,
         })
       }
     } catch (err) {
@@ -156,141 +203,204 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
 
   return (
     <>
-      <Card className="dashboard-card overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-lg relative">
-        <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-blue-500/10 dark:from-indigo-950/40 dark:via-purple-950/40 dark:to-blue-950/40 p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800/80">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-                <Award className="w-6 h-6" />
+      <section className="overflow-hidden rounded-[28px] border border-border/85 bg-card shadow-sm">
+        <div className="h-1 w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#7c3aed]" />
+
+        <div className="flex flex-col justify-between gap-4 border-b border-border/75 bg-gradient-to-r from-indigo-50/70 via-violet-50/40 to-card px-5 py-5 sm:flex-row sm:items-center sm:px-7 dark:from-indigo-950/35 dark:via-violet-950/20 dark:to-card">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#232DC4] via-[#4f46e5] to-[#7c3aed] text-white shadow-md shadow-indigo-600/20">
+              <Award className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-black tracking-tight text-text-primary sm:text-lg">
+                  Điểm Đánh Giá Năng Lực Đầu Vào
+                </h3>
+                {!hasTested ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[10.5px] font-bold text-text-secondary">
+                    <AlertCircle className="h-3 w-3 text-text-tertiary" />
+                    <span>Chưa có điểm kiểm tra</span>
+                  </span>
+                ) : isManuallyEdited ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
+                    <AlertCircle className="h-3 w-3 text-amber-500" />
+                    <span>Học viên tự cập nhật</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    <ShieldCheck className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                    <span>Đã kiểm chứng bài test hệ thống</span>
+                  </span>
+                )}
               </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                    Điểm Đánh Giá Năng Lực Đầu Vào
-                  </h3>
-                  {!hasTested ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                      <AlertCircle className="w-3 h-3 text-slate-400" />
-                      <span>Chưa có điểm kiểm tra</span>
-                    </span>
-                  ) : isManuallyEdited ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                      <AlertCircle className="w-3 h-3 text-amber-500" />
-                      <span>Học viên tự cập nhật</span>
-                    </span>
+              <p className="text-xs text-text-secondary">
+                Dùng để định hướng lộ trình & mở khóa bộ gợi ý khóa học tối ưu
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowEditModal(true)}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 sm:self-auto cursor-pointer"
+          >
+            <FileEdit className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>Chỉnh sửa điểm</span>
+          </button>
+        </div>
+
+        <div className="space-y-6 p-5 sm:p-7">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-card to-card p-5 shadow-2xs dark:border-indigo-800/50 dark:from-indigo-950/35">
+              <div className="min-w-0 space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
+                  Tổng điểm hiện tại
+                </span>
+                <div className="text-3xl font-black tracking-tight text-indigo-700 dark:text-indigo-300 tabular-nums">
+                  {hasTested ? (
+                    <>
+                      {totalScore}
+                      <span className="ml-1 text-xs font-semibold text-text-tertiary">
+                        / {maxScore}
+                      </span>
+                    </>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                      <ShieldCheck className="w-3 h-3 text-indigo-500" />
-                      <span>Đã kiểm chứng bài test hệ thống</span>
+                    <span className="text-base font-bold text-text-tertiary">
+                      Chưa thiết lập
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Dùng để định hướng lộ trình & mở khóa bộ gợi ý khóa học tối ưu
+                <span className="inline-flex items-center rounded-lg border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {level.name}
+                </span>
+              </div>
+
+              <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center">
+                <svg
+                  className="h-full w-full -rotate-90"
+                  viewBox="0 0 72 72"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r={gaugeRadius}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    className="text-indigo-100 dark:text-indigo-950/80"
+                  />
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r={gaugeRadius}
+                    fill="none"
+                    stroke="#4f46e5"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeDasharray={gaugeCircumference}
+                    strokeDashoffset={gaugeOffset}
+                    className="transition-all duration-700 ease-out"
+                  />
+                </svg>
+                <span className="absolute text-xs font-black text-indigo-700 dark:text-indigo-300 tabular-nums">
+                  {scoreRatio}%
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-violet-200/80 bg-gradient-to-br from-violet-50/70 via-card to-card p-5 shadow-2xs dark:border-violet-800/50 dark:from-violet-950/35">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-tertiary">
+                  <TrendingUp className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
+                  <span>Mục tiêu TOEIC</span>
+                </span>
+                <div className="text-3xl font-black tracking-tight text-violet-700 dark:text-violet-300 tabular-nums">
+                  {hasTargetScore ? (
+                    <>
+                      {displayTarget}
+                      <span className="ml-1 text-xs font-semibold text-text-tertiary">
+                        / {maxScore}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-base font-bold text-text-tertiary">
+                      Chưa thiết lập
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {hasTargetScore && hasTested && (
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/70">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-600 transition-all duration-500"
+                      style={{ width: `${targetRatio}%` }}
+                    />
+                  </div>
+                )}
+                <p className="text-[11.5px] font-medium text-text-secondary">
+                  {hasTargetScore ? (
+                    hasTested ? (
+                      <>
+                        Cần tích lũy thêm:{' '}
+                        <strong className="font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
+                          {Math.max(0, displayTarget - totalScore)} điểm
+                        </strong>
+                      </>
+                    ) : (
+                      <span>Mục tiêu đầu ra dự kiến</span>
+                    )
+                  ) : (
+                    <span>Chưa đặt mục tiêu đầu ra</span>
+                  )}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowEditModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all shadow-xs cursor-pointer whitespace-nowrap self-start sm:self-auto"
-            >
-              <FileEdit className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Chỉnh sửa điểm</span>
-            </button>
-          </div>
-        </div>
-
-        <CardContent className="p-5 sm:p-6 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-1">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Tổng điểm hiện tại:
-              </span>
-              <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
-                {hasTested ? (
-                  <>
-                    {totalScore} <span className="text-xs font-normal text-slate-400">/ {maxScore}</span>
-                  </>
-                ) : (
-                  <span className="text-base font-bold text-slate-400">Chưa thiết lập</span>
-                )}
-              </div>
-              <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                {level.name}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/50 space-y-1">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5 text-violet-500" />
-                <span>Mục tiêu TOEIC:</span>
-              </span>
-              <div className="text-2xl font-black text-violet-600 dark:text-violet-400">
-                {hasTargetScore ? (
-                  <>
-                    {displayTarget} <span className="text-xs font-normal text-slate-400">/ {maxScore}</span>
-                  </>
-                ) : (
-                  <span className="text-base font-bold text-slate-400">Chưa thiết lập</span>
-                )}
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                {hasTargetScore ? (
-                  hasTested ? (
-                    <>
-                      Cần tích lũy thêm: <strong>{Math.max(0, displayTarget - totalScore)} điểm</strong>
-                    </>
-                  ) : (
-                    <span>Mục tiêu đầu ra dự kiến</span>
-                  )
-                ) : (
-                  <span>Chưa đặt mục tiêu đầu ra</span>
-                )}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Hình thức đánh giá:
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-card to-card p-5 shadow-2xs dark:border-sky-800/50 dark:from-sky-950/35">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
+                  Hình thức đánh giá
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
+                <span className="rounded-full border border-sky-200/90 bg-sky-100/80 px-2.5 py-0.5 text-[10.5px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300">
                   {selectedSkillsType === '4SKILLS' ? '4 Kỹ Năng' : '2 Kỹ Năng'}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-white/90 dark:bg-slate-900/80 rounded-xl border border-blue-200/60 dark:border-blue-800/50">
+
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-sky-200/70 bg-card p-1 shadow-2xs dark:border-sky-800/50">
                 <button
                   type="button"
-                  onClick={() => handleSelectSkillsType('2SKILLS')}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  onClick={() => void handleSelectSkillsType('2SKILLS')}
+                  className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition-all cursor-pointer ${
                     selectedSkillsType === '2SKILLS'
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm'
+                      : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                   }`}
                 >
-                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
                   <span>2 Kỹ Năng</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSelectSkillsType('4SKILLS')}
-                  className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  onClick={() => void handleSelectSkillsType('4SKILLS')}
+                  className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition-all cursor-pointer ${
                     selectedSkillsType === '4SKILLS'
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm'
+                      : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5 shrink-0" />
+                  <Layers className="h-3.5 w-3.5 shrink-0" />
                   <span>4 Kỹ Năng</span>
                 </button>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+
+              <p className="text-[11.5px] font-medium text-text-secondary">
                 {selectedSkillsType === '4SKILLS'
-                  ? 'Listening & Reading + Speaking & Writing'
+                  ? 'Listening & Reading + Speaking & Writing (1390)'
                   : 'Listening & Reading (Thang điểm 990)'}
-              </div>
+              </p>
             </div>
           </div>
 
@@ -304,40 +414,55 @@ export function UserScoreCard({ userScores, onScoresUpdated }: UserScoreCardProp
           />
 
           {(has2Skills || has4Skills) && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>Bạn muốn đo lường lại năng lực thực tế?</span>
+            <div className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-violet-50/55 to-sky-50/65 p-4 pl-5 sm:p-5 sm:pl-6 dark:border-indigo-800/50 dark:from-indigo-950/40 dark:via-violet-950/30 dark:to-sky-950/30">
+              <div className="absolute bottom-0 left-0 top-0 w-1 bg-gradient-to-b from-[#232DC4] to-[#7c3aed]" />
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#232DC4] to-[#7c3aed] text-white shadow-sm">
+                    <Sparkles className="h-5 w-5" />
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-extrabold text-text-primary">
+                      Bạn muốn đo lường lại năng lực thực tế?
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      Làm bài test chính thức của hệ thống để cập nhật kết quả
+                      kiểm chứng mới nhất.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Làm bài test chính thức của hệ thống để cập nhật kết quả kiểm chứng mới nhất.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {has2Skills && (
-                  <button
-                    type="button"
-                    onClick={() => router.push('/toeic/exam/placement_2skills')}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-                  >
-                    Test 2 Kỹ Năng
-                  </button>
-                )}
-                {has4Skills && (
-                  <button
-                    type="button"
-                    onClick={() => router.push('/toeic/exam/placement_4skills')}
-                    className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-                  >
-                    Test 4 Kỹ Năng
-                  </button>
-                )}
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {has2Skills && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push('/toeic/exam/placement_2skills')
+                      }
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-4 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:brightness-105 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Test 2 Kỹ Năng</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  )}
+                  {has4Skills && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push('/toeic/exam/placement_4skills')
+                      }
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-indigo-200/90 bg-card px-4 text-xs font-extrabold text-indigo-700 shadow-2xs transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-indigo-800/60 dark:text-indigo-300 dark:hover:bg-indigo-950/60 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Test 4 Kỹ Năng</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {showEditModal && (
         <UserScoreEditModal

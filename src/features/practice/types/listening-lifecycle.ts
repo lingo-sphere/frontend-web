@@ -1,3 +1,5 @@
+// Kiểu dữ liệu cho vòng đời phiên luyện nghe, bản nháp và kết quả chấm điểm.
+
 export type ListeningKind = 'part1' | 'part2' | 'part3' | 'part4' | 'dictation'
 export interface ListeningQuestion {
   key: string
@@ -84,10 +86,14 @@ export interface ListeningResult {
   correct_count: number
   total_questions?: number
   total_blanks?: number
+  total_time_seconds?: number
   details?: {
     question_id?: string
     question_index: number
     question_text?: string
+    question_type?: string
+    image_url?: string
+    transcript?: string
     user_answer: string
     correct_answer: string
     is_correct: boolean

@@ -1,14 +1,10 @@
-/**
- * @file upgrade.data.ts
- * @description Định nghĩa dữ liệu các gói thành viên VIP và danh sách quyền lợi
- */
-
+// Định nghĩa dữ liệu các gói thành viên VIP và danh sách quyền lợi nâng cấp tài khoản.
 import {
   BookOpen,
-  PenTool,
-  Mic,
   Bot,
   GraduationCap,
+  Mic,
+  PenTool,
   Sparkle,
 } from 'lucide-react'
 
@@ -64,38 +60,50 @@ export const getPlans = (): Plan[] => [
 export const getBenefits = (isVietnamese: boolean) => [
   {
     icon: BookOpen,
-    color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
+    color: 'from-indigo-500 to-blue-500 text-white shadow-indigo-500/30',
     title: isVietnamese ? 'Mở khóa toàn bộ khóa học' : 'All Courses Unlocked',
-    desc: isVietnamese ? 'Học không giới hạn mọi bài giảng' : 'Unlimited access to all curriculum',
+    desc: isVietnamese
+      ? 'Học không giới hạn mọi bài giảng video & tài liệu độc quyền'
+      : 'Unlimited access to all video lessons & study materials',
   },
   {
     icon: PenTool,
-    color: 'text-violet-600 dark:text-violet-400 bg-violet-500/10',
-    title: isVietnamese ? 'AI chấm chữa Writing' : 'AI Writing Evaluation',
-    desc: isVietnamese ? 'Sửa chi tiết ngữ pháp & từ vựng' : 'Deep grammar & lexical feedback',
+    color: 'from-violet-500 to-purple-600 text-white shadow-violet-500/30',
+    title: isVietnamese ? 'AI chấm chữa Writing chi tiết' : 'AI Writing Evaluation',
+    desc: isVietnamese
+      ? 'Phân tích ngữ pháp, nâng cấp từ vựng và gợi ý điểm số'
+      : 'Deep grammar, lexical upgrade & instant band scoring',
   },
   {
     icon: Mic,
-    color: 'text-sky-600 dark:text-sky-400 bg-sky-500/10',
-    title: isVietnamese ? 'AI chấm điểm Speaking' : 'AI Speaking Scoring',
-    desc: isVietnamese ? 'Phát âm chuẩn xác cùng Whisper AI' : 'Pronunciation analysis via Whisper AI',
+    color: 'from-sky-500 to-cyan-500 text-white shadow-sky-500/30',
+    title: isVietnamese ? 'AI chấm điểm Speaking IPA' : 'AI Speaking Scoring',
+    desc: isVietnamese
+      ? 'Đánh giá phát âm từng âm vị chuẩn xác cùng Whisper AI'
+      : 'Phoneme-level pronunciation feedback powered by Whisper AI',
   },
   {
     icon: Bot,
-    color: 'text-amber-600 dark:text-amber-400 bg-amber-500/10',
-    title: isVietnamese ? 'Gia sư AI 24/7' : '24/7 AI Tutor',
-    desc: isVietnamese ? 'Giải đáp thắc mắc chuyên sâu siêu tốc' : 'Real-time interactive tutoring',
+    color: 'from-amber-400 to-orange-500 text-slate-950 shadow-amber-500/30',
+    title: isVietnamese ? 'Gia sư AI đồng hành 24/7' : '24/7 AI Tutor',
+    desc: isVietnamese
+      ? 'Giải đáp ngữ pháp, giải thích câu sai chuyên sâu tức thì'
+      : 'Instant explanations and interactive tutoring anytime',
   },
   {
     icon: GraduationCap,
-    color: 'text-blue-600 dark:text-blue-400 bg-blue-500/10',
-    title: isVietnamese ? 'Thi thử TOEIC Full/Mini' : 'TOEIC Mock Exams',
-    desc: isVietnamese ? 'Không giới hạn lượt thi đề chuẩn ETS' : 'Unlimited ETS test simulations',
+    color: 'from-emerald-500 to-teal-600 text-white shadow-emerald-500/30',
+    title: isVietnamese ? 'Thi thử TOEIC Full & Mini' : 'Unlimited TOEIC Mock Tests',
+    desc: isVietnamese
+      ? 'Không giới hạn lượt luyện đề chuẩn cấu trúc ETS mới nhất'
+      : 'Unlimited ETS-format simulations with detailed analytics',
   },
   {
     icon: Sparkle,
-    color: 'text-rose-600 dark:text-rose-400 bg-rose-500/10',
-    title: isVietnamese ? 'Trải nghiệm không quảng cáo' : 'Ad-free Experience',
-    desc: isVietnamese ? 'Tập trung tối đa vào việc học' : 'Zero interruptions & priority speed',
+    color: 'from-rose-500 to-pink-600 text-white shadow-rose-500/30',
+    title: isVietnamese ? 'Trải nghiệm học tập thuần khiết' : 'Ad-free Priority Experience',
+    desc: isVietnamese
+      ? 'Không quảng cáo, tốc độ phản hồi AI ưu tiên tối đa'
+      : 'Zero interruptions with priority AI response speed',
   },
 ]

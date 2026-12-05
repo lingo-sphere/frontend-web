@@ -95,7 +95,7 @@ export function CourseDetailClient({
     user,
     isAuthenticated,
     isInCart,
-  } = useCourseWorkspace(courseId, initialIsEnrolled)
+  } = useCourseWorkspace(courseId)
 
   const isVipUser = Boolean(
     user?.is_premium ||
@@ -205,15 +205,15 @@ export function CourseDetailClient({
   }
 
   if (isLoading) {
-    if (hasFullAccess) {
+    if (hasFullAccess || (isAuthenticated && initialIsEnrolled)) {
       return <CourseLoadingState onBack={handleBack} />
     }
-    return <CourseLandingLoadingState onBack={handleBack} />
+    return <CourseLandingLoadingState />
   }
 
   if (isError || !course) {
     return (
-      <div className="min-h-screen bg-surface-secondary text-text-primary flex flex-col items-center justify-center p-4 antialiased">
+      <div className="min-h-[calc(100vh-72px)] bg-surface-secondary text-text-primary flex flex-col items-center justify-center p-4 antialiased">
         <AppResult
           status="404"
           title="404"
@@ -235,8 +235,6 @@ export function CourseDetailClient({
           isInCart={isInCart(course.id)}
           isAddingToCart={isAddingToCart}
           isAuthenticated={isAuthenticated}
-          userName={user?.full_name ?? undefined}
-          userAvatar={user?.avatar_url ?? undefined}
         />
 
         {showRatingModal && (
@@ -295,7 +293,7 @@ export function CourseDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-background text-text-primary flex flex-col antialiased">
+    <div className="flex min-h-[calc(100vh-72px)] flex-col bg-background text-text-primary antialiased lg:h-[calc(100vh-72px)] lg:overflow-hidden">
       <CourseWorkspaceHeader
         courseTitle={course.title}
         onBack={handleBack}
@@ -304,8 +302,8 @@ export function CourseDetailClient({
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />
 
-      <div className="flex-1 flex flex-col lg:flex-row w-full overflow-hidden relative">
-        <div className="flex-1 flex flex-col overflow-y-auto scroll-smooth max-h-[calc(100vh-3.5rem)] transition-all duration-300">
+      <div className="relative flex w-full flex-1 flex-col overflow-hidden lg:flex-row">
+        <div className="flex flex-1 flex-col overflow-y-auto scroll-smooth transition-all duration-300">
           {hasFullAccess || Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) ? (
             <div className="flex flex-col">
               {!hasFullAccess && Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) && (
@@ -342,10 +340,13 @@ export function CourseDetailClient({
                 onAddNoteAtTimestamp={handleAddNoteAtTimestamp}
                 onDurationChange={handleLessonDurationChange}
               />
-              <div className="bg-surface border-b border-border/80 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-bold text-text-secondary truncate">
-                    {isVietnamese ? 'Bài' : 'Lesson'} {currentLesson.order || 1}: <strong className="text-text-primary">{currentLesson.title}</strong>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-card px-4 py-3.5 shadow-2xs sm:px-6 lg:px-8">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="inline-flex shrink-0 items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-black text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    {isVietnamese ? 'Bài' : 'Lesson'} {currentLesson.order || 1}
+                  </span>
+                  <span className="truncate text-xs font-extrabold text-text-primary sm:text-sm">
+                    {currentLesson.title}
                   </span>
                 </div>
 
@@ -375,10 +376,10 @@ export function CourseDetailClient({
                                   'Chương đang khóa'
                                 )
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-text-tertiary text-xs font-bold border border-border/50 cursor-not-allowed opacity-70 shadow-2xs"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-surface-subtle px-3 text-xs font-bold text-text-tertiary opacity-70 cursor-not-allowed"
                               title="Tài liệu lý thuyết bị khóa"
                             >
-                              <Lock size={13} className="text-text-tertiary" />
+                              <Lock size={13} />
                               <span>{t('courses.theoryPdf')}</span>
                             </span>
                           ) : (
@@ -386,7 +387,7 @@ export function CourseDetailClient({
                               href={currentLesson.theory_file_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-500/30 transition-all cursor-pointer shadow-2xs"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sky-200/90 bg-sky-50/80 px-3.5 text-xs font-extrabold text-sky-700 shadow-2xs transition hover:border-sky-300 hover:bg-sky-100/80 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300 cursor-pointer"
                               title={
                                 currentLesson.theory_file_name ||
                                 (isVietnamese
@@ -394,7 +395,7 @@ export function CourseDetailClient({
                                   : 'View lesson theory file')
                               }
                             >
-                              <FileText size={13} className="text-blue-600 dark:text-blue-400" />
+                              <FileText size={13} />
                               <span>{t('courses.theoryPdf')}</span>
                               <ExternalLink size={11} className="opacity-70" />
                             </a>
@@ -412,10 +413,10 @@ export function CourseDetailClient({
                                   'Chương đang khóa'
                                 )
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-text-tertiary text-xs font-bold border border-border/50 cursor-not-allowed opacity-70 shadow-2xs"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-surface-subtle px-3 text-xs font-bold text-text-tertiary opacity-70 cursor-not-allowed"
                               title="Bài luyện tập bị khóa"
                             >
-                              <Lock size={13} className="text-text-tertiary" />
+                              <Lock size={13} />
                               <span>
                                 {t('courses.practiceQuizCount', {
                                   count: currentLesson.questions.length,
@@ -426,20 +427,13 @@ export function CourseDetailClient({
                             <button
                               type="button"
                               onClick={() => handleOpenPracticeQuiz()}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs border ${
+                              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-extrabold shadow-2xs transition cursor-pointer ${
                                 activeBottomTab === 'quiz'
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
+                                  ? 'border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-indigo-600/20'
+                                  : 'border-indigo-200/90 bg-indigo-50/80 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100/80 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300'
                               }`}
                             >
-                              <HelpCircle
-                                size={13}
-                                className={
-                                  activeBottomTab === 'quiz'
-                                    ? 'text-white'
-                                    : 'text-indigo-600 dark:text-indigo-400'
-                                }
-                              />
+                              <HelpCircle size={13} />
                               <span>
                                 {t('courses.practiceQuizCount', {
                                   count: currentLesson.questions.length,
@@ -457,9 +451,9 @@ export function CourseDetailClient({
                       setActiveSidebarTab('documents')
                       setIsSidebarOpen(true)
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-subtle hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-bold border border-border transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-card px-3.5 text-xs font-bold text-text-secondary shadow-2xs transition hover:border-indigo-300 hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
                   >
-                    <FolderDown size={13} className="text-primary" />
+                    <FolderDown size={13} className="text-indigo-600 dark:text-indigo-400" />
                     <span>{t('courses.documents')}</span>
                   </button>
                 </div>

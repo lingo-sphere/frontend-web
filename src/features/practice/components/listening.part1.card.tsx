@@ -1,9 +1,9 @@
-// Thẻ hiển thị bài luyện nghe Part 1 Mô tả hình ảnh theo phong cách ảnh nền toàn cảnh điện ảnh The Card.
+// Thẻ hiển thị bài luyện nghe TOEIC Part 1 với ảnh sáng rõ không lớp phủ đen và phần thông tin gọn gàng phía dưới.
 'use client'
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Play, ArrowRight, Camera } from 'lucide-react'
+import { Play, ArrowRight, Camera, Headphones, Clock } from 'lucide-react'
 import { resolveImageUrl } from '@/utils/media.utils'
 import type { Part1Item } from '@/features/practice/types/listening-practice'
 
@@ -22,93 +22,96 @@ export function ListeningPart1Card({
 }: ListeningPart1CardProps) {
   const [hasImageError, setHasImageError] = useState(false)
   const imageUrl = item.image_url ? resolveImageUrl(item.image_url) : ''
-  const title = isVietnamese && item.title_vi ? item.title_vi : item.title || 'Bài mô tả tranh Part 1'
+  const title =
+    isVietnamese && item.title_vi
+      ? item.title_vi
+      : item.title || (isVietnamese ? 'Bài mô tả tranh Part 1' : 'Part 1 Photograph')
   const cefr = item.cefr_level || 'B1'
   const difficulty = item.difficulty_level || 'MEDIUM'
+  const durationSeconds = item.duration_seconds
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <article
       onClick={() => onStartPractice(item)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onStartPractice(item)
-        }
-      }}
-      className="group relative h-[350px] w-full cursor-pointer select-none overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 shadow-md transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+      className="group flex h-full w-full cursor-pointer select-none flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border/85 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/70 hover:shadow-xl"
     >
-      <div className="absolute inset-0 bg-slate-900 overflow-hidden">
+      <div className="relative h-[175px] sm:h-[190px] w-full overflow-hidden bg-surface-subtle">
         {imageUrl && !hasImageError ? (
           <Image
             unoptimized
             fill
+            sizes="(min-width: 1024px) 30vw, (min-width: 768px) 46vw, 100vw"
             src={imageUrl}
             alt={title}
             onError={() => setHasImageError(true)}
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center gap-2 text-sm text-white/50">
-            <Camera size={24} />
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-xs font-medium text-text-tertiary">
+            <Camera size={24} aria-hidden="true" />
             <span>{isVietnamese ? 'Ảnh bài thi' : 'Test image'}</span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/30 transition-colors duration-500 group-hover:from-black/95 group-hover:via-black/50" />
+
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+            TOEIC PART 1
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-900 shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" aria-hidden="true" />
+            <span>
+              {cefr} • {difficulty}
+            </span>
+          </span>
+        </div>
       </div>
 
-      <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-2xl border-r border-b border-white/15 bg-black/75 px-4 py-2.5 shadow-lg backdrop-blur-md">
-        <span className="text-xs font-black tracking-wider uppercase text-white sm:text-sm">
-          TOEIC PART 1
-        </span>
-        <span className="text-[10px] font-semibold text-white/80 sm:text-[11px]">
-          {categoryName}
-        </span>
-      </div>
+      <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+            <Camera size={12} className="flex-shrink-0" aria-hidden="true" />
+            <span>{categoryName}</span>
+          </div>
 
-      <div className="absolute top-3 right-3 z-20">
-        <span className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-950 shadow-lg backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
-          <span>{cefr} • {difficulty}</span>
-        </span>
-      </div>
+          <h3 className="text-sm sm:text-[15px] font-extrabold leading-snug tracking-tight text-text-primary transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+            {title}
+          </h3>
 
-      <div className="absolute inset-x-3.5 bottom-3.5 z-20 flex flex-col items-end text-right sm:inset-x-4 sm:bottom-4">
-        <h3 className="w-full text-right font-black uppercase tracking-wide text-white drop-shadow-md text-sm sm:text-base line-clamp-1 transition-colors duration-200 group-hover:text-amber-300">
-          {title}
-        </h3>
-
-        <div className="mt-2 w-full rounded-xl border border-white/15 bg-black/75 p-3 sm:p-3.5 shadow-2xl backdrop-blur-md space-y-1.5 text-left">
-          <p className="text-xs leading-relaxed text-white/90 line-clamp-2">
+          <p className="text-[11.5px] leading-snug text-text-secondary">
             {isVietnamese
               ? 'Nghe 4 lựa chọn A, B, C, D để chọn câu miêu tả chân thực, chính xác nhất về bức ảnh.'
               : 'Listen to 4 options (A, B, C, D) to choose the most accurate description of the picture.'}
           </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10 text-[10px] font-semibold text-white/75">
-            <span>📸 1 Bức ảnh</span>
-            <span className="opacity-40">•</span>
-            <span>🎧 4 Lựa chọn</span>
-            <span className="opacity-40">•</span>
-            <span>⏱️ 45 giây</span>
-          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            onStartPractice(item)
-          }}
-          className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-black text-slate-950 shadow-xl transition-all duration-300 hover:bg-indigo-500 hover:text-white hover:scale-105 group-hover:shadow-white/20"
-        >
-          <Play size={12} className="fill-current" />
-          <span>{isVietnamese ? 'Luyện tập ngay' : 'Practice Now'}</span>
-          <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-1" />
-        </button>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold text-text-tertiary">
+            <span className="inline-flex items-center gap-1">
+              <Headphones size={12} className="text-indigo-500" aria-hidden="true" />
+              <span>{isVietnamese ? '4 lựa chọn' : '4 options'}</span>
+            </span>
+            {typeof durationSeconds === 'number' && durationSeconds > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Clock size={12} className="text-indigo-500" aria-hidden="true" />
+                <span>{durationSeconds}s</span>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onStartPractice(item)
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm shadow-indigo-600/20 transition-all hover:bg-indigo-700 active:scale-95 cursor-pointer"
+          >
+            <Play size={11} className="fill-current" aria-hidden="true" />
+            <span>{isVietnamese ? 'Luyện tập ngay' : 'Practice Now'}</span>
+            <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-    </div>
+    </article>
   )
 }
-

@@ -5,6 +5,7 @@ import { VocabularyResumeSessions } from "@/features/vocabulary/components/vocab
 import { VocabularyDeckCard } from "@/features/vocabulary/components/vocabulary.deck.card";
 import { VocabularyMyDeckCard } from "@/features/vocabulary/components/vocabulary.my-deck.card";
 import { VocabularyTopicMultiSelect } from "@/features/vocabulary/components/vocabulary.topic.multi.select";
+import { VocabularyOverviewHub } from "@/features/vocabulary/components/vocabulary.overview.hub";
 import { DeckSortFilterBar } from "@/features/vocabulary/components/deck.sort.filter.bar";
 import {
   filterAndSortCommunityDecks,
@@ -24,25 +25,17 @@ import {
   Users,
   GraduationCap,
   Bookmark,
-  Brain,
   Check,
   RotateCcw,
   ArrowRight,
   Sparkles,
-  Target,
-  Sliders,
-  Clock,
   Calendar,
-  Trophy,
-  Flame,
-  Play,
   BookOpen,
   Lock,
   Share2,
   Trash2,
   AlertTriangle,
   Loader2,
-  HelpCircle,
 } from "lucide-react";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -50,7 +43,6 @@ import { Card, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
 import { Modal } from "@/components/modal";
 import { Pagination } from "@/components/pagination";
-import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { useApp } from "@/contexts/app.context";
 import { useVocabularyPage } from "@/features/vocabulary/hooks/use.vocabulary.page";
 import { vocabularyService } from "@/features/vocabulary/services/vocabulary.service";
@@ -253,7 +245,6 @@ export default function VocabularyAppPage() {
     }
   };
 
-  const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 9;
 
@@ -276,52 +267,6 @@ export default function VocabularyAppPage() {
   };
 
   const completedToday = dailyProgress?.words_reviewed_today ?? 0;
-  const isGoalReached = completedToday >= dailyGoal;
-  const overflowWords = Math.max(0, completedToday - dailyGoal);
-  const goalPercent = Math.min(
-    Math.round((completedToday / dailyGoal) * 100),
-    100
-  );
-
-  const activeStudySeconds = masteryStats.activeStudySeconds || 0;
-  const activeStudyMinutes = Math.floor(activeStudySeconds / 60);
-  const activeStudyDisplay =
-    activeStudyMinutes > 0
-      ? `${activeStudyMinutes} ${isVietnamese ? "phút" : "mins"}`
-      : activeStudySeconds > 0
-      ? `${activeStudySeconds}s`
-      : isVietnamese
-      ? "0 phút"
-      : "0 min";
-
-  const srsStageColumns = [
-    {
-      key: "new",
-      label: isVietnamese ? "Mới học" : "New",
-      sub: isVietnamese ? "Vừa nạp" : "Initial",
-      count: masteryStats.newLearnedCount,
-      color: "bg-blue-500",
-      textColor: "text-blue-600 dark:text-blue-400",
-    },
-    {
-      key: "learning",
-      label: isVietnamese ? "Đang nhớ" : "Learning",
-      sub: isVietnamese ? "Củng cố" : "Interval 1-3",
-      count: masteryStats.learningCount,
-      color: "bg-blue-500",
-      textColor: "text-blue-600 dark:text-blue-400",
-    },
-    {
-      key: "mastered",
-      label: isVietnamese ? "Thành thạo" : "Mastered",
-      sub: isVietnamese ? "Dài hạn" : "Long-term",
-      count: masteryStats.masteredCount,
-      color: "bg-indigo-600",
-      textColor: "text-indigo-600 dark:text-indigo-400",
-    },
-  ];
-
-  const maxStageVal = Math.max(...srsStageColumns.map((c) => c.count), 1);
 
   return (
     <>
@@ -338,479 +283,22 @@ export default function VocabularyAppPage() {
             </Button>
           </div>
         )}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <img
-                src="/assets/capybara-mascot.png"
-                alt="LingoSphere Mascot"
-                className="h-14 w-14 rounded-2xl object-contain"
-              />
-              <div>
-                <SectionHeading
-                  eyebrow={t("vocabulary.title")}
-                  title={
-                    isVietnamese
-                      ? "Học từ vựng tiếng Anh"
-                      : "Learn English Vocabulary"
-                  }
-                  description={
-                    isVietnamese
-                      ? "Làm chủ từ vựng với hệ thống Spaced Repetition SRS"
-                      : "Master English vocabulary with LingoSphere's Spaced Repetition System"
-                  }
-                />
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {masteryStats.dueCount > 0 && (
-          <div className="mt-5 relative overflow-hidden rounded-2xl border border-rose-500/30 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-indigo-500/10 p-4 sm:p-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500 text-white shadow-md shadow-rose-500/25">
-                  <Calendar size={20} />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                      <Calendar size={12} />
-                      <span>
-                        {isVietnamese
-                          ? "Nhắc nhở Spaced Repetition (SRS)"
-                          : "Spaced Repetition (SRS) Reminder"}
-                      </span>
-                    </span>
-                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
-                      {masteryStats.dueCount}{" "}
-                      {isVietnamese ? "từ đến hạn" : "words due"}
-                    </span>
-                  </div>
-                  <h4 className="text-sm sm:text-base font-bold text-text-primary">
-                    {isVietnamese
-                      ? `Hôm nay bạn có ${masteryStats.dueCount} từ vựng cần ôn tập trong Kho từ vựng!`
-                      : `You have ${masteryStats.dueCount} vocabulary items due for review today!`}
-                  </h4>
-                  <p className="text-xs text-text-secondary">
-                    {isVietnamese
-                      ? "Ôn tập đúng lịch ngắt quãng giúp não bộ chuyển hóa kiến thức từ trí nhớ ngắn hạn sang dài hạn."
-                      : "Reviewing on schedule reinforces retention and moves vocabulary into long-term memory."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <Button
-                  size="sm"
-                  className="gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md shadow-rose-500/20 cursor-pointer"
-                  onClick={() => navigate("/vocabulary/learn/due-srs")}
-                >
-                  <RotateCcw size={14} />
-                  <span>
-                    {isVietnamese
-                      ? `Ôn tập ngay (${masteryStats.dueCount})`
-                      : `Review Now (${masteryStats.dueCount})`}
-                  </span>
-                  <ArrowRight size={14} />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <section className="mt-6 grid gap-5 lg:grid-cols-2">
-          <Card className="dashboard-card border-border/80 shadow-sm flex flex-col justify-between">
-            <CardContent className="flex h-full flex-col justify-between p-5 sm:p-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Target size={20} />
-                    </div>
-                    <div>
-                      <h3 className="text-[16px] font-bold text-text-primary">
-                        {isVietnamese
-                          ? "Mục tiêu học hôm nay"
-                          : "Today's Learning Goal"}
-                      </h3>
-                      <p className="text-[11px] text-text-tertiary">
-                        {isVietnamese
-                          ? "Kế hoạch rèn luyện hàng ngày"
-                          : "Daily spaced practice plan"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="relative">
-                    <button
-                      onClick={() => setIsEditingGoal(!isEditingGoal)}
-                      className="flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 py-1 text-[11px] font-bold text-text-secondary transition hover:border-primary/50 hover:text-text-primary"
-                    >
-                      <Sliders size={12} className="text-primary" />
-                      <span>
-                        {isVietnamese
-                          ? `Mục tiêu: ${dailyGoal} từ`
-                          : `Goal: ${dailyGoal} words`}
-                      </span>
-                    </button>
-
-                    {isEditingGoal && (
-                      <div className="absolute right-0 top-9 z-20 w-56 rounded-2xl border border-border bg-surface p-3 shadow-xl">
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-[12px] font-bold text-text-primary">
-                            {isVietnamese
-                              ? "Chọn mục tiêu/ngày"
-                              : "Select Daily Goal"}
-                          </span>
-                          <span className="text-[10px] text-text-tertiary">
-                            {isVietnamese ? "Tối đa 20 từ" : "Max 20 words"}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {[5, 10, 15, 20].map((num) => (
-                            <button
-                              key={num}
-                              onClick={() => {
-                                setDailyGoal(num);
-                                setIsEditingGoal(false);
-                              }}
-                              className={`rounded-xl py-1.5 text-[12px] font-bold transition ${
-                                dailyGoal === num
-                                  ? "bg-primary text-white shadow-sm ring-2 ring-primary/30"
-                                  : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                              }`}
-                            >
-                              {num}
-                            </button>
-                          ))}
-                        </div>
-                        <p className="mt-2 text-[10px] text-text-tertiary">
-                          {isVietnamese
-                            ? "💡 Bạn có thể học vượt chỉ tiêu bất kỳ lúc nào!"
-                            : "💡 You can exceed your goal anytime!"}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 rounded-2xl bg-surface-subtle p-3.5">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-semibold text-text-secondary">
-                      {isVietnamese
-                        ? "Tiến độ hoàn thành:"
-                        : "Completion Progress:"}
-                    </span>
-                    <span className="font-bold text-text-primary">
-                      {completedToday} / {dailyGoal}{" "}
-                      {isVietnamese ? "từ" : "words"}{" "}
-                      {overflowWords > 0 && (
-                        <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                          (+{overflowWords}{" "}
-                          {isVietnamese ? "vượt mức" : "extra"})
-                        </span>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-border/60">
-                    <div
-                      className={`h-full transition-all duration-700 ${
-                        isGoalReached ? "bg-indigo-500" : "bg-primary"
-                      }`}
-                      style={{ width: `${goalPercent}%` }}
-                    />
-                  </div>
-
-                  {isGoalReached && (
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-                      <Trophy size={14} />
-                      <span>
-                        {isVietnamese
-                          ? "Xuất sắc! Bạn đã đạt mục tiêu hôm nay và có thể học tiếp không giới hạn."
-                          : "Awesome! You achieved today’s goal and can keep going!"}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
-                  <div className="flex flex-col justify-between rounded-xl border border-border/70 bg-surface p-2.5 text-center">
-                    <span className="text-[10px] font-medium text-text-tertiary flex items-center justify-center gap-1">
-                      <BookOpen size={11} className="text-primary" />
-                      {isVietnamese ? "Đã học hôm nay" : "Learned Today"}
-                    </span>
-                    <span className="my-1 text-[18px] font-extrabold text-primary">
-                      {completedToday}
-                    </span>
-                    <span className="text-[9.5px] text-text-tertiary">
-                      {masteryStats.newLearnedCount}{" "}
-                      {isVietnamese ? "mới" : "new"} ·{" "}
-                      {Math.max(
-                        0,
-                        completedToday - masteryStats.newLearnedCount
-                      )}{" "}
-                      {isVietnamese ? "ôn" : "rev"}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-xl border border-border/70 bg-surface p-2.5 text-center">
-                    <span className="text-[10px] font-medium text-text-tertiary flex items-center justify-center gap-1">
-                      <Check size={11} className="text-indigo-500" />
-                      {isVietnamese ? "Độ chính xác" : "Accuracy"}
-                    </span>
-                    <span className="my-1 text-[18px] font-extrabold text-indigo-600 dark:text-indigo-400">
-                      {masteryStats.totalReviews > 0
-                        ? `${
-                            masteryStats.reviewAccuracy === null
-                              ? "—"
-                              : `${masteryStats.reviewAccuracy}%`
-                          }`
-                        : "--%"}
-                    </span>
-                    <span className="text-[9.5px] text-text-tertiary">
-                      {isVietnamese ? "Chất lượng nhớ" : "Retention rate"}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col justify-between rounded-xl border border-border/70 bg-surface p-2.5 text-center relative group">
-                    <span className="text-[10px] font-medium text-text-tertiary flex items-center justify-center gap-1">
-                      <Clock size={11} className="text-amber-500" />
-                      {isVietnamese ? "Thời gian học" : "Study Time"}
-                      <span
-                        title={
-                          isVietnamese
-                            ? "Tổng thời gian bạn thực sự tương tác và ôn luyện trong các phiên Flashcard hôm nay"
-                            : "Actual active study time spent reviewing flashcards today"
-                        }
-                        className="cursor-help text-text-tertiary hover:text-text-primary"
-                      >
-                        <HelpCircle size={10} />
-                      </span>
-                    </span>
-                    <span className="my-1 text-[18px] font-extrabold text-text-primary">
-                      {activeStudyDisplay}
-                    </span>
-                    <span className="text-[9.5px] text-text-tertiary">
-                      {isVietnamese ? "Thời gian thực tế" : "Active time"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4">
-                <Button
-                  className="gap-2 bg-primary hover:bg-primary-hover shadow-sm font-semibold"
-                  onClick={scrollToCommunityDecks}
-                >
-                  <Play size={15} fill="currentColor" />
-                  <span>
-                    {completedToday > 0 && !isGoalReached
-                      ? isVietnamese
-                        ? `Tiếp tục học (còn ${dailyGoal - completedToday} từ)`
-                        : `Continue (${dailyGoal - completedToday} left)`
-                      : isGoalReached
-                      ? isVietnamese
-                        ? "Học thêm từ mới"
-                        : "Learn More Words"
-                      : isVietnamese
-                      ? "Bắt đầu học ngay"
-                      : "Start Learning"}
-                  </span>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="gap-2 border-border bg-surface hover:bg-surface-hover text-text-primary font-medium"
-                  onClick={() => navigate("/vocabulary/notebook")}
-                >
-                  <Bookmark size={15} className="text-primary" />
-                  <span>
-                    {isVietnamese
-                      ? `Sổ tay đã lưu (${savedCount})`
-                      : `Notebook (${savedCount})`}
-                  </span>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="dashboard-card border-border/80 shadow-sm flex flex-col justify-between">
-            <CardContent className="flex h-full flex-col justify-between p-5 sm:p-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-info/10 text-info">
-                      <Brain size={20} />
-                    </div>
-                    <div>
-                      <h3 className="text-[16px] font-bold text-text-primary">
-                        {isVietnamese
-                          ? "Kho từ vựng & Trạng thái SRS"
-                          : "Vocabulary Vault & Retention"}
-                      </h3>
-                      <p className="text-[11px] text-text-tertiary">
-                        {isVietnamese
-                          ? "Chu kỳ Spaced Repetition System"
-                          : "Spaced Repetition System (SRS)"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
-                    <Layers3 size={12} />
-                    <span>
-                      {masteryStats.totalWords}{" "}
-                      {isVietnamese ? "từ trong kho" : "total words"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-1">
-                  <div className="mb-2 flex items-center justify-between text-[11px] text-text-tertiary">
-                    <span className="font-semibold text-text-secondary">
-                      {isVietnamese
-                        ? "Phân bố độ bền trí nhớ:"
-                        : "Retention distribution:"}
-                    </span>
-                    <span>
-                      {isVietnamese ? "3 giai đoạn ghi nhớ" : "3 Memory Stages"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    {srsStageColumns.map((col) => {
-                      const fillPercent =
-                        col.count > 0
-                          ? Math.min(
-                              Math.max((col.count / maxStageVal) * 100, 10),
-                              100
-                            )
-                          : 0;
-
-                      return (
-                        <div
-                          key={col.key}
-                          className="flex flex-col items-center justify-between rounded-2xl border border-border/70 bg-surface p-2 sm:p-2.5 transition hover:border-primary/40"
-                        >
-                          <div className="flex h-6 items-center justify-center">
-                            <span
-                              className={`text-[15px] font-extrabold ${col.textColor}`}
-                            >
-                              {col.count}
-                            </span>
-                          </div>
-
-                          <div className="my-2 flex h-20 w-8 items-end justify-center rounded-xl bg-surface-subtle border border-border/50 overflow-hidden">
-                            {col.count > 0 ? (
-                              <div
-                                className={`w-full rounded-t-lg transition-all duration-700 ease-out ${col.color}`}
-                                style={{ height: `${fillPercent}%` }}
-                              />
-                            ) : null}
-                          </div>
-
-                          <div className="text-center">
-                            <span className="block text-[11px] font-bold text-text-primary">
-                              {col.label}
-                            </span>
-                            <span className="block text-[9.5px] text-text-tertiary">
-                              {col.sub}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-surface-subtle px-3.5 py-2 text-[11px] text-text-secondary border border-border/50">
-                <span className="flex items-center gap-1.5">
-                  <RotateCcw size={13} className="text-info" />
-                  {isVietnamese
-                    ? "Tổng lượt ôn tập tích lũy:"
-                    : "Total successful reviews:"}
-                  <strong className="text-text-primary">
-                    {masteryStats.totalReviews}
-                  </strong>
-                </span>
-                <span className="text-[10px] text-text-tertiary">
-                  {isVietnamese ? "SRS chu kỳ tự động" : "Auto-spaced cycle"}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-
-        <div className="mt-6 relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-yellow-500/10 p-5 sm:p-6 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-500/25">
-                <AlertTriangle size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                    <Sparkles size={12} />
-                    <span>
-                      {isVietnamese
-                        ? "Củng cố kiến thức & Phục hồi lỗi sai"
-                        : "Retention Recovery Vault"}
-                    </span>
-                  </span>
-                  <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
-                    {wrongWordsSummary.total} / {wrongWordsSummary.maxQuota}{" "}
-                    {isVietnamese ? "từ đang lưu" : "words"}
-                  </span>
-                </div>
-                <h4 className="text-base sm:text-lg font-bold text-text-primary">
-                  {isVietnamese
-                    ? `Sổ ôn lại từ sai (${wrongWordsSummary.total} từ cần củng cố)`
-                    : `Wrong Words Collection (${wrongWordsSummary.total} words to review)`}
-                </h4>
-                <p className="text-xs sm:text-[13px] text-text-secondary max-w-2xl leading-relaxed">
-                  {wrongWordsSummary.total > 0
-                    ? isVietnamese
-                      ? "Hệ thống tự động gom các từ bạn từng trả lời sai hoặc gặp lỗi chính tả. Luyện tập đúng liên tiếp 2 lần để phục hồi hoàn toàn từ vựng!"
-                      : "Words you missed or misspelled are stored here. Get 2 consecutive correct answers in review sessions to fully graduate them!"
-                    : isVietnamese
-                    ? "Bạn đang làm rất tốt! Chưa có từ sai nào cần củng cố. Khi bạn gặp từ khó trong quá trình học, hệ thống sẽ tự động lưu vào đây."
-                    : "Great job! You have no wrong words needing review. New mistakes will automatically be collected here."}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0 self-end md:self-center">
-              <Button
-                variant="outline"
-                className="gap-2 rounded-xl border-border bg-surface hover:bg-surface-hover text-text-primary font-semibold text-[13px] px-4 py-2"
-                onClick={() => navigate("/vocabulary/wrong-words")}
-              >
-                <BookOpen
-                  size={15}
-                  className="text-amber-600 dark:text-amber-400"
-                />
-                <span>
-                  {isVietnamese ? "Xem danh sách từ sai" : "View Collection"}
-                </span>
-              </Button>
-
-              {wrongWordsSummary.total > 0 && (
-                <Button
-                  className="gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold shadow-md shadow-amber-500/20 px-5 py-2 text-[13px]"
-                  onClick={() => navigate("/vocabulary/learn/wrong-words")}
-                >
-                  <Play size={15} fill="currentColor" />
-                  <span>
-                    {isVietnamese ? "Bắt đầu ôn từ sai" : "Start Review"}
-                  </span>
-                  <ArrowRight size={14} />
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
+        <VocabularyOverviewHub
+          eyebrow={t("vocabulary.title")}
+          isVietnamese={isVietnamese}
+          masteryStats={masteryStats}
+          dailyGoal={dailyGoal}
+          onChangeDailyGoal={setDailyGoal}
+          completedToday={completedToday}
+          savedCount={savedCount}
+          wrongWordsSummary={wrongWordsSummary}
+          onStartDueReview={() => navigate("/vocabulary/learn/due-srs")}
+          onStartLearning={scrollToCommunityDecks}
+          onOpenNotebook={() => navigate("/vocabulary/notebook")}
+          onViewWrongWords={() => navigate("/vocabulary/wrong-words")}
+          onStartWrongWordsReview={() => navigate("/vocabulary/learn/wrong-words")}
+        />
 
         <section className="mt-10">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

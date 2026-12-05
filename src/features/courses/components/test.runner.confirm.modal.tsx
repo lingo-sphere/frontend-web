@@ -40,7 +40,7 @@ export function TestRunnerStartConfirmModal({
           </div>
           <div className="min-w-0">
             <h3 className="text-base font-extrabold text-text-primary">Xác nhận bắt đầu làm bài thi</h3>
-            <p className="text-xs text-text-secondary truncate">{title}</p>
+            <p className="text-xs leading-snug text-text-secondary">{title}</p>
           </div>
         </div>
 
@@ -50,7 +50,7 @@ export function TestRunnerStartConfirmModal({
           </p>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.45fr] gap-2.5 text-xs">
           {durationMinutes !== undefined && durationMinutes > 0 && (
             <div className="p-3 rounded-2xl bg-surface-subtle border border-border space-y-1">
               <span className="text-[11px] text-text-tertiary block">Thời gian làm bài</span>
@@ -73,7 +73,7 @@ export function TestRunnerStartConfirmModal({
 
           <div className="p-3 rounded-2xl bg-surface-subtle border border-border space-y-1 col-span-2 sm:col-span-1">
             <span className="text-[11px] text-text-tertiary block">Cấu trúc kỹ năng</span>
-            <span className="font-bold text-text-primary truncate block">
+            <span className="font-bold text-text-primary leading-snug block">
               {skillsText || (is4Skills ? '4 Kỹ năng' : '2 Kỹ năng')}
             </span>
           </div>

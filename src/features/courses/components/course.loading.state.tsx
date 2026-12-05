@@ -9,8 +9,8 @@ interface CourseLoadingStateProps {
 
 export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
   return (
-    <div className="min-h-screen bg-background text-text-primary flex flex-col antialiased select-none">
-      <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-md">
+    <div className="min-h-[calc(100vh-72px)] bg-background text-text-primary flex flex-col antialiased select-none">
+      <header className="sticky top-[72px] z-30 flex h-12 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-sm">
         <div className="flex items-center gap-3 overflow-hidden">
           <button
             onClick={onBack}
@@ -44,7 +44,7 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
       </header>
 
       <div className="flex-1 flex flex-col lg:flex-row w-full overflow-hidden relative">
-        <div className="flex-1 flex flex-col overflow-y-auto scroll-smooth max-h-[calc(100vh-3.5rem)]">
+        <div className="flex-1 flex flex-col overflow-y-auto scroll-smooth lg:max-h-[calc(100vh-7.5rem)]">
           <div className="flex flex-col">
             <div className="relative w-full aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl border border-border/80 flex items-center justify-center">
               <div className="flex flex-col items-center justify-center gap-3 text-white/80">
@@ -93,7 +93,7 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
           </div>
         </div>
 
-        <div className="w-full lg:w-[420px] xl:w-[440px] shrink-0 border-l border-border bg-surface flex flex-col max-h-[calc(100vh-3.5rem)] shadow-xl hidden lg:flex">
+        <div className="w-full lg:w-[420px] xl:w-[440px] shrink-0 border-l border-border bg-surface flex flex-col lg:max-h-[calc(100vh-7.5rem)] shadow-xl hidden lg:flex">
           <div className="border-b border-border bg-surface-subtle/40 px-4 py-3 space-y-2.5 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80 shadow-xs">

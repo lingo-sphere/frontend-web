@@ -25,6 +25,7 @@ import { SpeakingLearningFeedback } from '@/features/practice/components/speakin
 import { SpeakingVocabularySaving } from '@/features/practice/components/speaking.vocabulary.saving'
 import { speakingIssueWordTarget } from '@/features/practice/lib/speaking-vocabulary'
 import { SpeakingGrammarActions } from '@/features/practice/components/speaking.grammar.actions'
+import { MistakeStatCards } from '@/features/practice/components/mistake.stat.cards'
 
 type SpeakingSubTab = 'DUE' | 'WORDS' | 'PHONEMES' | 'GRAMMAR' | 'CONTEXT'
 
@@ -48,7 +49,10 @@ export function SpeakingMistakesView() {
 
   const dueExercises = data?.due_exercises || []
   const allScheduledExercises = data?.all_scheduled_exercises || []
-  const mispronouncedWords = data?.mispronounced_words || []
+  const mispronouncedWords = useMemo(
+    () => data?.mispronounced_words || [],
+    [data?.mispronounced_words]
+  )
   const phonemeErrors = data?.phoneme_errors || []
   const grammarErrors = data?.grammar_errors || []
   const contextImprovements = data?.context_improvements || []
@@ -117,58 +121,58 @@ export function SpeakingMistakesView() {
         )}
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
-            <Calendar size={14} />
-            <span>Cần ôn hôm nay</span>
-          </div>
-          <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
-            {summary.total_due_today}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium">
-            <Volume2 size={14} />
-            <span>Từ sai âm</span>
-          </div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
-            {summary.total_mispronounced_words}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 font-medium">
-            <Layers size={14} />
-            <span>Âm vị IPA yếu</span>
-          </div>
-          <div className="text-2xl font-black text-purple-600 dark:text-purple-400">
-            {summary.total_phoneme_errors}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface border border-border space-y-1">
-          <div className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-medium">
-            <AlertTriangle size={14} />
-            <span>Lỗi ngữ pháp nói</span>
-          </div>
-          <div className="text-2xl font-black text-blue-600 dark:text-blue-400">
-            {summary.total_grammar_errors}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-surface border border-border space-y-1 col-span-2 sm:col-span-1">
-          <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-            <Award size={14} />
-            <span>Điểm nói TB</span>
-          </div>
-          <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
-            {summary.overall_speaking_score > 0 ? `${summary.overall_speaking_score}/100` : '--'}
-          </div>
-        </div>
-      </div>
+      <MistakeStatCards
+        columns={5}
+        items={[
+          {
+            id: 'speaking-due',
+            label: 'Cần ôn hôm nay',
+            value: summary.total_due_today,
+            subtitle: 'Bài nói đến lịch nhắc SM-2',
+            badge: summary.total_due_today > 0 ? '▲ Ưu tiên' : '✓ Xong',
+            badgeTone: summary.total_due_today > 0 ? 'danger' : 'positive',
+            icon: Calendar,
+            tone: 'rose',
+          },
+          {
+            id: 'speaking-words',
+            label: 'Từ sai âm',
+            value: summary.total_mispronounced_words,
+            subtitle: 'Từ cần luyện lại phát âm chuẩn',
+            icon: Volume2,
+            tone: 'amber',
+          },
+          {
+            id: 'speaking-phonemes',
+            label: 'Âm vị IPA yếu',
+            value: summary.total_phoneme_errors,
+            subtitle: 'Âm tiết thường phát âm lệch',
+            icon: Layers,
+            tone: 'purple',
+          },
+          {
+            id: 'speaking-grammar',
+            label: 'Lỗi ngữ pháp nói',
+            value: summary.total_grammar_errors,
+            subtitle: 'Điểm ngữ pháp ghi nhận khi nói',
+            icon: AlertTriangle,
+            tone: 'blue',
+          },
+          {
+            id: 'speaking-score',
+            label: 'Điểm nói TB',
+            value:
+              summary.overall_speaking_score > 0
+                ? `${summary.overall_speaking_score}/100`
+                : '--',
+            subtitle: 'Trung bình các phiên đã chấm',
+            badge: summary.overall_speaking_score > 0 ? '• AI Score' : undefined,
+            badgeTone: 'neutral',
+            icon: Award,
+            tone: 'indigo',
+          },
+        ]}
+      />
 
       {/* Sub Tabs Selection */}
       <div className="flex flex-wrap items-center gap-2 p-2 rounded-2xl bg-surface border border-border">

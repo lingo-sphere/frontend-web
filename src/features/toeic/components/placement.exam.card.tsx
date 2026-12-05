@@ -11,6 +11,7 @@ import {
   Sparkles,
   ShieldCheck,
   Award,
+  Users,
 } from 'lucide-react'
 import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
 
@@ -51,6 +52,17 @@ export function PlacementExamCard({
   const targetScoreText = is4Skills
     ? isVietnamese ? 'Thang điểm 10 - 1390 TOEIC chuẩn ETS' : 'Score Scale 10 - 1390 ETS standard'
     : isVietnamese ? 'Thang điểm 10 - 990 TOEIC chuẩn ETS' : 'Score Scale 10 - 990 ETS standard'
+  const totalParticipants = exam.total_participants
+  const totalAttempts = exam.total_attempts
+  const participantsBadgeText = isVietnamese
+    ? `${totalParticipants.toLocaleString()} người đã làm`
+    : `${totalParticipants.toLocaleString()} participants`
+  const participantsDetailText =
+    totalAttempts > totalParticipants
+      ? isVietnamese
+        ? `${totalParticipants.toLocaleString()} người đã làm (${totalAttempts.toLocaleString()} lượt thi)`
+        : `${totalParticipants.toLocaleString()} participants (${totalAttempts.toLocaleString()} attempts)`
+      : participantsBadgeText
 
   return (
     <div
@@ -122,6 +134,10 @@ export function PlacementExamCard({
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300 border border-amber-400/30 backdrop-blur-xs">
                   <Sparkles size={11} className="text-amber-300" />
                   <span>{isVietnamese ? 'MIỄN PHÍ' : 'FREE ACCESS'}</span>
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-emerald-200 border border-emerald-300/35 backdrop-blur-xs">
+                  <Users size={11} className="text-emerald-300" />
+                  <span>{participantsBadgeText}</span>
                 </span>
               </div>
 
@@ -210,6 +226,18 @@ export function PlacementExamCard({
                   {isVietnamese ? 'Thang điểm:' : 'Scale:'}
                 </span>
                 <span className="font-extrabold text-text-primary truncate">{targetScoreText}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xs">
+                <Users size={15} />
+              </div>
+              <div className="flex items-baseline gap-1.5 text-xs truncate">
+                <span className="font-semibold text-text-secondary whitespace-nowrap">
+                  {isVietnamese ? 'Đã tham gia:' : 'Participants:'}
+                </span>
+                <span className="font-extrabold text-text-primary truncate">{participantsDetailText}</span>
               </div>
             </div>
           </div>

@@ -1,17 +1,19 @@
-// Trình phát bài giảng mini player chuẩn phong cách Cirrus với các nút điều khiển media và thanh trượt đàn hồi.
+// Trình phát bài giảng thu nhỏ góc màn hình với thanh tua, âm lượng trực quan và chuyển cảnh mượt mà.
 'use client'
 
 import { useMemo, useState } from 'react'
+import Image from 'next/image'
 import {
-  Play,
+  Maximize2,
   Pause,
+  Play,
   SkipBack,
   SkipForward,
-  Maximize2,
+  Volume1,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { VolumeHighIcon, VolumeLowIcon } from '@hugeicons/core-free-icons'
 import { ElasticSlider } from '@/components/elastic.slider'
 import { formatTime } from '@/features/courses/types/player.types'
 import { resolveMediaUrl } from '@/utils/media.utils'
@@ -26,6 +28,7 @@ export interface CourseMiniPlayerProps {
   duration: number
   volume: number
   isMuted: boolean
+  isVisible?: boolean
   hasNextLesson?: boolean
   hasPrevLesson?: boolean
   onTogglePlay: () => void
@@ -47,6 +50,7 @@ export function CourseMiniPlayer({
   duration,
   volume,
   isMuted,
+  isVisible = true,
   hasNextLesson = false,
   hasPrevLesson = false,
   onTogglePlay,
@@ -60,16 +64,23 @@ export function CourseMiniPlayer({
 }: CourseMiniPlayerProps) {
   const [isDraggingSeek, setIsDraggingSeek] = useState(false)
   const [dragSeekTime, setDragSeekTime] = useState<number | null>(null)
+  const [isDraggingVolume, setIsDraggingVolume] = useState(false)
+  const [imgError, setImgError] = useState(false)
 
   const thumbnail = useMemo(() => {
     const raw = courseThumbnail || ''
-    if (!raw) return '/images/course-default.jpg'
+    if (!raw) return ''
     return resolveMediaUrl(raw)
   }, [courseThumbnail])
 
   const effectiveDuration = duration > 0 ? duration : 100
-  const activeCurrentTime = isDraggingSeek && dragSeekTime !== null ? dragSeekTime : currentTime
+  const activeCurrentTime =
+    isDraggingSeek && dragSeekTime !== null ? dragSeekTime : currentTime
   const remaining = Math.max(0, duration - activeCurrentTime)
+  const volumePercent = isMuted ? 0 : Math.round(volume * 100)
+
+  const VolumeIcon =
+    volumePercent === 0 ? VolumeX : volumePercent <= 50 ? Volume1 : Volume2
 
   const handlePrev = () => {
     if (hasPrevLesson && onPrevLesson) {
@@ -91,50 +102,71 @@ export function CourseMiniPlayer({
     <div
       role="region"
       aria-label="Mini course audio player"
-      className="fixed bottom-6 right-6 z-50 w-[470px] max-w-[calc(100vw-2rem)] rounded-[28px] bg-[#16151d]/95 text-white p-5 border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl select-none animate-in fade-in slide-in-from-bottom-8 duration-300 transition-all font-sans"
+      className={`fixed bottom-6 right-6 z-50 w-[460px] max-w-[calc(100vw-2rem)] origin-bottom-right select-none rounded-[28px] border border-white/12 bg-[#141421]/95 p-4.5 font-sans text-white shadow-[0_24px_64px_rgba(10,12,28,0.68)] backdrop-blur-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isVisible
+          ? 'translate-y-0 scale-100 opacity-100'
+          : 'pointer-events-none translate-y-6 scale-95 opacity-0'
+      }`}
     >
       <div className="flex items-stretch gap-4">
-        <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 shadow-lg border border-white/10 bg-black/60">
-          <img
-            src={thumbnail}
-            alt={lesson.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none'
-            }}
-          />
+        <div
+          className={`relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl border bg-gradient-to-br from-indigo-950 to-slate-900 shadow-lg transition-all duration-300 sm:h-30 sm:w-30 ${
+            isPlaying
+              ? 'border-indigo-400/45 ring-2 ring-indigo-500/20'
+              : 'border-white/10'
+          }`}
+        >
+          {thumbnail && !imgError ? (
+            <Image
+              src={thumbnail}
+              alt={lesson.title}
+              fill
+              unoptimized
+              className="object-cover"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-white/90">
+              <Play size={28} className="ml-0.5 fill-white/90" />
+            </div>
+          )}
+
           {isPlaying && (
-            <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-[9px] font-bold text-indigo-400 border border-indigo-500/40">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-ping" />
-              <span>LIVE</span>
+            <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-black/75 px-2 py-0.5 text-[9.5px] font-extrabold text-indigo-300 backdrop-blur-xs">
+              <span className="flex h-2.5 items-end gap-[2px]">
+                <span className="h-1.5 w-[2px] animate-pulse rounded-full bg-indigo-400" />
+                <span className="h-2.5 w-[2px] animate-pulse rounded-full bg-sky-300 [animation-delay:150ms]" />
+                <span className="h-2 w-[2px] animate-pulse rounded-full bg-indigo-400 [animation-delay:300ms]" />
+              </span>
+              <span>PLAY</span>
             </div>
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+        <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
           <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 pr-2">
-              <h4 className="text-base font-bold text-white truncate leading-snug tracking-tight">
+            <div className="min-w-0 pr-1">
+              <h4 className="truncate text-[15px] font-extrabold leading-snug tracking-tight text-white">
                 {lesson.title}
               </h4>
-              <p className="text-xs text-neutral-400 truncate mt-0.5 font-normal">
+              <p className="mt-0.5 truncate text-xs font-medium text-slate-400">
                 {courseTitle}
               </p>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={onMaximize}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex h-7.5 w-7.5 items-center justify-center rounded-xl text-slate-300 transition hover:scale-105 hover:bg-white/12 hover:text-white active:scale-95 cursor-pointer"
                 title="Phóng to trình phát"
               >
-                <Maximize2 size={15} />
+                <Maximize2 size={14} />
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex h-7.5 w-7.5 items-center justify-center rounded-xl text-slate-300 transition hover:scale-105 hover:bg-rose-500/20 hover:text-rose-300 active:scale-95 cursor-pointer"
                 title="Đóng mini player"
               >
                 <X size={15} />
@@ -142,7 +174,7 @@ export function CourseMiniPlayer({
             </div>
           </div>
 
-          <div className="w-full my-1">
+          <div className="my-1 w-full">
             <ElasticSlider
               value={activeCurrentTime}
               defaultValue={0}
@@ -161,60 +193,81 @@ export function CourseMiniPlayer({
               }}
               formatValue={(val) => formatTime(val)}
               valuePosition="none"
-              thickness={4}
-              activeThickness={7}
+              thickness={4.5}
+              activeThickness={7.5}
               radius={999}
               trackColor="rgba(255,255,255,0.18)"
-              rangeColor="#ffffff"
-              thumb={false}
+              rangeColor="#6366f1"
+              thumb
+              thumbColor="#ffffff"
+              restOpacity={0.95}
               growOnHover
               wheel={false}
               jumpToClick
+              ariaLabel="Thanh tua bài giảng"
               className="w-full"
             />
-            <div className="flex items-center justify-between text-[11px] text-neutral-400 font-mono tabular-nums mt-1 px-0.5">
-              <span>{formatTime(activeCurrentTime)}</span>
-              <span>{duration > 0 ? `-${formatTime(remaining)}` : '0:00'}</span>
+            <div className="mt-0.5 flex items-center justify-between px-0.5 font-mono text-[11px] tabular-nums">
+              <span
+                className={
+                  isDraggingSeek
+                    ? 'font-bold text-indigo-300 transition-colors'
+                    : 'text-slate-300'
+                }
+              >
+                {formatTime(activeCurrentTime)}
+              </span>
+              <span className="text-slate-400">
+                {duration > 0 ? `-${formatTime(remaining)}` : '0:00'}
+              </span>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={handlePrev}
-                className="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95"
-                title="Bài trước / Lùi 10 giây"
+                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-90 cursor-pointer"
+                title={hasPrevLesson ? 'Bài trước' : 'Lùi 10 giây'}
               >
-                <SkipBack size={18} strokeWidth={2} />
+                <SkipBack size={17} strokeWidth={2.1} />
               </button>
 
               <button
                 type="button"
                 onClick={onTogglePlay}
-                className="h-11 w-13 rounded-2xl bg-[#282438] hover:bg-[#342f47] border border-white/10 flex items-center justify-center transition-all cursor-pointer shadow-md active:scale-95 text-white"
+                className="flex h-10 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-md shadow-indigo-600/30 transition hover:brightness-110 active:scale-95 cursor-pointer"
                 title={isPlaying ? 'Tạm dừng' : 'Phát bài học'}
               >
                 {isPlaying ? (
-                  <Pause size={19} className="fill-white text-white" strokeWidth={2.5} />
+                  <Pause
+                    size={18}
+                    className="fill-white text-white"
+                    strokeWidth={2.5}
+                  />
                 ) : (
-                  <Play size={19} className="fill-white text-white ml-0.5" strokeWidth={2.5} />
+                  <Play
+                    size={18}
+                    className="ml-0.5 fill-white text-white"
+                    strokeWidth={2.5}
+                  />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={handleNext}
-                className="p-1.5 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-95"
-                title="Bài tiếp theo / Tiến 10 giây"
+                className="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-90 cursor-pointer"
+                title={hasNextLesson ? 'Bài tiếp theo' : 'Tiến 10 giây'}
               >
-                <SkipForward size={18} strokeWidth={2} />
+                <SkipForward size={17} strokeWidth={2.1} />
               </button>
             </div>
 
-            <div className="flex items-center">
+            <div className="flex items-center gap-1.5">
               <ElasticSlider
-                value={isMuted ? 0 : Math.round(volume * 100)}
+                value={volumePercent}
                 defaultValue={100}
                 maxValue={100}
                 startingValue={0}
@@ -225,15 +278,14 @@ export function CourseMiniPlayer({
                       e.stopPropagation()
                       onToggleMute()
                     }}
-                    className="grid place-items-center cursor-pointer text-neutral-400 hover:text-white transition-colors"
-                    title={isMuted ? 'Bật âm thanh' : 'Tắt tiếng'}
+                    className={`grid place-items-center transition-colors cursor-pointer ${
+                      volumePercent === 0
+                        ? 'text-rose-400 hover:text-rose-300'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                    title={volumePercent === 0 ? 'Bật âm thanh' : 'Tắt tiếng'}
                   >
-                    <HugeiconsIcon
-                      icon={VolumeLowIcon}
-                      size={16}
-                      strokeWidth={1.75}
-                      className={isMuted ? 'opacity-30' : 'opacity-80'}
-                    />
+                    <VolumeIcon size={16} strokeWidth={2} />
                   </button>
                 }
                 rightIcon={
@@ -243,19 +295,22 @@ export function CourseMiniPlayer({
                       e.stopPropagation()
                       onVolumeChange(1)
                     }}
-                    className="grid place-items-center cursor-pointer text-neutral-400 hover:text-white transition-colors"
+                    className="grid place-items-center text-slate-400 transition-colors hover:text-white cursor-pointer"
                     title="Âm lượng tối đa"
                   >
-                    <HugeiconsIcon
-                      icon={VolumeHighIcon}
-                      size={16}
-                      strokeWidth={1.75}
-                      className={isMuted ? 'opacity-30' : 'opacity-80'}
-                    />
+                    <span className="min-w-[28px] text-right font-mono text-[10px] font-bold tabular-nums">
+                      {volumePercent}%
+                    </span>
                   </button>
                 }
-                onChange={(val) => onVolumeChange(val / 100)}
-                onChangeEnd={(val) => onVolumeChange(val / 100)}
+                onChange={(val) => {
+                  setIsDraggingVolume(true)
+                  onVolumeChange(val / 100)
+                }}
+                onChangeEnd={(val) => {
+                  setIsDraggingVolume(false)
+                  onVolumeChange(val / 100)
+                }}
                 maxStretch={8}
                 bounce={0.2}
                 growOnHover
@@ -263,15 +318,18 @@ export function CourseMiniPlayer({
                 orientation="horizontal"
                 iconPlacement="outside"
                 valuePosition="none"
-                thickness={3.5}
+                thickness={4}
                 activeThickness={6.5}
                 radius={999}
+                restOpacity={isDraggingVolume ? 1 : 0.9}
                 trackColor="rgba(255,255,255,0.18)"
-                rangeColor="#ffffff"
-                iconColor="rgba(255,255,255,0.7)"
+                rangeColor={volumePercent === 0 ? '#f43f5e' : '#ffffff'}
+                iconColor="rgba(255,255,255,0.85)"
+                thumb
                 thumbColor="#ffffff"
                 jumpToClick
-                className="w-32 sm:w-36"
+                ariaLabel="Thanh âm lượng"
+                className="w-36 sm:w-40"
               />
             </div>
           </div>

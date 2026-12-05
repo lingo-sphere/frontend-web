@@ -1,7 +1,14 @@
-// Header khu vực học tập bài giảng của học viên
+// Thanh tiêu đề không gian học tập khóa học với nút quay lại, đánh giá, chia sẻ và bật tắt mục lục.
 'use client'
 
-import { ArrowLeft, Share2, Star, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import {
+  ArrowLeft,
+  BookOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Share2,
+  Star,
+} from 'lucide-react'
 
 interface CourseWorkspaceHeaderProps {
   courseTitle: string
@@ -22,61 +29,77 @@ export function CourseWorkspaceHeader({
     if (typeof window !== 'undefined') {
       const url = window.location.href
       const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
-      window.open(shareUrl, '_blank', 'width=600,height=500,location=no,toolbar=no')
+      window.open(
+        shareUrl,
+        '_blank',
+        'width=600,height=500,location=no,toolbar=no',
+      )
     }
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-md">
-      <div className="flex items-center gap-3 overflow-hidden">
+    <header className="sticky top-[72px] z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-border/85 bg-card/95 px-4 shadow-2xs backdrop-blur-md sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
         <button
+          type="button"
           onClick={onBack}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-white cursor-pointer"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/90 bg-surface-subtle/60 text-text-secondary transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 cursor-pointer"
           title="Quay lại danh sách khóa học"
         >
           <ArrowLeft size={16} />
         </button>
 
-        <div className="h-5 w-px bg-white/20 hidden sm:block shrink-0" />
+        <span className="hidden shrink-0 items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700 sm:inline-flex dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+          <BookOpen size={11} />
+          <span>Phòng học</span>
+        </span>
 
-        <h1 className="truncate text-xs sm:text-sm font-bold text-white/95">
+        <h1 className="truncate text-xs font-black tracking-tight text-text-primary sm:text-sm">
           {courseTitle}
         </h1>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0 text-xs font-semibold">
-        
+      <div className="flex shrink-0 items-center gap-2 text-xs font-bold">
         <button
+          type="button"
           onClick={onOpenRating}
-          className="flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-white/90 hover:bg-white/10 hover:border-white/40 transition-colors cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-200/90 bg-amber-50/80 px-3 text-amber-800 transition hover:border-amber-300 hover:bg-amber-100/80 dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-300 cursor-pointer"
           title="Đánh giá khóa học từ 1-5 sao"
         >
-          <Star size={14} className="text-amber-400 fill-amber-400" />
-          <span>Đánh giá</span>
+          <Star size={14} className="fill-amber-400 text-amber-500" />
+          <span className="hidden sm:inline">Đánh giá</span>
         </button>
 
-        
         <button
+          type="button"
           onClick={handleShareFacebook}
-          className="flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-white/90 hover:bg-white/10 hover:border-white/40 transition-colors cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-card px-3 text-text-secondary transition hover:border-indigo-300 hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
           title="Chia sẻ lên Facebook"
         >
           <Share2 size={13} />
-          <span>Chia sẻ</span>
+          <span className="hidden sm:inline">Chia sẻ</span>
         </button>
 
-        
         {onToggleSidebar && (
           <button
+            type="button"
             onClick={onToggleSidebar}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 transition-colors cursor-pointer ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 transition cursor-pointer ${
               isSidebarOpen
-                ? 'border-primary bg-primary/20 text-white'
-                : 'border-white/20 text-white/90 hover:bg-white/10 hover:border-white/40'
+                ? 'border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm shadow-indigo-600/20'
+                : 'border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300'
             }`}
-            title={isSidebarOpen ? 'Đóng thanh bài học bên phải' : 'Mở thanh bài học bên phải'}
+            title={
+              isSidebarOpen
+                ? 'Đóng thanh bài học bên phải'
+                : 'Mở thanh bài học bên phải'
+            }
           >
-            {isSidebarOpen ? <PanelRightClose size={15} /> : <PanelRightOpen size={15} />}
+            {isSidebarOpen ? (
+              <PanelRightClose size={15} />
+            ) : (
+              <PanelRightOpen size={15} />
+            )}
             <span className="hidden sm:inline">
               {isSidebarOpen ? 'Đóng mục lục' : 'Mục lục bài học'}
             </span>

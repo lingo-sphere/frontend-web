@@ -6,14 +6,13 @@ import { useSearchParams } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Icon } from '@/components/icon.map'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
 import { Pagination } from '@/components/pagination'
 import { ReadingPassageCard } from '@/features/practice/components/reading.passage.card'
+import { ReadingModeCards, isReadingType } from '@/features/practice/components/reading.mode.cards'
 import { ReadingContextNavigation } from '@/features/practice/components/reading.context.navigation'
 import { ReadingWorkspace } from '@/features/practice/components/reading.workspace'
-import { ReadingTimeModeSelector } from '@/features/practice/components/reading.time-mode-selector'
 import {
   PracticeHistorySection,
   PracticeHistoryItemCard,
@@ -44,50 +43,9 @@ function ReadingPractice() {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const tabs: Array<{
-    id: ReadingType
-    label: string
-    icon: string
-    description: string
-  }> = [
-    {
-      id: 'PART_6',
-      label: 'TOEIC Part 6',
-      icon: 'fileText',
-      description: isVi
-        ? 'Điền từ, cụm từ hoặc cả câu hoàn chỉnh vào các vị trí đục lỗ [1], [2], [3] trong đoạn văn'
-        : 'Fill in words, phrases, or full sentences into blanks [1], [2], [3] in passages',
-    },
-    {
-      id: 'PART_7',
-      label: 'TOEIC Part 7',
-      icon: 'bookOpen',
-      description: isVi
-        ? 'Đọc hiểu tài liệu thực tế (Email, Notice, Article, Advertisement, Schedule...)'
-        : 'Reading comprehension of authentic texts (Email, Notice, Article, Ad, Schedule...)',
-    },
-    {
-      id: 'REAL_WORLD_TASK',
-      label: 'Real-World Task',
-      icon: 'target',
-      description: isVi
-        ? 'Đọc và lọc thông tin từ bộ thẻ dữ liệu thực tế để hoàn thành kịch bản nhiệm vụ'
-        : 'Scan and extract info from authentic data cards to complete task scenarios',
-    },
-    {
-      id: 'INFO_MATCHING',
-      label: 'Information Matching',
-      icon: 'puzzle',
-      description: isVi
-        ? 'Đọc 4-5 đoạn thông tin ngắn [A], [B], [C], [D] và ghép phát biểu tương ứng'
-        : 'Read 4-5 short texts [A], [B], [C], [D] and match corresponding statements',
-    },
-  ]
-
   const userId = useAuthStore((state) => state.user?.user_id)
-  const activeTab = tabs.some((tab) => tab.id === params.get('tab'))
-    ? (params.get('tab') as ReadingType)
-    : 'PART_7'
+  const rawTab = params.get('tab')
+  const activeTab: ReadingType = isReadingType(rawTab) ? rawTab : 'PART_7'
   const selectedContextId = params.get('context_id') || null
   const pageParam = Number(params.get('page') || 1)
   const currentPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
@@ -95,11 +53,9 @@ function ReadingPractice() {
   const attemptId = params.get('attempt')
   const historyView = params.get('view') === 'history'
 
-  const [pendingPassage, setPendingPassage] = useState<ReadingPassage | null>(null)
   const [historyTypeFilter, setHistoryTypeFilter] = useState<string>('all')
   const [historySortBy, setHistorySortBy] = useState<'recent' | 'highest' | 'lowest'>('recent')
   const [error, setError] = useState('')
-  const [starting, setStarting] = useState(false)
   const startRef = useRef<{ key: string; id: string } | null>(null)
   const startingRef = useRef(false)
 
@@ -176,22 +132,20 @@ function ReadingPractice() {
     navigate({ session: null, attempt: null })
   }
 
-  const begin = async (mode: TimerPresetMode, targetPassage?: ReadingPassage) => {
-    const passageToStart = targetPassage || pendingPassage
-    if (!passageToStart || startingRef.current) return
+  const begin = async (mode: TimerPresetMode, targetPassage: ReadingPassage) => {
+    if (!targetPassage || startingRef.current) return
     if (!userId) {
       login()
       return
     }
     startingRef.current = true
-    setStarting(true)
     setError('')
-    const key = passageToStart._id + ':' + mode
+    const key = targetPassage._id + ':' + mode
     if (startRef.current?.key !== key)
       startRef.current = { key, id: crypto.randomUUID() }
     try {
       const result = await readingPracticeService.startSession({
-        passage_id: passageToStart._id,
+        passage_id: targetPassage._id,
         time_mode: mode,
         session_key: startRef.current.id,
       })
@@ -200,7 +154,6 @@ function ReadingPractice() {
         result
       )
       navigate({ session: result.session_id, attempt: null, view: null })
-      setPendingPassage(null)
       startRef.current = null
     } catch (err) {
       setError(
@@ -210,7 +163,6 @@ function ReadingPractice() {
       )
     } finally {
       startingRef.current = false
-      setStarting(false)
     }
   }
 
@@ -291,10 +243,9 @@ function ReadingPractice() {
       {historyView ? (
         (() => {
           const rawAttempts = history.data || []
-          const filteredAttempts = rawAttempts.filter((a) => {
+          const filteredAttempts = rawAttempts.filter((attempt) => {
             if (historyTypeFilter === 'all') return true
-            const rt = (a as unknown as Record<string, any>).reading_type
-            return rt === historyTypeFilter
+            return attempt.reading_type === historyTypeFilter
           })
           const sortedAttempts = [...filteredAttempts].sort((a, b) => {
             if (historySortBy === 'highest') return (b.score_percent || 0) - (a.score_percent || 0)
@@ -364,12 +315,11 @@ function ReadingPractice() {
               }}
             >
               {pagedAttempts.map((attempt) => {
-                const attemptAny = attempt as unknown as Record<string, any>
                 const passageTitle = isVi
-                  ? attemptAny.passage_title_vi || attemptAny.passage_title
-                  : attemptAny.passage_title || attemptAny.passage_title_vi
-                const cefrLevel = attemptAny.cefr_level as string | undefined
-                const readingType = attemptAny.reading_type as string | undefined
+                  ? attempt.passage_title_vi || attempt.passage_title
+                  : attempt.passage_title || attempt.passage_title_vi
+                const cefrLevel = attempt.cefr_level || attempt.classification_snapshot?.cefr_level
+                const readingType = attempt.reading_type
 
                 return (
                   <PracticeHistoryItemCard
@@ -421,27 +371,17 @@ function ReadingPractice() {
               ))}
             </section>
           )}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() =>
-                  navigate({ tab: tab.id, context_id: null, page: null })
-                }
-                className={
-                  'rounded-xl border p-4 text-left ' +
-                  (activeTab === tab.id
-                    ? 'bg-primary text-white'
-                    : 'border-border')
-                }
-              >
-                <Icon name={tab.icon} size={20} />
-                <h2 className="mt-2 text-sm font-bold">{tab.label}</h2>
-                <p className="mt-1 text-xs">{tab.description}</p>
-              </button>
-            ))}
-          </div>
+          {error && (
+            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+          <ReadingModeCards
+            activeTab={activeTab}
+            isVi={isVi}
+            activeTotalCount={catalog.data?.pagination.total}
+            onSelectTab={(tabId) => navigate({ tab: tabId, context_id: null, page: null })}
+          />
           <ReadingContextNavigation
             readingType={activeTab}
             selectedContextId={selectedContextId}

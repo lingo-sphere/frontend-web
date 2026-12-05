@@ -1,7 +1,4 @@
-/**
- * @file toeic.ts
- * @description Định nghĩa kiểu dữ liệu TypeScript cho hệ thống giao diện Web
- */
+// Định nghĩa kiểu dữ liệu TypeScript cho module luyện thi TOEIC trên Web.
 
 export interface ToeicPart {
   id: string
@@ -60,6 +57,7 @@ export interface ToeicExam {
   copyrightNote?: string
 
   totalAttempts?: number
+  totalParticipants?: number
   avgScore?: number
   avgTimeMinutes?: number
 

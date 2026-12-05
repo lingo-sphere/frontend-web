@@ -1,7 +1,4 @@
-/**
- * @file exam.schema.ts
- * @description Zod Schemas định nghĩa cấu trúc dữ liệu cho dịch vụ exam
- */
+// Zod Schemas định nghĩa cấu trúc dữ liệu cho dịch vụ đề thi TOEIC.
 
 import { z } from 'zod'
 
@@ -42,7 +39,9 @@ export const BackendToeicExamSchema = z.object({
   is_system_placement: z.boolean().optional(),
   skills_enabled: z.string().optional(),
   placement_type: z.string().optional(),
-  attempts_count: z.number().optional(),
+  total_attempts: z.number().default(0),
+  total_participants: z.number().default(0),
+  avg_score: z.number().optional(),
   parts: z.array(ExamPartSchema).optional(),
   questions: z.array(z.record(z.string(), z.unknown())).optional(),
 }).passthrough()

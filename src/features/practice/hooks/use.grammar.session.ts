@@ -113,5 +113,5 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
     finally { busy.current = false; setSubmitting(false) }
   }
   const exit = async () => { await persist(); await save() }
-  return { index, answers, currentAnswer: answers[String(index)] || '', checked: checked[String(index)], seconds: result?.total_time_seconds ?? seconds, result, ready, checking, submitting, pending, error, saveError, paused, setPaused, change, check, next, submit, save, persist, exit }
+  return { index, answers, currentAnswer: answers[String(index)] || '', checked: checked[String(index)], checkedMap: checked, seconds: result?.total_time_seconds ?? seconds, result, ready, checking, submitting, pending, error, saveError, paused, setPaused, change, check, next, submit, save, persist, exit }
 }

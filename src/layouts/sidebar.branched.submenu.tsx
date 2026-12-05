@@ -40,7 +40,7 @@ export function SidebarBranchedSubmenu({
   const activeIndex = items.findIndex((item) => isChildActive(item))
 
   return (
-    <div className="relative box-border ml-2" style={{ height: bodyH }}>
+    <div className="relative box-border ml-2.5" style={{ height: bodyH }}>
       <svg
         className={`pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-300 ${
           isExpanded ? 'opacity-100' : 'opacity-0'

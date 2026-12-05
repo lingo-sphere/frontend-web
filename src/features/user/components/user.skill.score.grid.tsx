@@ -1,6 +1,13 @@
-// Component hiển thị lưới điểm chi tiết 4 kỹ năng Listening, Reading, Speaking và Writing.
+// Lưới 4 thẻ điểm chi tiết Listening, Reading, Speaking và Writing có thanh tiến độ trực quan.
+'use client'
 
-import { Headphones, BookOpen, Mic, FileEdit } from 'lucide-react'
+import {
+  BookOpen,
+  FileEdit,
+  Headphones,
+  Mic,
+  type LucideIcon,
+} from 'lucide-react'
 
 interface UserSkillScoreGridProps {
   listeningScore: number
@@ -9,6 +16,19 @@ interface UserSkillScoreGridProps {
   writingScore: number
   hasTested: boolean
   selectedSkillsType: '2SKILLS' | '4SKILLS'
+}
+
+interface SkillCardConfig {
+  id: string
+  name: string
+  max: number
+  score: number
+  isFourSkillOnly: boolean
+  icon: LucideIcon
+  cardActive: string
+  iconBoxActive: string
+  barColor: string
+  scoreText: string
 }
 
 export function UserSkillScoreGrid({
@@ -21,113 +41,164 @@ export function UserSkillScoreGrid({
 }: UserSkillScoreGridProps) {
   const is4Skills = selectedSkillsType === '4SKILLS'
 
+  const skills: SkillCardConfig[] = [
+    {
+      id: 'listening',
+      name: 'Listening',
+      max: 495,
+      score: listeningScore,
+      isFourSkillOnly: false,
+      icon: Headphones,
+      cardActive:
+        'border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 via-card to-card hover:border-indigo-300 dark:border-indigo-800/50 dark:from-indigo-950/30',
+      iconBoxActive:
+        'border-indigo-200/70 bg-indigo-50 text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-400',
+      barColor: 'bg-indigo-600',
+      scoreText: 'text-indigo-700 dark:text-indigo-300',
+    },
+    {
+      id: 'reading',
+      name: 'Reading',
+      max: 495,
+      score: readingScore,
+      isFourSkillOnly: false,
+      icon: BookOpen,
+      cardActive:
+        'border-sky-200/80 bg-gradient-to-br from-sky-50/60 via-card to-card hover:border-sky-300 dark:border-sky-800/50 dark:from-sky-950/30',
+      iconBoxActive:
+        'border-sky-200/70 bg-sky-50 text-sky-600 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-400',
+      barColor: 'bg-sky-500',
+      scoreText: 'text-sky-700 dark:text-sky-300',
+    },
+    {
+      id: 'speaking',
+      name: 'Speaking',
+      max: 200,
+      score: speakingScore,
+      isFourSkillOnly: true,
+      icon: Mic,
+      cardActive:
+        'border-violet-200/80 bg-gradient-to-br from-violet-50/60 via-card to-card hover:border-violet-300 dark:border-violet-800/50 dark:from-violet-950/30',
+      iconBoxActive:
+        'border-violet-200/70 bg-violet-50 text-violet-600 dark:border-violet-800/60 dark:bg-violet-950/60 dark:text-violet-400',
+      barColor: 'bg-violet-600',
+      scoreText: 'text-violet-700 dark:text-violet-300',
+    },
+    {
+      id: 'writing',
+      name: 'Writing',
+      max: 200,
+      score: writingScore,
+      isFourSkillOnly: true,
+      icon: FileEdit,
+      cardActive:
+        'border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 via-card to-card hover:border-emerald-300 dark:border-emerald-800/50 dark:from-emerald-950/30',
+      iconBoxActive:
+        'border-emerald-200/70 bg-emerald-50 text-emerald-600 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-400',
+      barColor: 'bg-emerald-500',
+      scoreText: 'text-emerald-700 dark:text-emerald-300',
+    },
+  ]
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">
-          Chi tiết điểm từng kỹ năng:
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
+          Chi tiết điểm từng kỹ năng
         </h4>
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-          Đang xem:{' '}
-          <strong className="text-blue-700 dark:text-blue-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-subtle/70 px-3 py-0.5 text-[11px] font-semibold text-text-secondary">
+          <span>Đang xem:</span>
+          <strong className="font-extrabold text-primary">
             {is4Skills ? 'TOEIC 4 Kỹ Năng' : 'TOEIC 2 Kỹ Năng'}
           </strong>
         </span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl border border-indigo-100 dark:border-indigo-900/40 bg-indigo-50/30 dark:bg-indigo-950/20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Headphones className="w-4 h-4 text-indigo-500" />
-            <div>
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Listening</span>
-              <span className="text-[10px] text-slate-400">Tối đa 495</span>
-            </div>
-          </div>
-          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-            {hasTested && listeningScore > 0 ? `${listeningScore} / 495` : 'Chưa có'}
-          </span>
-        </div>
 
-        <div className="p-3 rounded-xl border border-indigo-100 dark:border-indigo-900/40 bg-indigo-50/30 dark:bg-indigo-950/20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-indigo-500" />
-            <div>
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Reading</span>
-              <span className="text-[10px] text-slate-400">Tối đa 495</span>
-            </div>
-          </div>
-          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-            {hasTested && readingScore > 0 ? `${readingScore} / 495` : 'Chưa có'}
-          </span>
-        </div>
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {skills.map((skill) => {
+          const SkillIcon = skill.icon
+          const isMuted = skill.isFourSkillOnly && !is4Skills
+          const hasScore = hasTested && skill.score > 0
+          const percent = hasScore
+            ? Math.min(100, Math.round((skill.score / skill.max) * 100))
+            : 0
 
-        <div
-          className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
-            is4Skills
-              ? 'border-blue-200 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/30'
-              : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 opacity-85'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <Mic
-              className={`w-4 h-4 ${is4Skills ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
-            />
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Speaking</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
-                  4KN
-                </span>
+          return (
+            <div
+              key={skill.id}
+              className={`flex flex-col justify-between gap-3.5 rounded-2xl border p-4 shadow-2xs transition-all duration-200 ${
+                isMuted
+                  ? 'border-dashed border-border/85 bg-surface-subtle/40 opacity-80'
+                  : `hover:-translate-y-0.5 hover:shadow-sm ${skill.cardActive}`
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                      isMuted
+                        ? 'border-border bg-card text-text-tertiary'
+                        : skill.iconBoxActive
+                    }`}
+                  >
+                    <SkillIcon size={16} />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm font-extrabold text-text-primary">
+                        {skill.name}
+                      </span>
+                      {skill.isFourSkillOnly && (
+                        <span className="rounded-md bg-indigo-100 px-1.5 py-0.5 text-[9.5px] font-black tracking-wider text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                          4KN
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-medium text-text-tertiary">
+                      Tối đa {skill.max} điểm
+                    </span>
+                  </div>
+                </div>
               </div>
-              <span className="text-[10px] text-slate-400">Tối đa 200</span>
-            </div>
-          </div>
-          <span
-            className={`text-xs font-bold ${
-              is4Skills ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {hasTested && speakingScore > 0
-              ? `${speakingScore} / 200`
-              : is4Skills
-                ? 'Chưa có'
-                : 'Chưa đánh giá'}
-          </span>
-        </div>
 
-        <div
-          className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
-            is4Skills
-              ? 'border-blue-200 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/30'
-              : 'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 opacity-85'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <FileEdit
-              className={`w-4 h-4 ${is4Skills ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}
-            />
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">Writing</span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold">
-                  4KN
-                </span>
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  {hasScore ? (
+                    <div className="flex items-baseline gap-1 tabular-nums">
+                      <span
+                        className={`text-xl font-black tracking-tight ${skill.scoreText}`}
+                      >
+                        {skill.score}
+                      </span>
+                      <span className="text-xs font-semibold text-text-tertiary">
+                        / {skill.max}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs font-bold text-text-tertiary">
+                      {isMuted ? 'Chưa đánh giá' : 'Chưa có điểm'}
+                    </span>
+                  )}
+
+                  {hasScore && (
+                    <span className="text-[11px] font-bold text-text-tertiary tabular-nums">
+                      {percent}%
+                    </span>
+                  )}
+                </div>
+
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-border/65">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isMuted ? 'bg-border' : skill.barColor
+                    }`}
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
               </div>
-              <span className="text-[10px] text-slate-400">Tối đa 200</span>
             </div>
-          </div>
-          <span
-            className={`text-xs font-bold ${
-              is4Skills ? 'text-blue-700 dark:text-blue-300' : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {hasTested && writingScore > 0
-              ? `${writingScore} / 200`
-              : is4Skills
-                ? 'Chưa có'
-                : 'Chưa đánh giá'}
-          </span>
-        </div>
+          )
+        })}
       </div>
     </div>
   )

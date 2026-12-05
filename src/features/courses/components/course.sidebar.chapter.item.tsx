@@ -1,6 +1,13 @@
-// Thành phần hiển thị accordion từng chương học trong thanh danh sách bài học.
+// Thành phần hiển thị thẻ chương học dạng đóng mở trong thanh mục lục bài giảng.
+'use client'
 
-import { CheckCircle2, ChevronDown, ChevronUp, Lock, RotateCcw } from 'lucide-react'
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Lock,
+  RotateCcw,
+} from 'lucide-react'
 import type { Chapter, Lesson } from '@/features/courses/types/course'
 import { toast } from '@/store/toast.store'
 import { CourseSidebarLessonRow } from '@/features/courses/components/course.sidebar.lesson.row'
@@ -53,93 +60,101 @@ export function CourseSidebarChapterItem({
   onTakeTest,
   onOpenPracticeQuiz,
 }: CourseSidebarChapterItemProps) {
-  const chCompleted = chapter.lessons.filter((l) => l.status === 'completed').length
+  const chCompleted = chapter.lessons.filter(
+    (l) => l.status === 'completed',
+  ).length
   const chTotal = chapter.lessons.length
   const isAllLessonsCompleted = chTotal > 0 && chCompleted === chTotal
   const hasChallenge = questionsCount > 0
-  const isChapterCompleted = hasChallenge ? (isPassedChallenge && isAllLessonsCompleted) : isAllLessonsCompleted
+  const isChapterCompleted = hasChallenge
+    ? isPassedChallenge && isAllLessonsCompleted
+    : isAllLessonsCompleted
+  const isLocked = isChapterLocked || isLockedByReminder
 
   return (
     <div
-      className={`transition-all border-b border-border/70 ${
-        isChapterLocked || isLockedByReminder ? 'bg-slate-100/80 dark:bg-slate-900/60' : 'bg-surface'
+      className={`overflow-hidden rounded-2xl border transition-all ${
+        isLocked
+          ? 'border-amber-200/80 bg-surface-subtle/60 dark:border-amber-900/50 dark:bg-slate-900/55'
+          : isExpanded
+            ? 'border-indigo-200/85 bg-card shadow-xs dark:border-indigo-800/50'
+            : 'border-border/80 bg-card hover:border-border'
       }`}
     >
       <button
         type="button"
         onClick={onToggleChapter}
-        className={`flex w-full items-center justify-between p-4 text-left transition-colors group cursor-pointer ${
-          isChapterLocked || isLockedByReminder
-            ? 'bg-slate-100/90 dark:bg-slate-900/70 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 border-l-4 border-l-amber-500/70'
-            : 'hover:bg-surface-subtle/70'
+        className={`group flex w-full items-center justify-between gap-2 p-3.5 text-left transition cursor-pointer ${
+          isLocked
+            ? 'hover:bg-surface-subtle'
+            : 'hover:bg-indigo-50/35 dark:hover:bg-indigo-950/20'
         }`}
       >
-        <div className="space-y-1.5 flex-1 pr-3 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                isChapterLocked || isLockedByReminder
-                  ? 'bg-slate-200/90 dark:bg-slate-800 text-text-tertiary'
-                  : 'text-primary bg-primary/10'
+              className={`rounded-md px-2 py-0.5 text-[10.5px] font-black uppercase tracking-wider ${
+                isLocked
+                  ? 'bg-surface-subtle text-text-tertiary border border-border/70'
+                  : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60'
               }`}
             >
               Chương {chapter.order || chIdx + 1}
             </span>
 
             {isLockedByReminder ? (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
-                <Lock size={10} className="text-rose-600" />
-                Khóa do vắng ({violationCount || 5}/5)
+              <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300">
+                <Lock size={10} />
+                <span>Khóa do vắng ({violationCount || 5}/5)</span>
               </span>
             ) : isChapterLocked ? (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                 <Lock size={10} />
-                Đang khóa
+                <span>Đang khóa</span>
               </span>
             ) : isChapterCompleted ? (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1">
-                <CheckCircle2 size={10} className="text-indigo-500" />
-                Đã hoàn thành{challengeScore >= passingScore ? ` (${challengeScore}%)` : ''}
+              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <CheckCircle2 size={10} />
+                <span>
+                  Hoàn thành
+                  {challengeScore >= passingScore ? ` (${challengeScore}%)` : ''}
+                </span>
               </span>
             ) : hasTakenChallenge ? (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                <RotateCcw size={10} className="text-amber-500" />
-                Chưa đạt ({challengeScore}%)
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
+                <RotateCcw size={10} />
+                <span>Chưa đạt ({challengeScore}%)</span>
               </span>
             ) : (
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
+              <span className="inline-flex items-center rounded-md border border-sky-200/90 bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300">
                 Đang học
               </span>
             )}
           </div>
 
           <div
-            className={`text-xs font-bold leading-snug line-clamp-1 transition-colors ${
-              isChapterLocked || isLockedByReminder
+            className={`line-clamp-1 text-xs font-extrabold leading-snug transition-colors ${
+              isLocked
                 ? 'text-text-secondary'
-                : 'text-text-primary group-hover:text-primary'
+                : 'text-text-primary group-hover:text-indigo-700 dark:group-hover:text-indigo-300'
             }`}
           >
             {chapter.title}
           </div>
 
-          <div className="text-[11px] text-text-tertiary font-medium">
+          <div className="text-[11px] font-semibold text-text-tertiary tabular-nums">
             {chCompleted}/{chTotal} bài • ~{Math.round(chTotal * 8)} phút
           </div>
         </div>
 
-        <div className="p-1 rounded-lg text-text-tertiary group-hover:text-text-primary group-hover:bg-surface transition-colors shrink-0">
-          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </div>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-surface-subtle/60 text-text-tertiary transition group-hover:bg-card group-hover:text-text-primary">
+          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </span>
       </button>
 
       {isExpanded && (
-        <div
-          className={`border-t border-border/60 ${
-            isChapterLocked || isLockedByReminder ? 'bg-slate-100/50 dark:bg-slate-900/40' : 'bg-surface-subtle/30'
-          }`}
-        >
-          <div className="divide-y divide-border/40">
+        <div className="space-y-2 border-t border-border/70 bg-surface-subtle/35 p-2.5">
+          <div className="space-y-2">
             {chapter.lessons.map((lesson) => (
               <CourseSidebarLessonRow
                 key={lesson.id}
@@ -152,14 +167,14 @@ export function CourseSidebarChapterItem({
                   if (isLockedByReminder) {
                     toast.error(
                       'Chương này đang bị khóa do bạn đã vắng mặt 5 lần nhắc học. Vui lòng thi lại bài kiểm tra của chương trước để mở khóa!',
-                      'Chương bị khóa'
+                      'Chương bị khóa',
                     )
                     return
                   }
                   if (isChapterLocked) {
                     toast.warning(
                       `Chương này đang bị khóa! Bạn cần làm bài test thử thách của Chương ${prevChapter?.order || chIdx} (đạt tối thiểu ${prevChapter?.challengeTest?.passingScore || 80}%) để mở khóa nhé.`,
-                      'Chương đang khóa'
+                      'Chương đang khóa',
                     )
                     return
                   }
@@ -168,7 +183,9 @@ export function CourseSidebarChapterItem({
                 onToggleComplete={(e) => {
                   if (!isEnrolled) {
                     e.stopPropagation()
-                    toast.warning('Vui lòng mua khóa học để ghi nhận tiến độ bài học!')
+                    toast.warning(
+                      'Vui lòng mua khóa học để ghi nhận tiến độ bài học!',
+                    )
                     return
                   }
                   if (isChapterLocked) {
@@ -181,7 +198,10 @@ export function CourseSidebarChapterItem({
                 onToggleResource={(e) => {
                   e.stopPropagation()
                   if (!isEnrolled) {
-                    toast.warning('Vui lòng mua khóa học để tải tài liệu!', 'Yêu cầu mở khóa')
+                    toast.warning(
+                      'Vui lòng mua khóa học để tải tài liệu!',
+                      'Yêu cầu mở khóa',
+                    )
                     return
                   }
                   onToggleResource(lesson.id, e)
@@ -206,7 +226,7 @@ export function CourseSidebarChapterItem({
               if (isChapterLocked) {
                 toast.warning(
                   `Chương này đang bị khóa! Bạn cần vượt qua bài test thử thách của Chương ${prevChapter?.order || chIdx} (đạt tối thiểu ${prevChapter?.challengeTest?.passingScore || 80}%) để mở khóa nhé.`,
-                  'Chương đang khóa'
+                  'Chương đang khóa',
                 )
                 return
               }

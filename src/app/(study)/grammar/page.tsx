@@ -4,6 +4,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { GrammarTopicCard } from "@/features/practice/components/grammar.topic.card";
+import { GrammarLevelCards } from "@/features/practice/components/grammar.level.cards";
 import { Button } from "@/components/button";
 import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { Icon } from "@/components/icon.map";
@@ -104,7 +105,7 @@ export default function GrammarAppPage() {
         targetedTopicsQuery.data?.find((t) => t._id === targetGrammarId)
       : undefined) ||
     (targetContextId
-      ? topics.find((t) => (t as any).context_id === targetContextId)
+      ? topics.find((t) => t.context_id === targetContextId)
       : undefined);
   const activeSession = sessionQuery.data;
   const matchingTheory = theorySlug && activeSession && theoryTargets.data?.links.some(link => link.topic?._id === activeSession.grammar_knowledge_id);
@@ -267,69 +268,14 @@ export default function GrammarAppPage() {
             </div>
           )}
           {levelsQuery.error && <div role="alert">Không tải được tiến độ cấp độ. <Button onClick={() => void levelsQuery.refetch()}>Thử lại</Button></div>}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
-            {[
-              { level: "A1", name: "Beginner", desc: "Nền tảng" },
-              { level: "A2", name: "Elementary", desc: "Giao tiếp cơ bản" },
-              { level: "B1", name: "Intermediate", desc: "Độc lập" },
-              { level: "B2", name: "Upper-Inter", desc: "Cấu trúc phức tạp" },
-              { level: "C1", name: "Advanced", desc: "Nâng cao" },
-              { level: "C2", name: "Proficiency", desc: "Thành thạo" },
-            ].map((lvlItem) => {
-              const isSelected = selectedLevel === lvlItem.level;
-              const lvlData = levels.find((l) => l.level === lvlItem.level);
-              const isUnlocked = lvlData
-                ? lvlData.is_unlocked
-                : lvlItem.level === "A1";
-
-              return (
-                <button
-                  key={lvlItem.level}
-                  type="button"
-                  disabled={
-                    !isUnlocked ||
-                    levelsQuery.isPending ||
-                    Boolean(levelsQuery.error)
-                  }
-                  onClick={() =>
-                    setSelectedLevel(lvlItem.level as typeof selectedLevel)
-                  }
-                  className={`relative flex flex-col items-start rounded-xl border p-4 text-left transition-all ${
-                    isSelected
-                      ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20"
-                      : "border-border bg-surface-subtle hover:border-primary/40 hover:bg-surface-elevated"
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span
-                      className={`text-base font-black ${
-                        isSelected ? "text-primary" : "text-text-primary"
-                      }`}
-                    >
-                      {lvlItem.level}
-                    </span>
-                    {!isUnlocked ? (
-                      <Icon
-                        name="lock"
-                        size={14}
-                        className="text-text-tertiary"
-                      />
-                    ) : (
-                      <span className="rounded bg-success/15 px-1.5 py-0.5 text-[10px] font-bold text-success">
-                        Mở
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-1 text-xs font-semibold text-text-primary">
-                    {lvlItem.name}
-                  </span>
-                  <span className="text-[11px] text-text-tertiary">
-                    {lvlItem.desc}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <GrammarLevelCards
+            selectedLevel={selectedLevel}
+            levels={levels}
+            isLoading={levelsQuery.isPending}
+            hasError={Boolean(levelsQuery.error)}
+            isVietnamese={isVietnamese}
+            onSelectLevel={setSelectedLevel}
+          />
 
           {currentLevelSummary && (
             <div className="flex flex-col gap-4 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">

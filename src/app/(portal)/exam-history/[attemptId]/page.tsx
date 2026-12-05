@@ -1,32 +1,64 @@
-// Trang chi tiết kết quả bài kiểm tra và bài thi thử của học viên.
+// Trang chi tiết kết quả bài kiểm tra và phân tích lời giải từng câu hỏi của học viên.
 'use client'
 
-import { SkillEvaluationFeedback } from '@/features/practice/components/skill.evaluation.feedback'
-
+import { useMemo } from 'react'
 import {
-  RotateCcw,
-  ArrowLeft,
-  BookOpen,
-  HelpCircle,
   AlertCircle,
-  Loader2,
+  FilterX,
+  RotateCcw,
   Sparkles,
   Trophy,
 } from 'lucide-react'
-import { Card } from '@/components/card'
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
+import { SkillEvaluationFeedback } from '@/features/practice/components/skill.evaluation.feedback'
+import { AttemptDetailHero } from '@/features/toeic/components/attempt.detail.hero'
 import { AttemptSummaryCard } from '@/features/toeic/components/attempt.summary.card'
 import {
-  ToeicQuestionCard,
+  AttemptAnswerFilterBar,
+  AttemptQuestionNavigator,
+  type AnswerCounts,
+  type QuestionNavItem,
+} from '@/features/toeic/components/attempt.question.navigator'
+import {
   CourseQuestionCard,
+  ToeicQuestionCard,
 } from '@/features/toeic/components/attempt.question.item'
 import { useExamAttemptDetail } from '@/features/toeic/hooks/use.exam.attempt.detail'
+
+function AttemptQuestionsSkeleton() {
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="space-y-4 rounded-[24px] border border-border/80 bg-card p-5 animate-pulse"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex gap-2">
+              <div className="h-7 w-16 rounded-lg bg-surface-subtle" />
+              <div className="h-6 w-24 rounded-full bg-surface-subtle" />
+            </div>
+            <div className="h-6 w-20 rounded-md bg-surface-subtle" />
+          </div>
+          <div className="h-4 w-3/4 rounded bg-surface-subtle" />
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            <div className="h-12 rounded-xl bg-surface-subtle" />
+            <div className="h-12 rounded-xl bg-surface-subtle" />
+            <div className="h-12 rounded-xl bg-surface-subtle" />
+            <div className="h-12 rounded-xl bg-surface-subtle" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export default function ExamAttemptDetailPage() {
   const navigate = useNavigate()
   const {
-    courseSkillScores, courseSkillSubmissions,
+    courseSkillScores,
+    courseSkillSubmissions,
     isLoading,
     detailData,
     courseQuestions,
@@ -51,80 +83,126 @@ export default function ExamAttemptDetailPage() {
     moduleId,
   } = useExamAttemptDetail()
 
-  return (
-    <main className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => navigate('/exam-history')}
-            className="rounded-xl shrink-0 cursor-pointer hover:bg-surface-subtle"
-            title="Quay lại danh sách"
-          >
-            <ArrowLeft size={18} />
-          </Button>
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-text-tertiary">
-                {isCourseTest ? 'Khóa học' : 'Luyện thi TOEIC'}
-              </span>
-              <span className="text-text-tertiary">•</span>
-              <span className="text-xs font-mono text-text-tertiary">Mã: {attemptId}</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight">
-              {title}
-            </h1>
-          </div>
-        </div>
+  const { navItems, answerCounts } = useMemo<{
+    navItems: QuestionNavItem[]
+    answerCounts: AnswerCounts
+  }>(() => {
+    if (isCourseTest && courseQuestions.length > 0) {
+      let correct = 0
+      let incorrect = 0
+      let skipped = 0
 
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          {!isProfilePlacement && totalQ > correctQ && (
-            <Button
-              variant="outline"
-              onClick={() => navigate('/practice/mistakes')}
-              className="border-primary/30 text-primary hover:bg-primary/5 text-xs font-bold rounded-xl gap-1.5 cursor-pointer"
-            >
-              <BookOpen size={14} />
-              <span>Ôn câu sai (SRS)</span>
-            </Button>
-          )}
-          {isCourseTest && courseId ? (
-            <Button
-              onClick={() =>
-                navigate(
-                  `/course/${courseId}/exam?type=${testType}${moduleId ? `&chapterId=${moduleId}` : ''}&retry=true`
-                )
-              }
-              className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl gap-1.5 shadow-xs cursor-pointer"
-            >
-              <RotateCcw size={14} />
-              <span>Làm lại bài</span>
-            </Button>
-          ) : (
-            <Button
-              onClick={() =>
-                navigate(
-                  detailData?.attempt?.exam_id
-                    ? `/toeic/exam/${detailData.attempt.exam_id}`
-                    : '/toeic/exam/placement_2skills'
-                )
-              }
-              className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl gap-1.5 shadow-xs cursor-pointer"
-            >
-              <RotateCcw size={14} />
-              <span>Làm lại đề thi</span>
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={() => navigate('/exam-history')}
-            className="text-xs font-semibold rounded-xl cursor-pointer"
-          >
-            Quay lại
-          </Button>
-        </div>
-      </div>
+      const items: QuestionNavItem[] = courseQuestions.map((q) => {
+        const isAnswered =
+          (q.selected_index !== undefined && q.selected_index >= 0) ||
+          Boolean(q.selected_option)
+        if (q.is_correct === true) {
+          correct += 1
+          return { questionNumber: q.question_number, status: 'CORRECT' }
+        }
+        if (!isAnswered) {
+          skipped += 1
+          return { questionNumber: q.question_number, status: 'SKIPPED' }
+        }
+        incorrect += 1
+        return { questionNumber: q.question_number, status: 'INCORRECT' }
+      })
+
+      return {
+        navItems: items,
+        answerCounts: {
+          all: courseQuestions.length,
+          correct,
+          incorrect,
+          skipped,
+        },
+      }
+    }
+
+    const answers = detailData?.answers ?? []
+    let correct = 0
+    let incorrect = 0
+    let skipped = 0
+
+    const items: QuestionNavItem[] = answers.map((ans) => {
+      if (ans.is_correct) {
+        correct += 1
+        return { questionNumber: ans.question_number, status: 'CORRECT' }
+      }
+      if (ans.is_skipped || !ans.selected_option) {
+        skipped += 1
+        return { questionNumber: ans.question_number, status: 'SKIPPED' }
+      }
+      incorrect += 1
+      return { questionNumber: ans.question_number, status: 'INCORRECT' }
+    })
+
+    return {
+      navItems: items,
+      answerCounts: {
+        all: answers.length,
+        correct,
+        incorrect,
+        skipped,
+      },
+    }
+  }, [isCourseTest, courseQuestions, detailData?.answers])
+
+  const handleRetry = () => {
+    if (isCourseTest && courseId) {
+      navigate(
+        `/course/${courseId}/exam?type=${testType}${moduleId ? `&chapterId=${moduleId}` : ''}&retry=true`,
+      )
+      return
+    }
+    navigate(
+      detailData?.attempt?.exam_id
+        ? `/toeic/exam/${detailData.attempt.exam_id}`
+        : '/toeic/exam/placement_2skills',
+    )
+  }
+
+  const handleJumpToQuestion = (questionNumber: number) => {
+    const scrollTarget = () => {
+      const target = document.getElementById(`question-${questionNumber}`)
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+
+    if (filterAnswerStatus !== 'ALL') {
+      setFilterAnswerStatus('ALL')
+      requestAnimationFrame(() => requestAnimationFrame(scrollTarget))
+      return
+    }
+
+    scrollTarget()
+  }
+
+  const hasCourseQuestions = isCourseTest && courseQuestions.length > 0
+  const hasToeicAnswers =
+    !isCourseTest &&
+    !isProfilePlacement &&
+    Boolean(detailData?.answers && detailData.answers.length > 0)
+  const hasReviewableQuestions = hasCourseQuestions || hasToeicAnswers
+
+  const shownQuestionCount = hasCourseQuestions
+    ? filteredCourseQuestions.length
+    : filteredToeicAnswers.length
+
+  return (
+    <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <AttemptDetailHero
+        title={title}
+        attemptId={attemptId}
+        isCourseTest={isCourseTest}
+        isProfilePlacement={isProfilePlacement}
+        isPassed={isPassed}
+        hasMistakes={totalQ > correctQ}
+        onBack={() => navigate('/exam-history')}
+        onReviewMistakes={() => navigate('/practice/mistakes')}
+        onRetry={handleRetry}
+      />
 
       <AttemptSummaryCard
         scoreDisplay={scoreDisplay}
@@ -141,251 +219,210 @@ export default function ExamAttemptDetailPage() {
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
 
-      {isCourseTest && Object.keys(courseSkillScores).length > 0 && <section className="space-y-4 rounded-2xl border border-border p-4">
-        <p className="font-semibold">Kết quả 4 kỹ năng — điểm nội bộ khóa học</p>
-        <div className="flex flex-wrap gap-4 text-sm">{Object.entries(courseSkillScores).map(([skill, score]) => <span key={skill}>{skill}: <strong>{score}/100</strong></span>)}</div>
-        {courseSkillSubmissions.map(submission => <details key={submission._id} className="rounded-xl border border-border p-3"><summary className="cursor-pointer font-semibold">Phản hồi {submission.skill} — {submission.final_score ?? submission.ai_score}/100</summary><div className="mt-3"><SkillEvaluationFeedback evaluation={submission.ai_evaluation} /></div></details>)}
-      </section>}
-      {isCourseTest && courseQuestions.length > 0 && (
-        <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'ALL'
-                ? 'bg-primary text-white shadow-xs'
-                : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            Tất cả ({courseQuestions.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('CORRECT')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'CORRECT'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
-            }`}
-          >
-            Làm đúng ({courseQuestions.filter((q) => q.is_correct === true).length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('INCORRECT')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'INCORRECT'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-            }`}
-          >
-            Làm sai (
-            {
-              courseQuestions.filter(
-                (q) =>
-                  q.is_correct === false ||
-                  (((q.selected_index !== undefined && q.selected_index >= 0) || Boolean(q.selected_option)) &&
-                    !q.is_correct)
-              ).length
-            }
-            )
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('SKIPPED')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'SKIPPED'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
-            }`}
-          >
-            Chưa làm (
-            {
-              courseQuestions.filter(
-                (q) =>
-                  (q.selected_index === undefined || q.selected_index < 0) && !q.selected_option
-              ).length
-            }
-            )
-          </button>
-        </div>
-      )}
-
-      {detailData?.answers && detailData.answers.length > 0 && (
-        <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'ALL'
-                ? 'bg-primary text-white shadow-xs'
-                : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            Tất cả ({detailData.answers.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('CORRECT')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'CORRECT'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
-            }`}
-          >
-            Làm đúng ({detailData.answers.filter((a) => a.is_correct).length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('INCORRECT')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'INCORRECT'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-            }`}
-          >
-            Làm sai (
-            {
-              detailData.answers.filter(
-                (a) => !a.is_correct && !a.is_skipped && Boolean(a.selected_option)
-              ).length
-            }
-            )
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterAnswerStatus('SKIPPED')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              filterAnswerStatus === 'SKIPPED'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
-            }`}
-          >
-            Chưa làm ({detailData.answers.filter((a) => a.is_skipped || !a.selected_option).length})
-          </button>
-        </div>
-      )}
-
-      <div className="space-y-4">
-        {isLoading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3 text-text-secondary">
-            <Loader2 size={32} className="animate-spin text-primary" />
-            <p className="text-sm font-semibold">Đang tải chi tiết các câu hỏi bài làm...</p>
+      {isCourseTest && Object.keys(courseSkillScores).length > 0 && (
+        <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-black tracking-tight text-text-primary sm:text-base">
+              Kết quả 4 kỹ năng — điểm nội bộ khóa học
+            </h2>
           </div>
-        ) : isCourseTest ? (
-          courseQuestions.length > 0 ? (
-            <div className="space-y-4">
-              <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                <BookOpen size={18} className="text-primary" />
-                <span>
-                  Danh sách câu hỏi bài kiểm tra khóa học ({filteredCourseQuestions.length}/{courseQuestions.length} câu)
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Object.entries(courseSkillScores).map(([skill, score]) => (
+              <div
+                key={skill}
+                className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/60 via-card to-card p-3.5 dark:border-indigo-800/50 dark:from-indigo-950/30"
+              >
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary">
+                  {skill}
                 </span>
-              </h3>
-              {filteredCourseQuestions.map((q) => (
-                <CourseQuestionCard
-                  key={q.question_number}
-                  question={q}
-                  courseTitle={title}
-                  courseId={courseId}
-                />
-              ))}
-            </div>
-          ) : (
-            <Card className="p-8 text-center space-y-4 rounded-2xl border-border">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary mx-auto flex items-center justify-center">
-                <Trophy size={24} />
-              </div>
-              <div className="max-w-md mx-auto space-y-1">
-                <h4 className="font-bold text-text-primary text-base">
-                  Kết quả bài kiểm tra khóa học
-                </h4>
-                <p className="text-xs text-text-secondary leading-relaxed">
-                  Bạn đã hoàn thành bài kiểm tra với kết quả{' '}
-                  <strong className="text-primary font-bold">{scoreDisplay}</strong> (Đúng{' '}
-                  {correctQ}/{totalQ} câu hỏi).
-                </p>
-              </div>
-              {courseId && (
-                <div className="pt-2 flex items-center justify-center gap-2.5">
-                  <Button
-                    onClick={() =>
-                      navigate(
-                        `/course/${courseId}/exam?type=${testType}${
-                          moduleId ? `&chapterId=${moduleId}` : ''
-                        }&retry=true`
-                      )
-                    }
-                    className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl"
-                  >
-                    <RotateCcw size={14} className="mr-1.5" />
-                    Làm lại bài kiểm tra
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate(`/course/${courseId}`)}
-                    className="text-xs font-semibold rounded-xl"
-                  >
-                    Vào khóa học
-                  </Button>
+                <div className="mt-1 flex items-baseline gap-1 tabular-nums">
+                  <span className="text-xl font-black text-indigo-700 dark:text-indigo-300">
+                    {score}
+                  </span>
+                  <span className="text-xs font-semibold text-text-tertiary">
+                    / 100
+                  </span>
                 </div>
-              )}
-            </Card>
-          )
-        ) : isProfilePlacement ? (
-          <Card className="p-8 text-center space-y-4 rounded-2xl border-border">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center">
-              <Sparkles size={24} />
-            </div>
-            <div className="max-w-md mx-auto space-y-1.5">
-              <h4 className="font-bold text-text-primary text-base">
-                Đánh Giá Năng Lực Đầu Vào (Placement Test)
-              </h4>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Điểm xuất phát của bạn được ghi nhận là{' '}
-                <strong className="text-primary">{scoreDisplay}</strong>. Hệ thống gợi ý các khóa học
-                luyện thi TOEIC phù hợp tương ứng với kết quả này.
-              </p>
-            </div>
-            <div className="pt-2 flex items-center justify-center gap-2.5">
-              <Button
-                onClick={() => navigate('/courses')}
-                className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl"
-              >
-                Khám phá khóa học phù hợp
-              </Button>
-              <Button
-                onClick={() => navigate('/toeic/exam/placement_2skills')}
-                variant="outline"
-                className="text-xs font-semibold rounded-xl"
-              >
-                <RotateCcw size={14} className="mr-1.5" />
-                Làm lại Test đầu vào
-              </Button>
-            </div>
-          </Card>
-        ) : !detailData || !detailData.answers || detailData.answers.length === 0 ? (
-          <Card className="p-12 text-center text-xs text-text-secondary space-y-2 rounded-2xl border-border">
-            <AlertCircle size={28} className="mx-auto text-amber-500" />
-            <h4 className="text-sm font-bold text-text-primary">
-              Không có dữ liệu câu hỏi chi tiết
-            </h4>
-            <p>Lần thi này chưa được lưu lại danh sách câu hỏi từng phần trong cơ sở dữ liệu.</p>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-              <HelpCircle size={18} className="text-primary" />
-              <span>
-                Phân tích chi tiết câu hỏi & Lời giải bài làm ({filteredToeicAnswers.length}/
-                {detailData.answers.length} câu)
-              </span>
-            </h3>
-            {filteredToeicAnswers.map((ans, idx) => (
-              <ToeicQuestionCard key={idx} answer={ans} />
+              </div>
             ))}
           </div>
-        )}
-      </div>
+
+          {courseSkillSubmissions.length > 0 && (
+            <div className="space-y-2.5">
+              {courseSkillSubmissions.map((submission) => (
+                <details
+                  key={submission._id}
+                  className="rounded-2xl border border-border/80 bg-surface-subtle/40 p-3.5"
+                >
+                  <summary className="cursor-pointer text-xs font-extrabold text-text-primary sm:text-sm">
+                    Phản hồi {submission.skill} —{' '}
+                    {submission.final_score ?? submission.ai_score}/100
+                  </summary>
+                  <div className="mt-3">
+                    <SkillEvaluationFeedback evaluation={submission.ai_evaluation} />
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {isLoading ? (
+        <AttemptQuestionsSkeleton />
+      ) : hasReviewableQuestions ? (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8 xl:col-span-9">
+            <AttemptAnswerFilterBar
+              activeFilter={filterAnswerStatus}
+              counts={answerCounts}
+              shownCount={shownQuestionCount}
+              sectionTitle={
+                hasCourseQuestions
+                  ? 'Danh sách câu hỏi bài kiểm tra khóa học'
+                  : 'Phân tích chi tiết câu hỏi & Lời giải bài làm'
+              }
+              onChangeFilter={setFilterAnswerStatus}
+            />
+
+            {shownQuestionCount === 0 ? (
+              <section className="flex flex-col items-center justify-center gap-3 rounded-[24px] border border-border/85 bg-card p-10 text-center shadow-2xs">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-subtle text-text-tertiary">
+                  <FilterX size={22} />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-extrabold text-text-primary">
+                    Không có câu hỏi nào trong mục lọc này
+                  </h3>
+                  <p className="text-xs text-text-secondary">
+                    Chọn lại chế độ hiển thị Tất cả để xem đầy đủ lời giải chi
+                    tiết của bài làm.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setFilterAnswerStatus('ALL')}
+                  className="rounded-xl text-xs font-bold cursor-pointer"
+                >
+                  Xem tất cả ({answerCounts.all} câu)
+                </Button>
+              </section>
+            ) : hasCourseQuestions ? (
+              <div className="space-y-4">
+                {filteredCourseQuestions.map((q) => (
+                  <CourseQuestionCard
+                    key={q.question_number}
+                    question={q}
+                    courseTitle={title}
+                    courseId={courseId}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredToeicAnswers.map((ans) => (
+                  <ToeicQuestionCard
+                    key={ans.question_number}
+                    answer={ans}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-4 xl:col-span-3">
+            <AttemptQuestionNavigator
+              items={navItems}
+              counts={answerCounts}
+              onJumpToQuestion={handleJumpToQuestion}
+            />
+          </div>
+        </div>
+      ) : isCourseTest ? (
+        <section className="space-y-4 rounded-[28px] border border-border/85 bg-card p-8 text-center shadow-2xs">
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-[#232DC4] to-[#4f46e5] text-white shadow-md shadow-indigo-600/20">
+            <Trophy size={24} />
+          </div>
+          <div className="mx-auto max-w-md space-y-1">
+            <h4 className="text-base font-black text-text-primary">
+              Kết quả bài kiểm tra khóa học
+            </h4>
+            <p className="text-xs leading-relaxed text-text-secondary">
+              Bạn đã hoàn thành bài kiểm tra với kết quả{' '}
+              <strong className="font-extrabold text-primary">
+                {scoreDisplay}
+              </strong>{' '}
+              (Đúng {correctQ}/{totalQ} câu hỏi).
+            </p>
+          </div>
+          {courseId && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <Button
+                onClick={handleRetry}
+                className="rounded-xl bg-primary text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
+              >
+                <RotateCcw size={14} className="mr-1.5" />
+                Làm lại bài kiểm tra
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate(`/course/${courseId}`)}
+                className="rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                Vào khóa học
+              </Button>
+            </div>
+          )}
+        </section>
+      ) : isProfilePlacement ? (
+        <section className="space-y-4 rounded-[28px] border border-border/85 bg-card p-8 text-center shadow-2xs">
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20">
+            <Sparkles size={24} />
+          </div>
+          <div className="mx-auto max-w-md space-y-1.5">
+            <h4 className="text-base font-black text-text-primary">
+              Đánh Giá Năng Lực Đầu Vào (Placement Test)
+            </h4>
+            <p className="text-xs leading-relaxed text-text-secondary">
+              Điểm xuất phát của bạn được ghi nhận là{' '}
+              <strong className="font-extrabold text-primary">
+                {scoreDisplay}
+              </strong>
+              . Hệ thống gợi ý các khóa học luyện thi TOEIC phù hợp tương ứng
+              với kết quả này.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <Button
+              onClick={() => navigate('/courses')}
+              className="rounded-xl bg-primary text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
+            >
+              Khám phá khóa học phù hợp
+            </Button>
+            <Button
+              onClick={() => navigate('/toeic/exam/placement_2skills')}
+              variant="outline"
+              className="rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              <RotateCcw size={14} className="mr-1.5" />
+              Làm lại Test đầu vào
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <section className="space-y-2 rounded-[28px] border border-border/85 bg-card p-12 text-center text-xs text-text-secondary shadow-2xs">
+          <AlertCircle size={28} className="mx-auto text-amber-500" />
+          <h4 className="text-sm font-extrabold text-text-primary">
+            Không có dữ liệu câu hỏi chi tiết
+          </h4>
+          <p>
+            Lần thi này chưa được lưu lại danh sách câu hỏi từng phần trong cơ
+            sở dữ liệu.
+          </p>
+        </section>
+      )}
     </main>
   )
 }

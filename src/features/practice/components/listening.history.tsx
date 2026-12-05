@@ -1,3 +1,4 @@
+// Trang lịch sử các phiên luyện nghe đã hoàn thành và xem chi tiết kết quả đã lưu.
 'use client'
 
 import { useEffect } from 'react'
@@ -61,7 +62,7 @@ export function ListeningHistory({ navigate }: {
 
   if (!userId) return <p>{vi ? 'Đăng nhập để xem lịch sử làm bài của bạn.' : 'Sign in to see your practice history.'}</p>
   if (resultId) return (
-    <section className="space-y-4" aria-label={vi ? 'Kết quả bài nghe' : 'Listening result'}>
+    <section className="flex flex-1 min-h-0 flex-col" aria-label={vi ? 'Kết quả bài nghe' : 'Listening result'}>
       {!validResultKind ? <p role="alert">{vi ? 'Đường dẫn kết quả không hợp lệ.' : 'Invalid result link.'}</p>
         : review.isPending ? <p role="status">{vi ? 'Đang tải kết quả…' : 'Loading result…'}</p>
         : review.error ? <div role="alert" className="space-y-3"><p>{review.error.message}</p><Button variant="outline" onClick={() => void review.refetch()}>{vi ? 'Thử lại' : 'Retry'}</Button></div>

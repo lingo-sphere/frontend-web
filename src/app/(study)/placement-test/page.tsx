@@ -1,7 +1,7 @@
 // Trang danh sách đề thi đánh giá năng lực đầu vào và quản lý trình độ học viên.
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@/lib/navigation'
 import {
@@ -35,16 +35,11 @@ export default function PlacementTestPage() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const [showEditScoreModal, setShowEditScoreModal] = useState(false)
-  const [examToStart, setExamToStart] = useState<BackendToeicExam | null>(null)
-  const [activeTab, setActiveTab] = useState<'2SKILLS' | '4SKILLS'>(
-    user?.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS'
-  )
-
-  useEffect(() => {
-    if (user?.placement_skills_type === '4SKILLS' || user?.placement_skills_type === '2SKILLS') {
-      setActiveTab(user.placement_skills_type)
-    }
-  }, [user?.placement_skills_type])
+  const [pendingConfirmExam, setPendingConfirmExam] = useState<BackendToeicExam | null>(null)
+  const [isEnteringExam, setIsEnteringExam] = useState(false)
+  const [selectedTab, setSelectedTab] = useState<'2SKILLS' | '4SKILLS' | null>(null)
+  const activeTab: '2SKILLS' | '4SKILLS' =
+    selectedTab ?? (user?.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS')
 
   const { data: rawExams = [], isLoading } = useActivePlacementExamsQuery()
 
@@ -134,7 +129,7 @@ export default function PlacementTestPage() {
   const currentTargetScore = is4Skills ? target4K : target2K
 
   const handleTabChange = async (tab: '2SKILLS' | '4SKILLS') => {
-    setActiveTab(tab)
+    setSelectedTab(tab)
     if (isAuthenticated) {
       try {
         const updated = await userService.updateProfile({
@@ -163,12 +158,27 @@ export default function PlacementTestPage() {
       navigate(`/login?returnUrl=/toeic/exam/${examId}`)
       return
     }
-    const target = placementExams.find((e) => e._id === examId) || null
-    if (target) {
-      setExamToStart(target)
-    } else {
+    const targetExam = placementExams.find((item) => item._id === examId)
+    if (!targetExam) {
       navigate(`/toeic/exam/${examId}`)
+      return
     }
+    setPendingConfirmExam(targetExam)
+  }
+
+  const pendingExamIs4Skills = Boolean(
+    pendingConfirmExam &&
+      (pendingConfirmExam.skills_enabled === 'ALL' ||
+        pendingConfirmExam.skills_enabled === 'LRSW' ||
+        pendingConfirmExam.placement_type === '4SKILLS' ||
+        pendingConfirmExam.code?.includes('4skills'))
+  )
+
+  const handleConfirmStartExam = () => {
+    if (!pendingConfirmExam || isEnteringExam) return
+    const targetExamId = pendingConfirmExam._id
+    setIsEnteringExam(true)
+    navigate(`/toeic/exam/${targetExamId}?autostart=1`)
   }
 
   return (
@@ -422,6 +432,35 @@ export default function PlacementTestPage() {
         </div>
       </main>
 
+      {pendingConfirmExam && (
+        <TestRunnerStartConfirmModal
+          isOpen={Boolean(pendingConfirmExam)}
+          title={pendingConfirmExam.title}
+          description={pendingConfirmExam.description}
+          durationMinutes={
+            pendingConfirmExam.duration_minutes || (pendingExamIs4Skills ? 60 : 40)
+          }
+          totalQuestions={
+            pendingConfirmExam.total_questions || (pendingExamIs4Skills ? 60 : 40)
+          }
+          is4Skills={pendingExamIs4Skills}
+          skillsText={
+            pendingExamIs4Skills
+              ? isVietnamese
+                ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
+                : '4 Skills (L, R, S, W)'
+              : isVietnamese
+                ? '2 Kỹ năng (Nghe & Đọc)'
+                : '2 Skills (Listening & Reading)'
+          }
+          isLoading={isEnteringExam}
+          onCancel={() => {
+            if (!isEnteringExam) setPendingConfirmExam(null)
+          }}
+          onConfirmStart={handleConfirmStartExam}
+        />
+      )}
+
       {showEditScoreModal && (
         <UserScoreEditModal
           open={showEditScoreModal}
@@ -452,34 +491,6 @@ export default function PlacementTestPage() {
                 ? 'Đã cập nhật điểm trình độ thành công!'
                 : 'Proficiency score updated successfully!'
             )
-          }}
-        />
-      )}
-
-      {examToStart && (
-        <TestRunnerStartConfirmModal
-          isOpen={Boolean(examToStart)}
-          title={examToStart.title}
-          description={examToStart.description}
-          durationMinutes={
-            examToStart.duration_minutes ||
-            (examToStart.skills_enabled === 'ALL' || examToStart.placement_type === '4SKILLS' ? 60 : 40)
-          }
-          totalQuestions={
-            examToStart.total_questions ||
-            (examToStart.skills_enabled === 'ALL' || examToStart.placement_type === '4SKILLS' ? 60 : 40)
-          }
-          is4Skills={Boolean(examToStart.skills_enabled === 'ALL' || examToStart.placement_type === '4SKILLS')}
-          skillsText={
-            examToStart.skills_enabled === 'ALL' || examToStart.placement_type === '4SKILLS'
-              ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
-              : '2 Kỹ năng (Nghe & Đọc)'
-          }
-          onCancel={() => setExamToStart(null)}
-          onConfirmStart={() => {
-            const id = examToStart._id
-            setExamToStart(null)
-            navigate(`/toeic/exam/${id}`)
           }}
         />
       )}

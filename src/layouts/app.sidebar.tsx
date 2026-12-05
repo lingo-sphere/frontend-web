@@ -1,11 +1,13 @@
-// Thanh điều hướng bên dành cho học viên hỗ trợ thu gọn và chuyển hướng theo phong cách Gogo.
+// Thanh điều hướng bên dành cho học viên hỗ trợ thu gọn mượt mà theo phong cách hiện đại.
 'use client'
 
+import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import { PanelLeftClose } from 'lucide-react'
 import { useNavigate } from '@/lib/navigation'
 import { useMounted } from '@/hooks/use.mounted'
 import { SidebarNav } from '@/layouts/sidebar.nav'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 import { NAV_GROUPS } from '@/config/navigation.config'
 import { useApp } from '@/contexts/app.context'
 
@@ -20,88 +22,127 @@ export function Sidebar({ mobile = false }: SidebarProps) {
   const { sidebarCollapsed, toggleSidebarCollapsed, setMobileSidebarOpen } = useApp()
 
   const isVietnamese = mounted ? i18n.language === 'vi' : true
+  const isCollapsed = sidebarCollapsed && !mobile
 
-  const handleNavigate = (_id?: string) => {
+  const handleNavigate = () => {
     setMobileSidebarOpen(false)
   }
 
-  const sidebarWidth = sidebarCollapsed ? 'w-[72px]' : 'w-[252px]'
+  const sidebarWidth = isCollapsed ? 'w-[72px]' : 'w-[252px]'
+  const collapseLabel = isCollapsed
+    ? isVietnamese
+      ? 'Mở rộng menu'
+      : 'Expand menu'
+    : isVietnamese
+      ? 'Thu gọn menu'
+      : t('common.collapse')
 
   const content = (
-    <div className="flex flex-col h-full select-none justify-between overflow-hidden">
-      <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex h-full flex-col justify-between overflow-hidden select-none">
+      <div className="flex min-h-0 flex-1 flex-col">
         <button
           onClick={() => {
-            handleNavigate('home')
+            handleNavigate()
             navigate('/home')
           }}
           type="button"
           title={isVietnamese ? 'Về trang Tổng quan' : 'Go to Dashboard'}
-          className={`w-full shrink-0 flex items-center gap-3 pb-3.5 border-b border-border text-left cursor-pointer group transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] ${
-            sidebarCollapsed && !mobile ? 'justify-center' : 'px-1'
-          }`}
+          className="group flex w-full shrink-0 items-center overflow-hidden border-b border-border pb-3.5 text-left cursor-pointer"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary/90 to-primary flex items-center justify-center shadow-md shadow-primary/25 shrink-0 ring-1 ring-black/5 dark:ring-white/20 group-hover:scale-105 group-hover:shadow-primary/40 transition-all duration-300 overflow-hidden p-1">
-            <img
-              alt="LingoSphere logo"
-              className="h-full w-full object-contain rounded-lg"
-              src="/assets/lingosphere-logo.png"
-            />
-          </div>
-          {(!sidebarCollapsed || mobile) && (
-            <div className="min-w-0 flex-1">
-              <p className="font-extrabold text-sm text-text-primary truncate tracking-tight group-hover:text-primary transition-colors duration-200" suppressHydrationWarning>
-                {t('common.appName')}
-              </p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider truncate" suppressHydrationWarning>
-                  {t('nav.englishLearning')}
-                </p>
-              </div>
+          <div className="flex w-[47px] shrink-0 items-center justify-center">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-tr from-primary/90 to-primary p-1 shadow-md shadow-primary/25 ring-1 ring-black/5 transition-transform duration-200 group-hover:scale-105 group-hover:shadow-primary/40 dark:ring-white/20">
+              <Image
+                alt="LingoSphere logo"
+                width={28}
+                height={28}
+                className="h-full w-full rounded-lg object-contain"
+                src="/assets/lingosphere-logo.png"
+              />
             </div>
-          )}
+          </div>
+
+          <div
+            aria-hidden={isCollapsed}
+            className={`min-w-0 overflow-hidden whitespace-nowrap pl-1.5 transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isCollapsed
+                ? 'pointer-events-none -translate-x-2 opacity-0 duration-150'
+                : 'translate-x-0 opacity-100 duration-200 delay-75'
+            }`}
+          >
+            <p
+              className="truncate text-sm font-extrabold tracking-tight text-text-primary transition-colors duration-200 group-hover:text-primary"
+              suppressHydrationWarning
+            >
+              {t('common.appName')}
+            </p>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-primary" />
+              <p
+                className="truncate text-[10px] font-bold uppercase tracking-wider text-primary"
+                suppressHydrationWarning
+              >
+                {t('nav.englishLearning')}
+              </p>
+            </div>
+          </div>
         </button>
 
         <SidebarNav
           groups={NAV_GROUPS}
           onNavigate={handleNavigate}
-          collapsed={sidebarCollapsed && !mobile}
+          collapsed={isCollapsed}
         />
       </div>
 
-      <div className="pt-2 shrink-0 border-t border-border">
+      <div className="shrink-0 border-t border-border pt-2">
         {!mobile && (
-          <button
-            className={`w-full flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all duration-200 cursor-pointer ${
-              sidebarCollapsed ? 'px-0' : ''
-            }`}
-            onClick={toggleSidebarCollapsed}
-            type="button"
-            title={sidebarCollapsed ? (isVietnamese ? 'Mở rộng menu' : 'Expand menu') : (isVietnamese ? 'Thu gọn menu' : 'Collapse menu')}
-          >
-            <PanelLeftClose className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] ${sidebarCollapsed ? 'rotate-180' : ''}`} />
-            {!sidebarCollapsed && (
-              <span suppressHydrationWarning>
-                {isVietnamese ? 'Thu gọn menu' : t('common.collapse')}
-              </span>
+          <Tooltip open={isCollapsed ? undefined : false}>
+            <TooltipTrigger asChild>
+              <button
+                className="flex h-10 w-full items-center overflow-hidden rounded-xl text-xs font-semibold text-text-secondary transition-colors duration-200 hover:bg-surface-hover hover:text-text-primary cursor-pointer"
+                onClick={toggleSidebarCollapsed}
+                type="button"
+                aria-label={collapseLabel}
+              >
+                <span className="flex w-[47px] shrink-0 items-center justify-center">
+                  <PanelLeftClose
+                    className={`h-4 w-4 shrink-0 transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isCollapsed ? 'rotate-180' : 'rotate-0'
+                    }`}
+                  />
+                </span>
+                <span
+                  aria-hidden={isCollapsed}
+                  className={`overflow-hidden whitespace-nowrap pl-1 transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isCollapsed
+                      ? 'pointer-events-none -translate-x-2 opacity-0 duration-150'
+                      : 'translate-x-0 opacity-100 duration-200 delay-75'
+                  }`}
+                  suppressHydrationWarning
+                >
+                  {isVietnamese ? 'Thu gọn menu' : t('common.collapse')}
+                </span>
+              </button>
+            </TooltipTrigger>
+            {isCollapsed && (
+              <TooltipContent side="right" sideOffset={10}>
+                {collapseLabel}
+              </TooltipContent>
             )}
-          </button>
+          </Tooltip>
         )}
       </div>
     </div>
   )
 
   if (mobile) {
-    return <aside className="flex h-full flex-col bg-surface p-4">{content}</aside>
+    return <aside className="flex h-full flex-col bg-surface px-3 py-4">{content}</aside>
   }
 
   return (
     <aside
       aria-label="Desktop sidebar"
-      className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-border bg-surface transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] lg:flex ${sidebarWidth} ${
-        sidebarCollapsed ? 'p-2.5' : 'p-4'
-      }`}
+      className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-border bg-surface px-3 py-4 transition-[width] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] [contain:layout_style] lg:flex ${sidebarWidth}`}
     >
       {content}
     </aside>

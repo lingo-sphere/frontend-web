@@ -26,10 +26,22 @@ export function isUnauthorizedError(error: unknown): boolean {
   return status === 401 || status === 403
 }
 
-export function isSessionKickoutMessage(message: string): boolean {
+export function isAccountBlockedMessage(message: string): boolean {
+  const lower = message.toLowerCase()
   return (
-    message.includes('thiết bị khác') ||
-    message.includes('đăng nhập trên một thiết bị')
+    lower.includes('không còn hoạt động') ||
+    lower.includes('bị tạm khóa') ||
+    lower.includes('bị khóa') ||
+    lower.includes('account blocked')
+  )
+}
+
+export function isSessionKickoutMessage(message: string): boolean {
+  const lower = message.toLowerCase()
+  return (
+    lower.includes('thiết bị khác') ||
+    lower.includes('đăng nhập trên một thiết bị') ||
+    isAccountBlockedMessage(message)
   )
 }
 
