@@ -396,10 +396,10 @@ export default function ListeningAppPage() {
       title={item ? (isVietnamese ? item.title_vi || item.title : item.title) : undefined}
       preview={preview}
       filters={{
-        context_id: selectedContextIds[0] || undefined,
-        difficulty: difficultyFilters[0] || undefined,
-        cefr_level: cefrFilters[0] || undefined,
-        subtype: subTypeFilters[0] || undefined,
+        context_id: selectedContextIds.join(",") || undefined,
+        difficulty: difficultyFilters.join(",") || undefined,
+        cefr_level: cefrFilters.join(",") || undefined,
+        subtype: subTypeFilters.join(",") || undefined,
       }}
       onStarted={id => { const params = new URLSearchParams(window.location.search); params.set('session_id', id); params.set('tab', tab); params.delete('practice'); params.delete('exercise_id'); window.history.replaceState(null, '', `${window.location.pathname}?${params}`); }}
       onBack={close}
