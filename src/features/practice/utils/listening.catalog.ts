@@ -1,3 +1,4 @@
+// Tiện ích đọc và đồng bộ trạng thái bộ lọc đa giá trị trên URL cho trang Luyện Nghe.
 import type { ListeningTabType } from '@/features/practice/types/listening-practice'
 
 export const LISTENING_SUBTYPES: Record<
@@ -44,12 +45,27 @@ const exerciseTabs: Record<string, ListeningTabType> = {
   DICTATION: 'DICTATION',
 }
 
+const VALID_DIFFICULTIES = new Set(['EASY', 'MEDIUM', 'HARD'])
+const VALID_CEFRS = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
+
+function splitParam(raw: string | null): string[] {
+  if (!raw) return []
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => Boolean(item) && item.toUpperCase() !== 'ALL'),
+    ),
+  )
+}
+
 export interface ListeningCatalogState {
   tab: ListeningTabType
-  context: string
-  difficulty: string
-  cefr: string
-  subtype: string
+  contexts: string[]
+  difficulties: string[]
+  cefrs: string[]
+  subtypes: string[]
   page: number
 }
 
@@ -67,24 +83,23 @@ export function readListeningCatalog(
     : exerciseTabs[(params.get('exercise_type') || '').toUpperCase()] ||
       'PART_1'
   const page = Number(params.get('page') || '1')
-  const difficulty = params.get('difficulty') || 'ALL'
-  const cefr = params.get('cefr_level') || 'ALL'
-  const subtype = params.get('subtype') || 'ALL'
+  const validSubtypes = new Set(LISTENING_SUBTYPES[tab].map((item) => item.value))
   return {
     tab,
-    context: params.get('context_id') || '',
-    difficulty: ['EASY', 'MEDIUM', 'HARD'].includes(difficulty)
-      ? difficulty
-      : 'ALL',
-    cefr: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(cefr) ? cefr : 'ALL',
-    subtype: LISTENING_SUBTYPES[tab].some((item) => item.value === subtype)
-      ? subtype
-      : 'ALL',
+    contexts: splitParam(params.get('context_id')),
+    difficulties: splitParam(params.get('difficulty')).filter((item) =>
+      VALID_DIFFICULTIES.has(item),
+    ),
+    cefrs: splitParam(params.get('cefr_level')).filter((item) =>
+      VALID_CEFRS.has(item),
+    ),
+    subtypes: splitParam(params.get('subtype')).filter((item) =>
+      validSubtypes.has(item),
+    ),
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   }
 }
 
-// URL is the source of truth: reload and browser Back restore the same catalog.
 export function listeningCatalogParams(
   current: URLSearchParams,
   patch: Partial<ListeningCatalogState>,
@@ -104,14 +119,12 @@ export function listeningCatalogParams(
   ])
     params.delete(key)
   params.set('tab', next.tab)
-  if (next.context) params.set('context_id', next.context)
-  if (next.difficulty !== 'ALL') params.set('difficulty', next.difficulty)
-  if (next.cefr !== 'ALL') params.set('cefr_level', next.cefr)
-  if (
-    next.subtype !== 'ALL' &&
-    LISTENING_SUBTYPES[next.tab].some((item) => item.value === next.subtype)
-  )
-    params.set('subtype', next.subtype)
+  if (next.contexts.length > 0) params.set('context_id', next.contexts.join(','))
+  if (next.difficulties.length > 0) params.set('difficulty', next.difficulties.join(','))
+  if (next.cefrs.length > 0) params.set('cefr_level', next.cefrs.join(','))
+  const validSubtypes = new Set(LISTENING_SUBTYPES[next.tab].map((item) => item.value))
+  const filteredSubtypes = next.subtypes.filter((item) => validSubtypes.has(item))
+  if (filteredSubtypes.length > 0) params.set('subtype', filteredSubtypes.join(','))
   if (next.page > 1) params.set('page', String(next.page))
   return params
 }

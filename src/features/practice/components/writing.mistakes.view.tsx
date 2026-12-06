@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
 import { Button } from "@/components/button";
+import { Pagination } from "@/components/pagination";
 import { AppSelect } from "@/components/select";
 import { Card, CardContent } from "@/components/card";
 import {
@@ -48,13 +49,26 @@ export function WritingMistakesView() {
     queryClient = useQueryClient();
   const [detailId, setDetailId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
-  const statusValue = params.get("w_status") || "DUE";
+  const rawStatusParam = params.get("w_status");
+  const selectedStatuses =
+    rawStatusParam === null
+      ? ["DUE"]
+      : rawStatusParam
+          .split(",")
+          .map((item) => item.trim())
+          .filter((item) => ["DUE", "STABLE", "PAUSED"].includes(item));
+  const selectedKinds = (params.get("w_kind") || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => ["GRAMMAR", "VOCABULARY", "COMMUNICATION"].includes(item));
+  const selectedContexts = (params.get("w_context") || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
   const filters: WritingSrsFilter = {
-    status: ["DUE", "ALL", "STABLE", "PAUSED"].includes(statusValue)
-      ? (statusValue as WritingSrsFilter["status"])
-      : "DUE",
-    kind: params.get("w_kind") || "",
-    context_id: params.get("w_context") || "",
+    status: selectedStatuses.length > 0 ? selectedStatuses.join(",") : "ALL",
+    kind: selectedKinds.join(","),
+    context_id: selectedContexts.join(","),
     search: params.get("w_search") || "",
     page: Math.max(1, Number(params.get("w_page")) || 1),
   };
@@ -305,14 +319,18 @@ export function WritingMistakesView() {
         <div className="grid gap-1 text-xs text-text-secondary">
           <span>{vi ? "Trạng thái" : "Status"}</span>
           <AppSelect
+            multiple
+            allowClear
             ariaLabel={vi ? "Trạng thái" : "Status"}
+            placeholder={vi ? "Trạng thái" : "Status"}
             className="w-full"
-            triggerClassName="w-full h-9 rounded-lg"
-            value={filters.status}
-            onChange={(val) => change({ w_status: val })}
+            triggerClassName="w-full h-9"
+            values={selectedStatuses}
+            onValuesChange={(vals) =>
+              change({ w_status: vals.length > 0 ? vals.join(",") : "ALL" })
+            }
             options={[
               { value: "DUE", label: vi ? "Đến hạn" : "Due" },
-              { value: "ALL", label: vi ? "Tất cả" : "All" },
               { value: "STABLE", label: vi ? "Ổn định" : "Stable" },
               { value: "PAUSED", label: vi ? "Tạm dừng" : "Paused" },
             ]}
@@ -321,40 +339,40 @@ export function WritingMistakesView() {
         <div className="grid gap-1 text-xs text-text-secondary">
           <span>{vi ? "Nhóm mục tiêu" : "Target group"}</span>
           <AppSelect
+            multiple
+            allowClear
             ariaLabel={vi ? "Nhóm mục tiêu" : "Target group"}
+            placeholder={vi ? "Nhóm mục tiêu" : "Target groups"}
             className="w-full"
-            triggerClassName="w-full h-9 rounded-lg"
-            value={filters.kind}
-            onChange={(val) => change({ w_kind: val })}
-            options={[
-              { value: "", label: vi ? "Tất cả nhóm" : "All groups" },
-              ...["GRAMMAR", "VOCABULARY", "COMMUNICATION"].map((kind) => ({
-                value: kind,
-                label: kindName(kind),
-              })),
-            ]}
+            triggerClassName="w-full h-9"
+            values={selectedKinds}
+            onValuesChange={(vals) => change({ w_kind: vals.join(",") })}
+            options={["GRAMMAR", "VOCABULARY", "COMMUNICATION"].map((kind) => ({
+              value: kind,
+              label: kindName(kind),
+            }))}
           />
         </div>
         <div className="grid min-w-40 gap-1 text-xs text-text-secondary">
           <span>{vi ? "Ngữ cảnh" : "Context"}</span>
           <AppSelect
+            multiple
+            allowClear
             ariaLabel={vi ? "Ngữ cảnh" : "Context"}
+            placeholder={vi ? "Ngữ cảnh" : "Contexts"}
             className="w-full"
-            triggerClassName="w-full h-9 rounded-lg"
-            value={filters.context_id}
-            onChange={(val) => change({ w_context: val })}
-            options={[
-              { value: "", label: vi ? "Tất cả ngữ cảnh" : "All contexts" },
-              ...(query.data?.contexts || [])
-                .filter((ctx) => ctx._id !== "GENERAL")
-                .map((ctx) => ({
-                  value: ctx._id,
-                  label:
-                    (vi ? ctx.name : ctx.name_en) ||
-                    ctx.name ||
-                    (vi ? "Ngữ cảnh đã lưu" : "Saved context"),
-                })),
-            ]}
+            triggerClassName="w-full h-9"
+            values={selectedContexts}
+            onValuesChange={(vals) => change({ w_context: vals.join(",") })}
+            options={(query.data?.contexts || [])
+              .filter((ctx) => ctx._id !== "GENERAL")
+              .map((ctx) => ({
+                value: ctx._id,
+                label:
+                  (vi ? ctx.name : ctx.name_en) ||
+                  ctx.name ||
+                  (vi ? "Ngữ cảnh đã lưu" : "Saved context"),
+              }))}
           />
         </div>
         <label className="grid min-w-48 flex-1 gap-1 text-xs text-text-secondary">
@@ -490,28 +508,14 @@ export function WritingMistakesView() {
               </Card>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span>
-              {query.data.total} {vi ? "mục" : "targets"} ·{" "}
-              {vi ? "Trang" : "Page"} {filters.page}/{Math.max(1, totalPages)}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                disabled={filters.page <= 1}
-                onClick={() => change({ w_page: String(filters.page - 1) })}
-              >
-                {vi ? "Trước" : "Previous"}
-              </Button>
-              <Button
-                variant="outline"
-                disabled={filters.page >= totalPages}
-                onClick={() => change({ w_page: String(filters.page + 1) })}
-              >
-                {vi ? "Sau" : "Next"}
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            currentPage={filters.page}
+            totalPages={totalPages}
+            itemsPerPage={query.data.limit}
+            totalItems={query.data.total}
+            itemLabel={vi ? "mục" : "targets"}
+            onPageChange={(nextPage) => change({ w_page: String(nextPage) })}
+          />
         </>
       )}
       {!!query.data?.contexts.length && (

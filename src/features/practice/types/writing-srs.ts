@@ -1,6 +1,7 @@
+// Kiểu dữ liệu cho hệ thống ôn tập lỗi sai Writing theo chuẩn SRS.
 export type WritingSrsKind = "GRAMMAR" | "VOCABULARY" | "COMMUNICATION";
 export type WritingSrsFilter = {
-  status: "DUE" | "ALL" | "STABLE" | "PAUSED";
+  status: string;
   kind: string;
   context_id: string;
   search: string;

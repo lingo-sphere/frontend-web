@@ -1,4 +1,4 @@
-// Bố cục tổng thể bọc sidebar, header và nội dung chính của ứng dụng
+// Bố cục bền vững giữ cố định sidebar, header và chỉ áp dụng chuyển trang mượt mà cho vùng nội dung chính.
 'use client'
 
 import { Suspense, useEffect, type ReactNode } from 'react'
@@ -6,7 +6,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Sheet, SheetContent } from '@/components/sheet'
 import { Sidebar } from '@/layouts/app.sidebar'
 import { UtilityHeader } from '@/layouts/app.header'
-import { useApp } from '@/contexts/app.context'
+import { useAppAction, useAppSidebar } from '@/contexts/app.context'
+import { PageTransition } from '@/components/motion/page.transition'
 import { FloatingActionsDock } from '@/components/floating.actions.dock'
 import { ScrollToTopButton } from '@/components/scroll.to.top.button'
 import { GlobalRouteGuard } from '@/components/auth/global.route.guard'
@@ -25,7 +26,8 @@ function FloatingActionsDockContainer() {
 function PersistentLayoutContent({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/'
   const router = useRouter()
-  const { showAction, mobileSidebarOpen, setMobileSidebarOpen, sidebarCollapsed } = useApp()
+  const { showAction } = useAppAction()
+  const { mobileSidebarOpen, setMobileSidebarOpen, sidebarCollapsed } = useAppSidebar()
 
   useEffect(() => {
     const handleOpenAuth = () => {
@@ -49,7 +51,7 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
     <>
       {isStandalone ? (
         <>
-          {children}
+          <PageTransition>{children}</PageTransition>
           <ScrollToTopButton />
         </>
       ) : (
@@ -61,10 +63,10 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <div
-            className={`min-h-screen ${sidebarMargin} transition-[margin-left] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[margin-left]`}
+            className={`min-h-screen ${sidebarMargin} transition-[margin-left] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]`}
           >
             <UtilityHeader onAction={showAction} />
-            {children}
+            <PageTransition>{children}</PageTransition>
           </div>
           <Suspense fallback={null}>
             <FloatingActionsDockContainer />

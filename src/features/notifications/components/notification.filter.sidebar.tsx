@@ -2,6 +2,7 @@
 'use client'
 
 import { RotateCcw, Search, X } from 'lucide-react'
+import { TabIndicator } from '@/components/motion/tab.transition'
 import {
   NOTIFICATION_FILTER_CATEGORIES,
   type NotificationFilterCategory,
@@ -71,34 +72,54 @@ export function NotificationFilterSidebar({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/80 bg-surface-subtle/70 p-1">
+        <div role="tablist" aria-label={isVietnamese ? 'Trạng thái đọc' : 'Read filter'} className="grid grid-cols-2 gap-1 rounded-xl border border-border/80 bg-surface-subtle/70 p-1">
           <button
             type="button"
+            role="tab"
+            aria-selected={showRead}
             onClick={() => onChangeShowRead(true)}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+            className={`relative flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer ${
               showRead
-                ? 'bg-card text-indigo-700 shadow-2xs ring-1 ring-border/70 dark:text-indigo-300'
+                ? 'text-indigo-700 dark:text-indigo-300'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
-            <span>{isVietnamese ? 'Tất cả' : 'All'}</span>
-            <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-text-tertiary">
-              {totalCount}
+            {showRead && (
+              <TabIndicator
+                layoutId="notif-read-toggle"
+                className="rounded-lg bg-card shadow-2xs ring-1 ring-border/70"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <span>{isVietnamese ? 'Tất cả' : 'All'}</span>
+              <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-text-tertiary">
+                {totalCount}
+              </span>
             </span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={!showRead}
             onClick={() => onChangeShowRead(false)}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+            className={`relative flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer ${
               !showRead
-                ? 'bg-card text-indigo-700 shadow-2xs ring-1 ring-border/70 dark:text-indigo-300'
+                ? 'text-indigo-700 dark:text-indigo-300'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
-            <span>{isVietnamese ? 'Chưa đọc' : 'Unread'}</span>
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-              {unreadCount}
+            {!showRead && (
+              <TabIndicator
+                layoutId="notif-read-toggle"
+                className="rounded-lg bg-card shadow-2xs ring-1 ring-border/70"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <span>{isVietnamese ? 'Chưa đọc' : 'Unread'}</span>
+              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                {unreadCount}
+              </span>
             </span>
           </button>
         </div>
@@ -120,7 +141,7 @@ export function NotificationFilterSidebar({
             )}
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+          <div role="tablist" aria-label={isVietnamese ? 'Lọc theo danh mục' : 'Filter by category'} className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
             {NOTIFICATION_FILTER_CATEGORIES.map((category) => {
               const CategoryIcon = category.icon
               const isActive = activeTab === category.key
@@ -131,30 +152,40 @@ export function NotificationFilterSidebar({
                 <button
                   key={category.key}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => onSelectTab(category.key)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors duration-150 cursor-pointer ${
                     isActive
-                      ? 'border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm'
+                      ? 'border-transparent text-white'
                       : 'border-border/80 bg-surface-subtle/60 text-text-secondary hover:border-indigo-300 hover:text-text-primary'
                   }`}
                 >
-                  <CategoryIcon size={13} />
-                  <span>{isVietnamese ? category.labelVi : category.labelEn}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                      isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-card text-text-tertiary'
-                    }`}
-                  >
-                    {count}
+                  {isActive && (
+                    <TabIndicator
+                      layoutId="notif-cat-mobile"
+                      className="rounded-full bg-gradient-to-r from-[#232DC4] to-[#4f46e5] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <CategoryIcon size={13} />
+                    <span>{isVietnamese ? category.labelVi : category.labelEn}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-card text-text-tertiary'
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </span>
                 </button>
               )
             })}
           </div>
 
-          <nav className="hidden space-y-1 lg:block" aria-label={isVietnamese ? 'Lọc theo danh mục' : 'Filter by category'}>
+          <nav className="hidden space-y-1 lg:block" role="tablist" aria-orientation="vertical" aria-label={isVietnamese ? 'Lọc theo danh mục' : 'Filter by category'}>
             {NOTIFICATION_FILTER_CATEGORIES.map((category) => {
               const CategoryIcon = category.icon
               const isActive = activeTab === category.key
@@ -168,14 +199,22 @@ export function NotificationFilterSidebar({
                 <button
                   key={category.key}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => onSelectTab(category.key)}
-                  className={`group flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                  className={`group relative flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-colors duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm shadow-indigo-600/20'
+                      ? 'text-white'
                       : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
                   }`}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                  {isActive && (
+                    <TabIndicator
+                      layoutId="notif-cat-desktop"
+                      className="rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] shadow-sm shadow-indigo-600/20"
+                    />
+                  )}
+                  <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                     <CategoryIcon
                       size={15}
                       className={
@@ -189,7 +228,7 @@ export function NotificationFilterSidebar({
                     </span>
                   </span>
 
-                  <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="relative z-10 flex shrink-0 items-center gap-1.5">
                     {hasUnread && !isActive && (
                       <span className={`h-1.5 w-1.5 rounded-full ${category.dotClass}`} />
                     )}

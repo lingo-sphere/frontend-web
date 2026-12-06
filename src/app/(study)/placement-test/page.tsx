@@ -15,6 +15,7 @@ import {
   Target,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
 import { SectionHeading } from '@/features/dashboard/components/section.heading'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
 import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
@@ -214,134 +215,156 @@ export default function PlacementTestPage() {
                 </span>
               </div>
 
-              <div className="inline-flex p-1 bg-black/40 backdrop-blur-md rounded-2xl border border-white/10 gap-1.5">
+              <div role="tablist" aria-label={isVietnamese ? 'Chọn chuẩn điểm TOEIC' : 'TOEIC score track'} className="inline-flex gap-1.5 rounded-2xl border border-white/10 bg-black/40 p-1 backdrop-blur-md">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === '2SKILLS'}
                   onClick={() => handleTabChange('2SKILLS')}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
                     activeTab === '2SKILLS'
-                      ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40'
-                      : 'text-indigo-100/70 hover:text-white hover:bg-white/10'
+                      ? 'text-white'
+                      : 'text-indigo-100/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <BookOpen size={15} />
-                  <span>{isVietnamese ? 'Điểm 2 kỹ năng' : '2 Skills Score'}</span>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-lg font-black ${
-                      activeTab === '2SKILLS'
-                        ? 'bg-black/25 text-white'
-                        : 'bg-white/10 text-indigo-200'
-                    }`}
-                  >
-                    {score2K > 0 ? `${score2K} / 990` : '990đ'}
+                  {activeTab === '2SKILLS' && (
+                    <TabIndicator
+                      layoutId="placement-skills-tab"
+                      className="bg-indigo-500 shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <BookOpen size={15} />
+                    <span>{isVietnamese ? 'Điểm 2 kỹ năng' : '2 Skills Score'}</span>
+                    <span
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
+                        activeTab === '2SKILLS'
+                          ? 'bg-black/25 text-white'
+                          : 'bg-white/10 text-indigo-200'
+                      }`}
+                    >
+                      {score2K > 0 ? `${score2K} / 990` : '990đ'}
+                    </span>
                   </span>
                 </button>
 
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === '4SKILLS'}
                   onClick={() => handleTabChange('4SKILLS')}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
                     activeTab === '4SKILLS'
-                      ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40'
-                      : 'text-indigo-100/70 hover:text-white hover:bg-white/10'
+                      ? 'text-white'
+                      : 'text-indigo-100/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Mic size={15} />
-                  <span>{isVietnamese ? 'Điểm 4 kỹ năng' : '4 Skills Score'}</span>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-lg font-black ${
-                      activeTab === '4SKILLS'
-                        ? 'bg-black/25 text-white'
-                        : 'bg-white/10 text-indigo-200'
-                    }`}
-                  >
-                    {score4K > 0 ? `${score4K} / 1390` : '1390đ'}
+                  {activeTab === '4SKILLS' && (
+                    <TabIndicator
+                      layoutId="placement-skills-tab"
+                      className="bg-indigo-500 shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-300/40"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <Mic size={15} />
+                    <span>{isVietnamese ? 'Điểm 4 kỹ năng' : '4 Skills Score'}</span>
+                    <span
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
+                        activeTab === '4SKILLS'
+                          ? 'bg-black/25 text-white'
+                          : 'bg-white/10 text-indigo-200'
+                      }`}
+                    >
+                      {score4K > 0 ? `${score4K} / 1390` : '1390đ'}
+                    </span>
                   </span>
                 </button>
               </div>
 
-              <div>
-                <h3 className="text-lg sm:text-2xl font-black text-white tracking-tight">
-                  {currentHasTested
-                    ? isVietnamese
-                      ? `Trình độ hiện tại: ${currentScore} / ${currentMaxScore} TOEIC`
-                      : `Current Level: ${currentScore} / ${currentMaxScore} TOEIC`
-                    : isVietnamese
-                    ? activeTab === '2SKILLS'
-                      ? 'Bạn chưa có điểm đánh giá TOEIC 2 kỹ năng'
-                      : 'Bạn chưa có điểm đánh giá TOEIC 4 kỹ năng'
-                    : 'You have not taken this entrance test yet'}
-                </h3>
-                <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mt-1">
-                  {currentHasTested
-                    ? currentLevelInfo.desc
-                    : isVietnamese
-                    ? 'Làm bài kiểm tra đầu vào rút gọn miễn phí ngay bên dưới để AI cá nhân hóa lộ trình học và gợi ý khóa học sát nhất với mục tiêu của bạn.'
-                    : 'Take a quick free placement test below so our AI can personalize your study roadmap to reach your target band.'}
-                </p>
-              </div>
+              <TabPanelContent activeKey={activeTab} className="space-y-4">
+                <div>
+                  <h3 className="text-lg sm:text-2xl font-black text-white tracking-tight">
+                    {currentHasTested
+                      ? isVietnamese
+                        ? `Trình độ hiện tại: ${currentScore} / ${currentMaxScore} TOEIC`
+                        : `Current Level: ${currentScore} / ${currentMaxScore} TOEIC`
+                      : isVietnamese
+                      ? activeTab === '2SKILLS'
+                        ? 'Bạn chưa có điểm đánh giá TOEIC 2 kỹ năng'
+                        : 'Bạn chưa có điểm đánh giá TOEIC 4 kỹ năng'
+                      : 'You have not taken this entrance test yet'}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed mt-1">
+                    {currentHasTested
+                      ? currentLevelInfo.desc
+                      : isVietnamese
+                      ? 'Làm bài kiểm tra đầu vào rút gọn miễn phí ngay bên dưới để AI cá nhân hóa lộ trình học và gợi ý khóa học sát nhất với mục tiêu của bạn.'
+                      : 'Take a quick free placement test below so our AI can personalize your study roadmap to reach your target band.'}
+                  </p>
+                </div>
 
-              {currentHasTested && (
-                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                  <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                    <Headphones size={14} className="text-sky-300" />
-                    <span>
-                      {isVietnamese ? 'Nghe:' : 'Listening:'}{' '}
-                      <strong className="text-white">
-                        {currentListening}đ
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                    <BookOpen size={14} className="text-indigo-300" />
-                    <span>
-                      {isVietnamese ? 'Đọc:' : 'Reading:'}{' '}
-                      <strong className="text-white">
-                        {currentReading}đ
-                      </strong>
-                    </span>
-                  </div>
-                  {is4Skills && (
-                    <>
-                      <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                        <Mic size={14} className="text-blue-300" />
-                        <span>
-                          {isVietnamese ? 'Nói:' : 'Speaking:'}{' '}
-                          <strong className="text-white">
-                            {currentSpeaking}đ
-                          </strong>
-                        </span>
-                      </div>
-                      <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
-                        <FileEdit size={14} className="text-purple-300" />
-                        <span>
-                          {isVietnamese ? 'Viết:' : 'Writing:'}{' '}
-                          <strong className="text-white">
-                            {currentWriting}đ
-                          </strong>
-                        </span>
-                      </div>
-                    </>
-                  )}
-                  {currentTargetScore > 0 && (
-                    <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 backdrop-blur-sm border border-amber-400/30 flex items-center gap-2 text-amber-200">
-                      <Target size={14} className="text-amber-400" />
+                {currentHasTested && (
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                    <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+                      <Headphones size={14} className="text-sky-300" />
                       <span>
-                        {isVietnamese ? 'Mục tiêu:' : 'Target:'}{' '}
+                        {isVietnamese ? 'Nghe:' : 'Listening:'}{' '}
                         <strong className="text-white">
-                          {currentTargetScore} / {currentMaxScore} TOEIC
+                          {currentListening}đ
                         </strong>
                       </span>
                     </div>
-                  )}
-                  {user?.placement_tested_at && (
-                    <span className="text-[11px] text-indigo-300/80">
-                      {isVietnamese ? 'Cập nhật:' : 'Updated:'}{' '}
-                      {formatDate(user.placement_tested_at, isVietnamese)}
-                    </span>
-                  )}
-                </div>
-              )}
+                    <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+                      <BookOpen size={14} className="text-indigo-300" />
+                      <span>
+                        {isVietnamese ? 'Đọc:' : 'Reading:'}{' '}
+                        <strong className="text-white">
+                          {currentReading}đ
+                        </strong>
+                      </span>
+                    </div>
+                    {is4Skills && (
+                      <>
+                        <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+                          <Mic size={14} className="text-blue-300" />
+                          <span>
+                            {isVietnamese ? 'Nói:' : 'Speaking:'}{' '}
+                            <strong className="text-white">
+                              {currentSpeaking}đ
+                            </strong>
+                          </span>
+                        </div>
+                        <div className="px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center gap-2">
+                          <FileEdit size={14} className="text-purple-300" />
+                          <span>
+                            {isVietnamese ? 'Viết:' : 'Writing:'}{' '}
+                            <strong className="text-white">
+                              {currentWriting}đ
+                            </strong>
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    {currentTargetScore > 0 && (
+                      <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 backdrop-blur-sm border border-amber-400/30 flex items-center gap-2 text-amber-200">
+                        <Target size={14} className="text-amber-400" />
+                        <span>
+                          {isVietnamese ? 'Mục tiêu:' : 'Target:'}{' '}
+                          <strong className="text-white">
+                            {currentTargetScore} / {currentMaxScore} TOEIC
+                          </strong>
+                        </span>
+                      </div>
+                    )}
+                    {user?.placement_tested_at && (
+                      <span className="text-[11px] text-indigo-300/80">
+                        {isVietnamese ? 'Cập nhật:' : 'Updated:'}{' '}
+                        {formatDate(user.placement_tested_at, isVietnamese)}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </TabPanelContent>
             </div>
 
             <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">

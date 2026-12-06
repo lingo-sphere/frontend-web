@@ -157,17 +157,15 @@ export default function TopicsAppPage() {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="mt-8">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                  itemsPerPage={ITEMS_PER_PAGE}
-                  totalItems={filteredTopics.length}
-                />
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={ITEMS_PER_PAGE}
+              totalItems={filteredTopics.length}
+              itemLabel={isVietnamese ? 'chủ đề' : 'topics'}
+              className="mt-8"
+            />
           </>
         ) : (
           <div className="mt-12 text-center">

@@ -172,7 +172,7 @@ export const listeningLifecycleService = {
     const [segment_index, blank_index] = key.split('_').map(Number)
     return api.post<{ is_correct: boolean }>(`/practice/dictation/sessions/${encodeURIComponent(id.replace(/^dict_/, ''))}/blank-check`, { segment_index, blank_index, answer })
   },
-  history(page: number, limit: number, kind?: ListeningKind) {
+  history(page: number, limit: number, kind?: string) {
     return api.get<ListeningHistoryPage>('/practice/listening/progress/history', {
       page, limit, ...(kind ? { kind } : {}),
     })

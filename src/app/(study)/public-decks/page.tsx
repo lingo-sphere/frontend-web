@@ -347,17 +347,15 @@ export default function PublicDecksAppPage() {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="mt-8 flex justify-center">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                  itemsPerPage={PAGE_SIZE}
-                  totalItems={filteredDecks.length}
-                />
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={PAGE_SIZE}
+              totalItems={filteredDecks.length}
+              itemLabel={isVietnamese ? 'bộ thẻ' : 'decks'}
+              className="mt-8"
+            />
           </>
         ) : (
           <div className="mt-12 rounded-2xl border border-dashed border-border bg-surface/50 p-10 text-center">

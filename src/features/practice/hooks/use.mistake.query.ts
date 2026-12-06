@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { mistakeService } from '@/features/practice/services/mistake.service'
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
 import type {
@@ -22,6 +22,7 @@ export function useMyMistakesQuery(params?: QueryMistakesParams, enabled = true)
     queryFn: () => mistakeService.getMyMistakes(params),
     enabled,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 }
 

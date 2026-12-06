@@ -9,7 +9,7 @@
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Play,
@@ -28,6 +28,8 @@ import {
 import { Card, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
 import { Pagination } from "@/components/pagination";
+import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
+import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { useNavigate } from "@/lib/navigation";
 import { useApp } from "@/contexts/app.context";
@@ -48,8 +50,7 @@ export default function WrongWordsPage() {
   const userId = useAuthStore((state) => state.user?.user_id);
   const PAGE_SIZE = 12;
 
-  // Query danh sách từ sai từ Backend
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isPlaceholderData, isError, refetch } = useQuery({
     queryKey: [
       "vocabulary",
       "wrong-words",
@@ -69,6 +70,7 @@ export default function WrongWordsPage() {
       });
     },
     staleTime: 30 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const items = data?.items || [];
@@ -246,48 +248,64 @@ export default function WrongWordsPage() {
         </Card>
       </div>
 
-      {/* FILTER TABS & SEARCH */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
-        {/* TABS */}
-        <div className="flex items-center gap-1.5">
+        <div role="tablist" aria-label={isVietnamese ? "Bộ lọc từ sai" : "Wrong words filter"} className="flex items-center gap-1.5">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "ACTIVE"}
             onClick={() => {
               setActiveTab("ACTIVE");
               setPage(1);
             }}
-            className={`rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition ${
+            className={`relative rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition-colors duration-150 cursor-pointer ${
               activeTab === "ACTIVE"
-                ? "bg-amber-500 text-white shadow-sm"
+                ? "text-white"
                 : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             }`}
           >
-            {isVietnamese ? "Cần củng cố (Active)" : "Active Missed"}
+            {activeTab === "ACTIVE" && (
+              <TabIndicator layoutId="wrong-words-tab" className="bg-amber-500 shadow-sm" />
+            )}
+            <span className="relative z-10">{isVietnamese ? "Cần củng cố (Active)" : "Active Missed"}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "RECOVERED"}
             onClick={() => {
               setActiveTab("RECOVERED");
               setPage(1);
             }}
-            className={`rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition ${
+            className={`relative rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition-colors duration-150 cursor-pointer ${
               activeTab === "RECOVERED"
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "text-white"
                 : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             }`}
           >
-            {isVietnamese ? "Đã phục hồi (Recovered)" : "Recovered"}
+            {activeTab === "RECOVERED" && (
+              <TabIndicator layoutId="wrong-words-tab" className="bg-indigo-600 shadow-sm" />
+            )}
+            <span className="relative z-10">{isVietnamese ? "Đã phục hồi (Recovered)" : "Recovered"}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "ALL"}
             onClick={() => {
               setActiveTab("ALL");
               setPage(1);
             }}
-            className={`rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition ${
+            className={`relative rounded-xl px-3.5 py-1.5 text-[12.5px] font-bold transition-colors duration-150 cursor-pointer ${
               activeTab === "ALL"
-                ? "bg-primary text-white shadow-sm"
+                ? "text-white"
                 : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
             }`}
           >
-            {isVietnamese ? "Tất cả" : "All"}
+            {activeTab === "ALL" && (
+              <TabIndicator layoutId="wrong-words-tab" className="bg-primary shadow-sm" />
+            )}
+            <span className="relative z-10">{isVietnamese ? "Tất cả" : "All"}</span>
           </button>
         </div>
 
@@ -314,10 +332,9 @@ export default function WrongWordsPage() {
         </div>
       </div>
 
-      {/* ITEMS LIST */}
       {isLoading ? (
-        <div className="flex min-h-[300px] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
+        <div className="mt-6">
+          <CardsGridSkeleton count={6} />
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center p-6 text-center">
@@ -349,7 +366,12 @@ export default function WrongWordsPage() {
           </Button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <TabPanelContent
+          activeKey={activeTab}
+          className={`mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${
+            isPlaceholderData ? "opacity-65" : "opacity-100"
+          }`}
+        >
           {filteredItems.map((item) => {
             const isRecovered = item.status === "RECOVERED";
             const consecutiveCorrect = item.consecutive_correct || 0;
@@ -499,19 +521,18 @@ export default function WrongWordsPage() {
               </Card>
             );
           })}
-        </div>
+        </TabPanelContent>
       )}
 
-      {/* PAGINATION */}
-      {pagination.total_pages > 1 && (
-        <div className="mt-8 flex justify-center">
-          <Pagination
-            currentPage={page}
-            totalPages={pagination.total_pages}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
+      <Pagination
+        currentPage={page}
+        totalPages={pagination.total_pages}
+        itemsPerPage={PAGE_SIZE}
+        totalItems={pagination.total}
+        itemLabel={isVietnamese ? "từ" : "words"}
+        onPageChange={setPage}
+        className="mt-8"
+      />
     </main>
   );
 }

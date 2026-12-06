@@ -1,27 +1,27 @@
 // Thanh điều hướng bên dành cho học viên hỗ trợ thu gọn mượt mà theo phong cách hiện đại.
 'use client'
 
+import { memo } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { PanelLeftClose } from 'lucide-react'
-import { useNavigate } from '@/lib/navigation'
 import { useMounted } from '@/hooks/use.mounted'
 import { SidebarNav } from '@/layouts/sidebar.nav'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 import { NAV_GROUPS } from '@/config/navigation.config'
-import { useApp } from '@/contexts/app.context'
+import { useAppSidebar } from '@/contexts/app.context'
 
 interface SidebarProps {
   mobile?: boolean
 }
 
-export function Sidebar({ mobile = false }: SidebarProps) {
+export const Sidebar = memo(function Sidebar({ mobile = false }: SidebarProps) {
   const { t, i18n } = useTranslation()
   const mounted = useMounted()
-  const navigate = useNavigate()
-  const { sidebarCollapsed, toggleSidebarCollapsed, setMobileSidebarOpen } = useApp()
+  const { sidebarCollapsed, toggleSidebarCollapsed, setMobileSidebarOpen } = useAppSidebar()
 
-  const isVietnamese = mounted ? i18n.language === 'vi' : true
+  const isVietnamese = mounted ? i18n.language.toLowerCase().startsWith('vi') : true
   const isCollapsed = sidebarCollapsed && !mobile
 
   const handleNavigate = () => {
@@ -40,13 +40,11 @@ export function Sidebar({ mobile = false }: SidebarProps) {
   const content = (
     <div className="flex h-full flex-col justify-between overflow-hidden select-none">
       <div className="flex min-h-0 flex-1 flex-col">
-        <button
-          onClick={() => {
-            handleNavigate()
-            navigate('/home')
-          }}
-          type="button"
-          title={isVietnamese ? 'Về trang Tổng quan' : 'Go to Dashboard'}
+        <Link
+          href="/"
+          prefetch={true}
+          onClick={handleNavigate}
+          title={isVietnamese ? 'Về trang chủ' : 'Go to Home'}
           className="group flex w-full shrink-0 items-center overflow-hidden border-b border-border pb-3.5 text-left cursor-pointer"
         >
           <div className="flex w-[47px] shrink-0 items-center justify-center">
@@ -85,12 +83,13 @@ export function Sidebar({ mobile = false }: SidebarProps) {
               </p>
             </div>
           </div>
-        </button>
+        </Link>
 
         <SidebarNav
           groups={NAV_GROUPS}
           onNavigate={handleNavigate}
           collapsed={isCollapsed}
+          mobile={mobile}
         />
       </div>
 
@@ -142,9 +141,9 @@ export function Sidebar({ mobile = false }: SidebarProps) {
   return (
     <aside
       aria-label="Desktop sidebar"
-      className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-border bg-surface px-3 py-4 transition-[width] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] [contain:layout_style] lg:flex ${sidebarWidth}`}
+      className={`fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-border bg-surface px-3 py-4 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] [contain:layout_style] lg:flex ${sidebarWidth}`}
     >
       {content}
     </aside>
   )
-}
+})

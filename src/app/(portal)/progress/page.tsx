@@ -1,11 +1,10 @@
-// Trang tổng quan tiến độ học tập, lộ trình và phân tích năng lực học viên (Progress & Analytics Page)
-
+// Trang tổng quan tiến độ học tập, lộ trình và phân tích năng lực học viên.
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Loader2, TrendingUp } from 'lucide-react'
+import { useState } from 'react'
+import { TrendingUp } from 'lucide-react'
 import { SectionHeading } from '@/features/dashboard/components/section.heading'
-import { useNavigate } from '@/lib/navigation'
+import { useNavigate, useSearchParams } from '@/lib/navigation'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
 import { useSkillsSummaryQuery } from '@/features/progress/hooks/use.progress.query'
 import { ProgressMetricsHeader } from '@/features/progress/components/progress.metrics.header'
@@ -13,24 +12,24 @@ import { ProgressCoursesTab } from '@/features/progress/components/progress.cour
 import { ProgressSkillsTab } from '@/features/progress/components/progress.skills.tab'
 import { ProgressRecentTestsTab } from '@/features/progress/components/progress.recent.tests.tab'
 import { ProgressGrowthAnalyticsTab } from '@/features/progress/components/progress.growth.analytics.tab'
+import { KeepAliveTabPanels, TabIndicator } from '@/components/motion/tab.transition'
+import { CardsGridSkeleton } from '@/components/skeletons/page.skeleton'
+
+type ProgressTab = 'OVERVIEW' | 'SKILLS' | 'RECENT_TESTS' | 'GROWTH_ANALYTICS'
+
+function resolveInitialProgressTab(tabParam: string | null): ProgressTab {
+  if (tabParam === 'SKILLS' || tabParam === 'skills') return 'SKILLS'
+  if (tabParam === 'RECENT_TESTS') return 'RECENT_TESTS'
+  if (tabParam === 'GROWTH_ANALYTICS') return 'GROWTH_ANALYTICS'
+  return 'OVERVIEW'
+}
 
 export default function ProgressAppPage() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'SKILLS' | 'RECENT_TESTS' | 'GROWTH_ANALYTICS'>('OVERVIEW')
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const tabParam = params.get('tab')
-      if (tabParam === 'SKILLS' || tabParam === 'skills') {
-        setActiveTab('SKILLS')
-      } else if (tabParam === 'RECENT_TESTS') {
-        setActiveTab('RECENT_TESTS')
-      } else if (tabParam === 'GROWTH_ANALYTICS') {
-        setActiveTab('GROWTH_ANALYTICS')
-      }
-    }
-  }, [])
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState<ProgressTab>(() =>
+    resolveInitialProgressTab(searchParams.get('tab'))
+  )
 
   const {
     isLoading,
@@ -67,8 +66,37 @@ export default function ProgressAppPage() {
     }
   }
 
+  const tabs: Array<{
+    id: ProgressTab
+    label: string
+    indicatorClass: string
+    showTrendIcon?: boolean
+  }> = [
+    {
+      id: 'OVERVIEW',
+      label: `Khóa học (${enrolledCourseCards.length})`,
+      indicatorClass: 'bg-primary shadow-xs',
+    },
+    {
+      id: 'SKILLS',
+      label: 'Kỹ năng & Từ vựng',
+      indicatorClass: 'bg-indigo-600 shadow-xs',
+    },
+    {
+      id: 'RECENT_TESTS',
+      label: 'Bài kiểm tra gần đây',
+      indicatorClass: 'bg-purple-600 shadow-xs',
+    },
+    {
+      id: 'GROWTH_ANALYTICS',
+      label: 'Biểu đồ phát triển',
+      indicatorClass: 'bg-gradient-to-r from-indigo-600 to-primary shadow-xs',
+      showTrendIcon: true,
+    },
+  ]
+
   return (
-    <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
+    <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       <SectionHeading
         eyebrow="Phân tích & Tiến độ học tập"
         title="Bảng tiến độ & Năng lực học tập"
@@ -77,97 +105,103 @@ export default function ProgressAppPage() {
 
       <ProgressMetricsHeader metrics={metrics} />
 
-      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveTab('OVERVIEW')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'OVERVIEW'
-              ? 'bg-primary text-white shadow-xs'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          Khóa học ({enrolledCourseCards.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('SKILLS')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'SKILLS'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          Kỹ năng & Từ vựng
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('RECENT_TESTS')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'RECENT_TESTS'
-              ? 'bg-purple-600 text-white shadow-xs'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          Bài kiểm tra gần đây
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('GROWTH_ANALYTICS')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'GROWTH_ANALYTICS'
-              ? 'bg-gradient-to-r from-indigo-600 to-primary text-white shadow-xs'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          <TrendingUp size={14} />
-          <span>Biểu đồ phát triển</span>
-        </button>
+      <div
+        role="tablist"
+        aria-label="Danh mục tiến độ học tập"
+        className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3 scrollbar-none"
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 cursor-pointer ${
+                isActive
+                  ? 'text-white'
+                  : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {isActive && (
+                <TabIndicator
+                  layoutId="progress-main-tab"
+                  className={tab.indicatorClass}
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {tab.showTrendIcon && <TrendingUp size={14} />}
+                <span>{tab.label}</span>
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {isLoading ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-3 text-text-secondary">
-          <Loader2 size={32} className="animate-spin text-primary" />
-          <p className="text-sm font-semibold">Đang tổng hợp dữ liệu tiến độ học tập...</p>
-        </div>
-      ) : activeTab === 'OVERVIEW' ? (
-        <ProgressCoursesTab
-          enrolledCourseCards={enrolledCourseCards}
-          onNavigate={navigate}
-          formatDate={formatDate}
-        />
-      ) : activeTab === 'SKILLS' ? (
-        <ProgressSkillsTab
-          listeningScore={listeningScore}
-          readingScore={readingScore}
-          speakingScore={speakingScore}
-          writingScore={writingScore}
-          selectedSkillsType={placementSkillsType}
-          vocabStats={vocabStats}
-          skillsSummary={skillsSummary}
-          onNavigate={navigate}
-          userId={(activeUser as any)?.user_id || (activeUser as any)?.id || (activeUser as any)?._id || ''}
-        />
-      ) : activeTab === 'RECENT_TESTS' ? (
-        <ProgressRecentTestsTab
-          recentActivities={recentActivities}
-          onNavigate={navigate}
-        />
+        <CardsGridSkeleton count={6} />
       ) : (
-        <ProgressGrowthAnalyticsTab
-          recentActivities={recentActivities}
-          enrolledCourseCards={enrolledCourseCards}
-          testAttempts={testAttempts}
-          toeicAttempts={toeicAttempts}
-          coursesMap={coursesMap}
-          targetScore={metrics.targetScore}
-          baselineScore={Number(activeUser?.placement_test_score) || 0}
-          listeningScore={listeningScore}
-          readingScore={readingScore}
-          speakingScore={speakingScore}
-          writingScore={writingScore}
-          initialSkillsType={placementSkillsType}
-          onNavigate={navigate}
+        <KeepAliveTabPanels
+          activeKey={activeTab}
+          panels={[
+            {
+              key: 'OVERVIEW',
+              render: () => (
+                <ProgressCoursesTab
+                  enrolledCourseCards={enrolledCourseCards}
+                  onNavigate={navigate}
+                  formatDate={formatDate}
+                />
+              ),
+            },
+            {
+              key: 'SKILLS',
+              render: () => (
+                <ProgressSkillsTab
+                  listeningScore={listeningScore}
+                  readingScore={readingScore}
+                  speakingScore={speakingScore}
+                  writingScore={writingScore}
+                  selectedSkillsType={placementSkillsType}
+                  vocabStats={vocabStats}
+                  skillsSummary={skillsSummary}
+                  onNavigate={navigate}
+                  userId={currentUserId || ''}
+                />
+              ),
+            },
+            {
+              key: 'RECENT_TESTS',
+              render: () => (
+                <ProgressRecentTestsTab
+                  recentActivities={recentActivities}
+                  onNavigate={navigate}
+                />
+              ),
+            },
+            {
+              key: 'GROWTH_ANALYTICS',
+              render: () => (
+                <ProgressGrowthAnalyticsTab
+                  recentActivities={recentActivities}
+                  enrolledCourseCards={enrolledCourseCards}
+                  testAttempts={testAttempts}
+                  toeicAttempts={toeicAttempts}
+                  coursesMap={coursesMap}
+                  targetScore={metrics.targetScore}
+                  baselineScore={Number(activeUser?.placement_test_score) || 0}
+                  listeningScore={listeningScore}
+                  readingScore={readingScore}
+                  speakingScore={speakingScore}
+                  writingScore={writingScore}
+                  initialSkillsType={placementSkillsType}
+                  onNavigate={navigate}
+                />
+              ),
+            },
+          ]}
         />
       )}
     </main>

@@ -344,7 +344,7 @@ export function useCourseWorkspace(courseId: string) {
   )
 
   const refreshCourseProgress = useCallback(async () => {
-    if (!courseId) return
+    if (!courseId || !isAuthenticated || !isEnrolled) return
     queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(courseId), 'progress'] })
     try {
       const updatedProgress = await courseService.getCourseProgressDetail(courseId)
@@ -358,7 +358,7 @@ export function useCourseWorkspace(courseId: string) {
         }
       }
     } catch {}
-  }, [courseId, queryClient])
+  }, [courseId, isAuthenticated, isEnrolled, queryClient])
 
   const handleToggleLessonComplete = (lessonId: string, e: React.MouseEvent) => {
     e.stopPropagation()

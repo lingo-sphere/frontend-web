@@ -2,6 +2,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { MotionConfig } from 'motion/react'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import { useTranslation } from 'react-i18next'
 import { ConfigProvider, theme as antdTheme } from 'antd'
@@ -12,7 +13,7 @@ import 'dayjs/locale/vi'
 import 'dayjs/locale/en'
 import { initClientLanguage } from '@/i18n/i18n.config'
 import { TooltipProvider } from '@/components/tooltip'
-import { AppProvider, useApp } from '@/contexts/app.context'
+import { AppProvider, useAppTheme } from '@/contexts/app.context'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { authService } from '@/features/auth/services/auth.service'
 import { API_CONFIG } from '@/config/api.config'
@@ -36,7 +37,7 @@ interface AntdWebThemeWrapperProps {
 }
 
 function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperProps) {
-  const { theme } = useApp()
+  const { theme } = useAppTheme()
   const isDark = theme === 'dark'
 
   const themeConfig = useMemo(
@@ -276,62 +277,64 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   }
 
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <AppProvider>
-        <AntdWebThemeWrapper currentLanguage={currentLanguage}>
-          <TooltipProvider>
-            <PersistentLayout>{children}</PersistentLayout>
-            <ToastContainer />
-            <StreakCelebrationModal
-              open={celebration.open}
-              streak={celebration.streak}
-              isNewRecord={celebration.isNewRecord}
-              streakFreezesLeft={celebration.streakFreezesLeft}
-              onClose={closeCelebration}
-            />
+    <MotionConfig reducedMotion="user">
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+        <AppProvider>
+          <AntdWebThemeWrapper currentLanguage={currentLanguage}>
+            <TooltipProvider>
+              <PersistentLayout>{children}</PersistentLayout>
+              <ToastContainer />
+              <StreakCelebrationModal
+                open={celebration.open}
+                streak={celebration.streak}
+                isNewRecord={celebration.isNewRecord}
+                streakFreezesLeft={celebration.streakFreezesLeft}
+                onClose={closeCelebration}
+              />
 
-            <Modal
-              open={Boolean(kickoutMessage)}
-              onClose={() => {
-                authService.clearAuthStorage()
-                setKickoutMessage(null)
-                useAuthStore.getState().clearKickout()
-                if (typeof window !== 'undefined') {
-                  window.location.href = '/login'
+              <Modal
+                open={Boolean(kickoutMessage)}
+                onClose={() => {
+                  authService.clearAuthStorage()
+                  setKickoutMessage(null)
+                  useAuthStore.getState().clearKickout()
+                  if (typeof window !== 'undefined') {
+                    window.location.href = '/login'
+                  }
+                }}
+                title={
+                  kickoutReason === 'ACCOUNT_BLOCKED'
+                    ? currentLanguage === 'vi'
+                      ? 'Tài khoản đã bị tạm khóa'
+                      : 'Account Suspended'
+                    : t('common.sessionTerminatedTitle') || 'Tài khoản đã đăng nhập nơi khác'
                 }
-              }}
-              title={
-                kickoutReason === 'ACCOUNT_BLOCKED'
-                  ? currentLanguage === 'vi'
-                    ? 'Tài khoản đã bị tạm khóa'
-                    : 'Account Suspended'
-                  : t('common.sessionTerminatedTitle') || 'Tài khoản đã đăng nhập nơi khác'
-              }
-              size="sm"
-              zIndexClassName="z-[100000]"
-              footer={
-                <Button
-                  className="w-full bg-primary font-semibold text-white shadow-md hover:bg-primary/90 cursor-pointer"
-                  onClick={() => {
-                    authService.clearAuthStorage()
-                    setKickoutMessage(null)
-                    useAuthStore.getState().clearKickout()
-                    if (typeof window !== 'undefined') {
-                      window.location.href = '/login'
-                    }
-                  }}
-                >
-                  {t('common.understandAndReLogin') || 'Đã hiểu và đăng nhập lại'}
-                </Button>
-              }
-            >
-              <div className="flex flex-col items-center gap-3 py-2 text-center">
-                <p className="text-sm text-text-secondary">{kickoutMessage}</p>
-              </div>
-            </Modal>
-          </TooltipProvider>
-        </AntdWebThemeWrapper>
-      </AppProvider>
-    </GoogleOAuthProvider>
+                size="sm"
+                zIndexClassName="z-[100000]"
+                footer={
+                  <Button
+                    className="w-full bg-primary font-semibold text-white shadow-md hover:bg-primary/90 cursor-pointer"
+                    onClick={() => {
+                      authService.clearAuthStorage()
+                      setKickoutMessage(null)
+                      useAuthStore.getState().clearKickout()
+                      if (typeof window !== 'undefined') {
+                        window.location.href = '/login'
+                      }
+                    }}
+                  >
+                    {t('common.understandAndReLogin') || 'Đã hiểu và đăng nhập lại'}
+                  </Button>
+                }
+              >
+                <div className="flex flex-col items-center gap-3 py-2 text-center">
+                  <p className="text-sm text-text-secondary">{kickoutMessage}</p>
+                </div>
+              </Modal>
+            </TooltipProvider>
+          </AntdWebThemeWrapper>
+        </AppProvider>
+      </GoogleOAuthProvider>
+    </MotionConfig>
   )
 }

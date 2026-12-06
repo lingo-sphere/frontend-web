@@ -1,8 +1,6 @@
-/**
- * @file loading.tsx
- * @description Trang giao diện người dùng (Next.js App Router) cho tuyến loading.tsx
- */
+// Khung tải trang mặc định của Next.js App Router giúp tránh màn hình trắng khi chuyển tuyến.
+import { PageContentSkeleton } from '@/components/skeletons/page.skeleton'
 
 export default function GlobalLoading() {
-  return null
+  return <PageContentSkeleton />
 }

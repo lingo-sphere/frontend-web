@@ -2,15 +2,15 @@
 
 "use client";
 
-import { useState, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { Heart, ShoppingCart } from "lucide-react";
 import { useMounted } from "@/hooks/use.mounted";
 
 import { Button } from "@/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Icon } from "@/components/icon.map";
-import { DictionaryModal } from "@/features/vocabulary/components/dictionary.modal";
-import { UpgradeModal } from "@/features/upgrade/components/upgrade.modal";
 import { HeaderMyLearningHover } from "@/layouts/header.learning";
 import { HeaderWishlistHover } from "@/layouts/header.wishlist";
 import { HeaderCartHover } from "@/layouts/header.cart";
@@ -18,7 +18,7 @@ import { HeaderSearchDictionary } from "@/layouts/header.search";
 import { HeaderStatsBadges } from "@/layouts/header.stats";
 import { HeaderNotificationDropdown } from "@/layouts/header.notification";
 import { HeaderUserSection } from "@/layouts/header.user";
-import { useApp } from "@/contexts/app.context";
+import { useAppSidebarActions, useAppTheme } from "@/contexts/app.context";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useCartQuery } from "@/features/cart/hooks/use.cart.query";
 import { useWishlistQuery } from "@/features/cart/hooks/use.wishlist.query";
@@ -35,20 +35,42 @@ import {
   useFlyAnimationStore,
 } from "@/store/fly.animation.store";
 
+const DictionaryModal = dynamic(
+  () =>
+    import("@/features/vocabulary/components/dictionary.modal").then(
+      (mod) => mod.DictionaryModal
+    ),
+  { ssr: false }
+);
+
+const UpgradeModal = dynamic(
+  () =>
+    import("@/features/upgrade/components/upgrade.modal").then(
+      (mod) => mod.UpgradeModal
+    ),
+  { ssr: false }
+);
+
 export { getRemainingSubscriptionText } from "@/layouts/header.utils";
 
 interface UtilityHeaderProps {
   onAction: (message: string) => void;
 }
 
-export function UtilityHeader({ onAction }: UtilityHeaderProps) {
+export const UtilityHeader = memo(function UtilityHeader({
+  onAction,
+}: UtilityHeaderProps) {
   const mounted = useMounted();
+  const router = useRouter();
   const { currentLanguage, toggleLanguage, isVietnamese } = useLanguage();
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const { theme, toggleTheme, setMobileSidebarOpen } = useApp();
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { theme, toggleTheme } = useAppTheme();
+  const { setMobileSidebarOpen } = useAppSidebarActions();
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logout = useAuthStore((state) => state.logout);
   const { data: cart } = useCartQuery(isAuthenticated);
   const { data: wishlist } = useWishlistQuery(isAuthenticated);
   const cartItemCount = cart?.total_items || cart?.items?.length || 0;
@@ -74,12 +96,29 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
   const { data: gamification } = useGamificationProfileQuery(isAuthenticated);
   const streak = gamification?.current_streak ?? user?.streak_count ?? 0;
 
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleMouseEnter = (
     menu: "learning" | "wishlist" | "cart" | "notifications" | "user"
   ) => {
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
+    }
+    if (menu === "learning") {
+      router.prefetch("/courses?tab=my-courses");
+    } else if (menu === "wishlist") {
+      router.prefetch("/courses?tab=wishlist");
+    } else if (menu === "cart") {
+      router.prefetch("/cart");
+    } else if (menu === "notifications") {
+      router.prefetch("/notifications");
     }
     setHoveredHeaderMenu(menu);
   };
@@ -326,14 +365,18 @@ export function UtilityHeader({ onAction }: UtilityHeaderProps) {
         </div>
       </header>
 
-      <DictionaryModal
-        open={dictionaryOpen}
-        onAction={onAction}
-        onOpenChange={setDictionaryOpen}
-        userId={user?.user_id || null}
-      />
+      {dictionaryOpen && (
+        <DictionaryModal
+          open={dictionaryOpen}
+          onAction={onAction}
+          onOpenChange={setDictionaryOpen}
+          userId={user?.user_id || null}
+        />
+      )}
 
-      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+      {upgradeOpen && (
+        <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+      )}
     </>
   );
-}
+});

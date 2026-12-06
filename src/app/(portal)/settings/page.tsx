@@ -2,6 +2,7 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import dynamic from 'next/dynamic'
 import {
   CheckCircle2,
   ExternalLink,
@@ -13,10 +14,10 @@ import {
 } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import { useAuthStore } from '@/features/auth/store/auth.store'
-import { useApp } from '@/contexts/app.context'
+import { useAppTheme } from '@/contexts/app.context'
 import { userService } from '@/features/user/services/user.service'
 import { toast } from '@/store/toast.store'
-import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
+import { KeepAliveTabPanels } from '@/components/motion/tab.transition'
 import { useNavigate } from '@/lib/navigation'
 import { getRemainingSubscriptionText } from '@/layouts/header.utils'
 import type { UserPreferences } from '@/features/user/types/user'
@@ -31,6 +32,14 @@ import { SettingsNotificationsTab } from '@/features/settings/components/setting
 import { SettingsAppearanceTab } from '@/features/settings/components/settings.appearance'
 import { SettingsPrivacyTab } from '@/features/settings/components/settings.privacy'
 import { SettingsVipTab } from '@/features/settings/components/settings.vip'
+
+const UpgradeModal = dynamic(
+  () =>
+    import('@/features/upgrade/components/upgrade.modal').then(
+      (mod) => mod.UpgradeModal,
+    ),
+  { ssr: false },
+)
 
 const subscribeHydration = () => () => {}
 
@@ -77,7 +86,7 @@ export default function SettingsAppPage() {
     isAuthenticated,
     isLoading,
   } = useAuthStore()
-  const { setTheme } = useApp()
+  const { setTheme } = useAppTheme()
 
   const mounted = useSyncExternalStore(
     subscribeHydration,
@@ -343,60 +352,78 @@ export default function SettingsAppPage() {
           />
 
           <div className="space-y-6 lg:col-span-8 xl:col-span-9">
-            {activeTab === 'account' && (
-              <SettingsAccountTab
-                fullName={fullName}
-                setFullName={setFullName}
-                phoneNumber={phoneNumber}
-                setPhoneNumber={setPhoneNumber}
-                authUser={authUser}
-                isVi={isVi}
-                initials={initials}
-              />
-            )}
-
-            {activeTab === 'learning' && (
-              <SettingsLearningTab
-                preferences={preferences}
-                setPreferences={setPreferences}
-                isVi={isVi}
-              />
-            )}
-
-            {activeTab === 'notifications' && (
-              <SettingsNotificationsTab
-                preferences={preferences}
-                setPreferences={setPreferences}
-                isVi={isVi}
-              />
-            )}
-
-            {activeTab === 'appearance' && (
-              <SettingsAppearanceTab
-                preferences={preferences}
-                onSelectTheme={handleSelectTheme}
-                onSelectLanguage={handleSelectLanguage}
-                currentLanguage={currentLanguage}
-                isVi={isVi}
-              />
-            )}
-
-            {activeTab === 'privacy' && (
-              <SettingsPrivacyTab
-                preferences={preferences}
-                setPreferences={setPreferences}
-                isVi={isVi}
-              />
-            )}
-
-            {activeTab === 'vip' && (
-              <SettingsVipTab
-                isPremium={isPremium}
-                remainingSubText={remainingSubText}
-                onOpenUpgrade={() => setUpgradeModalOpen(true)}
-                isVi={isVi}
-              />
-            )}
+            <KeepAliveTabPanels
+              activeKey={activeTab}
+              panels={[
+                {
+                  key: 'account',
+                  render: () => (
+                    <SettingsAccountTab
+                      fullName={fullName}
+                      setFullName={setFullName}
+                      phoneNumber={phoneNumber}
+                      setPhoneNumber={setPhoneNumber}
+                      authUser={authUser}
+                      isVi={isVi}
+                      initials={initials}
+                    />
+                  ),
+                },
+                {
+                  key: 'learning',
+                  render: () => (
+                    <SettingsLearningTab
+                      preferences={preferences}
+                      setPreferences={setPreferences}
+                      isVi={isVi}
+                    />
+                  ),
+                },
+                {
+                  key: 'notifications',
+                  render: () => (
+                    <SettingsNotificationsTab
+                      preferences={preferences}
+                      setPreferences={setPreferences}
+                      isVi={isVi}
+                    />
+                  ),
+                },
+                {
+                  key: 'appearance',
+                  render: () => (
+                    <SettingsAppearanceTab
+                      preferences={preferences}
+                      onSelectTheme={handleSelectTheme}
+                      onSelectLanguage={handleSelectLanguage}
+                      currentLanguage={currentLanguage}
+                      isVi={isVi}
+                    />
+                  ),
+                },
+                {
+                  key: 'privacy',
+                  render: () => (
+                    <SettingsPrivacyTab
+                      preferences={preferences}
+                      setPreferences={setPreferences}
+                      isVi={isVi}
+                    />
+                  ),
+                },
+                {
+                  key: 'vip',
+                  render: () => (
+                    <SettingsVipTab
+                      isPremium={isPremium}
+                      remainingSubText={remainingSubText}
+                      onOpenUpgrade={() => setUpgradeModalOpen(true)}
+                      isVi={isVi}
+                    />
+                  ),
+                },
+              ]}
+            />
 
             <div className="flex flex-col-reverse items-center justify-between gap-3 rounded-2xl border border-border/85 bg-card/95 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:px-5">
               <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-3">
@@ -444,10 +471,12 @@ export default function SettingsAppPage() {
         </div>
       </main>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-      />
+      {upgradeModalOpen && (
+        <UpgradeModal
+          open={upgradeModalOpen}
+          onOpenChange={setUpgradeModalOpen}
+        />
+      )}
     </>
   )
 }

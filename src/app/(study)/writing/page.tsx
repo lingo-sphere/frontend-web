@@ -19,24 +19,14 @@ import {
   type WritingDraftSummary,
 } from '@/features/practice/lib/writing-drafts'
 import { useTranslation } from 'react-i18next'
-import { Loader2, AlertCircle, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertCircle, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/button'
+import { TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
+import { PageContentSkeleton, TableListSkeleton } from '@/components/skeletons/page.skeleton'
 import { useNavigate, useSearchParams } from '@/lib/navigation'
 
 function LoadingState() {
-  const { i18n } = useTranslation()
-  const isVietnamese = i18n.language === 'vi'
-
-  return (
-    <div className="flex h-[60vh] w-full items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-[14px] text-text-secondary">
-          {isVietnamese ? 'Đang tải...' : 'Loading...'}
-        </p>
-      </div>
-    </div>
-  )
+  return <PageContentSkeleton />
 }
 
 function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -162,19 +152,46 @@ export default function WritingAppPage() {
             {vi ? 'Luyện viết theo chủ đề, nhận phản hồi AI và xem lại các bài đã làm.' : 'Practice writing, get AI feedback and review your submissions.'}
           </p>
         </header>
-        <nav aria-label={vi ? 'Điều hướng Writing' : 'Writing navigation'} className="flex flex-wrap gap-2">
-          <Button variant={history ? 'outline' : 'default'} aria-current={!history ? 'page' : undefined} onClick={handleGoExercises}>
-            {vi ? 'Danh sách bài viết' : 'Writing exercises'}
-          </Button>
-          <Button variant={history ? 'default' : 'outline'} aria-current={history ? 'page' : undefined} onClick={handleGoHistory}>
-            {vi ? 'Lịch sử làm bài' : 'Submission history'}
-          </Button>
+        <nav role="tablist" aria-label={vi ? 'Điều hướng Writing' : 'Writing navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!history}
+            onClick={handleGoExercises}
+            className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+              !history
+                ? 'text-white'
+                : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+            }`}
+          >
+            {!history && (
+              <TabIndicator layoutId="writing-view-tab" className="bg-primary shadow-xs" />
+            )}
+            <span className="relative z-10">{vi ? 'Danh sách bài viết' : 'Writing exercises'}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={history}
+            onClick={handleGoHistory}
+            className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+              history
+                ? 'text-white'
+                : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+            }`}
+          >
+            {history && (
+              <TabIndicator layoutId="writing-view-tab" className="bg-primary shadow-xs" />
+            )}
+            <span className="relative z-10">{vi ? 'Lịch sử làm bài' : 'Submission history'}</span>
+          </button>
         </nav>
         <PracticeGradingJobs skill="WRITING" />
+        <TabPanelContent activeKey={history ? 'history' : 'exercises'}>
         {history ? (
           <div aria-live="polite" aria-busy={isLoadingHistory}>
             {isLoadingHistory ? (
-              <p className="flex items-center gap-2 py-6 text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{vi ? 'Đang tải lịch sử…' : 'Loading history…'}</p>
+              <TableListSkeleton rows={5} />
             ) : historyError ? (
               <div role="alert" className="space-y-3 rounded-xl border border-border p-4">
                 <p>{historyError}</p>
@@ -291,6 +308,7 @@ export default function WritingAppPage() {
             <WritingExerciseList embedded exercises={displayedExercises} onSelectExercise={handleSelectExercise} onBack={handleGoHome} />
           </div>
         )}
+        </TabPanelContent>
       </main>
     )
   }

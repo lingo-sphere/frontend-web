@@ -1,3 +1,4 @@
+// Thư viện tra cứu cấu trúc ngữ pháp TOEIC theo nhóm chủ điểm và cấp độ CEFR.
 'use client'
 
 import Link from 'next/link'
@@ -8,7 +9,7 @@ import { Button } from '@/components/button'
 import { Input } from '@/components/input'
 import { Badge } from '@/components/badge'
 import { Pagination } from '@/components/pagination'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/select'
+import { AppSelect } from '@/components/select'
 import { useGrammarPointsQuery } from '@/features/vocabulary/hooks/use.vocabulary.query'
 import { grammarCategoryLabel, grammarFormula, grammarTitle, handbookReturnUrl, normalizeGrammarSearch } from '@/features/vocabulary/lib/grammar-handbook'
 import { GrammarPhoto } from '@/features/vocabulary/components/grammar.illustration'
@@ -19,13 +20,19 @@ export function GrammarHandbook({ vi }: { vi: boolean }) {
   const query = useGrammarPointsQuery()
   const params = useSearchParams()
   const search = params.get('search') || ''
-  const category = params.get('category') || 'ALL'
-  const level = params.get('cefr') || 'ALL'
+  const selectedCategories = (params.get('category') || '')
+    .split(',')
+    .map(item => item.trim())
+    .filter(item => Boolean(item) && item !== 'ALL')
+  const selectedLevels = (params.get('cefr') || '')
+    .split(',')
+    .map(item => item.trim())
+    .filter(item => Boolean(item) && item !== 'ALL')
   const points = query.data || []
   const term = normalizeGrammarSearch(search)
   const filtered = points.filter(point =>
-    (category === 'ALL' || point.category === category) &&
-    (level === 'ALL' || point.cefr_level === level) &&
+    (selectedCategories.length === 0 || selectedCategories.includes(point.category)) &&
+    (selectedLevels.length === 0 || selectedLevels.includes(point.cefr_level)) &&
     normalizeGrammarSearch(`${point.title_vi} ${point.title_en}`).includes(term)
   )
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
@@ -51,14 +58,30 @@ export function GrammarHandbook({ vi }: { vi: boolean }) {
           <Search size={18} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-text-tertiary" />
           <Input aria-label={vi ? 'Tìm cấu trúc' : 'Search structures'} placeholder={vi ? 'Tìm cấu trúc ngữ pháp…' : 'Find a grammar structure…'} value={search} onChange={event => update({ search: event.target.value })} className="h-11 bg-surface pl-10 text-base shadow-none md:text-sm" />
         </div>
-        <Select value={category} onValueChange={value => update({ category: value })}>
-          <SelectTrigger size="default" aria-label={vi ? 'Nhóm ngữ pháp' : 'Grammar category'} className="h-11 w-full rounded-lg font-normal shadow-none"><SelectValue /></SelectTrigger>
-          <SelectContent className="max-h-[min(360px,var(--radix-select-content-available-height))] [&_[data-radix-select-viewport]]:max-h-72"><SelectItem value="ALL">{vi ? 'Tất cả nhóm' : 'All categories'}</SelectItem>{categories.map(value => <SelectItem key={value} value={value}>{grammarCategoryLabel(value, vi)}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select value={level} onValueChange={value => update({ cefr: value })}>
-          <SelectTrigger size="default" aria-label={vi ? 'Cấp độ' : 'Level'} className="h-11 w-full rounded-lg font-normal shadow-none"><SelectValue /></SelectTrigger>
-          <SelectContent className="max-h-[min(360px,var(--radix-select-content-available-height))] [&_[data-radix-select-viewport]]:max-h-72"><SelectItem value="ALL">{vi ? 'Mọi cấp độ' : 'All levels'}</SelectItem>{levels.map(value => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
-        </Select>
+        <AppSelect
+          multiple
+          allowClear
+          size="default"
+          values={selectedCategories}
+          onValuesChange={next => update({ category: next.length > 0 ? next.join(',') : null })}
+          ariaLabel={vi ? 'Nhóm ngữ pháp' : 'Grammar category'}
+          placeholder={vi ? 'Nhóm ngữ pháp' : 'Grammar category'}
+          className="w-full"
+          triggerClassName="h-11"
+          options={categories.map(value => ({ value, label: grammarCategoryLabel(value, vi) }))}
+        />
+        <AppSelect
+          multiple
+          allowClear
+          size="default"
+          values={selectedLevels}
+          onValuesChange={next => update({ cefr: next.length > 0 ? next.join(',') : null })}
+          ariaLabel={vi ? 'Cấp độ' : 'Level'}
+          placeholder={vi ? 'Cấp độ' : 'Level'}
+          className="w-full"
+          triggerClassName="h-11"
+          options={levels.map(value => ({ value, label: value }))}
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -100,7 +123,17 @@ export function GrammarHandbook({ vi }: { vi: boolean }) {
           ))}
         </div>
       )}
-      {!query.isError && <Pagination currentPage={page} totalPages={totalPages} onPageChange={value => update({ page: String(value) })} itemsPerPage={PAGE_SIZE} totalItems={filtered.length} className="pt-1 [&_button.bg-primary]:bg-primary-hover dark:[&_button.bg-primary]:bg-primary [&_button]:min-h-11" />}
+      {!query.isError && (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={value => update({ page: String(value) })}
+          itemsPerPage={PAGE_SIZE}
+          totalItems={filtered.length}
+          itemLabel={vi ? 'cấu trúc' : 'structures'}
+          className="mt-2"
+        />
+      )}
     </div>
   )
 }
