@@ -1,22 +1,41 @@
-// Thành phần tổng quan tiến độ kỹ năng, thiết kế tối giản theo 1 bộ lọc thời gian giờ Việt Nam.
+// Thành phần tổng quan tiến độ kỹ năng — bố cục gọn gàng, không trùng lặp, màu sắc trực quan theo từng kỹ năng.
 "use client";
 
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useState, useMemo, type ComponentType } from "react";
+import {
+  Activity,
+  ArrowRight,
+  AudioLines,
+  BookCheck,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Compass,
+  Headphones,
+  History,
+  Layers,
+  Mic,
+  PenLine,
+  Target,
+  Zap,
+} from "lucide-react";
 import { useLanguage } from "@/hooks/use.language";
-import { Card } from "@/components/card";
 import { Button } from "@/components/button";
+import { useVocabularyDashboard } from "@/features/vocabulary/hooks/use.vocabulary.dashboard";
+import {
+  AiDiagnosisPanel,
+  type UnifiedWeaknessItem,
+} from "@/features/progress/components/ai.diagnosis.panel";
 import type { VocabStatsSummary } from "@/features/progress/hooks/use.progress.data";
 import type {
   SkillStats,
   WeaknessAnalysis,
   PracticeDashboardData,
+  RecentHistoryItem,
   TimePeriod,
 } from "@/features/progress/services/progress.service";
-import {
-  formatSkillName,
-  formatDimensionName,
-} from "@/features/progress/components/progress.helpers";
+import { formatSkillName } from "@/features/progress/components/progress.helpers";
 
 export type SkillTabType =
   | "overview"
@@ -51,11 +70,14 @@ function getVietnamTodayKey(): string {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-function formatVietnamDateTime(value?: string | Date): string {
+function formatVietnamDateTime(
+  value?: string | Date,
+  isVi: boolean = true
+): string {
   if (!value) return "--";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "--";
-  return date.toLocaleString("vi-VN", {
+  return date.toLocaleString(isVi ? "vi-VN" : "en-US", {
     timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
@@ -64,12 +86,173 @@ function formatVietnamDateTime(value?: string | Date): string {
   });
 }
 
+const KNOWN_SKILLS = new Set([
+  "grammar",
+  "reading",
+  "listening",
+  "writing",
+  "speaking",
+  "pronunciation",
+  "vocabulary",
+]);
+
+function resolveWeaknessSkill(w: Record<string, any>): string {
+  const skillCandidate = String(w?.skill || w?.domain || "")
+    .trim()
+    .toLowerCase();
+  if (KNOWN_SKILLS.has(skillCandidate)) return skillCandidate;
+  const typeCandidate = String(w?.weakness_type || "")
+    .trim()
+    .toLowerCase();
+  if (KNOWN_SKILLS.has(typeCandidate)) return typeCandidate;
+  return skillCandidate || typeCandidate || "general";
+}
+
+function resolveWeaknessIdentityKey(w: Record<string, any>): string {
+  const skill = resolveWeaknessSkill(w);
+  const rawId = String(
+    w?.dimension_id ||
+      w?.target_id ||
+      w?.topic_name ||
+      w?.dimension_name ||
+      ""
+  )
+    .trim()
+    .toLowerCase();
+  return `${skill}:${rawId}`;
+}
+
+function resolveWeaknessNameKey(w: Record<string, any>): string | null {
+  const skill = resolveWeaknessSkill(w);
+  const name = String(
+    w?.display_topic || w?.topic_name || w?.dimension_name || ""
+  )
+    .trim()
+    .toLowerCase();
+  return name ? `${skill}:name:${name}` : null;
+}
+
 function periodTitle(period: TimePeriod, isVi: boolean): string {
   if (period === "today") return isVi ? "Hôm nay" : "Today";
   if (period === "7d") return isVi ? "7 ngày qua" : "Past 7 days";
   if (period === "30d") return isVi ? "30 ngày qua" : "Past 30 days";
   if (period === "90d") return isVi ? "90 ngày qua" : "Past 90 days";
-  return isVi ? "Toàn bộ thời gian" : "All time";
+  return isVi ? "Toàn thời gian" : "All time";
+}
+
+type SkillIconComponent = ComponentType<{
+  size?: number;
+  strokeWidth?: number;
+  className?: string;
+}>;
+
+interface SkillTheme {
+  icon: SkillIconComponent;
+  iconBoxClass: string;
+  barClass: string;
+  hoverBorderClass: string;
+}
+
+function getSkillTheme(skill: string): SkillTheme {
+  switch (skill.toLowerCase()) {
+    case "reading":
+      return {
+        icon: BookOpen,
+        iconBoxClass:
+          "bg-blue-500/12 text-blue-600 ring-1 ring-blue-500/20 dark:bg-blue-500/15 dark:text-blue-400",
+        barClass: "bg-gradient-to-r from-blue-500 to-indigo-500",
+        hoverBorderClass: "hover:border-blue-400/60",
+      };
+    case "listening":
+      return {
+        icon: Headphones,
+        iconBoxClass:
+          "bg-sky-500/12 text-sky-600 ring-1 ring-sky-500/20 dark:bg-sky-500/15 dark:text-sky-400",
+        barClass: "bg-gradient-to-r from-sky-500 to-cyan-500",
+        hoverBorderClass: "hover:border-sky-400/60",
+      };
+    case "grammar":
+      return {
+        icon: BookCheck,
+        iconBoxClass:
+          "bg-amber-500/12 text-amber-600 ring-1 ring-amber-500/20 dark:bg-amber-500/15 dark:text-amber-400",
+        barClass: "bg-gradient-to-r from-amber-500 to-orange-500",
+        hoverBorderClass: "hover:border-amber-400/60",
+      };
+    case "writing":
+      return {
+        icon: PenLine,
+        iconBoxClass:
+          "bg-violet-500/12 text-violet-600 ring-1 ring-violet-500/20 dark:bg-violet-500/15 dark:text-violet-400",
+        barClass: "bg-gradient-to-r from-violet-500 to-purple-500",
+        hoverBorderClass: "hover:border-violet-400/60",
+      };
+    case "speaking":
+      return {
+        icon: Mic,
+        iconBoxClass:
+          "bg-rose-500/12 text-rose-600 ring-1 ring-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400",
+        barClass: "bg-gradient-to-r from-rose-500 to-pink-500",
+        hoverBorderClass: "hover:border-rose-400/60",
+      };
+    case "pronunciation":
+      return {
+        icon: AudioLines,
+        iconBoxClass:
+          "bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-400",
+        barClass: "bg-gradient-to-r from-emerald-500 to-teal-500",
+        hoverBorderClass: "hover:border-emerald-400/60",
+      };
+    case "vocabulary":
+      return {
+        icon: Layers,
+        iconBoxClass:
+          "bg-purple-500/12 text-purple-600 ring-1 ring-purple-500/20 dark:bg-purple-500/15 dark:text-purple-400",
+        barClass: "bg-gradient-to-r from-purple-500 to-fuchsia-500",
+        hoverBorderClass: "hover:border-purple-400/60",
+      };
+    default:
+      return {
+        icon: Activity,
+        iconBoxClass:
+          "bg-primary/12 text-primary ring-1 ring-primary/20",
+        barClass: "bg-primary",
+        hoverBorderClass: "hover:border-primary/50",
+      };
+  }
+}
+
+function getScoreBadgeClass(
+  scorePct: number | null,
+  isPassed?: boolean
+): string {
+  if (scorePct !== null) {
+    if (scorePct >= 80) {
+      return "bg-emerald-500/12 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300";
+    }
+    if (scorePct >= 60) {
+      return "bg-amber-500/12 text-amber-700 ring-amber-500/20 dark:text-amber-300";
+    }
+    return "bg-rose-500/12 text-rose-700 ring-rose-500/20 dark:text-rose-300";
+  }
+  if (isPassed === true) {
+    return "bg-emerald-500/12 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300";
+  }
+  return "bg-surface-subtle text-text-secondary ring-border/70";
+}
+
+function extractNumericPercent(
+  scoreDisplay?: string,
+  score?: number | null,
+  accuracy?: number | null
+): number | null {
+  if (typeof accuracy === "number") return Math.round(accuracy);
+  if (typeof score === "number") return Math.round(score);
+  if (scoreDisplay) {
+    const match = scoreDisplay.match(/(\d+(?:\.\d+)?)\s*(?:%|\/100)/);
+    if (match) return Math.round(Number(match[1]));
+  }
+  return null;
 }
 
 export function OverviewTab({
@@ -88,17 +271,19 @@ export function OverviewTab({
 }: OverviewTabProps) {
   const { isVietnamese } = useLanguage();
   const isVi = isVietnamese;
+  const { data: vocabDashboard } = useVocabularyDashboard(period);
 
   const rolling = dashboardData?.growth_analytics?.rolling_performance;
   const timeGrowth = dashboardData?.growth_analytics?.time_growth;
   const activity = dashboardData?.growth_analytics?.activity_overview;
-  const topWeaknesses =
-    dashboardData?.top_weaknesses && dashboardData.top_weaknesses.length > 0
-      ? dashboardData.top_weaknesses
-      : [];
+
   const isClassifiedContext = (id?: string | null, name?: string | null) => {
-    const k = String(id || "").trim().toLowerCase();
-    const n = String(name || "").trim().toLowerCase();
+    const k = String(id || "")
+      .trim()
+      .toLowerCase();
+    const n = String(name || "")
+      .trim()
+      .toLowerCase();
     return (
       Boolean(k) &&
       k !== "general" &&
@@ -108,597 +293,944 @@ export function OverviewTab({
       n !== "unclassified"
     );
   };
-  const contextPerf = (dashboardData?.growth_analytics?.context_performance || []).filter((c) =>
-    isClassifiedContext(c.context_id, c.context_name),
-  );
-  const recentHistory = dashboardData?.recent_history || [];
 
-  const [hoveredSparklineIndex, setHoveredSparklineIndex] = useState<number | null>(null);
-  const [weaknessFilter, setWeaknessFilter] = useState<"all" | "grammar" | "reading" | "listening" | "writing" | "speaking" | "pronunciation">("all");
+  const contextPerf = useMemo(
+    () =>
+      (dashboardData?.growth_analytics?.context_performance || [])
+        .filter((c) => {
+          if (!isClassifiedContext(c.context_id, c.context_name)) return false;
+          const wrongCount = Math.max(0, c.total_questions - c.correct_count);
+          return Math.round(c.accuracy) < 100 || wrongCount > 0;
+        })
+        .sort((a, b) => {
+          const accDiff = Math.round(a.accuracy) - Math.round(b.accuracy);
+          if (accDiff !== 0) return accDiff;
+          const wrongA = Math.max(0, a.total_questions - a.correct_count);
+          const wrongB = Math.max(0, b.total_questions - b.correct_count);
+          return wrongB - wrongA;
+        })
+        .slice(0, 5),
+    [dashboardData?.growth_analytics?.context_performance]
+  );
+
+  const recentHistory = dashboardData?.recent_history || [];
+  const [hoveredSparklineIndex, setHoveredSparklineIndex] = useState<
+    number | null
+  >(null);
 
   const todayKey = getVietnamTodayKey();
-  const dailyBreakdown = timeGrowth?.daily_breakdown_30d || timeGrowth?.daily_breakdown_7d || [];
-  const todayBreakdown = dailyBreakdown.find((d: any) => d.date === todayKey);
 
-  const studyTimeText =
-    period === "today" && todayBreakdown?.time_spent_formatted
-      ? todayBreakdown.time_spent_formatted
-      : activity?.this_week_time_formatted || "0m";
+  const studyTimeText = activity?.this_week_time_formatted || "0m";
+  const exercisesCount = activity?.this_week_exercises ?? 0;
+  const questionsCount = activity?.this_week_questions ?? 0;
+  const studiedWordsCount =
+    vocabDashboard?.summary?.total_words ?? vocabStats?.learned_words ?? 0;
+  const studyVelocityText = Number(timeGrowth?.study_velocity ?? 0).toFixed(1);
 
-  const exercisesCount =
-    period === "today" && typeof todayBreakdown?.exercises_count === "number"
-      ? todayBreakdown.exercises_count
-      : activity?.this_week_exercises || 0;
-
-  const totalAttempts =
-    period === "today" && typeof todayBreakdown?.attempts === "number"
-      ? todayBreakdown.attempts
-      : timeGrowth?.this_week_total || activity?.this_week_questions || 0;
-
-  const accuracyValue =
-    period === "today" && typeof todayBreakdown?.accuracy === "number"
-      ? todayBreakdown.accuracy
-      : rolling?.lifetime_accuracy ?? rolling?.recent_accuracy;
+  const hasQuestionAttempts = questionsCount > 0;
+  const accuracyValue = hasQuestionAttempts
+    ? (activity?.this_week_accuracy ??
+      rolling?.lifetime_accuracy ??
+      rolling?.recent_accuracy ??
+      null)
+    : null;
+  const roundedOverallAccuracy =
+    typeof accuracyValue === "number" ? Math.round(accuracyValue) : null;
 
   const deltaAccuracy =
     period === "all" || !timeGrowth?.has_accuracy_comparison
       ? null
-      : timeGrowth?.overall_delta_accuracy ?? 0;
+      : (timeGrowth?.overall_delta_accuracy ?? 0);
+
+  const listeningDictationWords = listeningStats?.dictation_words ?? 0;
+  const listeningQuestions = listeningStats?.total_questions ?? 0;
+  const listeningIsDictationOnly =
+    listeningQuestions === 0 && listeningDictationWords > 0;
+  const listeningHasData = Boolean(
+    listeningStats?.has_data ||
+      listeningQuestions > 0 ||
+      listeningDictationWords > 0
+  );
+  const listeningAttempts = listeningStats?.total_attempts ?? 0;
+
+  const writingGraded = writingStats?.graded_attempts ?? 0;
+  const writingAttempts = writingStats?.total_attempts ?? 0;
+  const writingHasData = Boolean(writingStats?.has_data || writingGraded > 0);
+
+  const speakingGraded = speakingStats?.graded_attempts ?? 0;
+  const speakingAttempts = speakingStats?.total_attempts ?? 0;
+  const speakingHasData = Boolean(
+    speakingStats?.has_data || speakingGraded > 0
+  );
 
   const skillCards: Array<{
     key: SkillTabType;
     label: string;
-    attempts: number;
-    questions: number;
-    metricLabel: string;
+    hasData: boolean;
+    volumeText: string;
     metricValue: number | null;
     unit: string;
   }> = [
     {
       key: "reading",
       label: isVi ? "Đọc hiểu" : "Reading",
-      attempts: readingStats?.total_attempts || 0,
-      questions: readingStats?.total_questions || 0,
-      metricLabel: isVi ? "Độ chính xác" : "Accuracy",
+      hasData: Boolean(
+        readingStats?.has_data || (readingStats?.total_questions ?? 0) > 0
+      ),
+      volumeText: `${readingStats?.total_attempts || 0} ${isVi ? "lượt" : "sessions"}${
+        (readingStats?.total_questions ?? 0) > 0
+          ? ` · ${readingStats?.total_questions} ${isVi ? "câu" : "qs"}`
+          : ""
+      }`,
       metricValue: readingStats?.accuracy ?? null,
       unit: "%",
     },
     {
       key: "listening",
       label: isVi ? "Nghe hiểu" : "Listening",
-      attempts: listeningStats?.total_attempts || 0,
-      questions: listeningStats?.total_questions || 0,
-      metricLabel: isVi ? "Độ chính xác" : "Accuracy",
-      metricValue: listeningStats?.accuracy ?? null,
+      hasData: listeningHasData,
+      volumeText: listeningIsDictationOnly
+        ? `${listeningAttempts} ${isVi ? "lượt" : "sessions"} · ${listeningDictationWords} ${isVi ? "ô chính tả" : "blanks"}`
+        : `${listeningAttempts} ${isVi ? "lượt" : "sessions"}${
+            listeningQuestions > 0
+              ? ` · ${listeningQuestions} ${isVi ? "câu" : "qs"}`
+              : ""
+          }${
+            listeningDictationWords > 0
+              ? ` · ${listeningDictationWords} ${isVi ? "ô chính tả" : "blanks"}`
+              : ""
+          }`,
+      metricValue: listeningIsDictationOnly
+        ? (listeningStats?.dictation_accuracy ??
+          listeningStats?.accuracy ??
+          null)
+        : (listeningStats?.accuracy ?? null),
       unit: "%",
     },
     {
       key: "grammar",
       label: isVi ? "Ngữ pháp" : "Grammar",
-      attempts: grammarStats?.total_attempts || 0,
-      questions: grammarStats?.total_questions || 0,
-      metricLabel: isVi ? "Độ chính xác" : "Accuracy",
+      hasData: Boolean(
+        grammarStats?.has_data || (grammarStats?.total_questions ?? 0) > 0
+      ),
+      volumeText: `${grammarStats?.total_attempts || 0} ${isVi ? "lượt" : "sessions"}${
+        (grammarStats?.total_questions ?? 0) > 0
+          ? ` · ${grammarStats?.total_questions} ${isVi ? "câu" : "qs"}`
+          : ""
+      }`,
       metricValue: grammarStats?.accuracy ?? null,
       unit: "%",
     },
     {
       key: "writing",
       label: isVi ? "Viết" : "Writing",
-      attempts: writingStats?.total_attempts || 0,
-      questions: writingStats?.total_questions || 0,
-      metricLabel: isVi ? "Điểm trung bình" : "Avg score",
-      metricValue: writingStats?.accuracy ?? null,
+      hasData: writingHasData,
+      volumeText:
+        writingAttempts > 0
+          ? `${writingAttempts} ${isVi ? "lượt" : "sessions"} · ${writingGraded} ${isVi ? "bài chấm" : "graded"}`
+          : isVi
+            ? "Chưa có bài chấm"
+            : "No graded essays",
+      metricValue: writingHasData ? (writingStats?.accuracy ?? null) : null,
       unit: "/100",
     },
     {
       key: "speaking",
       label: isVi ? "Nói" : "Speaking",
-      attempts: speakingStats?.total_attempts || 0,
-      questions: speakingStats?.total_questions || 0,
-      metricLabel: isVi ? "Điểm trung bình" : "Avg score",
-      metricValue: speakingStats?.accuracy ?? null,
+      hasData: speakingHasData,
+      volumeText:
+        speakingAttempts > 0
+          ? `${speakingAttempts} ${isVi ? "lượt" : "sessions"} · ${speakingGraded} ${isVi ? "bài chấm" : "graded"}`
+          : isVi
+            ? "Chưa có bài chấm"
+            : "No graded talks",
+      metricValue: speakingHasData ? (speakingStats?.accuracy ?? null) : null,
       unit: "/100",
     },
     {
       key: "pronunciation",
       label: isVi ? "Ngữ âm" : "Pronunciation",
-      attempts: pronunciationStats?.total_attempts || 0,
-      questions: pronunciationStats?.total_questions || 0,
-      metricLabel: isVi ? "Độ chính xác" : "Accuracy",
+      hasData: Boolean(
+        pronunciationStats?.has_data ||
+          (pronunciationStats?.total_questions ?? 0) > 0
+      ),
+      volumeText: `${pronunciationStats?.total_attempts || 0} ${isVi ? "lượt" : "sessions"}${
+        (pronunciationStats?.total_questions ?? 0) > 0
+          ? ` · ${pronunciationStats?.total_questions} ${isVi ? "câu" : "qs"}`
+          : ""
+      }`,
       metricValue: pronunciationStats?.accuracy ?? null,
       unit: "%",
     },
   ];
 
-  const rawWeaknessList = (topWeaknesses.length > 0 ? topWeaknesses : weaknesses) as any[];
-  const filteredWeaknesses = [...rawWeaknessList]
-    .filter((w) => {
-      if (weaknessFilter === "all") return true;
-      return String(w.skill || w.weakness_type || "").toLowerCase() === weaknessFilter;
-    })
-    .sort((a, b) => {
-      const accA = a.accuracy_rate ?? a.accuracy ?? 100;
-      const accB = b.accuracy_rate ?? b.accuracy ?? 100;
-      const attA = a.total_attempts ?? a.questions ?? 0;
-      const attB = b.total_attempts ?? b.questions ?? 0;
-      const wrongA = a.total_mistakes ?? Math.round((attA * Math.max(0, 100 - accA)) / 100);
-      const wrongB = b.total_mistakes ?? Math.round((attB * Math.max(0, 100 - accB)) / 100);
-      if (wrongB !== wrongA) return wrongB - wrongA;
-      return accA - accB;
-    })
-    .slice(0, 5);
+  // Hợp nhất điểm yếu từ top_weaknesses (AI) và analytics.weaknesses — loại bỏ trùng lặp tuyệt đối
+  const unifiedWeaknesses = useMemo<UnifiedWeaknessItem[]>(() => {
+    const aiTopList = (dashboardData?.top_weaknesses || []) as Array<
+      Record<string, any>
+    >;
+    const analyticsList = (
+      dashboardData?.analytics?.weaknesses?.length
+        ? dashboardData.analytics.weaknesses
+        : weaknesses
+    ) as Array<Record<string, any>>;
+
+    const merged: Array<Record<string, any>> = [];
+    const indexByKey = new Map<string, number>();
+
+    const registerItem = (item: Record<string, any>, isPrimary: boolean) => {
+      const wt = String(item?.weakness_type || "")
+        .trim()
+        .toLowerCase();
+      const sk = String(item?.skill || item?.domain || "")
+        .trim()
+        .toLowerCase();
+      if (wt === "context" || sk === "context") return;
+
+      const idKey = resolveWeaknessIdentityKey(item);
+      const nameKey = resolveWeaknessNameKey(item);
+      const aliases: string[] = Array.isArray(item.target_aliases)
+        ? item.target_aliases.map(
+            (a: unknown) =>
+              `${resolveWeaknessSkill(item)}:${String(a).trim().toLowerCase()}`
+          )
+        : [];
+
+      const existingIdx =
+        indexByKey.get(idKey) ??
+        (nameKey ? indexByKey.get(nameKey) : undefined) ??
+        aliases.map((a) => indexByKey.get(a)).find((v) => v !== undefined);
+
+      if (existingIdx !== undefined) {
+        const current = merged[existingIdx];
+        const currentSkill = resolveWeaknessSkill(current);
+        const incomingSkill = resolveWeaknessSkill(item);
+        merged[existingIdx] = isPrimary
+          ? {
+              ...current,
+              ...item,
+              skill: KNOWN_SKILLS.has(incomingSkill)
+                ? incomingSkill
+                : currentSkill,
+              ai_insights: item.ai_insights || current.ai_insights,
+              grammar_knowledge:
+                item.grammar_knowledge || current.grammar_knowledge,
+            }
+          : {
+              ...item,
+              ...current,
+              skill: KNOWN_SKILLS.has(currentSkill)
+                ? currentSkill
+                : incomingSkill,
+              ai_insights: current.ai_insights || item.ai_insights,
+              grammar_knowledge:
+                current.grammar_knowledge || item.grammar_knowledge,
+            };
+        indexByKey.set(idKey, existingIdx);
+        if (nameKey) indexByKey.set(nameKey, existingIdx);
+        aliases.forEach((a) => indexByKey.set(a, existingIdx));
+        return;
+      }
+
+      const nextIdx = merged.length;
+      merged.push(item);
+      indexByKey.set(idKey, nextIdx);
+      if (nameKey) indexByKey.set(nameKey, nextIdx);
+      aliases.forEach((a) => indexByKey.set(a, nextIdx));
+    };
+
+    aiTopList.forEach((w) => registerItem(w, true));
+    analyticsList.forEach((w) => registerItem(w, false));
+    return merged as UnifiedWeaknessItem[];
+  }, [
+    dashboardData?.top_weaknesses,
+    dashboardData?.analytics?.weaknesses,
+    weaknesses,
+  ]);
 
   const sparkline = rolling?.recent_scores_sparkline || [];
   const sparklineCorrect = sparkline.filter((s: number) => s === 100).length;
 
+  const accuracyAccent =
+    roundedOverallAccuracy === null
+      ? {
+          iconBox:
+            "bg-surface-subtle text-text-secondary ring-1 ring-border",
+          text: "text-text-primary",
+        }
+      : roundedOverallAccuracy >= 80
+        ? {
+            iconBox:
+              "bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-400",
+            text: "text-emerald-600 dark:text-emerald-400",
+          }
+        : roundedOverallAccuracy >= 60
+          ? {
+              iconBox:
+                "bg-amber-500/12 text-amber-600 ring-1 ring-amber-500/20 dark:bg-amber-500/15 dark:text-amber-400",
+              text: "text-amber-600 dark:text-amber-400",
+            }
+          : {
+              iconBox:
+                "bg-rose-500/12 text-rose-600 ring-1 ring-rose-500/20 dark:bg-rose-500/15 dark:text-rose-400",
+              text: "text-rose-600 dark:text-rose-400",
+            };
+
   return (
-    <div className="space-y-5">
-      {/* 1. Chỉ số tổng quan trong kỳ đã chọn */}
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-text-primary">
-              {isVi ? "Tổng quan luyện tập" : "Practice Summary"} · {periodTitle(period, isVi)}
-            </h3>
-            <p className="text-xs text-text-tertiary mt-0.5">
-              {period === "today"
-                ? (isVi ? `Số liệu ngày ${todayKey}` : `Data for ${todayKey}`)
-                : (isVi ? "Tổng hợp toàn bộ bài tập và lượt ôn luyện trong khoảng thời gian đã chọn" : "Aggregated across all exercises and reviews in the selected period")}
-            </p>
+    <div className="space-y-6">
+      {/* 1. Khối Tổng quan kỳ luyện tập + Dải phong độ gọn ngay chân thẻ */}
+      <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
+        <div className="flex items-center justify-between flex-wrap gap-3 px-5 pt-5 pb-4">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[15px] font-extrabold tracking-tight text-text-primary">
+              {isVi ? "Hiệu suất luyện tập" : "Practice Performance"}
+            </h2>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+              {periodTitle(period, isVi)}
+            </span>
           </div>
+
           <Button
             type="button"
-            variant="outline"
             size="sm"
-            onClick={() => onNavigate(period === "today" ? `/practice?date=${todayKey}` : "/practice")}
-            className="text-xs h-8"
+            onClick={() =>
+              onNavigate(
+                period === "today" ? `/practice?date=${todayKey}` : "/practice"
+              )
+            }
+            className="h-8 rounded-xl px-3.5 text-xs font-bold gap-1.5 cursor-pointer"
           >
-            {period === "today"
-              ? (isVi ? "Xem bài làm hôm nay" : "View today's practice")
-              : (isVi ? "Vào trang luyện tập" : "Go to practice")}
-            <ArrowRight size={13} className="ml-1.5" />
+            <span>
+              {period === "today"
+                ? isVi
+                  ? "Bài làm hôm nay"
+                  : "Today's practice"
+                : isVi
+                  ? "Luyện tập ngay"
+                  : "Start practice"}
+            </span>
+            <ArrowRight size={13} />
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl border border-border bg-surface-subtle/40">
-            <span className="text-xs text-text-secondary block">
-              {isVi ? "Thời gian học" : "Study time"}
-            </span>
-            <span className="text-2xl font-bold text-text-primary mt-1 block tabular-nums">
-              {studyTimeText}
-            </span>
-            <span className="text-[11px] text-text-tertiary mt-1 block">
-              {typeof activity?.time_growth_pct === "number" && activity.time_growth_pct > 0 && period !== "today"
-                ? `+${activity.time_growth_pct}% ${isVi ? "so với kỳ trước" : "vs previous"}`
-                : (isVi ? "Thời lượng tập trung" : "Active time")}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-border bg-surface-subtle/40">
-            <span className="text-xs text-text-secondary block">
-              {isVi ? "Bài đã hoàn thành" : "Exercises done"}
-            </span>
-            <span className="text-2xl font-bold text-text-primary mt-1 block tabular-nums">
-              {exercisesCount} {isVi ? "bài" : "units"}
-            </span>
-            <span className="text-[11px] text-text-tertiary mt-1 block">
-              {isVi ? "Từ vựng đã học:" : "Words learned:"} {vocabStats?.learned_words || 0}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-border bg-surface-subtle/40">
-            <span className="text-xs text-text-secondary block">
-              {isVi ? "Lượt trả lời" : "Attempts"}
-            </span>
-            <span className="text-2xl font-bold text-text-primary mt-1 block tabular-nums">
-              {totalAttempts}
-            </span>
-            <span className="text-[11px] text-text-tertiary mt-1 block">
-              {period === "today"
-                ? (isVi ? "Câu hỏi & ôn lỗi hôm nay" : "Questions & reviews today")
-                : `${timeGrowth?.study_velocity || 0} ${isVi ? "lượt / ngày" : "per day"}`}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-border bg-surface-subtle/40">
-            <span className="text-xs text-text-secondary block">
-              {isVi ? "Độ chính xác" : "Accuracy"}
-            </span>
-            <span className="text-2xl font-bold text-text-primary mt-1 block tabular-nums">
-              {typeof accuracyValue === "number" ? `${Math.round(accuracyValue)}%` : "--"}
-            </span>
-            <span
-              className={`text-[11px] mt-1 block font-medium ${
-                deltaAccuracy === null
-                  ? "text-text-tertiary"
-                  : deltaAccuracy > 0
-                  ? "text-indigo-600"
-                  : deltaAccuracy < 0
-                  ? "text-rose-600"
-                  : "text-text-tertiary"
-              }`}
-            >
-              {deltaAccuracy === null
-                ? (isVi ? "Chưa có kỳ đối chiếu" : "No comparison")
-                : Math.round(deltaAccuracy) === 0
-                ? (isVi ? "Ổn định so với kỳ trước" : "Same as previous")
-                : `${Math.round(deltaAccuracy) > 0 ? `+${Math.round(deltaAccuracy)}%` : `${Math.round(deltaAccuracy)}%`} ${isVi ? "so với kỳ trước" : "vs previous"}`}
-            </span>
-          </div>
-        </div>
-      </Card>
-
-      {/* 2. Phong độ gần đây */}
-      <Card className="p-5 space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-text-primary">
-              {isVi ? "Phong độ gần đây" : "Recent Form"}
-            </h3>
-            <p className="text-xs text-text-tertiary">
-              {isVi
-                ? `Đối chiếu ${rolling?.window_size || 20} câu trả lời gần nhất với mức trung bình của kỳ`
-                : `Comparing last ${rolling?.window_size || 20} answers with period average`}
-            </p>
-          </div>
-          <div className="flex items-center gap-4 text-xs">
-            <span className="text-text-secondary">
-              {isVi ? "Gần đây:" : "Recent:"}{" "}
-              <strong className="text-text-primary">
-                {rolling?.recent_accuracy !== undefined ? `${Math.round(rolling.recent_accuracy)}%` : "--"}
-              </strong>
-            </span>
-            <span className="text-text-secondary">
-              {isVi ? "Trung bình:" : "Average:"}{" "}
-              <strong className="text-text-primary">
-                {rolling?.lifetime_accuracy !== undefined ? `${Math.round(rolling.lifetime_accuracy)}%` : "--"}
-              </strong>
-            </span>
-          </div>
-        </div>
-
-        {sparkline.length > 0 ? (
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between text-xs text-text-tertiary">
-              <span>{isVi ? "Chuỗi câu gần nhất" : "Latest answers"}</span>
-              <span className="font-medium text-text-secondary">
-                {sparklineCorrect}/{sparkline.length} {isVi ? "đúng" : "correct"}
-              </span>
+        {/* 4 chỉ số cốt lõi trong kỳ */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 px-5 pb-5">
+          {/* Thời gian học */}
+          <div className="rounded-xl border border-border/70 bg-surface-subtle/45 p-3.5 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/12 text-blue-600 ring-1 ring-blue-500/20 dark:bg-blue-500/15 dark:text-blue-400">
+              <Clock size={18} strokeWidth={2} />
             </div>
-            <div className="flex items-center gap-1 h-4">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-text-secondary block truncate">
+                {isVi ? "Thời gian học" : "Study time"}
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-xl font-black tracking-tight text-text-primary">
+                  {studyTimeText}
+                </span>
+                {typeof activity?.time_growth_pct === "number" &&
+                  activity.time_growth_pct > 0 &&
+                  period !== "today" && (
+                    <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                      +{activity.time_growth_pct}%
+                    </span>
+                  )}
+              </div>
+            </div>
+          </div>
+
+          {/* Bài hoàn thành */}
+          <div className="rounded-xl border border-border/70 bg-surface-subtle/45 p-3.5 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <CheckCircle2 size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-text-secondary block truncate">
+                {isVi ? "Bài hoàn thành" : "Completed"}
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-xl font-black tracking-tight text-text-primary">
+                  {exercisesCount}
+                </span>
+                <span className="text-[11px] font-medium text-text-tertiary truncate">
+                  · {studiedWordsCount} {isVi ? "từ" : "words"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Câu đã làm */}
+          <div className="rounded-xl border border-border/70 bg-surface-subtle/45 p-3.5 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 ring-1 ring-violet-500/20 dark:bg-violet-500/15 dark:text-violet-400">
+              <Zap size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-text-secondary block truncate">
+                {isVi ? "Câu đã làm" : "Questions"}
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-xl font-black tracking-tight text-text-primary">
+                  {questionsCount}
+                </span>
+                {period !== "today" && (
+                  <span className="text-[11px] font-medium text-text-tertiary truncate">
+                    · {studyVelocityText}/{isVi ? "ngày" : "d"}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Độ chính xác */}
+          <div className="rounded-xl border border-border/70 bg-surface-subtle/45 p-3.5 flex items-center gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accuracyAccent.iconBox}`}
+            >
+              <Target size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-text-secondary block truncate">
+                {isVi ? "Độ chính xác" : "Accuracy"}
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                <span
+                  className={`text-xl font-black tracking-tight ${accuracyAccent.text}`}
+                >
+                  {roundedOverallAccuracy !== null
+                    ? `${roundedOverallAccuracy}%`
+                    : "--"}
+                </span>
+                {deltaAccuracy !== null && Math.round(deltaAccuracy) !== 0 && (
+                  <span
+                    className={`text-[10px] font-extrabold ${
+                      deltaAccuracy > 0
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {deltaAccuracy > 0
+                      ? `+${Math.round(deltaAccuracy)}%`
+                      : `${Math.round(deltaAccuracy)}%`}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Dải phong độ gần nhất gộp gọn trong chân thẻ (không tốn thêm 1 card riêng) */}
+        {sparkline.length > 0 && (
+          <div className="border-t border-border/70 bg-surface-subtle/30 px-5 py-3.5 space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-text-primary">
+                  {isVi
+                    ? `Phong độ ${sparkline.length} câu gần nhất`
+                    : `Last ${sparkline.length} answers`}
+                </span>
+                {hoveredSparklineIndex !== null && (
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                      sparkline[hoveredSparklineIndex] === 100
+                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                        : "bg-rose-500/12 text-rose-700 dark:text-rose-300"
+                    }`}
+                  >
+                    {isVi
+                      ? `Câu ${hoveredSparklineIndex + 1}: ${
+                          sparkline[hoveredSparklineIndex] === 100
+                            ? "Đúng"
+                            : "Sai"
+                        }`
+                      : `Q${hoveredSparklineIndex + 1}: ${
+                          sparkline[hoveredSparklineIndex] === 100
+                            ? "Correct"
+                            : "Wrong"
+                        }`}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 text-[11px] tabular-nums">
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  {sparklineCorrect}/{sparkline.length}{" "}
+                  {isVi ? "đúng" : "correct"}
+                </span>
+                {typeof rolling?.recent_accuracy === "number" && (
+                  <span className="text-text-secondary">
+                    {isVi ? "Gần đây" : "Recent"}{" "}
+                    <strong className="text-text-primary">
+                      {Math.round(rolling.recent_accuracy)}%
+                    </strong>
+                  </span>
+                )}
+                {hasQuestionAttempts &&
+                  typeof rolling?.lifetime_accuracy === "number" && (
+                    <span className="text-text-tertiary">
+                      {isVi ? "TB" : "Avg"}{" "}
+                      <strong className="text-text-secondary">
+                        {Math.round(rolling.lifetime_accuracy)}%
+                      </strong>
+                    </span>
+                  )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 h-3.5">
               {sparkline.map((val: number, idx: number) => (
                 <div
                   key={idx}
                   onMouseEnter={() => setHoveredSparklineIndex(idx)}
                   onMouseLeave={() => setHoveredSparklineIndex(null)}
-                  className={`flex-1 h-2.5 rounded-xs transition-transform cursor-pointer ${
-                    hoveredSparklineIndex === idx ? "scale-y-150 ring-1 ring-primary" : ""
-                  } ${val === 100 ? "bg-indigo-500" : "bg-rose-400"}`}
-                  title={isVi ? `Câu ${idx + 1}: ${val === 100 ? "Đúng" : "Sai"}` : `Q${idx + 1}: ${val === 100 ? "Correct" : "Wrong"}`}
+                  className={`flex-1 h-2 rounded-full transition-transform duration-150 cursor-pointer ${
+                    hoveredSparklineIndex === idx
+                      ? "scale-y-150 ring-2 ring-offset-1 ring-primary/40"
+                      : ""
+                  } ${
+                    val === 100
+                      ? "bg-emerald-500/90 dark:bg-emerald-400"
+                      : "bg-rose-500/85 dark:bg-rose-400"
+                  }`}
+                  title={
+                    isVi
+                      ? `Câu ${idx + 1}: ${val === 100 ? "Đúng" : "Sai"}`
+                      : `Q${idx + 1}: ${val === 100 ? "Correct" : "Wrong"}`
+                  }
                 />
               ))}
             </div>
-            {hoveredSparklineIndex !== null && (
-              <p className="text-[11px] text-text-secondary">
-                {isVi ? `Câu ${hoveredSparklineIndex + 1}:` : `Q${hoveredSparklineIndex + 1}:`}{" "}
-                <span className={sparkline[hoveredSparklineIndex] === 100 ? "text-indigo-600 font-semibold" : "text-rose-600 font-semibold"}>
-                  {sparkline[hoveredSparklineIndex] === 100 ? (isVi ? "Đúng" : "Correct") : (isVi ? "Sai" : "Incorrect")}
-                </span>
-              </p>
-            )}
           </div>
-        ) : (
-          <p className="text-xs text-text-tertiary py-2">
-            {isVi ? "Chưa có đủ lượt làm bài để hiển thị chuỗi phong độ." : "Not enough attempts to show recent streak."}
-          </p>
         )}
-      </Card>
+      </section>
 
-      {/* 3. Chi tiết 6 kỹ năng */}
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-text-primary">
-              {isVi ? "Kết quả theo từng kỹ năng" : "Performance by Skill"}
-            </h3>
-            <p className="text-xs text-text-tertiary">
-              {isVi ? "Bấm vào một kỹ năng để xem phân tích chi tiết" : "Select a skill to inspect detailed diagnostics"}
-            </p>
-          </div>
+      {/* 2. Lưới năng lực 6 kỹ năng (trực tiếp trên nền, sắc nét theo màu từng kỹ năng) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h2 className="text-[15px] font-extrabold tracking-tight text-text-primary">
+            {isVi ? "Năng lực 6 kỹ năng" : "6-Skill Mastery"}
+          </h2>
+          <span className="text-xs font-medium text-text-tertiary">
+            {isVi
+              ? "Chọn thẻ để xem phân tích sâu"
+              : "Select a skill to drill down"}
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {skillCards.map((item) => {
-            const pct = typeof item.metricValue === "number" ? Math.min(100, Math.max(0, Math.round(item.metricValue))) : 0;
-            const hasData = item.attempts > 0 || item.questions > 0 || (typeof item.metricValue === "number" && item.metricValue > 0);
+            const theme = getSkillTheme(item.key);
+            const Icon = theme.icon;
+            const pct =
+              item.hasData && typeof item.metricValue === "number"
+                ? Math.min(100, Math.max(0, Math.round(item.metricValue)))
+                : 0;
+            const hasScore =
+              item.hasData && typeof item.metricValue === "number";
+
+            const statusBadge = !hasScore
+              ? {
+                  label: isVi ? "Chưa luyện" : "No data",
+                  className: "bg-surface-subtle text-text-tertiary",
+                }
+              : pct >= 80
+                ? {
+                    label: isVi ? "Tốt" : "Strong",
+                    className:
+                      "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+                  }
+                : pct >= 60
+                  ? {
+                      label: isVi ? "Khá" : "Steady",
+                      className:
+                        "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+                    }
+                  : {
+                      label: isVi ? "Cần ôn" : "Focus",
+                      className:
+                        "bg-rose-500/12 text-rose-700 dark:text-rose-300",
+                    };
 
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => onSelectSkillTab(item.key)}
-                className="text-left p-4 rounded-xl border border-border bg-surface hover:border-primary/40 hover:bg-surface-subtle/40 transition-colors cursor-pointer space-y-3"
+                className={`group text-left rounded-2xl border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-10px_rgba(15,23,42,0.08)] dark:shadow-none transition-[border-color,transform] duration-150 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer space-y-3.5 ${theme.hoverBorderClass}`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-text-primary">{item.label}</span>
-                  <span className="text-sm font-bold text-primary tabular-nums">
-                    {hasData && typeof item.metricValue === "number"
-                      ? `${Math.round(item.metricValue)}${item.unit}`
-                      : "--"}
-                  </span>
-                </div>
-
-                <div className="w-full h-1.5 bg-border/50 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary rounded-full transition-all"
-                    style={{ width: `${hasData ? pct : 0}%` }}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.iconBoxClass}`}
+                    >
+                      <Icon size={17} strokeWidth={2} />
+                    </div>
+                    <span className="text-sm font-bold text-text-primary truncate">
+                      {item.label}
+                    </span>
+                  </div>
+                  <ChevronRight
+                    size={16}
+                    className="text-text-tertiary transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-text-primary shrink-0"
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-text-tertiary">
-                  <span>
-                    {item.attempts} {isVi ? "lượt" : "attempts"}
-                    {item.questions > 0 ? ` · ${item.questions} ${isVi ? "câu" : "qs"}` : ""}
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-baseline gap-0.5 tabular-nums">
+                    <span className="text-2xl font-black tracking-tight text-text-primary">
+                      {hasScore ? pct : "--"}
+                    </span>
+                    {hasScore && (
+                      <span className="text-xs font-bold text-text-tertiary">
+                        {item.unit}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${statusBadge.className}`}
+                  >
+                    {statusBadge.label}
                   </span>
-                  <span>{item.metricLabel}</span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-500 ${theme.barClass}`}
+                      style={{ width: `${hasScore ? pct : 0}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] font-medium text-text-secondary truncate tabular-nums">
+                    {item.volumeText}
+                  </p>
                 </div>
               </button>
             );
           })}
         </div>
-      </Card>
+      </section>
 
-      {/* 4. Chủ điểm cần ưu tiên & Lịch sử gần đây */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="p-5 space-y-3.5">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-text-primary">
-                {isVi ? "Chủ điểm cần ưu tiên" : "Focus Areas"}
-              </h3>
-              <p className="text-xs text-text-tertiary">
-                {isVi ? "Các phần có tỷ lệ sai cao nhất" : "Topics with highest mistake rates"}
-              </p>
-            </div>
-            <div className="flex items-center gap-1 flex-wrap">
-              {(["all", "grammar", "reading", "listening", "writing", "speaking", "pronunciation"] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setWeaknessFilter(f)}
-                  className={`px-2 py-1 text-[11px] rounded-md cursor-pointer transition-colors ${
-                    weaknessFilter === f
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-text-tertiary hover:text-text-primary"
-                  }`}
-                >
-                  {f === "all"
-                    ? (isVi ? "Tất cả" : "All")
-                    : f === "grammar"
-                    ? (isVi ? "Ngữ pháp" : "Grammar")
-                    : f === "reading"
-                    ? (isVi ? "Đọc" : "Reading")
-                    : f === "listening"
-                    ? (isVi ? "Nghe" : "Listening")
-                    : f === "writing"
-                    ? (isVi ? "Viết" : "Writing")
-                    : f === "speaking"
-                    ? (isVi ? "Nói" : "Speaking")
-                    : (isVi ? "Ngữ âm" : "Pronunciation")}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* 3. Không gian làm việc 2 cột cân đối (items-start chống khoảng trắng kéo giãn) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 items-start gap-5">
+        {/* Cột trái (7/12): Chẩn đoán AI & Điểm yếu hợp nhất (không lặp lại) */}
+        <div className="xl:col-span-7">
+          <AiDiagnosisPanel
+            summary={dashboardData?.ai_daily_summary}
+            topWeaknesses={unifiedWeaknesses}
+            weakTopicsCount={contextPerf.length}
+            onNavigate={onNavigate}
+          />
+        </div>
 
-          {filteredWeaknesses.length === 0 ? (
-            <p className="text-xs text-text-tertiary py-6 text-center border border-dashed border-border rounded-xl">
-              {isVi ? "Chưa ghi nhận điểm yếu nào trong mục này." : "No weaknesses recorded in this filter."}
-            </p>
-          ) : (
-            <div className="divide-y divide-border/60">
-              {filteredWeaknesses.map((w, idx) => {
-                const acc =
-                  w.accuracy_rate !== undefined
-                    ? `${w.accuracy_rate}%`
-                    : w.accuracy !== undefined
-                    ? `${Math.round(w.accuracy)}%`
-                    : "--";
-                const skillRaw = String(w.skill || w.weakness_type || "").toLowerCase();
-                const targetPath =
-                  skillRaw === "grammar"
-                    ? "/grammar"
-                    : skillRaw === "reading"
-                    ? "/reading"
-                    : skillRaw === "listening"
-                    ? "/listening"
-                    : skillRaw === "writing"
-                    ? "/writing"
-                    : skillRaw === "speaking"
-                    ? "/speaking"
-                    : skillRaw === "pronunciation"
-                    ? "/ipa"
-                    : "/practice/mistakes";
-
-                return (
-                  <div key={`${skillRaw}-${idx}`} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-semibold text-text-primary truncate">
-                          {formatDimensionName(w.topic_name || w.dimension_name || w.target_id || w.dimension_id, isVi)}
-                        </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-subtle text-text-secondary border border-border/60">
-                          {formatSkillName(w.skill || w.weakness_type, isVi)}
-                        </span>
-                      </div>
-                      {w.root_cause && (
-                        <p className="text-[11px] text-text-secondary line-clamp-2">
-                          {w.root_cause}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-right shrink-0 space-y-1">
-                      <span className="text-xs font-bold text-rose-600 block tabular-nums">{acc}</span>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(targetPath)}
-                        className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
-                      >
-                        {isVi ? "Ôn ngay" : "Practice"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-
-        <Card className="p-5 space-y-3.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-text-primary">
-                {isVi ? "Lịch sử gần đây" : "Recent Activity"}
-              </h3>
-              <p className="text-xs text-text-tertiary">
-                {isVi ? "Các bài luyện tập vừa hoàn thành" : "Recently completed exercises"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate("/practice")}
-              className="text-xs font-medium text-primary hover:underline cursor-pointer"
-            >
-              {isVi ? "Xem tất cả" : "View all"}
-            </button>
-          </div>
-
-          {recentHistory.length === 0 ? (
-            <p className="text-xs text-text-tertiary py-6 text-center border border-dashed border-border rounded-xl">
-              {isVi ? "Chưa có lịch sử làm bài trong khoảng thời gian này." : "No recent practice history."}
-            </p>
-          ) : (
-            <div className="divide-y divide-border/60">
-              {recentHistory.slice(0, 6).map((item: any, idx: number) => (
-                <div key={item.id || idx} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-text-primary truncate">
-                      {item.title || item.exercise_title || formatSkillName(item.skill, isVi)}
-                    </p>
-                    <p className="text-[11px] text-text-tertiary">
-                      {formatSkillName(item.skill, isVi)} · {formatVietnamDateTime(item.completed_at || item.created_at)}
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-text-primary shrink-0 tabular-nums">
-                    {typeof item.score === "number"
-                      ? `${Math.round(item.score)}${item.skill === "writing" || item.skill === "speaking" ? "/100" : "%"}`
-                      : typeof item.accuracy === "number"
-                      ? `${Math.round(item.accuracy)}%`
-                      : "--"}
-                  </span>
+        {/* Cột phải (5/12): Lịch sử gần đây + Hiệu quả theo chủ đề */}
+        <div className="xl:col-span-5 space-y-5">
+          {/* Lịch sử gần đây */}
+          <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <History size={16} strokeWidth={2} />
                 </div>
-              ))}
+                <h3 className="text-[15px] font-extrabold tracking-tight text-text-primary">
+                  {isVi ? "Hoạt động gần đây" : "Recent Activity"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("/practice")}
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+              >
+                <span>{isVi ? "Tất cả" : "All"}</span>
+                <ArrowRight size={12} />
+              </button>
             </div>
-          )}
-        </Card>
-      </div>
 
-      {/* 5. Chủ đề còn yếu (Tất cả kỹ năng) & điểm ngữ pháp hay sai trong từng chủ đề */}
-      {(() => {
-        const grammarByContextEntries = Object.entries(dashboardData?.analytics?.grammar_context?.by_context || {})
-          .filter(([id, val]) => isClassifiedContext(id, val?.context_name))
-          .map(([id, val]) => ({ id, ...val, wrongCount: Math.max(0, val.total - val.correct) }))
-          .filter((v) => v.total > 0)
-          .sort((a, b) => (b.wrongCount !== a.wrongCount ? b.wrongCount - a.wrongCount : a.accuracy - b.accuracy));
-        if (contextPerf.length === 0 && grammarByContextEntries.length === 0) return null;
-        return (
-        <Card className="p-5 space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-text-primary">
-                {isVi ? "Chủ đề còn yếu (Tất cả kỹ năng)" : "Weak Topics (All Skills)"}
-              </h3>
-              <p className="text-xs text-text-tertiary">
+            {recentHistory.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border py-6 text-center text-xs text-text-tertiary">
                 {isVi
-                  ? "Tổng hợp tỷ lệ sai theo chủ đề trên toàn bộ kỹ năng, xếp theo số câu sai thực tế giảm dần"
-                  : "Aggregated topic accuracy across all skills, sorted by highest actual mistake count first"}
+                  ? "Chưa có lượt luyện tập nào trong kỳ này."
+                  : "No practice sessions in this period."}
               </p>
-            </div>
-            <span className="text-xs text-text-tertiary">
-              {contextPerf.length} {isVi ? "chủ đề" : "topics"}
-            </span>
-          </div>
+            ) : (
+              <div className="divide-y divide-border/60">
+                {recentHistory.slice(0, 5).map((rawItem, idx: number) => {
+                  const item = rawItem as RecentHistoryItem & {
+                    completed_at?: string;
+                    exercise_title?: string;
+                    score?: number | null;
+                    accuracy?: number | null;
+                  };
+                  const skillTheme = getSkillTheme(item.skill || "");
+                  const SkillIcon = skillTheme.icon;
+                  const skillLabel = formatSkillName(item.skill, isVi);
+                  const rawTitle = String(
+                    item.exercise_title || item.title || ""
+                  ).trim();
+                  const normTitle = rawTitle.toLowerCase();
+                  const normBackendSkill = String(item.skill_label || "")
+                    .trim()
+                    .toLowerCase();
+                  const isTitleSameAsSkill =
+                    !normTitle ||
+                    normTitle === skillLabel.toLowerCase() ||
+                    (Boolean(normBackendSkill) &&
+                      normTitle === normBackendSkill) ||
+                    normTitle === formatSkillName(item.skill, true).toLowerCase() ||
+                    normTitle === formatSkillName(item.skill, false).toLowerCase();
 
-          {contextPerf.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {[...contextPerf]
-                .sort((a, b) => {
-                  const wrongA = Math.max(0, a.total_questions - a.correct_count);
-                  const wrongB = Math.max(0, b.total_questions - b.correct_count);
-                  return wrongB !== wrongA ? wrongB - wrongA : a.accuracy - b.accuracy;
-                })
-                .slice(0, 6)
-                .map((ctx) => {
-                  const wrongCount = Math.max(0, ctx.total_questions - ctx.correct_count);
-                  const errRate = Math.max(0, 100 - Math.round(ctx.accuracy));
-                  return (
-                    <div key={ctx.context_id} className="p-3 rounded-xl border border-border bg-surface-subtle/30 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-text-primary truncate" title={ctx.context_name}>
-                          {ctx.context_name}
-                        </span>
-                        <span className={`text-xs font-bold tabular-nums ${errRate >= 40 ? "text-rose-600" : "text-text-primary"}`}>
-                          {ctx.accuracy}%
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 bg-border/50 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-primary rounded-full"
-                          style={{ width: `${Math.min(ctx.accuracy, 100)}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-text-tertiary">
-                        <span>{isVi ? "Đúng" : "Correct"} {ctx.correct_count}/{ctx.total_questions}</span>
-                        <span>{isVi ? `Sai ${wrongCount} câu` : `${wrongCount} wrong`}</span>
-                      </div>
-                    </div>
+                  const displayTitle = isTitleSameAsSkill
+                    ? skillLabel
+                    : rawTitle;
+                  const timeText = formatVietnamDateTime(
+                    item.created_at || item.completed_at,
+                    isVi
                   );
-                })}
-            </div>
-          )}
+                  const subtitleParts = [
+                    ...(isTitleSameAsSkill ? [] : [skillLabel]),
+                    timeText,
+                    ...(item.time_spent_formatted
+                      ? [item.time_spent_formatted]
+                      : []),
+                  ];
 
-          {grammarByContextEntries.length > 0 && (
-            <div className="pt-3 border-t border-border/60 space-y-2.5">
-              <h4 className="text-xs font-bold text-text-secondary">
-                {isVi ? "Điểm ngữ pháp hay sai trong từng chủ đề" : "Grammar Points Missed by Topic"}
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {grammarByContextEntries.slice(0, 4).map((gc) => {
-                  const grammarLabel = gc.grammar_topics?.length
-                    ? gc.grammar_topics.slice(0, 2).join(", ")
-                    : (isVi ? "Tổng hợp ngữ pháp" : "General grammar");
-                  return (
-                    <div key={gc.id} className="p-3 rounded-xl border border-border/80 bg-surface flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-text-primary truncate" title={grammarLabel}>
-                          {grammarLabel}
-                        </p>
-                        <p className="text-[11px] text-text-tertiary truncate" title={gc.context_name}>
-                          {isVi ? `Chủ đề: ${gc.context_name}` : `Topic: ${gc.context_name}`}
-                        </p>
+                  const rawScoreDisplay =
+                    typeof item.score_display === "string"
+                      ? item.score_display.trim()
+                      : "";
+                  let scoreText = "--";
+                  if (rawScoreDisplay) {
+                    if (
+                      !isVi &&
+                      rawScoreDisplay === "Chưa đủ dữ liệu điểm"
+                    ) {
+                      scoreText = "Unscored";
+                    } else if (!isVi && rawScoreDisplay.endsWith(" điểm")) {
+                      scoreText = rawScoreDisplay.replace(/\s*điểm$/, " pts");
+                    } else {
+                      scoreText = rawScoreDisplay;
+                    }
+                  } else if (typeof item.score === "number") {
+                    scoreText = `${Math.round(item.score)}${
+                      item.skill === "writing" || item.skill === "speaking"
+                        ? "/100"
+                        : "%"
+                    }`;
+                  } else if (typeof item.accuracy === "number") {
+                    scoreText = `${Math.round(item.accuracy)}%`;
+                  }
+
+                  const numericPct = extractNumericPercent(
+                    rawScoreDisplay,
+                    item.score,
+                    item.accuracy
+                  );
+                  const scorePillClass = getScoreBadgeClass(
+                    numericPct,
+                    item.is_passed
+                  );
+                  const reviewUrl =
+                    typeof item.review_url === "string"
+                      ? item.review_url.trim()
+                      : "";
+
+                  const rowInner = (
+                    <>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${skillTheme.iconBoxClass}`}
+                        >
+                          <SkillIcon size={15} strokeWidth={2} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-text-primary truncate group-hover:text-primary transition-colors">
+                            {displayTitle}
+                          </p>
+                          <p className="text-[11px] text-text-tertiary truncate tabular-nums">
+                            {subtitleParts.join(" · ")}
+                          </p>
+                        </div>
                       </div>
-                      <span className="text-xs font-bold text-rose-600 shrink-0 tabular-nums">
-                        {isVi ? `Sai ${gc.wrongCount}/${gc.total} câu` : `${gc.wrongCount}/${gc.total} wrong`}
-                      </span>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`rounded-lg px-2 py-1 text-[11px] font-bold ring-1 tabular-nums ${scorePillClass}`}
+                        >
+                          {scoreText}
+                        </span>
+                        {reviewUrl && (
+                          <ChevronRight
+                            size={14}
+                            className="text-text-tertiary group-hover:text-primary transition-colors"
+                          />
+                        )}
+                      </div>
+                    </>
+                  );
+
+                  return reviewUrl ? (
+                    <button
+                      key={item.id || idx}
+                      type="button"
+                      onClick={() => onNavigate(reviewUrl)}
+                      className="group flex w-full items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-left hover:bg-surface-subtle/50 rounded-lg px-2 -mx-2 transition-colors cursor-pointer"
+                    >
+                      {rowInner}
+                    </button>
+                  ) : (
+                    <div
+                      key={item.id || idx}
+                      className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      {rowInner}
                     </div>
                   );
                 })}
               </div>
-            </div>
+            )}
+          </section>
+
+          {/* Top 5 chủ đề kém hiệu quả nhất — giúp người học biết rõ chủ đề yếu để luyện ngay */}
+          {contextPerf.length > 0 && (
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400 mt-0.5">
+                    <Compass size={16} strokeWidth={2} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-extrabold tracking-tight text-text-primary">
+                      {isVi ? "Chủ đề cần cải thiện" : "Topics to Improve"}
+                    </h3>
+                    <p className="text-[11px] text-text-tertiary mt-0.5">
+                      {isVi
+                        ? "Top chủ đề kém hiệu quả nhất — ưu tiên luyện tập"
+                        : "Lowest-accuracy topics to practice first"}
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300 tabular-nums shrink-0">
+                  Top {contextPerf.length}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {contextPerf.map((ctx, idx) => {
+                  const wrongCount = Math.max(
+                    0,
+                    ctx.total_questions - ctx.correct_count
+                  );
+                  const roundedAccuracy = Math.min(
+                    100,
+                    Math.max(0, Math.round(ctx.accuracy))
+                  );
+                  const isRubricOnlyMatch =
+                    wrongCount === 0 && roundedAccuracy < 100;
+
+                  const barColor =
+                    roundedAccuracy >= 80
+                      ? "bg-emerald-500"
+                      : roundedAccuracy >= 60
+                        ? "bg-amber-500"
+                        : "bg-rose-500";
+                  const pctBadgeColor =
+                    roundedAccuracy >= 80
+                      ? "text-emerald-700 bg-emerald-500/12 dark:text-emerald-300"
+                      : roundedAccuracy >= 60
+                        ? "text-amber-700 bg-amber-500/12 dark:text-amber-300"
+                        : "text-rose-700 bg-rose-500/12 dark:text-rose-300";
+
+                  const detailText =
+                    wrongCount > 0
+                      ? isVi
+                        ? `Đúng ${ctx.correct_count}/${ctx.total_questions} · Sai ${wrongCount} câu`
+                        : `${ctx.correct_count}/${ctx.total_questions} correct · ${wrongCount} wrong`
+                      : isRubricOnlyMatch
+                        ? isVi
+                          ? `${ctx.total_questions} lượt chấm điểm`
+                          : `${ctx.total_questions} graded`
+                        : isVi
+                          ? `Đạt ${ctx.correct_count}/${ctx.total_questions}`
+                          : `${ctx.correct_count}/${ctx.total_questions} correct`;
+
+                  const domains = Array.isArray(ctx.domains)
+                    ? ctx.domains.filter(Boolean)
+                    : [];
+                  const primaryDomain = domains[0]?.toLowerCase() || "";
+                  const practiceRoute =
+                    primaryDomain === "grammar"
+                      ? "/grammar"
+                      : primaryDomain === "reading"
+                        ? "/reading"
+                        : primaryDomain === "listening"
+                          ? "/listening"
+                          : primaryDomain === "writing"
+                            ? "/writing"
+                            : primaryDomain === "speaking"
+                              ? "/speaking"
+                              : primaryDomain === "pronunciation"
+                                ? "/ipa"
+                                : "/practice";
+
+                  return (
+                    <button
+                      key={ctx.context_id}
+                      type="button"
+                      onClick={() => onNavigate(practiceRoute)}
+                      className="group w-full text-left rounded-xl p-2 -mx-2 hover:bg-surface-subtle/60 transition-colors cursor-pointer space-y-1.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <span className="mt-0.5 inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-[10px] font-black text-text-secondary tabular-nums">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors truncate"
+                                title={ctx.context_name}
+                              >
+                                {ctx.context_name}
+                              </span>
+                              {domains.slice(0, 2).map((d) => (
+                                <span
+                                  key={d}
+                                  className="rounded px-1.5 py-0.25 text-[10px] font-semibold bg-surface-subtle text-text-secondary"
+                                >
+                                  {formatSkillName(d, isVi)}
+                                </span>
+                              ))}
+                            </div>
+                            <span className="text-[11px] text-text-tertiary tabular-nums block mt-0.5">
+                              {detailText}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span
+                            className={`rounded-lg px-2 py-0.5 text-xs font-black tabular-nums ${pctBadgeColor}`}
+                          >
+                            {roundedAccuracy}%
+                          </span>
+                          <ChevronRight
+                            size={14}
+                            className="text-text-tertiary group-hover:text-primary transition-colors"
+                          />
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
+                        <div
+                          className={`h-full rounded-full transition-[width] duration-500 ${barColor}`}
+                          style={{ width: `${roundedAccuracy}%` }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           )}
-        </Card>
-        );
-      })()}
+        </div>
+      </div>
     </div>
   );
 }

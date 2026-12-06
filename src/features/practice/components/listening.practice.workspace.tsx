@@ -2,10 +2,11 @@
 'use client'
 
 import { PracticeKeyboard, PracticeOptionKey } from '@/features/practice/components/practice.keyboard'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Play, Pause, Clock, Loader2, Volume2, CheckCircle2, Send } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, RotateCcw, Play, Pause, Clock, Loader2, CheckCircle2, Send, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
 import { AnimatedTimer } from '@/components/animated.timer'
@@ -22,24 +23,65 @@ import type {
   ListeningKind,
 } from '@/features/practice/types/listening-lifecycle'
 
-function LiveDictationInput({ sessionId, blankKey, label, value, limit, disabled, inputRef, onNext, onChange }: {
-  sessionId: string; blankKey: string; label: string; value: string; limit?: number; disabled: boolean; inputRef?: (node: HTMLInputElement | null) => void; onNext?: () => void; onChange: (value: string) => void
+function LiveDictationInput({
+  sessionId,
+  blankKey,
+  label,
+  value,
+  limit,
+  shownLength,
+  placeholder,
+  disabled,
+  inputRef,
+  onFocus,
+  onPrev,
+  onNext,
+  onChange,
+}: {
+  sessionId: string
+  blankKey: string
+  label: string
+  value: string
+  limit?: number
+  shownLength?: number
+  placeholder?: string
+  disabled: boolean
+  inputRef?: (node: HTMLInputElement | null) => void
+  onFocus?: () => void
+  onPrev?: () => void
+  onNext?: () => void
+  onChange: (value: string) => void
 }) {
   const [feedback, setFeedback] = useState<{ answer: string; correct: boolean } | null>(null)
   const [unavailable, setUnavailable] = useState(false)
   const composing = useRef(false)
   const normalized = value.normalize('NFC')
+
   useEffect(() => {
     if (!limit || normalized.length !== limit || disabled) return
     let active = true
     const timer = window.setTimeout(() => {
-      void listeningLifecycleService.checkBlank(sessionId, blankKey, normalized).then(result => {
-        if (active) { setFeedback({ answer: normalized, correct: result.is_correct }); setUnavailable(false) }
-      }).catch(() => { if (active) setUnavailable(true) })
+      void listeningLifecycleService
+        .checkBlank(sessionId, blankKey, normalized)
+        .then((result) => {
+          if (active) {
+            setFeedback({ answer: normalized, correct: result.is_correct })
+            setUnavailable(false)
+          }
+        })
+        .catch(() => {
+          if (active) setUnavailable(true)
+        })
     }, 350)
-    return () => { active = false; clearTimeout(timer) }
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
   }, [sessionId, blankKey, normalized, limit, disabled])
-  const current = feedback?.answer === normalized && limit === normalized.length ? feedback : null
+
+  const current =
+    feedback?.answer === normalized && limit === normalized.length ? feedback : null
+
   const update = (text: string) => {
     const trimmed = limit ? text.normalize('NFC').slice(0, limit) : text
     onChange(trimmed)
@@ -47,13 +89,69 @@ function LiveDictationInput({ sessionId, blankKey, label, value, limit, disabled
       onNext?.()
     }
   }
-  return <div className="min-w-0 w-full sm:w-72">
-    <input ref={inputRef} aria-label={label} aria-invalid={current ? !current.correct : undefined} value={value} disabled={disabled} maxLength={3000}
-      onCompositionStart={() => { composing.current = true }} onCompositionEnd={event => { composing.current = false; update(event.currentTarget.value) }}
-      onChange={event => { setUnavailable(false); if (composing.current) onChange(event.target.value); else update(event.target.value) }}
-      className={`w-full rounded-lg border bg-surface-subtle p-3 ${current ? current.correct ? 'border-success text-success' : 'border-red-500' : 'border-border'}`} />
-    {unavailable && !current && <span className="text-xs text-text-secondary" role="status">Chưa kiểm tra được, hãy thử sửa lại.</span>}
-  </div>
+
+  const isLongSentenceBlank = Boolean(limit && limit > 35)
+  const widthCh = Math.min(
+    Math.max(
+      shownLength ? shownLength + 2 : 7,
+      placeholder ? placeholder.length + 2 : 0,
+      value.length + 2,
+      6,
+    ),
+    28,
+  )
+
+  const stateClass = current
+    ? current.correct
+      ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-500/[0.08]'
+      : 'border-rose-500 text-rose-600 dark:text-rose-400 bg-rose-500/[0.08]'
+    : 'border-indigo-300/90 dark:border-indigo-500/60 text-primary hover:border-indigo-500 focus:border-primary focus:bg-primary/[0.06]'
+
+  return (
+    <span className={isLongSentenceBlank ? 'block w-full my-2' : 'inline-block align-baseline mx-1.5 my-1'}>
+      <input
+        ref={inputRef}
+        type="text"
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        aria-label={label}
+        aria-invalid={current ? !current.correct : undefined}
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        maxLength={3000}
+        style={isLongSentenceBlank ? undefined : { width: `${widthCh}ch` }}
+        title={unavailable && !current ? 'Chưa kiểm tra được, hãy thử sửa lại.' : undefined}
+        onFocus={onFocus}
+        onCompositionStart={() => {
+          composing.current = true
+        }}
+        onCompositionEnd={(event) => {
+          composing.current = false
+          update(event.currentTarget.value)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && onNext) {
+            event.preventDefault()
+            onNext()
+          } else if (event.key === 'Backspace' && value.length === 0 && onPrev) {
+            event.preventDefault()
+            onPrev()
+          }
+        }}
+        onChange={(event) => {
+          setUnavailable(false)
+          if (composing.current) onChange(event.target.value)
+          else update(event.target.value)
+        }}
+        className={`${
+          isLongSentenceBlank ? 'w-full text-left px-2.5' : 'text-center px-2'
+        } inline-block border-0 border-b-2 bg-transparent rounded-t-md py-1 text-xl sm:text-[22px] font-semibold leading-snug outline-none transition-colors placeholder:text-text-tertiary/55 placeholder:font-normal disabled:cursor-not-allowed disabled:opacity-75 ${stateClass}`}
+      />
+    </span>
+  )
 }
 
 export function ListeningPracticeWorkspace({
@@ -88,10 +186,61 @@ export function ListeningPracticeWorkspace({
   const { session, draft, result, busy, error, saveStatus, elapsedSeconds } =
     practice
   const [showExit,setShowExit]=useState(false)
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
+  const continueSubmitRef = useRef<HTMLButtonElement>(null)
+  const [focusedBlankKey, setFocusedBlankKey] = useState<string | null>(null)
   const blankInputs = useRef<Record<string, HTMLInputElement | null>>({})
   const multiQuestionGroup = kind === 'part3' || kind === 'part4'
   const group = session?.groups[draft.current_index]
   const expired = false
+
+  const isGroupFinished = (target: ListeningGroup) => {
+    if (target.completed) return true
+    if (target.blanks.length > 0) {
+      return target.blanks.every((b) => Boolean((draft.answers[b.key] || '').trim()))
+    }
+    if (target.questions.length > 0) {
+      return target.questions.every((q) => Boolean((draft.answers[q.key] || '').trim()))
+    }
+    return false
+  }
+
+  const maxUnlockedIndex = (() => {
+    if (!session) return 0
+    if (kind !== 'dictation') return session.groups.length - 1
+    let highest = 0
+    for (let i = 0; i < session.groups.length; i++) {
+      highest = i
+      if (!isGroupFinished(session.groups[i])) break
+    }
+    return Math.max(highest, draft.current_index)
+  })()
+
+  const finishedGroupsCount = session
+    ? session.groups.filter((g) => isGroupFinished(g)).length
+    : 0
+  const unfinishedGroupsCount = session
+    ? session.groups.length - finishedGroupsCount
+    : 0
+  const remainingUnfilledCount = session
+    ? session.groups.reduce((sum, g) => {
+        if (g.completed) return sum
+        const keys =
+          g.blanks.length > 0
+            ? g.blanks.map((b) => b.key)
+            : g.questions.map((q) => q.key)
+        return sum + keys.filter((k) => !(draft.answers[k] || '').trim()).length
+      }, 0)
+    : 0
+
+  const handleSubmitClick = () => {
+    if (!session || busy) return
+    if (unfinishedGroupsCount > 0 || remainingUnfilledCount > 0) {
+      setShowSubmitConfirm(true)
+      return
+    }
+    void practice.submit()
+  }
   const [hints, setHints] = useState<
     Record<string, { hint: string; hints_remaining: number }>
   >({})
@@ -105,6 +254,7 @@ export function ListeningPracticeWorkspace({
       const next = await listeningLifecycleService.hint(session.id, key)
       setHints((previous) => ({ ...previous, [key]: next }))
       await practice.refreshSession()
+      blankInputs.current[key]?.focus({ preventScroll: true })
     } catch (failure) {
       setHintError(
         failure instanceof Error ? failure.message : 'Không lấy được gợi ý',
@@ -256,42 +406,47 @@ export function ListeningPracticeWorkspace({
     </>
   )
 
+  const nextSegmentLocked =
+    Boolean(session) &&
+    kind === 'dictation' &&
+    draft.current_index < (session?.groups.length || 0) - 1 &&
+    draft.current_index >= maxUnlockedIndex
+
+  const speedControl = session ? (
+    <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+      <span className="font-semibold text-[11px]">{vi ? 'Tốc độ:' : 'Speed:'}</span>
+      <AppSelect
+        ariaLabel={vi ? 'Tốc độ' : 'Speed'}
+        value={String(draft.playback_speed)}
+        disabled={busy || expired}
+        onChange={(val) =>
+          practice.update({
+            playback_speed: Number(val),
+          })
+        }
+        options={[0.5, 0.75, 1, 1.25, 1.5].map((speed) => ({
+          value: String(speed),
+          label: `${speed}×`,
+        }))}
+        size="sm"
+      />
+    </div>
+  ) : null
+
   const audioDeck = group && session ? (
-    <div className="shrink-0 rounded-2xl border border-indigo-200/75 bg-gradient-to-br from-indigo-50/55 via-white to-sky-50/45 dark:border-indigo-500/20 dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900 p-3.5 space-y-2.5 shadow-2xs">
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{vi ? 'Trình phát bài nghe' : 'Audio Player'}</span>
-        </span>
-        <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-          <span className="font-semibold text-[11px]">{vi ? 'Tốc độ:' : 'Speed:'}</span>
-          <AppSelect
-            ariaLabel={vi ? 'Tốc độ' : 'Speed'}
-            value={String(draft.playback_speed)}
-            disabled={busy || expired}
-            onChange={(val) =>
-              practice.update({
-                playback_speed: Number(val),
-              })
-            }
-            options={[0.5, 0.75, 1, 1.25, 1.5].map((speed) => ({
-              value: String(speed),
-              label: `${speed}×`,
-            }))}
-            size="sm"
-          />
-        </div>
-      </div>
+    <div className="shrink-0 rounded-2xl border border-indigo-200/75 bg-gradient-to-br from-indigo-50/55 via-white to-sky-50/45 dark:border-indigo-500/20 dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900 p-3.5 shadow-2xs">
       <ListeningSegmentAudio
         key={group.id}
         group={group}
         position={draft.audio_position}
         speed={draft.playback_speed}
+        speedControl={speedControl}
         onPosition={practice.position}
         kind={kind}
         sessionId={session.id}
         onRefresh={practice.refreshSession}
         disabled={busy || expired}
+        nextLocked={nextSegmentLocked}
         onPrevious={
           draft.current_index > 0
             ? () =>
@@ -302,7 +457,8 @@ export function ListeningPracticeWorkspace({
             : undefined
         }
         onNext={
-          draft.current_index < session.groups.length - 1
+          draft.current_index < session.groups.length - 1 &&
+          draft.current_index < maxUnlockedIndex
             ? () =>
                 practice.update({
                   current_index: draft.current_index + 1,
@@ -343,113 +499,216 @@ export function ListeningPracticeWorkspace({
             : 'Segment checked; answers are locked.'}
         </p>
       )}
-      {kind === 'dictation' && (
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
-          {vi ? 'Điền những gì bạn nghe được' : 'Fill in what you hear'}
-        </p>
-      )}
-      {group.preview && (
-        <p className="rounded-xl border border-border bg-surface p-3.5 text-sm leading-7 text-text-primary whitespace-pre-wrap">
-          {group.preview}
-        </p>
-      )}
-      {group.blanks.map((blank, blankIdx) => {
-        const checked = group.checkedResult?.answers?.find(
-          (answer) => answer.blank_index === Number(blank.key.split('_')[1]),
-        )
-        return (
-          <div
-            key={blank.key}
-            className="flex flex-wrap items-center gap-2.5 text-sm text-text-primary"
-          >
-            {vi ? 'Ô' : 'Blank'} {blank.label}
-            {blank.firstLetter && (
-              <span className="text-xs text-text-tertiary">
-                {vi ? 'Bắt đầu bằng' : 'Starts with'} {blank.firstLetter}
-              </span>
-            )}
-            {blank.length !== undefined && (
-              <span className="text-xs text-text-tertiary">
-                {blank.length} {vi ? 'ký tự' : 'characters'}
-              </span>
-            )}
-            {checked ? (
-              <div
+      {kind === 'dictation' && (() => {
+        const activeBlankIdx = (() => {
+          const byFocus = group.blanks.findIndex((b) => b.key === focusedBlankKey)
+          if (byFocus >= 0) return byFocus
+          const firstEmpty = group.blanks.findIndex((b) => !(draft.answers[b.key] || '').trim())
+          return firstEmpty >= 0 ? firstEmpty : 0
+        })()
+        const activeBlank = group.blanks[activeBlankIdx]
+        const filledBlanksCount = group.blanks.filter((b) => Boolean((draft.answers[b.key] || '').trim())).length
+        const activeRevealedHint = activeBlank
+          ? hints[activeBlank.key]?.hint || activeBlank.hint
+          : undefined
+
+        const renderInlineBlank = (blank: ListeningGroup['blanks'][number], blankIdx: number) => {
+          const checked = group.checkedResult?.answers?.find(
+            (answer) => answer.blank_index === Number(blank.key.split('_')[1]),
+          )
+          const revealedHint = hints[blank.key]?.hint || blank.hint
+          const blankPlaceholder =
+            revealedHint || (blank.firstLetter ? `${blank.firstLetter}…` : undefined)
+
+          if (checked) {
+            return (
+              <span
+                key={blank.key}
                 role="group"
                 aria-label={`${vi ? 'Kết quả ô' : 'Result for blank'} ${blank.label}`}
-                className={`flex min-h-11 min-w-0 w-full sm:w-72 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-surface-subtle px-3 py-2 ${
-                  checked.is_correct ? 'border-success' : 'border-red-500'
+                className={`inline-flex align-baseline items-baseline gap-2 mx-1.5 my-1 rounded-t-md border-b-2 px-2.5 py-1 leading-snug ${
+                  checked.is_correct
+                    ? 'border-emerald-500 bg-emerald-500/10'
+                    : 'border-rose-400 bg-rose-500/[0.08]'
                 }`}
               >
                 {checked.is_correct ? (
-                  <span className="font-medium text-success">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
                     {checked.user_answer}
                   </span>
                 ) : (
                   <>
-                    <span className="text-red-600 line-through decoration-2">
-                      {checked.user_answer || (vi ? 'Bỏ trống' : 'No answer')}
+                    <span className="font-medium text-rose-500 line-through decoration-2">
+                      {checked.user_answer || (vi ? 'trống' : 'empty')}
                     </span>
                     <span
                       aria-label={vi ? 'Đáp án đúng' : 'Correct answer'}
-                      className="font-semibold text-success"
+                      className="font-bold text-emerald-600 dark:text-emerald-400"
                     >
                       {checked.correct_answer}
                     </span>
                   </>
                 )}
-              </div>
-            ) : (
-              <LiveDictationInput
-                sessionId={session.id}
-                blankKey={blank.key}
-                label={`${vi ? 'Ô' : 'Blank'} ${blank.label}`}
-                limit={blank.inputLength}
-                value={draft.answers[blank.key] || ''}
-                disabled={busy || expired || Boolean(group.completed)}
-                inputRef={(node) => {
-                  blankInputs.current[blank.key] = node
-                }}
-                onNext={() => {
-                  const nextBlank = group.blanks[blankIdx + 1]
-                  if (nextBlank) blankInputs.current[nextBlank.key]?.focus()
-                }}
-                onChange={(value) =>
-                  practice.update({
-                    answers: {
-                      ...draft.answers,
-                      [blank.key]: value,
-                    },
-                  })
-                }
-              />
-            )}
-            {!group.completed && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={
-                  busy ||
-                  expired ||
-                  session.settings?.enable_hints === false ||
-                  Boolean(hintBusy) ||
-                  Boolean(group.completed) ||
-                  blank.hintsAvailable <= 0
-                }
-                aria-label={`${vi ? 'Gợi ý ô' : 'Hint for blank'} ${blank.label}`}
-                onClick={() => void requestHint(blank.key)}
-              >
-                {vi ? 'Gợi ý' : 'Hint'} · {blank.hintsAvailable}
-              </Button>
-            )}
-            {(hints[blank.key]?.hint || blank.hint) && (
-              <span role="status" className="text-xs font-semibold text-primary">
-                {hints[blank.key]?.hint || blank.hint}
               </span>
+            )
+          }
+
+          return (
+            <LiveDictationInput
+              key={blank.key}
+              sessionId={session.id}
+              blankKey={blank.key}
+              label={`${vi ? 'Ô' : 'Blank'} ${blank.label}`}
+              limit={blank.inputLength}
+              shownLength={blank.length}
+              placeholder={blankPlaceholder}
+              value={draft.answers[blank.key] || ''}
+              disabled={busy || expired || Boolean(group.completed)}
+              inputRef={(node) => {
+                blankInputs.current[blank.key] = node
+              }}
+              onFocus={() => setFocusedBlankKey(blank.key)}
+              onPrev={
+                blankIdx > 0
+                  ? () => {
+                      const prevBlank = group.blanks[blankIdx - 1]
+                      if (prevBlank) blankInputs.current[prevBlank.key]?.focus()
+                    }
+                  : undefined
+              }
+              onNext={
+                blankIdx < group.blanks.length - 1
+                  ? () => {
+                      const nextBlank = group.blanks[blankIdx + 1]
+                      if (nextBlank) blankInputs.current[nextBlank.key]?.focus()
+                    }
+                  : undefined
+              }
+              onChange={(value) =>
+                practice.update({
+                  answers: {
+                    ...draft.answers,
+                    [blank.key]: value,
+                  },
+                })
+              }
+            />
+          )
+        }
+
+        const previewParts = group.preview ? group.preview.split(/(\[_{2,}\])/g) : []
+        const placeholderCount = previewParts.filter((part) => /^\[_{2,}\]$/.test(part)).length
+        const canRenderInlineInPassage =
+          Boolean(group.preview) &&
+          placeholderCount > 0 &&
+          placeholderCount === group.blanks.length
+
+        let inlineBlankCursor = 0
+
+        return (
+          <div className="space-y-3">
+            {/* Thanh tiêu đề + tiến độ + gợi ý cho ô đang nhập */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
+                  {vi ? 'Điền những gì bạn nghe được' : 'Fill in what you hear'}
+                </p>
+                {group.blanks.length > 0 && (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      filledBlanksCount === group.blanks.length
+                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-surface-subtle text-text-secondary'
+                    }`}
+                  >
+                    {filledBlanksCount}/{group.blanks.length} {vi ? 'chỗ trống' : 'blanks'}
+                  </span>
+                )}
+              </div>
+
+              {!group.completed && activeBlank && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {(activeBlank.firstLetter || activeBlank.length !== undefined) && (
+                    <span className="text-[11px] font-medium text-text-tertiary">
+                      {vi ? `Vị trí #${activeBlankIdx + 1}` : `Blank #${activeBlankIdx + 1}`}
+                      {activeBlank.firstLetter
+                        ? ` · ${vi ? 'bắt đầu' : 'starts'} "${activeBlank.firstLetter}"`
+                        : ''}
+                      {activeBlank.length !== undefined
+                        ? ` · ${activeBlank.length} ${vi ? 'ký tự' : 'chars'}`
+                        : ''}
+                    </span>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={
+                      busy ||
+                      expired ||
+                      session.settings?.enable_hints === false ||
+                      Boolean(hintBusy) ||
+                      Boolean(group.completed) ||
+                      activeBlank.hintsAvailable <= 0
+                    }
+                    aria-label={`${vi ? 'Gợi ý ô' : 'Hint for blank'} ${activeBlank.label}`}
+                    onClick={() => void requestHint(activeBlank.key)}
+                    className="h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                    <span>
+                      {vi ? 'Gợi ý' : 'Hint'} · {activeBlank.hintsAvailable}
+                    </span>
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Hiển thị gợi ý của ô đang chọn ngay phía trên đoạn văn */}
+            {activeRevealedHint && !group.completed && (
+              <div
+                role="status"
+                className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 dark:border-indigo-500/30 dark:bg-indigo-950/35 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300"
+              >
+                <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {vi ? `Gợi ý chỗ trống #${activeBlankIdx + 1}:` : `Hint for blank #${activeBlankIdx + 1}:`}{' '}
+                  <strong className="font-mono tracking-wider">{activeRevealedHint}</strong>
+                </span>
+              </div>
             )}
+
+            {/* Khung đoạn văn lớn — nhập trực tiếp ngay trên gạch chân ngang */}
+            <div className="rounded-2xl border border-border/80 bg-surface-subtle/25 dark:bg-surface-subtle/15 p-6 sm:p-8 shadow-2xs">
+              {canRenderInlineInPassage ? (
+                <div className="text-xl sm:text-[22px] font-medium leading-[2.9] sm:leading-[3.1] tracking-[-0.01em] text-text-primary whitespace-pre-wrap">
+                  {previewParts.map((part, partIdx) => {
+                    if (/^\[_{2,}\]$/.test(part)) {
+                      const blankIdx = inlineBlankCursor
+                      inlineBlankCursor += 1
+                      const blank = group.blanks[blankIdx]
+                      if (!blank) return null
+                      return renderInlineBlank(blank, blankIdx)
+                    }
+                    return <span key={`text-${partIdx}`}>{part}</span>
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-5 text-xl sm:text-[22px] font-medium leading-[2.8] text-text-primary">
+                  {group.blanks.map((blank, blankIdx) => renderInlineBlank(blank, blankIdx))}
+                </div>
+              )}
+
+              {!group.completed && group.blanks.length > 1 && (
+                <p className="mt-5 pt-3 border-t border-border/60 text-[11px] text-text-tertiary">
+                  {vi
+                    ? 'Mẹo: Nhập trực tiếp vào gạch chân · Nhấn Tab hoặc Enter để sang chỗ trống tiếp theo · Backspace khi ô trống để lùi lại.'
+                    : 'Tip: Type directly on the underlines · Press Tab or Enter for the next blank · Backspace on an empty blank to go back.'}
+                </p>
+              )}
+            </div>
           </div>
         )
-      })}
+      })()}
       {(group.showQuestionsBefore || group.hasListened ? group.questions : []).map(
         (question, questionIndex) => (
           <fieldset
@@ -600,8 +859,6 @@ export function ListeningPracticeWorkspace({
         group && (
           <div className="grid flex-1 min-h-0 grid-cols-1 gap-3.5 lg:grid-cols-12">
             <section className="lg:col-span-9 flex min-h-0 flex-col overflow-hidden rounded-[22px] border border-border/90 bg-card shadow-sm">
-              <div className="h-1 shrink-0 w-full bg-gradient-to-r from-[#232DC4] via-indigo-500 to-sky-500" />
-
               <div className="flex flex-1 min-h-0 flex-col gap-3 p-4">
                 <div className="flex items-center justify-between gap-2 md:hidden shrink-0">
                   <h1 className="truncate text-base font-extrabold text-text-primary">
@@ -713,13 +970,6 @@ export function ListeningPracticeWorkspace({
                         </kbd>
                       </Button>
                     )}
-                  {!multiQuestionGroup && (
-                    <span className="hidden sm:inline text-xs text-text-tertiary">
-                      {vi
-                        ? 'Luyện theo nhịp của bạn, nghe lại tùy nhu cầu.'
-                        : 'Practice at your own pace and replay as needed.'}
-                    </span>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-2 ml-auto">
@@ -730,18 +980,38 @@ export function ListeningPracticeWorkspace({
                         size="sm"
                         variant="outline"
                         disabled={busy || expired}
-                        className="h-9 px-4 rounded-xl"
+                        className="h-9 px-4 rounded-xl cursor-pointer"
                         data-practice-action="check"
                         onClick={() => void practice.check()}
                       >
                         {vi ? 'Kiểm tra đoạn' : 'Check segment'}
                       </Button>
                     )}
+                  {kind === 'dictation' &&
+                    draft.current_index < session.groups.length - 1 &&
+                    draft.current_index < maxUnlockedIndex && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        className="h-9 gap-1 px-4 rounded-xl cursor-pointer"
+                        onClick={() =>
+                          practice.update({
+                            current_index: draft.current_index + 1,
+                            audio_position:
+                              session.groups[draft.current_index + 1].start,
+                          })
+                        }
+                      >
+                        <span>{vi ? 'Đoạn tiếp theo' : 'Next segment'}</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    )}
                   <Button
                     className="h-9 gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] via-indigo-600 to-blue-600 px-5 text-xs sm:text-sm font-bold text-white shadow-sm shadow-indigo-600/25 hover:from-indigo-600 hover:to-blue-500 cursor-pointer"
                     data-practice-action="submit"
                     disabled={busy}
-                    onClick={() => void practice.submit()}
+                    onClick={handleSubmitClick}
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     {busy
@@ -762,15 +1032,17 @@ export function ListeningPracticeWorkspace({
                 vi={vi}
                 groups={session.groups}
                 currentIndex={draft.current_index}
+                maxUnlockedIndex={kind === 'dictation' ? maxUnlockedIndex : undefined}
                 answers={draft.answers}
                 busy={busy}
                 saveStatus={saveStatus}
-                onSelectGroup={(idx) =>
+                onSelectGroup={(idx) => {
+                  if (kind === 'dictation' && idx > maxUnlockedIndex) return
                   practice.update({
                     current_index: idx,
                     audio_position: session.groups[idx].start,
                   })
-                }
+                }}
                 onRetrySave={() => void practice.save().catch(() => undefined)}
                 onReloadSaved={() => void practice.reload()}
               />
@@ -779,6 +1051,95 @@ export function ListeningPracticeWorkspace({
         )
       )}
       <PracticeExitConfirmModal isOpen={showExit} onClose={()=>setShowExit(false)} onConfirmExit={()=>{setShowExit(false);void leave()}} title={vi?'Lưu và rời bài nghe?':'Save and leave listening?'} description={vi?'Tiến độ sẽ được đồng bộ trước khi quay về danh sách.':'Your progress will be synced before returning to the list.'} savedNotice={vi?'Bạn có thể tiếp tục phiên sau khi lưu thành công.':'Resume this session after saving successfully.'}/>
+
+      {showSubmitConfirm && session && (
+        <Dialog.Root
+          open={showSubmitConfirm}
+          onOpenChange={(open) => {
+            if (!open) setShowSubmitConfirm(false)
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs" />
+            <Dialog.Content
+              onOpenAutoFocus={(event) => {
+                event.preventDefault()
+                continueSubmitRef.current?.focus()
+              }}
+              className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+            >
+              <div className="flex flex-col items-center text-center">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+                  <AlertTriangle size={28} />
+                </div>
+
+                <Dialog.Title className="text-lg font-bold text-text-primary">
+                  {vi ? 'Bạn chưa hoàn thành hết bài!' : 'You have not finished yet!'}
+                </Dialog.Title>
+
+                <Dialog.Description className="mt-2 text-xs text-text-secondary leading-relaxed">
+                  {kind === 'dictation'
+                    ? vi
+                      ? `Bạn mới hoàn thành ${finishedGroupsCount}/${session.groups.length} đoạn${
+                          remainingUnfilledCount > 0
+                            ? ` (còn ${remainingUnfilledCount} chỗ trống chưa điền)`
+                            : ''
+                        }. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
+                      : `You have completed ${finishedGroupsCount}/${session.groups.length} segments${
+                          remainingUnfilledCount > 0
+                            ? ` (${remainingUnfilledCount} blanks left unfilled)`
+                            : ''
+                        }. Are you sure you want to submit now?`
+                    : vi
+                      ? `Bạn mới hoàn thành ${finishedGroupsCount}/${session.groups.length} phần${
+                          remainingUnfilledCount > 0
+                            ? ` (còn ${remainingUnfilledCount} câu chưa trả lời)`
+                            : ''
+                        }. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
+                      : `You have completed ${finishedGroupsCount}/${session.groups.length} sections${
+                          remainingUnfilledCount > 0
+                            ? ` (${remainingUnfilledCount} questions unanswered)`
+                            : ''
+                        }. Are you sure you want to submit now?`}
+                </Dialog.Description>
+
+                <div className="mt-4 flex w-full items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3.5 py-2.5 text-left text-[11px] text-amber-700 dark:text-amber-400">
+                  <AlertTriangle size={15} className="shrink-0" />
+                  <span>
+                    {vi
+                      ? 'Các đoạn và chỗ trống chưa hoàn thành sẽ được tính là bỏ trống khi chấm điểm.'
+                      : 'Unfinished segments and empty answers will be scored as unanswered.'}
+                  </span>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-3 w-full">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      setShowSubmitConfirm(false)
+                      void practice.submit()
+                    }}
+                    className="w-full gap-2 border-border text-rose-600 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-700 cursor-pointer text-xs font-semibold py-2.5"
+                  >
+                    <Send size={14} />
+                    <span>{vi ? 'Vẫn nộp bài' : 'Submit anyway'}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    ref={continueSubmitRef}
+                    onClick={() => setShowSubmitConfirm(false)}
+                    className="w-full gap-2 bg-primary text-white hover:bg-primary-hover shadow-xs cursor-pointer text-xs font-semibold py-2.5"
+                  >
+                    <span>{vi ? 'Tiếp tục làm bài' : 'Keep practicing'}</span>
+                  </Button>
+                </div>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
     </PracticeKeyboard>
   )
 }
@@ -787,22 +1148,26 @@ function ListeningSegmentAudio({
   group,
   position,
   speed,
+  speedControl,
   onPosition,
   kind,
   sessionId,
   onRefresh,
   disabled,
+  nextLocked = false,
   onPrevious,
   onNext,
 }: {
   group: ListeningGroup
   position: number
   speed: number
+  speedControl?: ReactNode
   onPosition: (position: number) => void
   kind: ListeningKind
   sessionId: string
   onRefresh: () => Promise<void>
   disabled: boolean
+  nextLocked?: boolean
   onPrevious?: () => void
   onNext?: () => void
 }) {
@@ -828,11 +1193,7 @@ function ListeningSegmentAudio({
   const clip = useRef({ start: group.start, end: group.end })
   const [mediaTime, setMediaTime] = useState(group.start)
   const [duration, setDuration] = useState(group.end || 0)
-  const remaining =
-    group.allowReplay === false
-      ? 0
-      : state.remaining ?? Math.max(0, (group.replayLimit ?? 1) - Math.max(0, state.starts - 1))
-  const exhausted = !group.unlimitedReplay && state.completed && remaining <= 0
+  const exhausted = false
   useEffect(() => {
     mounted.current = true
     const element = audio.current
@@ -893,7 +1254,6 @@ function ListeningSegmentAudio({
       return
     }
     if (exhausted) return
-    if (selected && !group.unlimitedReplay && state.starts > 0 && remaining <= 0) return
     requestLock.current = true
     setPending(true)
     setError('')
@@ -1051,12 +1411,14 @@ function ListeningSegmentAudio({
           {String(Math.floor(Math.max(0, (group.end ?? duration) - group.start) % 60)).padStart(2, '0')}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" data-practice-action={kind === 'part3' || kind === 'part4' ? undefined : 'previous'} aria-label={kind === 'dictation' ? (vi ? 'Đoạn trước' : 'Previous segment') : kind === 'part3' || kind === 'part4' ? (vi ? 'Audio: nhóm trước' : 'Audio: previous group') : (vi ? 'Câu trước' : 'Previous question')} title={vi ? 'Trước' : 'Previous'} disabled={disabled || pending || !onPrevious} onClick={onPrevious}><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Button>
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" aria-label={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} title={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} disabled={disabled || pending || completionFailed || (!group.unlimitedReplay && state.starts > 0 && remaining <= 0)} onClick={() => void play({ start_time: group.start, end_time: group.end ?? duration })}><RotateCcw className="h-4 w-4" aria-hidden="true" /></Button>
-        <Button size="icon" className="h-10 w-10 rounded-full bg-indigo-600 text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-500" aria-label={playing ? (vi ? 'Tạm dừng' : 'Pause') : kind !== 'dictation' && state.completed ? (vi ? 'Nghe lại' : 'Replay') : (vi ? 'Phát audio' : 'Play audio')} title={playing ? (vi ? 'Tạm dừng' : 'Pause') : kind !== 'dictation' && state.completed ? (vi ? 'Nghe lại' : 'Replay') : (vi ? 'Phát audio' : 'Play audio')} disabled={pending || disabled || completionFailed || (!playing && exhausted)} data-practice-action="play" onClick={() => void play()}>{playing ? <Pause className="h-4 w-4 fill-current" aria-hidden="true" /> : <Play className="h-4 w-4 fill-current ml-0.5" aria-hidden="true" />}</Button>
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" data-practice-action={kind === 'part3' || kind === 'part4' ? undefined : 'next'} aria-label={kind === 'dictation' ? (vi ? 'Đoạn tiếp' : 'Next segment') : kind === 'part3' || kind === 'part4' ? (vi ? 'Audio: nhóm tiếp theo' : 'Audio: next group') : (vi ? 'Câu tiếp' : 'Next question')} title={vi ? 'Tiếp theo' : 'Next'} disabled={disabled || pending || !onNext} onClick={onNext}><ChevronRight className="h-4 w-4" aria-hidden="true" /></Button>
-        {!group.unlimitedReplay && <span className="ml-2 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-text-secondary border border-border">{vi ? 'Lượt nghe lại còn:' : 'Replays remaining:'} {remaining}</span>}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl cursor-pointer" data-practice-action={kind === 'part3' || kind === 'part4' ? undefined : 'previous'} aria-label={kind === 'dictation' ? (vi ? 'Đoạn trước' : 'Previous segment') : kind === 'part3' || kind === 'part4' ? (vi ? 'Audio: nhóm trước' : 'Audio: previous group') : (vi ? 'Câu trước' : 'Previous question')} title={vi ? 'Trước' : 'Previous'} disabled={disabled || pending || !onPrevious} onClick={onPrevious}><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Button>
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl cursor-pointer" aria-label={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} title={vi ? 'Nghe lại từ đầu' : 'Replay from beginning'} disabled={disabled || pending || completionFailed} onClick={() => void play({ start_time: group.start, end_time: group.end ?? duration })}><RotateCcw className="h-4 w-4" aria-hidden="true" /></Button>
+          <Button size="icon" className="h-10 w-10 rounded-full bg-indigo-600 text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-500 cursor-pointer" aria-label={playing ? (vi ? 'Tạm dừng' : 'Pause') : kind !== 'dictation' && state.completed ? (vi ? 'Nghe lại' : 'Replay') : (vi ? 'Phát audio' : 'Play audio')} title={playing ? (vi ? 'Tạm dừng' : 'Pause') : kind !== 'dictation' && state.completed ? (vi ? 'Nghe lại' : 'Replay') : (vi ? 'Phát audio' : 'Play audio')} disabled={pending || disabled || completionFailed} data-practice-action="play" onClick={() => void play()}>{playing ? <Pause className="h-4 w-4 fill-current" aria-hidden="true" /> : <Play className="h-4 w-4 fill-current ml-0.5" aria-hidden="true" />}</Button>
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl cursor-pointer" data-practice-action={kind === 'part3' || kind === 'part4' ? undefined : 'next'} aria-label={kind === 'dictation' ? (vi ? 'Đoạn tiếp' : 'Next segment') : kind === 'part3' || kind === 'part4' ? (vi ? 'Audio: nhóm tiếp theo' : 'Audio: next group') : (vi ? 'Câu tiếp' : 'Next question')} title={nextLocked ? (vi ? 'Hoàn thành đoạn hiện tại để mở khóa đoạn tiếp theo' : 'Complete the current segment to unlock the next one') : (vi ? 'Tiếp theo' : 'Next')} disabled={disabled || pending || !onNext} onClick={onNext}><ChevronRight className="h-4 w-4" aria-hidden="true" /></Button>
+        </div>
+        {speedControl && <div className="ml-auto">{speedControl}</div>}
       </div>
       {group.dialogue && group.dialogue.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -1065,7 +1427,7 @@ function ListeningSegmentAudio({
               key={index}
               size="sm"
               variant="outline"
-              disabled={disabled || pending || completionFailed || (!group.unlimitedReplay && state.starts > 0 && remaining <= 0)}
+              disabled={disabled || pending || completionFailed}
               onClick={() => void play(line)}
             >
               {vi ? 'Nghe đoạn' : 'Play segment'} {index + 1} ·{' '}

@@ -4,6 +4,7 @@
 import React from 'react'
 import { Result, Button } from 'antd'
 import Link from 'next/link'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface AppResultProps {
   status: '403' | '404' | '500' | 'error' | 'warning'
@@ -20,20 +21,37 @@ export function AppResult({
   title,
   subTitle,
   backUrl = '/home',
-  backText = 'Về Trang Chủ (Back Home)',
+  backText,
   onBack,
   extra,
 }: AppResultProps) {
+  const { isVietnamese: isVi } = useLanguage()
+  const resolvedBackText = backText ?? (isVi ? 'Về Trang Chủ' : 'Back Home')
+
   const defaultTitle =
-    status === '403' ? '403' : status === '404' ? '404' : status === '500' ? '500' : 'Thông báo'
+    status === '403'
+      ? '403'
+      : status === '404'
+        ? '404'
+        : status === '500'
+          ? '500'
+          : isVi
+            ? 'Thông báo'
+            : 'Notice'
 
   const defaultSubTitle =
     status === '403'
-      ? 'Xin lỗi, bạn không có quyền truy cập vào nội dung này.'
+      ? isVi
+        ? 'Xin lỗi, bạn không có quyền truy cập vào nội dung này.'
+        : 'Sorry, you are not authorized to access this content.'
       : status === '404'
-        ? 'Xin lỗi, nội dung bạn tìm kiếm không tồn tại hoặc đã được chuyển đi.'
+        ? isVi
+          ? 'Xin lỗi, nội dung bạn tìm kiếm không tồn tại hoặc đã được chuyển đi.'
+          : 'Sorry, the content you are looking for does not exist or has been moved.'
         : status === '500'
-          ? 'Đã xảy ra sự cố trong quá trình xử lý yêu cầu.'
+          ? isVi
+            ? 'Đã xảy ra sự cố trong quá trình xử lý yêu cầu.'
+            : 'Something went wrong while processing your request.'
           : undefined
 
   return (
@@ -46,12 +64,12 @@ export function AppResult({
           extra || (
             onBack ? (
               <Button type="primary" size="large" className="font-semibold" onClick={onBack}>
-                {backText}
+                {resolvedBackText}
               </Button>
             ) : (
               <Link href={backUrl}>
                 <Button type="primary" size="large" className="font-semibold">
-                  {backText}
+                  {resolvedBackText}
                 </Button>
               </Link>
             )

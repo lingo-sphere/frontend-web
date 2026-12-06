@@ -222,10 +222,12 @@ export interface AppSelectProps {
 }
 
 interface PopoverPosition {
-  top: number
+  top?: number
+  bottom?: number
   left: number
   width: number
   placement: 'bottom' | 'top'
+  align: 'left' | 'right'
 }
 
 export function AppSelect({
@@ -238,7 +240,7 @@ export function AppSelect({
   placeholder,
   size = 'sm',
   disabled = false,
-  showSearch = true,
+  showSearch,
   searchPlaceholder,
   allowClear = false,
   clearValue,
@@ -257,12 +259,7 @@ export function AppSelect({
   const [visible, setVisible] = React.useState(false)
   const [searchTerm, setSearchTerm] = React.useState('')
   const [highlightedIndex, setHighlightedIndex] = React.useState(-1)
-  const [coords, setCoords] = React.useState<PopoverPosition>({
-    top: 0,
-    left: 0,
-    width: 260,
-    placement: 'bottom',
-  })
+  const [coords, setCoords] = React.useState<PopoverPosition | null>(null)
 
   const containerRef = React.useRef<HTMLDivElement>(null)
   const dropdownRef = React.useRef<HTMLDivElement>(null)
@@ -288,103 +285,15 @@ export function AppSelect({
     [options],
   )
 
+  const resolvedShowSearch = showSearch ?? options.length > 7
+
   const filteredOptions = React.useMemo(
-    () => filterAppSelectOptions(options, searchTerm, filterOption),
-    [options, searchTerm, filterOption],
+    () =>
+      resolvedShowSearch
+        ? filterAppSelectOptions(options, searchTerm, filterOption)
+        : options,
+    [options, searchTerm, filterOption, resolvedShowSearch],
   )
-
-  const updatePopoverPosition = React.useCallback(() => {
-    if (!containerRef.current) return
-    const rect = containerRef.current.getBoundingClientRect()
-    const viewportWidth = window.innerWidth
-    const viewportHeight = window.innerHeight
-    const desiredWidth = Math.min(
-      Math.max(rect.width, 260),
-      Math.min(380, viewportWidth - 24),
-    )
-    const estimatedHeight = Math.min(
-      Math.max(options.length * 44 + (showSearch ? 116 : 64), 160),
-      376,
-    )
-    const spaceBelow = viewportHeight - rect.bottom - 12
-    const spaceAbove = rect.top - 12
-    const placement: 'bottom' | 'top' =
-      spaceBelow < estimatedHeight && spaceAbove > spaceBelow ? 'top' : 'bottom'
-
-    let left = rect.left
-    if (left + desiredWidth > viewportWidth - 12) {
-      left = Math.max(12, rect.right - desiredWidth)
-    }
-    left = Math.max(12, left)
-
-    const top =
-      placement === 'bottom'
-        ? Math.min(viewportHeight - 12, rect.bottom + 8)
-        : Math.max(12, rect.top - 8)
-
-    setCoords({ top, left, width: desiredWidth, placement })
-  }, [options.length, showSearch])
-
-  const closeDropdown = React.useCallback(() => {
-    setVisible(false)
-    setIsOpen(false)
-  }, [])
-
-  React.useEffect(() => {
-    if (isOpen) {
-      let innerFrameId = 0
-      const frameId = requestAnimationFrame(() => {
-        innerFrameId = requestAnimationFrame(() => {
-          setVisible(true)
-        })
-      })
-      return () => {
-        cancelAnimationFrame(frameId)
-        if (innerFrameId) cancelAnimationFrame(innerFrameId)
-      }
-    }
-    if (!mounted) return
-    const timer = setTimeout(() => {
-      setMounted(false)
-    }, 180)
-    return () => clearTimeout(timer)
-  }, [isOpen, mounted])
-
-  React.useEffect(() => {
-    if (!isOpen) return
-
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node
-      if (
-        containerRef.current?.contains(target) ||
-        dropdownRef.current?.contains(target)
-      ) {
-        return
-      }
-      closeDropdown()
-    }
-
-    const handleReposition = () => {
-      updatePopoverPosition()
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    window.addEventListener('resize', handleReposition)
-    window.addEventListener('scroll', handleReposition, true)
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      window.removeEventListener('resize', handleReposition)
-      window.removeEventListener('scroll', handleReposition, true)
-    }
-  }, [isOpen, closeDropdown, updatePopoverPosition])
-
-  React.useEffect(() => {
-    if (isOpen && showSearch) {
-      const timer = setTimeout(() => searchInputRef.current?.focus(), 40)
-      return () => clearTimeout(timer)
-    }
-  }, [isOpen, showSearch])
 
   const resolvedClearValue =
     clearValue !== undefined ? clearValue : defaultResetOption?.value ?? ''
@@ -399,6 +308,149 @@ export function AppSelect({
     !multiple &&
     !disabled &&
     (allowClear ? Boolean(value) : defaultResetOption !== undefined && hasSingleSelection)
+
+  const showSummaryBar = multiple || (allowClear && canClearSingle)
+
+  const computePopoverPosition = React.useCallback((): PopoverPosition | null => {
+    if (!containerRef.current || typeof window === 'undefined') return null
+    const rect = containerRef.current.getBoundingClientRect()
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+    const minWidth = !multiple && !resolvedShowSearch ? 200 : 260
+    const desiredWidth = Math.min(
+      Math.max(rect.width, minWidth),
+      Math.min(380, viewportWidth - 24),
+    )
+    const estimatedHeight = Math.min(
+      Math.max(
+        options.length * 42 +
+          (resolvedShowSearch ? 64 : 18) +
+          (showSummaryBar ? 38 : 0),
+        120,
+      ),
+      376,
+    )
+    const spaceBelow = viewportHeight - rect.bottom - 12
+    const spaceAbove = rect.top - 12
+    const placement: 'bottom' | 'top' =
+      spaceBelow < estimatedHeight && spaceAbove > spaceBelow ? 'top' : 'bottom'
+
+    let left = rect.left
+    let align: 'left' | 'right' = 'left'
+    if (left + desiredWidth > viewportWidth - 12) {
+      left = Math.max(12, rect.right - desiredWidth)
+      align = 'right'
+    }
+    left = Math.max(12, left)
+
+    if (placement === 'top') {
+      return {
+        bottom: Math.max(12, viewportHeight - rect.top + 8),
+        left,
+        width: desiredWidth,
+        placement,
+        align,
+      }
+    }
+
+    return {
+      top: Math.min(viewportHeight - 12, rect.bottom + 8),
+      left,
+      width: desiredWidth,
+      placement,
+      align,
+    }
+  }, [options.length, multiple, resolvedShowSearch, showSummaryBar])
+
+  const updatePopoverPosition = React.useCallback(() => {
+    const next = computePopoverPosition()
+    if (!next) return
+    setCoords((prev) => {
+      if (
+        prev &&
+        prev.top === next.top &&
+        prev.bottom === next.bottom &&
+        prev.left === next.left &&
+        prev.width === next.width &&
+        prev.placement === next.placement &&
+        prev.align === next.align
+      ) {
+        return prev
+      }
+      return next
+    })
+  }, [computePopoverPosition])
+
+  const closeDropdown = React.useCallback(() => {
+    setVisible(false)
+    setIsOpen(false)
+  }, [])
+
+  React.useEffect(() => {
+    if (isOpen) {
+      let innerFrameId = 0
+      const frameId = requestAnimationFrame(() => {
+        innerFrameId = requestAnimationFrame(() => {
+          setVisible(true)
+          if (resolvedShowSearch) {
+            searchInputRef.current?.focus({ preventScroll: true })
+          }
+        })
+      })
+      return () => {
+        cancelAnimationFrame(frameId)
+        if (innerFrameId) cancelAnimationFrame(innerFrameId)
+      }
+    }
+    if (!mounted) return
+    const timer = setTimeout(() => {
+      setMounted(false)
+    }, 170)
+    return () => clearTimeout(timer)
+  }, [isOpen, mounted, resolvedShowSearch])
+
+  React.useEffect(() => {
+    if (!isOpen) return
+
+    let rafId = 0
+    const scheduleReposition = () => {
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        updatePopoverPosition()
+      })
+    }
+
+    const handleScroll = (event: Event) => {
+      const target = event.target
+      if (target instanceof Node && dropdownRef.current?.contains(target)) {
+        return
+      }
+      scheduleReposition()
+    }
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (
+        containerRef.current?.contains(target) ||
+        dropdownRef.current?.contains(target)
+      ) {
+        return
+      }
+      closeDropdown()
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    window.addEventListener('resize', scheduleReposition)
+    window.addEventListener('scroll', handleScroll, true)
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      document.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('resize', scheduleReposition)
+      window.removeEventListener('scroll', handleScroll, true)
+    }
+  }, [isOpen, closeDropdown, updatePopoverPosition])
 
   const showTriggerClear =
     !disabled && (multiple ? selectedValues.length > 0 : allowClear && Boolean(value))
@@ -553,7 +605,7 @@ export function AppSelect({
   }
 
   const popoverNode =
-    mounted && typeof document !== 'undefined'
+    mounted && coords && typeof document !== 'undefined'
       ? createPortal(
           <div
             ref={dropdownRef}
@@ -561,17 +613,25 @@ export function AppSelect({
             style={{
               position: 'fixed',
               top: coords.top,
+              bottom: coords.bottom,
               left: coords.left,
               width: coords.width,
-              transform: coords.placement === 'top' ? 'translateY(-100%)' : undefined,
+              transformOrigin: `${coords.placement === 'top' ? 'bottom' : 'top'} ${coords.align}`,
+              transform: visible
+                ? 'translate3d(0, 0, 0) scale(1)'
+                : coords.placement === 'top'
+                  ? 'translate3d(0, 6px, 0) scale(0.96)'
+                  : 'translate3d(0, -6px, 0) scale(0.96)',
+              willChange: 'transform, opacity',
             }}
             className={cn(
-              'z-[9999] overflow-hidden rounded-[20px] border border-slate-200/90 bg-white p-2.5 text-text-primary shadow-[0_16px_42px_-10px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 transition-[opacity,transform] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.72)] dark:ring-white/10',
+              'z-[9999] overflow-hidden rounded-[20px] border border-slate-200/90 bg-white text-text-primary shadow-[0_16px_42px_-10px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 transition-[opacity,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.72)] dark:ring-white/10',
+              resolvedShowSearch || showSummaryBar ? 'p-2.5' : 'p-1.5',
               visible ? 'opacity-100' : 'pointer-events-none opacity-0',
               contentClassName,
             )}
           >
-            {showSearch && (
+            {resolvedShowSearch && (
               <div className="relative mb-2">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600 dark:text-indigo-400" />
                 <input
@@ -591,7 +651,7 @@ export function AppSelect({
                     aria-label={isVi ? 'Xóa từ khóa' : 'Clear search'}
                     onClick={() => {
                       setSearchTerm('')
-                      searchInputRef.current?.focus()
+                      searchInputRef.current?.focus({ preventScroll: true })
                     }}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200 cursor-pointer"
                   >
@@ -601,41 +661,46 @@ export function AppSelect({
               </div>
             )}
 
-            <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 px-1 pb-2 text-xs dark:border-slate-800">
-              <span className="font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                {isVi ? 'Đã chọn' : 'Selected'}:{' '}
-                <strong className="font-bold text-slate-700 dark:text-slate-200">
-                  {selectedCountDisplay}
-                </strong>
-              </span>
+            {showSummaryBar && (
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 px-1 pb-2 text-xs dark:border-slate-800">
+                <span className="font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  {isVi ? 'Đã chọn' : 'Selected'}:{' '}
+                  <strong className="font-bold text-slate-700 dark:text-slate-200">
+                    {selectedCountDisplay}
+                  </strong>
+                </span>
 
-              <div className="flex items-center gap-3">
-                {multiple && filteredOptions.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleSelectAll}
-                    className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer"
-                  >
-                    {isVi ? 'Chọn tất cả' : 'Select all'}
-                  </button>
-                )}
-                {(multiple ? selectedValues.length > 0 : canClearSingle) && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="font-semibold text-rose-500 transition-colors hover:text-rose-600 hover:underline dark:text-rose-400 cursor-pointer"
-                  >
-                    {isVi ? 'Bỏ chọn' : 'Clear'}
-                  </button>
-                )}
+                <div className="flex items-center gap-3">
+                  {multiple && filteredOptions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleSelectAll}
+                      className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer"
+                    >
+                      {isVi ? 'Chọn tất cả' : 'Select all'}
+                    </button>
+                  )}
+                  {(multiple ? selectedValues.length > 0 : canClearSingle) && (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      className="font-semibold text-rose-500 transition-colors hover:text-rose-600 hover:underline dark:text-rose-400 cursor-pointer"
+                    >
+                      {isVi ? 'Bỏ chọn' : 'Clear'}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             <div
               role="listbox"
               aria-multiselectable={multiple || undefined}
               onMouseLeave={() => setHighlightedIndex(-1)}
-              className="max-h-[260px] space-y-1.5 overflow-y-auto p-1 scrollbar-thin"
+              className={cn(
+                'max-h-[260px] overflow-y-auto scrollbar-thin',
+                multiple ? 'space-y-1.5 p-1' : 'space-y-0.5 p-0.5',
+              )}
             >
               {filteredOptions.length > 0 ? (
                 filteredOptions.map((opt, idx) => {
@@ -654,27 +719,38 @@ export function AppSelect({
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       onClick={() => handleSelectOption(opt)}
                       className={cn(
-                        'group flex w-full items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2.5 text-left text-[13px] transition-all duration-150 cursor-pointer',
+                        'group flex w-full items-center rounded-[12px] text-left text-[13px] transition-colors duration-150 cursor-pointer',
+                        multiple
+                          ? 'gap-3 border-[1.5px] px-3 py-2.5'
+                          : 'gap-2.5 px-3 py-2',
                         isSelected
-                          ? isHighlighted
-                            ? 'border-slate-300 bg-blue-50/90 font-semibold text-blue-700 dark:border-slate-500 dark:bg-indigo-950/60 dark:text-indigo-300'
-                            : 'border-blue-200/80 bg-blue-50/90 font-semibold text-blue-700 hover:border-slate-300 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:border-slate-500'
+                          ? multiple
+                            ? isHighlighted
+                              ? 'border-slate-300 bg-blue-50/90 font-semibold text-blue-700 dark:border-slate-500 dark:bg-indigo-950/60 dark:text-indigo-300'
+                              : 'border-blue-200/80 bg-blue-50/90 font-semibold text-blue-700 hover:border-slate-300 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:border-slate-500'
+                            : 'bg-blue-50/90 font-semibold text-blue-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                           : isHighlighted
-                            ? 'border-slate-300 bg-slate-100/80 font-medium text-slate-800 dark:border-slate-500 dark:bg-slate-800/75 dark:text-slate-100'
-                            : 'border-transparent font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800/75',
+                            ? multiple
+                              ? 'border-slate-300 bg-slate-100/80 font-medium text-slate-800 dark:border-slate-500 dark:bg-slate-800/75 dark:text-slate-100'
+                              : 'bg-slate-100/90 font-medium text-slate-800 dark:bg-slate-800/80 dark:text-slate-100'
+                            : multiple
+                              ? 'border-transparent font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800/75'
+                              : 'font-medium text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/75',
                         opt.disabled && 'cursor-not-allowed opacity-40',
                       )}
                     >
-                      <span
-                        className={cn(
-                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all duration-150',
-                          isSelected
-                            ? 'bg-blue-600 text-white shadow-2xs dark:bg-indigo-500'
-                            : 'border-[1.5px] border-slate-300 bg-white group-hover:border-blue-400 dark:border-slate-600 dark:bg-slate-900 dark:group-hover:border-indigo-400',
-                        )}
-                      >
-                        {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
-                      </span>
+                      {multiple && (
+                        <span
+                          className={cn(
+                            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150',
+                            isSelected
+                              ? 'bg-blue-600 text-white shadow-2xs dark:bg-indigo-500'
+                              : 'border-[1.5px] border-slate-300 bg-white group-hover:border-blue-400 dark:border-slate-600 dark:bg-slate-900 dark:group-hover:border-indigo-400',
+                          )}
+                        >
+                          {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                      )}
 
                       {opt.icon && (
                         <span
@@ -692,6 +768,10 @@ export function AppSelect({
                       <span className="min-w-0 flex-1 truncate">{opt.label}</span>
 
                       {opt.badge && <span className="shrink-0">{opt.badge}</span>}
+
+                      {!multiple && isSelected && (
+                        <Check className="h-4 w-4 shrink-0 text-blue-600 stroke-[2.5] dark:text-indigo-400" />
+                      )}
                     </button>
                   )
                 })

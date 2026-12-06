@@ -248,14 +248,9 @@ function ReadingPractice() {
 
   return (
     <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-      <header className="rounded-3xl bg-primary p-6 text-white">
-        <h1 className="text-2xl font-bold">{isVi ? 'Luyện đọc Reading' : 'Reading Practice Studio'}</h1>
-        <p className="mt-2 text-sm">
-          {isVi
-            ? 'Part 6, Part 7, nhiệm vụ thực tế và nối thông tin.'
-            : 'Part 6, Part 7, real-world tasks, and information matching.'}
-        </p>
-      </header>
+      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        {isVi ? 'Luyện đọc' : 'Reading'}
+      </h1>
       <nav role="tablist" aria-label={isVi ? 'Điều hướng Reading' : 'Reading navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
         <button
           type="button"

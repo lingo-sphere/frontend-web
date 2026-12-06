@@ -1,7 +1,10 @@
 // Component bộ lọc danh mục có thanh chọn trượt mượt và ô tìm kiếm cho lịch sử bài kiểm tra.
+'use client'
+
 import { Search } from 'lucide-react'
 import { ExamHistoryTab } from '@/features/toeic/hooks/use.exam.history'
 import { TabIndicator } from '@/components/motion/tab.transition'
+import { useLanguage } from '@/hooks/use.language'
 
 interface ExamHistoryFiltersProps {
   activeTab: ExamHistoryTab
@@ -23,6 +26,8 @@ export function ExamHistoryFilters({
   onSearchChange,
   counts,
 }: ExamHistoryFiltersProps) {
+  const { isVietnamese: isVi } = useLanguage()
+
   const filterTabs: Array<{
     id: ExamHistoryTab
     label: string
@@ -31,25 +36,25 @@ export function ExamHistoryFilters({
   }> = [
     {
       id: 'ALL',
-      label: `Tất cả (${counts.all})`,
+      label: isVi ? `Tất cả (${counts.all})` : `All (${counts.all})`,
       idleClass: 'bg-surface-subtle text-text-secondary hover:text-text-primary',
       indicatorClass: 'bg-primary shadow-xs',
     },
     {
       id: 'PLACEMENT',
-      label: `Test đầu vào (${counts.placement})`,
+      label: isVi ? `Test đầu vào (${counts.placement})` : `Placement (${counts.placement})`,
       idleClass: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20',
       indicatorClass: 'bg-sky-600 shadow-xs',
     },
     {
       id: 'CHAPTER_TEST',
-      label: `Kiểm tra chương (${counts.chapterTest})`,
+      label: isVi ? `Kiểm tra chương (${counts.chapterTest})` : `Chapter Tests (${counts.chapterTest})`,
       idleClass: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/20',
       indicatorClass: 'bg-indigo-600 shadow-xs',
     },
     {
       id: 'FINAL_TEST',
-      label: `Tốt nghiệp (${counts.finalTest})`,
+      label: isVi ? `Tốt nghiệp (${counts.finalTest})` : `Final Exams (${counts.finalTest})`,
       idleClass: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:bg-purple-500/20',
       indicatorClass: 'bg-purple-600 shadow-xs',
     },
@@ -59,7 +64,7 @@ export function ExamHistoryFilters({
     <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border pb-3 md:flex-row md:items-center">
       <div
         role="tablist"
-        aria-label="Lọc loại bài kiểm tra"
+        aria-label={isVi ? 'Lọc loại bài kiểm tra' : 'Filter test types'}
         className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none"
       >
         {filterTabs.map((tab) => {
@@ -93,7 +98,7 @@ export function ExamHistoryFilters({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm kiếm bài thi..."
+          placeholder={isVi ? 'Tìm kiếm bài thi...' : 'Search exams...'}
           className="w-full rounded-xl border border-border bg-surface py-1.5 pl-9 pr-3.5 text-xs text-text-primary placeholder:text-text-tertiary transition-colors focus:border-primary focus:outline-none"
         />
       </div>

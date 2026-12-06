@@ -88,7 +88,7 @@ export function listeningSessionView(
   const groups: ListeningGroup[] = rows.map((row, index) => {
     const clipAudio = row.audio_url || row.audio_media_id || row.media_id
     const untimed = kind === 'dictation' && Boolean(row.settings?.untimed ?? raw.settings?.untimed)
-    const unlimitedReplay = kind === 'dictation' && Boolean(row.settings?.unlimited_replay ?? raw.settings?.unlimited_replay)
+    const unlimitedReplay = true
     return {
       id:
         row.question_id ||

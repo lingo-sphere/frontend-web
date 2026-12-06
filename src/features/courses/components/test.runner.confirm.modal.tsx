@@ -3,6 +3,7 @@
 
 import { AlertTriangle, Send, Loader2, Trophy, Clock, HelpCircle } from 'lucide-react'
 import { Button } from '@/components/button'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface TestRunnerStartConfirmModalProps {
   isOpen: boolean
@@ -29,6 +30,7 @@ export function TestRunnerStartConfirmModal({
   onCancel,
   onConfirmStart,
 }: TestRunnerStartConfirmModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   if (!isOpen) return null
 
   return (
@@ -39,7 +41,9 @@ export function TestRunnerStartConfirmModal({
             <Trophy size={24} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-base font-extrabold text-text-primary">Xác nhận bắt đầu làm bài thi</h3>
+            <h3 className="text-base font-extrabold text-text-primary">
+              {isVi ? 'Xác nhận bắt đầu làm bài thi' : 'Confirm start exam'}
+            </h3>
             <p className="text-xs leading-snug text-text-secondary">{title}</p>
           </div>
         </div>
@@ -53,28 +57,41 @@ export function TestRunnerStartConfirmModal({
         <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.45fr] gap-2.5 text-xs">
           {durationMinutes !== undefined && durationMinutes > 0 && (
             <div className="p-3 rounded-2xl bg-surface-subtle border border-border space-y-1">
-              <span className="text-[11px] text-text-tertiary block">Thời gian làm bài</span>
+              <span className="text-[11px] text-text-tertiary block">
+                {isVi ? 'Thời gian làm bài' : 'Duration'}
+              </span>
               <span className="font-bold text-text-primary flex items-center gap-1.5">
                 <Clock size={13} className="text-primary" />
-                {durationMinutes} phút
+                {durationMinutes} {isVi ? 'phút' : 'min'}
               </span>
             </div>
           )}
 
           {totalQuestions !== undefined && totalQuestions > 0 && (
             <div className="p-3 rounded-2xl bg-surface-subtle border border-border space-y-1">
-              <span className="text-[11px] text-text-tertiary block">Số lượng câu hỏi</span>
+              <span className="text-[11px] text-text-tertiary block">
+                {isVi ? 'Số lượng câu hỏi' : 'Questions'}
+              </span>
               <span className="font-bold text-text-primary flex items-center gap-1.5">
                 <HelpCircle size={13} className="text-primary" />
-                {totalQuestions} câu hỏi
+                {totalQuestions} {isVi ? 'câu hỏi' : 'questions'}
               </span>
             </div>
           )}
 
           <div className="p-3 rounded-2xl bg-surface-subtle border border-border space-y-1 col-span-2 sm:col-span-1">
-            <span className="text-[11px] text-text-tertiary block">Cấu trúc kỹ năng</span>
+            <span className="text-[11px] text-text-tertiary block">
+              {isVi ? 'Cấu trúc kỹ năng' : 'Skills'}
+            </span>
             <span className="font-bold text-text-primary leading-snug block">
-              {skillsText || (is4Skills ? '4 Kỹ năng' : '2 Kỹ năng')}
+              {skillsText ||
+                (is4Skills
+                  ? isVi
+                    ? '4 Kỹ năng'
+                    : '4 Skills'
+                  : isVi
+                    ? '2 Kỹ năng'
+                    : '2 Skills')}
             </span>
           </div>
         </div>
@@ -82,12 +99,26 @@ export function TestRunnerStartConfirmModal({
         <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-2 text-[11.5px] text-amber-900 dark:text-amber-200">
           <div className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
             <AlertTriangle size={14} />
-            <span>Lưu ý quan trọng trước khi làm bài:</span>
+            <span>
+              {isVi ? 'Lưu ý quan trọng trước khi làm bài:' : 'Important notes before starting:'}
+            </span>
           </div>
           <ul className="space-y-1 list-disc list-inside leading-relaxed text-text-secondary">
-            <li>Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn nhấn nút bên dưới.</li>
-            <li>Hãy chuẩn bị tai nghe và micro hoạt động tốt đối với phần thi Nghe & Nói.</li>
-            <li>Không tải lại trang hoặc tắt trình duyệt trong quá trình làm bài.</li>
+            <li>
+              {isVi
+                ? 'Đồng hồ đếm ngược sẽ bắt đầu chạy ngay khi bạn nhấn nút bên dưới.'
+                : 'The countdown timer starts immediately once you click the button below.'}
+            </li>
+            <li>
+              {isVi
+                ? 'Hãy chuẩn bị tai nghe và micro hoạt động tốt đối với phần thi Nghe & Nói.'
+                : 'Make sure your headphones and microphone work properly for Listening & Speaking.'}
+            </li>
+            <li>
+              {isVi
+                ? 'Không tải lại trang hoặc tắt trình duyệt trong quá trình làm bài.'
+                : 'Do not refresh the page or close the browser while taking the exam.'}
+            </li>
           </ul>
         </div>
 
@@ -99,7 +130,7 @@ export function TestRunnerStartConfirmModal({
             onClick={onCancel}
             className="rounded-xl px-4 text-xs font-bold cursor-pointer"
           >
-            Để sau / Xem lại
+            {isVi ? 'Để sau / Xem lại' : 'Later / Review'}
           </Button>
           <Button
             type="button"
@@ -110,10 +141,12 @@ export function TestRunnerStartConfirmModal({
             {isLoading ? (
               <span className="flex items-center gap-1.5">
                 <Loader2 size={14} className="animate-spin" />
-                Đang vào bài...
+                {isVi ? 'Đang vào bài...' : 'Starting...'}
               </span>
-            ) : (
+            ) : isVi ? (
               'Tôi đã sẵn sàng - Bắt đầu làm bài'
+            ) : (
+              "I'm ready — Start exam"
             )}
           </Button>
         </div>
@@ -137,6 +170,7 @@ export function TestRunnerExitConfirmModal({
   onCancel,
   onConfirmExit,
 }: TestRunnerExitConfirmModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   if (!isOpen) return null
 
   const hasAnswered = answeredCount === undefined || answeredCount > 0
@@ -149,9 +183,17 @@ export function TestRunnerExitConfirmModal({
             <AlertTriangle size={24} />
           </div>
           <div>
-            <h3 className="text-base font-extrabold text-text-primary">Xác nhận rời khỏi bài thi</h3>
+            <h3 className="text-base font-extrabold text-text-primary">
+              {isVi ? 'Xác nhận rời khỏi bài thi' : 'Confirm exit exam'}
+            </h3>
             <p className="text-xs text-text-secondary">
-              {hasAnswered ? 'Tự động nộp bài và lưu vào lịch sử' : 'Thoát phiên làm bài hiện tại'}
+              {hasAnswered
+                ? isVi
+                  ? 'Tự động nộp bài và lưu vào lịch sử'
+                  : 'Auto-submit and save to history'
+                : isVi
+                  ? 'Thoát phiên làm bài hiện tại'
+                  : 'Leave current exam session'}
             </p>
           </div>
         </div>
@@ -159,9 +201,15 @@ export function TestRunnerExitConfirmModal({
         <p className="text-xs text-text-secondary leading-relaxed">
           {hasAnswered
             ? answeredCount !== undefined
-              ? `Bạn đã trả lời ${answeredCount} câu hỏi. Khi thoát, hệ thống sẽ tự động nộp bài và lưu kết quả vào Lịch sử bài kiểm tra. Các câu chưa làm sẽ không có điểm.`
-              : 'Hệ thống sẽ tự động nộp bài và lưu lại kết quả những câu bạn đã làm vào Lịch sử bài kiểm tra. Các câu hỏi chưa làm sẽ mặc định được tính là trả lời sai.'
-            : 'Bạn chưa trả lời câu hỏi nào. Bạn có chắc chắn muốn rời khỏi bài thi này không?'}
+              ? isVi
+                ? `Bạn đã trả lời ${answeredCount} câu hỏi. Khi thoát, hệ thống sẽ tự động nộp bài và lưu kết quả vào Lịch sử bài kiểm tra. Các câu chưa làm sẽ không có điểm.`
+                : `You have answered ${answeredCount} questions. Exiting will automatically submit your answers and save the result to Exam History. Unanswered questions receive 0 points.`
+              : isVi
+                ? 'Hệ thống sẽ tự động nộp bài và lưu lại kết quả những câu bạn đã làm vào Lịch sử bài kiểm tra. Các câu hỏi chưa làm sẽ mặc định được tính là trả lời sai.'
+                : 'Your answered questions will be automatically submitted and saved to Exam History. Unanswered questions will be marked incorrect.'
+            : isVi
+              ? 'Bạn chưa trả lời câu hỏi nào. Bạn có chắc chắn muốn rời khỏi bài thi này không?'
+              : 'You have not answered any questions yet. Are you sure you want to leave this exam?'}
         </p>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -172,7 +220,7 @@ export function TestRunnerExitConfirmModal({
             onClick={onCancel}
             className="rounded-xl px-4 text-xs font-bold cursor-pointer"
           >
-            Tiếp tục làm bài
+            {isVi ? 'Tiếp tục làm bài' : 'Continue exam'}
           </Button>
           <Button
             type="button"
@@ -183,12 +231,18 @@ export function TestRunnerExitConfirmModal({
             {isSaving ? (
               <span className="flex items-center gap-1.5">
                 <Loader2 size={14} className="animate-spin" />
-                Đang nộp & thoát...
+                {isVi ? 'Đang nộp & thoát...' : 'Submitting & exiting...'}
               </span>
             ) : hasAnswered ? (
-              'Nộp bài & Thoát'
-            ) : (
+              isVi ? (
+                'Nộp bài & Thoát'
+              ) : (
+                'Submit & Exit'
+              )
+            ) : isVi ? (
               'Rời khỏi bài thi'
+            ) : (
+              'Leave exam'
             )}
           </Button>
         </div>
@@ -218,6 +272,7 @@ export function TestRunnerSubmitConfirmModal({
   onCancel,
   onConfirmSubmit,
 }: TestRunnerSubmitConfirmModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   if (!isOpen) return null
 
   return (
@@ -228,28 +283,46 @@ export function TestRunnerSubmitConfirmModal({
             <Send size={22} />
           </div>
           <div>
-            <h3 className="text-base font-extrabold text-text-primary">Xác nhận nộp bài thi</h3>
-            <p className="text-xs text-text-secondary">Kiểm tra lại trước khi gửi kết quả</p>
+            <h3 className="text-base font-extrabold text-text-primary">
+              {isVi ? 'Xác nhận nộp bài thi' : 'Confirm exam submission'}
+            </h3>
+            <p className="text-xs text-text-secondary">
+              {isVi ? 'Kiểm tra lại trước khi gửi kết quả' : 'Review before submitting your answers'}
+            </p>
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-surface-subtle/80 border border-border space-y-2 text-xs">
           <div className="flex justify-between">
-            <span className="text-text-secondary">Tổng số câu hỏi:</span>
-            <span className="font-bold text-text-primary">{totalQuestions} câu</span>
+            <span className="text-text-secondary">
+              {isVi ? 'Tổng số câu hỏi:' : 'Total questions:'}
+            </span>
+            <span className="font-bold text-text-primary">
+              {totalQuestions} {isVi ? 'câu' : 'questions'}
+            </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-text-secondary">Số câu đã trả lời:</span>
-            <span className="font-bold text-primary">{answeredCount} câu</span>
+            <span className="text-text-secondary">
+              {isVi ? 'Số câu đã trả lời:' : 'Answered:'}
+            </span>
+            <span className="font-bold text-primary">
+              {answeredCount} {isVi ? 'câu' : 'questions'}
+            </span>
           </div>
           {unansweredCount > 0 && (
             <div className="flex justify-between text-rose-600 dark:text-rose-400 font-bold">
-              <span>Số câu chưa làm (tính là sai):</span>
-              <span>{unansweredCount} câu</span>
+              <span>
+                {isVi ? 'Số câu chưa làm (tính là sai):' : 'Unanswered (marked incorrect):'}
+              </span>
+              <span>
+                {unansweredCount} {isVi ? 'câu' : 'questions'}
+              </span>
             </div>
           )}
           <div className="flex justify-between">
-            <span className="text-text-secondary">Thời gian còn lại:</span>
+            <span className="text-text-secondary">
+              {isVi ? 'Thời gian còn lại:' : 'Time remaining:'}
+            </span>
             <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
               {timeLeftFormatted}
             </span>
@@ -258,7 +331,15 @@ export function TestRunnerSubmitConfirmModal({
 
         {unansweredCount > 0 && (
           <p className="text-[11.5px] text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 p-3 rounded-xl leading-relaxed">
-            ⚠️ Bạn vẫn còn <strong>{unansweredCount} câu</strong> chưa làm. Nếu nộp bài ngay bây giờ, các câu chưa làm sẽ bị tính là sai (0 điểm).
+            {isVi ? (
+              <>
+                ⚠️ Bạn vẫn còn <strong>{unansweredCount} câu</strong> chưa làm. Nếu nộp bài ngay bây giờ, các câu chưa làm sẽ bị tính là sai (0 điểm).
+              </>
+            ) : (
+              <>
+                ⚠️ You still have <strong>{unansweredCount} unanswered</strong> questions. Submitting now will mark them incorrect (0 points).
+              </>
+            )}
           </p>
         )}
 
@@ -269,7 +350,7 @@ export function TestRunnerSubmitConfirmModal({
             onClick={onCancel}
             className="rounded-xl px-4 text-xs font-bold cursor-pointer"
           >
-            Kiểm tra lại
+            {isVi ? 'Kiểm tra lại' : 'Review again'}
           </Button>
           <Button
             type="button"
@@ -280,10 +361,10 @@ export function TestRunnerSubmitConfirmModal({
             {isSaving ? (
               <>
                 <Loader2 size={14} className="animate-spin mr-1.5" />
-                <span>Đang nộp...</span>
+                <span>{isVi ? 'Đang nộp...' : 'Submitting...'}</span>
               </>
             ) : (
-              <span>Nộp bài ngay</span>
+              <span>{isVi ? 'Nộp bài ngay' : 'Submit now'}</span>
             )}
           </Button>
         </div>

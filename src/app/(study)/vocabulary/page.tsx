@@ -18,7 +18,7 @@ import {
 import { UpgradeModal } from "@/features/upgrade/components/upgrade.modal";
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "@/lib/navigation";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/use.language";
 import {
   Layers3,
   Globe,
@@ -51,8 +51,7 @@ import { vocabularyKeys } from "@/features/vocabulary/keys/vocabulary.keys";
 import type { Deck } from "@/features/vocabulary/schemas/vocabulary.schema";
 
 export default function VocabularyAppPage() {
-  const { t, i18n } = useTranslation();
-  const isVietnamese = i18n.language === "vi";
+  const { t, isVietnamese } = useLanguage();
   const navigate = useNavigate();
   const { showAction } = useApp();
 
@@ -783,11 +782,36 @@ export default function VocabularyAppPage() {
                     id: "all",
                     label: isVietnamese ? "Tất cả Part" : "All Parts",
                   },
-                  { id: "PART_1", label: "Part 1 (Tranh ảnh)" },
-                  { id: "PART_2", label: "Part 2 (Hỏi đáp)" },
-                  { id: "PART_3_4", label: "Part 3-4 (Hội thoại & Độc thoại)" },
-                  { id: "PART_5_6", label: "Part 5-6 (Ngữ pháp & Đoạn văn)" },
-                  { id: "PART_7", label: "Part 7 (Đọc hiểu)" },
+                  {
+                    id: "PART_1",
+                    label: isVietnamese
+                      ? "Part 1 (Tranh ảnh)"
+                      : "Part 1 (Photographs)",
+                  },
+                  {
+                    id: "PART_2",
+                    label: isVietnamese
+                      ? "Part 2 (Hỏi đáp)"
+                      : "Part 2 (Question-Response)",
+                  },
+                  {
+                    id: "PART_3_4",
+                    label: isVietnamese
+                      ? "Part 3-4 (Hội thoại & Độc thoại)"
+                      : "Part 3-4 (Conversations & Talks)",
+                  },
+                  {
+                    id: "PART_5_6",
+                    label: isVietnamese
+                      ? "Part 5-6 (Ngữ pháp & Đoạn văn)"
+                      : "Part 5-6 (Incomplete Sentences & Text)",
+                  },
+                  {
+                    id: "PART_7",
+                    label: isVietnamese
+                      ? "Part 7 (Đọc hiểu)"
+                      : "Part 7 (Reading Comprehension)",
+                  },
                 ].map((p) => {
                   const isSelected = activeTag === p.id;
                   return (

@@ -1,6 +1,8 @@
 // Component hiển thị danh sách các khóa học đã ghi danh và tiến trình học tập.
-import { useTranslation } from 'react-i18next'
-import { BookOpen, CheckCircle2, Calendar, ArrowRight } from 'lucide-react'
+'use client'
+
+import { BookOpen, CheckCircle2, Calendar, ArrowRight, Target } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
@@ -32,8 +34,7 @@ export function ProgressCoursesTab({
   onNavigate,
   formatDate,
 }: ProgressCoursesTabProps) {
-  const { i18n } = useTranslation()
-  const isVietnamese = i18n.language === 'vi'
+  const { isVietnamese } = useLanguage()
 
   if (enrolledCourseCards.length === 0) {
     return (
@@ -87,8 +88,9 @@ export function ProgressCoursesTab({
                       {formatCategory(c.category, isVietnamese)}
                     </Badge>
                     {c.target_score ? (
-                      <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 rounded-md border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10">
-                        🎯 {isVietnamese ? 'Mục tiêu' : 'Target'} {c.target_score}+
+                      <Badge variant="outline" className="text-[10px] font-bold px-2 py-0.5 rounded-md border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10 inline-flex items-center gap-1">
+                        <Target size={11} />
+                        <span>{isVietnamese ? 'Mục tiêu' : 'Target'} {c.target_score}+</span>
                       </Badge>
                     ) : null}
                     {isCompleted && (

@@ -3,6 +3,7 @@
 
 import { BookOpen, Lightbulb, ShieldCheck, Volume2 } from 'lucide-react'
 import type { TranslationResponse } from '@/features/ai-learning/services/ai.service'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface TranslateInsightsPanelProps {
   result: TranslationResponse
@@ -13,6 +14,7 @@ export function TranslateInsightsPanel({
   result,
   onSpeakWord,
 }: TranslateInsightsPanelProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const hasContext = Boolean(result.context_explanation)
   const vocabulary = result.key_vocabulary || []
   const grammarNotes = result.grammar_notes || []
@@ -23,7 +25,11 @@ export function TranslateInsightsPanel({
 
   return (
     <section
-      aria-label="Phân tích ngữ cảnh, từ vựng và ngữ pháp"
+      aria-label={
+        isVi
+          ? 'Phân tích ngữ cảnh, từ vựng và ngữ pháp'
+          : 'Context, vocabulary and grammar analysis'
+      }
       className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
       {hasContext && (
@@ -33,7 +39,9 @@ export function TranslateInsightsPanel({
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
               <Lightbulb size={15} />
             </span>
-            <span>Ngữ cảnh & Dụng ý câu dịch</span>
+            <span>
+              {isVi ? 'Ngữ cảnh & Dụng ý câu dịch' : 'Context & Nuance'}
+            </span>
           </div>
           <p className="text-sm font-medium leading-relaxed text-text-primary">
             {result.context_explanation}
@@ -51,11 +59,11 @@ export function TranslateInsightsPanel({
                     <BookOpen size={14} />
                   </span>
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
-                    Từ vựng trọng tâm trong câu
+                    {isVi ? 'Từ vựng trọng tâm trong câu' : 'Key Vocabulary'}
                   </h3>
                 </div>
                 <span className="rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 tabular-nums">
-                  {vocabulary.length} từ
+                  {vocabulary.length} {isVi ? 'từ' : 'words'}
                 </span>
               </div>
 
@@ -84,7 +92,7 @@ export function TranslateInsightsPanel({
                       type="button"
                       onClick={() => onSpeakWord(item.word)}
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border/75 bg-card text-text-tertiary transition hover:border-indigo-300 hover:text-indigo-600 cursor-pointer"
-                      title="Phát âm từ vựng"
+                      title={isVi ? 'Phát âm từ vựng' : 'Pronounce word'}
                     >
                       <Volume2 size={13} />
                     </button>
@@ -102,11 +110,11 @@ export function TranslateInsightsPanel({
                     <ShieldCheck size={14} />
                   </span>
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
-                    Phân tích cấu trúc ngữ pháp
+                    {isVi ? 'Phân tích cấu trúc ngữ pháp' : 'Grammar Breakdown'}
                   </h3>
                 </div>
                 <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300">
-                  Ngữ pháp trọng điểm
+                  {isVi ? 'Ngữ pháp trọng điểm' : 'Key Grammar'}
                 </span>
               </div>
 

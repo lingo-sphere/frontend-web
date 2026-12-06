@@ -199,12 +199,6 @@ export function SpeakingExerciseList({
       <div className="mb-4 flex items-center justify-between">
         <p className="text-[13px] font-medium text-text-secondary">
           {isVietnamese ? `Tổng cộng: ${filteredExercises.length} bài tập` : `Total: ${filteredExercises.length} exercises`}
-          {filteredExercises.length > PAGE_SIZE && (
-            <span className="ml-2">
-              ({isVietnamese ? 'Hiển thị' : 'Showing'} {(page - 1) * PAGE_SIZE + 1}-
-              {Math.min(page * PAGE_SIZE, filteredExercises.length)})
-            </span>
-          )}
         </p>
       </div>
 

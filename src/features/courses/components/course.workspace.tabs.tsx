@@ -19,6 +19,7 @@ import { CourseNotesTab } from '@/features/courses/components/course.notes.tab'
 import { CourseReviewsTab } from '@/features/courses/components/course.reviews.tab'
 import { LessonPracticeQuizView } from '@/features/courses/components/lesson.practice.quiz.view'
 import { KeepAliveTabPanels, TabIndicator } from '@/components/motion/tab.transition'
+import { useLanguage } from '@/hooks/use.language'
 import type {
   Course,
   CourseProgressDetailInfo,
@@ -73,33 +74,34 @@ export function CourseWorkspaceTabs({
   onDeleteNote,
   onAddReview,
 }: CourseWorkspaceTabsProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const quizCount = currentLesson?.questions?.length ?? 0
   const qnaCount = course.qna?.length ?? 0
   const notesCount = course.notes?.length ?? 0
 
   const tabsList = [
-    { id: 'overview' as const, label: 'Tổng quan', icon: BookOpen, count: 0 },
-    { id: 'progress' as const, label: 'Tiến độ', icon: TrendingUp, count: 0 },
+    { id: 'overview' as const, label: isVi ? 'Tổng quan' : 'Overview', icon: BookOpen, count: 0 },
+    { id: 'progress' as const, label: isVi ? 'Tiến độ' : 'Progress', icon: TrendingUp, count: 0 },
     {
       id: 'quiz' as const,
-      label: 'Luyện tập',
+      label: isVi ? 'Luyện tập' : 'Practice',
       icon: HelpCircle,
       count: quizCount,
     },
-    { id: 'resources' as const, label: 'Tài liệu', icon: FolderDown, count: 0 },
+    { id: 'resources' as const, label: isVi ? 'Tài liệu' : 'Resources', icon: FolderDown, count: 0 },
     {
       id: 'qna' as const,
-      label: 'Hỏi & Đáp',
+      label: isVi ? 'Hỏi & Đáp' : 'Q&A',
       icon: MessageSquare,
       count: qnaCount,
     },
     {
       id: 'notes' as const,
-      label: 'Ghi chú',
+      label: isVi ? 'Ghi chú' : 'Notes',
       icon: StickyNote,
       count: notesCount,
     },
-    { id: 'reviews' as const, label: 'Đánh giá', icon: Star, count: 0 },
+    { id: 'reviews' as const, label: isVi ? 'Đánh giá' : 'Reviews', icon: Star, count: 0 },
   ]
 
   return (
@@ -114,11 +116,14 @@ export function CourseWorkspaceTabs({
               </span>
               <div className="space-y-0.5 text-xs">
                 <p className="text-sm font-extrabold text-amber-900 dark:text-amber-200">
-                  Thiết lập mốc năng lực ban đầu (Baseline)
+                  {isVi
+                    ? 'Thiết lập mốc năng lực ban đầu (Baseline)'
+                    : 'Set your initial proficiency baseline'}
                 </p>
                 <p className="leading-relaxed text-text-secondary">
-                  Ghi nhận bài thi đầu vào trong mục Tiến độ trước khi bắt đầu
-                  học để theo dõi mức độ tăng trưởng điểm số chuẩn xác hơn.
+                  {isVi
+                    ? 'Ghi nhận bài thi đầu vào trong mục Tiến độ trước khi bắt đầu học để theo dõi mức độ tăng trưởng điểm số chuẩn xác hơn.'
+                    : 'Record your placement test score in the Progress tab before starting to track your score growth more accurately.'}
                 </p>
               </div>
             </div>
@@ -127,14 +132,14 @@ export function CourseWorkspaceTabs({
               onClick={() => onTabChange('progress')}
               className="inline-flex h-9 shrink-0 items-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 text-xs font-extrabold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200 cursor-pointer"
             >
-              Thiết lập trong Tiến độ
+              {isVi ? 'Thiết lập trong Tiến độ' : 'Set up in Progress'}
             </button>
           </div>
         )}
 
       <div
         role="tablist"
-        aria-label="Nội dung bài học"
+        aria-label={isVi ? 'Nội dung bài học' : 'Lesson content'}
         className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/85 bg-card p-1.5 shadow-2xs no-scrollbar"
       >
         {tabsList.map((tab) => {

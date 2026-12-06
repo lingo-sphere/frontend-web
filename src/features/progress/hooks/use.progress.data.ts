@@ -22,6 +22,7 @@ import type { UserCourseProgressItem } from '@/features/progress/services/progre
 
 export interface VocabStatsSummary {
   learned_words: number
+  mastered_words?: number
   review_due: number
   total_cards: number
 }
@@ -116,30 +117,32 @@ export function useProgressData(navigate: (path: string) => void) {
 
   const vocabStats: VocabStatsSummary = useMemo(() => {
     if (!rawVocab) {
-      return { learned_words: 0, review_due: 0, total_cards: 0 }
+      return { learned_words: 0, mastered_words: 0, review_due: 0, total_cards: 0 }
     }
     if (Array.isArray(rawVocab)) {
       const now = new Date()
-      let mastered = 0
-      let due = 0
+      let masteredCount = 0
+      let dueCount = 0
       for (const item of rawVocab) {
         const it = item as Record<string, any>
         const interval = Number(it.interval_days || it.interval || 0)
         const isMastered = it.status === 'MASTERED' || interval >= 21
-        if (isMastered) mastered++
-        if (it.due_at && new Date(it.due_at) <= now) due++
+        if (isMastered) masteredCount++
+        if (it.due_at && new Date(it.due_at) <= now) dueCount++
       }
       return {
-        learned_words: mastered,
-        review_due: due,
+        learned_words: rawVocab.length,
+        mastered_words: masteredCount,
+        review_due: dueCount,
         total_cards: rawVocab.length,
       }
     }
     const raw = rawVocab as unknown as Record<string, unknown>
     return {
-      learned_words: Number(raw.learned_words || raw.total_learned || 0),
+      learned_words: Number(raw.learned_words || raw.total_learned || raw.total_words || 0),
+      mastered_words: Number(raw.mastered_words || raw.mastered_count || 0),
       review_due: Number(raw.review_due || raw.due_cards || 0),
-      total_cards: Number(raw.total_cards || 0),
+      total_cards: Number(raw.total_cards || raw.total_words || 0),
     }
   }, [rawVocab])
 
@@ -236,11 +239,14 @@ export function useProgressData(navigate: (path: string) => void) {
 
     const currentScore = Number(
       activeUser?.current_estimated_score ||
-        examProfile?.profile?.estimated_score ||
+        examProfile?.profile?.latest_score ||
+        examProfile?.profile?.best_score ||
+        examProfile?.profile?.avg_score ||
         0
     )
     const targetScore = Number(
       activeUser?.target_toeic_score ||
+        activeUser?.target_score ||
         examProfile?.profile?.target_score ||
         0
     )

@@ -9,16 +9,26 @@ import type { ContextPerformanceItem } from '@/features/progress/services/progre
 
 export interface HomeWeaknessItem {
   skill?: string
+  domain?: string
   weakness_type?: string
   topic_name?: string
   dimension_name?: string
   dimension_id?: string
   target_id?: string
+  target_aliases?: string[]
   accuracy?: number
   accuracy_rate?: number
   questions?: number
   total_attempts?: number
+  total_mistakes?: number
   root_cause?: string
+  diagnosis_source?: string
+  ai_insights?: {
+    root_cause?: string
+    exam_trap?: string
+    context_hint?: string
+    suggested_fix?: string
+  }
   grammar_knowledge?: {
     name_vi?: string
     name_en?: string
@@ -32,6 +42,24 @@ interface GogoWeaknessStatusCardProps {
   onPractice?: (path?: string) => void
 }
 
+const KNOWN_SKILLS = new Set([
+  'grammar',
+  'reading',
+  'listening',
+  'writing',
+  'speaking',
+  'pronunciation',
+  'vocabulary',
+])
+
+function resolveWeaknessSkill(item: HomeWeaknessItem): string {
+  const skillCandidate = String(item.skill || item.domain || '').trim().toLowerCase()
+  if (KNOWN_SKILLS.has(skillCandidate)) return skillCandidate
+  const typeCandidate = String(item.weakness_type || '').trim().toLowerCase()
+  if (KNOWN_SKILLS.has(typeCandidate)) return typeCandidate
+  return skillCandidate || typeCandidate || 'general'
+}
+
 function resolveSkillPracticePath(skill: string): string {
   const s = skill.toLowerCase()
   if (s === 'grammar') return '/grammar'
@@ -40,17 +68,37 @@ function resolveSkillPracticePath(skill: string): string {
   if (s === 'writing') return '/writing'
   if (s === 'speaking') return '/speaking'
   if (s === 'pronunciation') return '/ipa'
+  if (s === 'vocabulary') return '/vocabulary/wrong-words'
   return '/practice/mistakes'
 }
 
+function isGenericRulesBoilerplate(text: string): boolean {
+  return text.trim().toLowerCase().startsWith('chưa đủ bằng chứng')
+}
+
+function resolveRootCause(item: HomeWeaknessItem): string | undefined {
+  const aiCause = item.ai_insights?.root_cause?.trim()
+  if (aiCause && !isGenericRulesBoilerplate(aiCause)) return aiCause
+  if (item.diagnosis_source === 'RULES') return undefined
+  const fallback = item.root_cause?.trim()
+  if (!fallback || isGenericRulesBoilerplate(fallback)) return undefined
+  return fallback
+}
+
 function getWeaknessIdentityKey(item: HomeWeaknessItem): string {
-  const skill = String(item.skill || item.weakness_type || 'general').trim().toLowerCase()
+  const skill = resolveWeaknessSkill(item)
   const dimension = String(
-    item.dimension_id || item.target_id || item.dimension_name || item.topic_name || '',
+    item.dimension_id || item.target_id || item.topic_name || item.dimension_name || '',
   )
     .trim()
     .toLowerCase()
-  return `${skill}-${dimension}`
+  return `${skill}:${dimension}`
+}
+
+function getWeaknessNameKey(item: HomeWeaknessItem): string | null {
+  const skill = resolveWeaknessSkill(item)
+  const name = String(item.topic_name || item.dimension_name || '').trim().toLowerCase()
+  return name ? `${skill}:name:${name}` : null
 }
 
 export function GogoWeaknessStatusCard({
@@ -63,53 +111,113 @@ export function GogoWeaknessStatusCard({
   const isVi = isVietnamese
   const [mode, setMode] = useState<'skill' | 'topic'>('skill')
 
-  const deduplicatedWeaknesses = Array.from(
-    weaknesses.reduce((map, item) => {
-      const key = getWeaknessIdentityKey(item)
-      const existing = map.get(key)
-      if (!existing) {
-        map.set(key, item)
-        return map
-      }
+  const skillWeaknesses = weaknesses.filter((item) => {
+    const wt = String(item.weakness_type || '').trim().toLowerCase()
+    const sk = String(item.skill || item.domain || '').trim().toLowerCase()
+    return wt !== 'context' && sk !== 'context'
+  })
+
+  const deduplicatedWeaknesses: HomeWeaknessItem[] = []
+  const indexByKey = new Map<string, number>()
+
+  for (const item of skillWeaknesses) {
+    const skill = resolveWeaknessSkill(item)
+    const idKey = getWeaknessIdentityKey(item)
+    const nameKey = getWeaknessNameKey(item)
+    const aliases = Array.isArray(item.target_aliases)
+      ? item.target_aliases
+          .map((a) => String(a || '').trim().toLowerCase())
+          .filter(Boolean)
+          .map((a) => `${skill}:${a}`)
+      : []
+
+    const existingIdx =
+      indexByKey.get(idKey) ??
+      (nameKey ? indexByKey.get(nameKey) : undefined) ??
+      aliases.map((a) => indexByKey.get(a)).find((v) => v !== undefined)
+
+    if (existingIdx !== undefined) {
+      const existing = deduplicatedWeaknesses[existingIdx]
+      const existingSkill = resolveWeaknessSkill(existing)
       const existingAttempts = existing.total_attempts ?? existing.questions ?? 0
       const nextAttempts = item.total_attempts ?? item.questions ?? 0
-      const existingHasRootCause = Boolean(existing.root_cause)
-      const nextHasRootCause = Boolean(item.root_cause)
-      if (nextAttempts > existingAttempts || (!existingHasRootCause && nextHasRootCause)) {
-        map.set(key, item)
-      }
-      return map
-    }, new Map<string, HomeWeaknessItem>()).values(),
-  )
+      const existingRootCause = resolveRootCause(existing)
+      const nextRootCause = resolveRootCause(item)
+      const preferIncoming =
+        nextAttempts > existingAttempts ||
+        (!existingRootCause && Boolean(nextRootCause)) ||
+        (typeof existing.total_mistakes !== 'number' && typeof item.total_mistakes === 'number')
+
+      deduplicatedWeaknesses[existingIdx] = preferIncoming
+        ? {
+            ...existing,
+            ...item,
+            skill: KNOWN_SKILLS.has(skill) ? skill : existingSkill,
+            ai_insights: item.ai_insights || existing.ai_insights,
+            grammar_knowledge: item.grammar_knowledge || existing.grammar_knowledge,
+            root_cause: nextRootCause || existingRootCause,
+            total_mistakes:
+              typeof item.total_mistakes === 'number'
+                ? item.total_mistakes
+                : existing.total_mistakes,
+          }
+        : {
+            ...item,
+            ...existing,
+            skill: KNOWN_SKILLS.has(existingSkill) ? existingSkill : skill,
+            ai_insights: existing.ai_insights || item.ai_insights,
+            grammar_knowledge: existing.grammar_knowledge || item.grammar_knowledge,
+            root_cause: existingRootCause || nextRootCause,
+            total_mistakes:
+              typeof existing.total_mistakes === 'number'
+                ? existing.total_mistakes
+                : item.total_mistakes,
+          }
+      indexByKey.set(idKey, existingIdx)
+      if (nameKey) indexByKey.set(nameKey, existingIdx)
+      aliases.forEach((a) => indexByKey.set(a, existingIdx))
+      continue
+    }
+
+    const nextIdx = deduplicatedWeaknesses.length
+    deduplicatedWeaknesses.push(item)
+    indexByKey.set(idKey, nextIdx)
+    if (nameKey) indexByKey.set(nameKey, nextIdx)
+    aliases.forEach((a) => indexByKey.set(a, nextIdx))
+  }
 
   const sorted = [...deduplicatedWeaknesses].sort((a, b) => {
     const accA = a.accuracy_rate ?? a.accuracy ?? 100
     const accB = b.accuracy_rate ?? b.accuracy ?? 100
     const attA = a.total_attempts ?? a.questions ?? 0
     const attB = b.total_attempts ?? b.questions ?? 0
-    const wrongA = Math.round(attA * Math.max(0, 100 - accA) / 100)
-    const wrongB = Math.round(attB * Math.max(0, 100 - accB) / 100)
+    const wrongA =
+      typeof a.total_mistakes === 'number'
+        ? a.total_mistakes
+        : Math.round((attA * Math.max(0, 100 - accA)) / 100)
+    const wrongB =
+      typeof b.total_mistakes === 'number'
+        ? b.total_mistakes
+        : Math.round((attB * Math.max(0, 100 - accB)) / 100)
     if (wrongB !== wrongA) return wrongB - wrongA
     return accA - accB
   })
   const picked: HomeWeaknessItem[] = []
   const seenSkills = new Set<string>()
-  const pickedKeys = new Set<string>()
+  const pickedItems = new Set<HomeWeaknessItem>()
   for (const item of sorted) {
-    const sk = String(item.skill || item.weakness_type || '').toLowerCase()
-    const identityKey = getWeaknessIdentityKey(item)
+    const sk = resolveWeaknessSkill(item)
     if (sk && !seenSkills.has(sk)) {
       seenSkills.add(sk)
-      pickedKeys.add(identityKey)
+      pickedItems.add(item)
       picked.push(item)
     }
     if (picked.length >= 6) break
   }
   for (const item of sorted) {
     if (picked.length >= 6) break
-    const identityKey = getWeaknessIdentityKey(item)
-    if (!pickedKeys.has(identityKey)) {
-      pickedKeys.add(identityKey)
+    if (!pickedItems.has(item)) {
+      pickedItems.add(item)
       picked.push(item)
     }
   }
@@ -171,18 +279,26 @@ export function GogoWeaknessStatusCard({
         {mode === 'skill' ? (
           picked.length > 0 ? (
             <div className="divide-y divide-border/60 flex-1">
-              {picked.map((w) => {
+              {picked.map((w, idx) => {
                 const rawAcc = w.accuracy_rate ?? w.accuracy ?? 0
                 const accuracy = Math.round(rawAcc)
                 const errorRate = Math.max(0, 100 - accuracy)
-                const rawSkill = String(w.skill || w.weakness_type || '')
+                const rawSkill = resolveWeaknessSkill(w)
                 const skillLabel = formatSkillName(rawSkill, isVi)
-                const rawTitle = w.topic_name || w.dimension_name || w.target_id || w.dimension_id || skillLabel
+                const rawTitle = w.grammar_knowledge
+                  ? (isVi
+                      ? w.grammar_knowledge.name_vi || w.topic_name || w.dimension_name
+                      : w.grammar_knowledge.name_en || w.topic_name || w.dimension_name) ||
+                    w.target_id ||
+                    w.dimension_id ||
+                    skillLabel
+                  : w.topic_name || w.dimension_name || w.target_id || w.dimension_id || skillLabel
                 const title = formatDimensionName(rawTitle, isVi)
                 const attempts = w.total_attempts ?? w.questions ?? 0
                 const practicePath = resolveSkillPracticePath(rawSkill)
+                const rootCause = resolveRootCause(w)
 
-                const itemKey = getWeaknessIdentityKey(w)
+                const itemKey = `${getWeaknessIdentityKey(w)}-${idx}`
 
                 return (
                   <div key={itemKey} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5">
@@ -219,8 +335,8 @@ export function GogoWeaknessStatusCard({
                         style={{ width: `${Math.min(100, Math.max(8, errorRate))}%` }}
                       />
                     </div>
-                    {w.root_cause && (
-                      <p className="text-[11px] text-text-tertiary line-clamp-1">{w.root_cause}</p>
+                    {rootCause && (
+                      <p className="text-[11px] text-text-tertiary line-clamp-1">{rootCause}</p>
                     )}
                   </div>
                 )

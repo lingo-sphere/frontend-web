@@ -5,6 +5,13 @@ import { Calendar, ArrowRight, CheckCircle2, Clock, CheckSquare, Target, Flame }
 import { useLanguage } from '@/hooks/use.language'
 import type { TimeGrowth } from '@/features/progress/services/progress.service'
 
+type DailySkillPracticedItem = NonNullable<
+  TimeGrowth['daily_breakdown_7d'][number]['skills_practiced']
+>[number] & {
+  graded_submissions?: number
+  dictation_words?: number
+}
+
 interface GogoDailyPracticeCardProps {
   dailyBreakdown?: TimeGrowth['daily_breakdown_7d']
   onViewAll?: () => void
@@ -78,21 +85,43 @@ export function GogoDailyPracticeCard({
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const todayStr = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
-  const todayData = dailyBreakdown.find((d) => d.date === todayStr) || dailyBreakdown[dailyBreakdown.length - 1]
+  const todayStr = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  const todayData = dailyBreakdown.find((d) => d.date === todayStr)
 
   const timeSpent = todayData?.time_spent_formatted || '0m'
   const timeMinutes = todayData?.time_spent_seconds ? Math.round(todayData.time_spent_seconds / 60) : 0
   const exercises = todayData?.exercises_count ?? 0
   const attempts = todayData?.questions_attempted ?? todayData?.attempts ?? 0
   const totalPracticeCount = attempts > 0 ? attempts : exercises
-  const accuracy = todayData?.accuracy !== undefined && attempts > 0 ? Math.round(todayData.accuracy) : null
   const hasPracticed =
     attempts > 0 ||
     exercises > 0 ||
     (todayData?.time_spent_seconds ?? 0) > 0 ||
     Boolean(todayData?.has_activity) ||
     Boolean(todayData?.skills_practiced?.length)
+
+  const skillsPracticed = (todayData?.skills_practiced ?? []) as DailySkillPracticedItem[]
+
+  const hasScoredAccuracy =
+    todayData?.accuracy !== undefined &&
+    todayData?.accuracy !== null &&
+    (attempts > 0 ||
+      todayData.accuracy > 0 ||
+      skillsPracticed.some(
+        (s) =>
+          (s.questions_attempted ?? 0) > 0 ||
+          (s.graded_submissions ?? 0) > 0 ||
+          (s.dictation_words ?? 0) > 0 ||
+          (s.overall_score ?? 0) > 0 ||
+          (s.avg_overall_score ?? 0) > 0 ||
+          (s.accuracy ?? 0) > 0,
+      ))
+  const accuracy = hasScoredAccuracy ? Math.round(todayData!.accuracy) : null
 
   const TARGET_MINUTES = 30
   const TARGET_EXERCISES = 3
@@ -101,9 +130,14 @@ export function GogoDailyPracticeCard({
   const exercisePct = Math.min(100, Math.round((exercises / TARGET_EXERCISES) * 100))
   const accuracyPct = accuracy !== null ? accuracy : 0
 
-  const overallDailyGoal = Math.round((timePct * 0.4) + (exercisePct * 0.4) + (accuracyPct * 0.2))
+  const overallDailyGoal = !hasPracticed
+    ? 0
+    : accuracy !== null
+      ? Math.round((timePct * 0.4) + (exercisePct * 0.4) + (accuracyPct * 0.2))
+      : Math.round((timePct * 0.5) + (exercisePct * 0.5))
 
   const todayDateFormatted = new Intl.DateTimeFormat(isVi ? 'vi-VN' : 'en-US', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     weekday: 'long',
     day: 'numeric',
     month: 'numeric',

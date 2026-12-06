@@ -114,10 +114,15 @@ export function useSkillsSummaryQuery(userId?: string, period: string = '7d', en
   })
 }
 
-export function useWeaknessesQuery(userId?: string, limit: number = 10, enabled = true) {
+export function useWeaknessesQuery(
+  userId?: string,
+  limit: number = 10,
+  enabled = true,
+  period: TimePeriod = '7d',
+) {
   return useQuery<WeaknessAnalysis[]>({
-    queryKey: progressKeys.weaknesses(userId || '', limit),
-    queryFn: () => progressService.getAllWeaknesses(userId!, limit),
+    queryKey: progressKeys.weaknesses(userId || '', limit, period),
+    queryFn: () => progressService.getAllWeaknesses(userId!, limit, period),
     enabled: Boolean(userId) && enabled,
     staleTime: 60 * 1000,
   })

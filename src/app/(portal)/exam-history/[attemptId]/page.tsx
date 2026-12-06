@@ -10,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { useLanguage } from '@/hooks/use.language'
 import { useNavigate } from '@/lib/navigation'
 import { SkillEvaluationFeedback } from '@/features/practice/components/skill.evaluation.feedback'
 import { AttemptDetailHero } from '@/features/toeic/components/attempt.detail.hero'
@@ -55,6 +56,7 @@ function AttemptQuestionsSkeleton() {
 }
 
 export default function ExamAttemptDetailPage() {
+  const { isVietnamese: isVi } = useLanguage()
   const navigate = useNavigate()
   const {
     courseSkillScores,
@@ -263,7 +265,9 @@ export default function ExamAttemptDetailPage() {
         <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-black tracking-tight text-text-primary sm:text-base">
-              Kết quả 4 kỹ năng — điểm nội bộ khóa học
+              {isVi
+                ? 'Kết quả 4 kỹ năng — điểm nội bộ khóa học'
+                : '4-Skill Results — Course Internal Scores'}
             </h2>
           </div>
 
@@ -296,7 +300,7 @@ export default function ExamAttemptDetailPage() {
                   className="rounded-2xl border border-border/80 bg-surface-subtle/40 p-3.5"
                 >
                   <summary className="cursor-pointer text-xs font-extrabold text-text-primary sm:text-sm">
-                    Phản hồi {submission.skill} —{' '}
+                    {isVi ? 'Phản hồi' : 'Feedback'} {submission.skill} —{' '}
                     {submission.final_score ?? submission.ai_score ?? 0}/100
                   </summary>
                   <div className="mt-3">
@@ -327,8 +331,8 @@ export default function ExamAttemptDetailPage() {
               shownCount={shownQuestionCount}
               sectionTitle={
                 hasCourseQuestions
-                  ? 'Danh sách câu hỏi bài kiểm tra khóa học'
-                  : 'Phân tích chi tiết câu hỏi & Lời giải bài làm'
+                  ? (isVi ? 'Danh sách câu hỏi bài kiểm tra khóa học' : 'Course Test Question Breakdown')
+                  : (isVi ? 'Phân tích chi tiết câu hỏi & Lời giải bài làm' : 'Question Analysis & Answer Explanations')
               }
               onChangeFilter={setFilterAnswerStatus}
             />
@@ -340,11 +344,12 @@ export default function ExamAttemptDetailPage() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-sm font-extrabold text-text-primary">
-                    Không có câu hỏi nào trong mục lọc này
+                    {isVi ? 'Không có câu hỏi nào trong mục lọc này' : 'No questions match this filter'}
                   </h3>
                   <p className="text-xs text-text-secondary">
-                    Chọn lại chế độ hiển thị Tất cả để xem đầy đủ lời giải chi
-                    tiết của bài làm.
+                    {isVi
+                      ? 'Chọn lại chế độ hiển thị Tất cả để xem đầy đủ lời giải chi tiết của bài làm.'
+                      : 'Switch back to All to review every question and explanation in this attempt.'}
                   </p>
                 </div>
                 <Button
@@ -353,7 +358,9 @@ export default function ExamAttemptDetailPage() {
                   onClick={() => setFilterAnswerStatus('ALL')}
                   className="rounded-xl text-xs font-bold cursor-pointer"
                 >
-                  Xem tất cả ({answerCounts.all} câu)
+                  {isVi
+                    ? `Xem tất cả (${answerCounts.all} câu)`
+                    : `Show All (${answerCounts.all} questions)`}
                 </Button>
               </section>
             ) : hasCourseQuestions ? (
@@ -394,14 +401,26 @@ export default function ExamAttemptDetailPage() {
           </div>
           <div className="mx-auto max-w-md space-y-1">
             <h4 className="text-base font-black text-text-primary">
-              Kết quả bài kiểm tra khóa học
+              {isVi ? 'Kết quả bài kiểm tra khóa học' : 'Course Test Result'}
             </h4>
             <p className="text-xs leading-relaxed text-text-secondary">
-              Bạn đã hoàn thành bài kiểm tra với kết quả{' '}
-              <strong className="font-extrabold text-primary">
-                {scoreDisplay}
-              </strong>{' '}
-              (Đúng {correctQ}/{totalQ} câu hỏi).
+              {isVi ? (
+                <>
+                  Bạn đã hoàn thành bài kiểm tra với kết quả{' '}
+                  <strong className="font-extrabold text-primary">
+                    {scoreDisplay}
+                  </strong>{' '}
+                  (Đúng {correctQ}/{totalQ} câu hỏi).
+                </>
+              ) : (
+                <>
+                  You completed this test with a score of{' '}
+                  <strong className="font-extrabold text-primary">
+                    {scoreDisplay}
+                  </strong>{' '}
+                  ({correctQ}/{totalQ} correct).
+                </>
+              )}
             </p>
           </div>
           {courseId && (
@@ -411,14 +430,14 @@ export default function ExamAttemptDetailPage() {
                 className="rounded-xl bg-primary text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
               >
                 <RotateCcw size={14} className="mr-1.5" />
-                Làm lại bài kiểm tra
+                {isVi ? 'Làm lại bài kiểm tra' : 'Retake Test'}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => navigate(`/course/${courseId}`)}
                 className="rounded-xl text-xs font-semibold cursor-pointer"
               >
-                Vào khóa học
+                {isVi ? 'Vào khóa học' : 'Go to Course'}
               </Button>
             </div>
           )}
@@ -430,15 +449,29 @@ export default function ExamAttemptDetailPage() {
           </div>
           <div className="mx-auto max-w-md space-y-1.5">
             <h4 className="text-base font-black text-text-primary">
-              Đánh Giá Năng Lực Đầu Vào (Placement Test)
+              {isVi
+                ? 'Đánh Giá Năng Lực Đầu Vào (Placement Test)'
+                : 'Placement Test Assessment'}
             </h4>
             <p className="text-xs leading-relaxed text-text-secondary">
-              Điểm xuất phát của bạn được ghi nhận là{' '}
-              <strong className="font-extrabold text-primary">
-                {scoreDisplay}
-              </strong>
-              . Hệ thống gợi ý các khóa học luyện thi TOEIC phù hợp tương ứng
-              với kết quả này.
+              {isVi ? (
+                <>
+                  Điểm xuất phát của bạn được ghi nhận là{' '}
+                  <strong className="font-extrabold text-primary">
+                    {scoreDisplay}
+                  </strong>
+                  . Hệ thống gợi ý các khóa học luyện thi TOEIC phù hợp tương ứng
+                  với kết quả này.
+                </>
+              ) : (
+                <>
+                  Your baseline score has been recorded as{' '}
+                  <strong className="font-extrabold text-primary">
+                    {scoreDisplay}
+                  </strong>
+                  . We recommend TOEIC preparation courses tailored to this level.
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -446,7 +479,7 @@ export default function ExamAttemptDetailPage() {
               onClick={() => navigate('/courses')}
               className="rounded-xl bg-primary text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
             >
-              Khám phá khóa học phù hợp
+              {isVi ? 'Khám phá khóa học phù hợp' : 'Explore Recommended Courses'}
             </Button>
             <Button
               onClick={() => navigate('/toeic/exam/placement_2skills')}
@@ -454,7 +487,7 @@ export default function ExamAttemptDetailPage() {
               className="rounded-xl text-xs font-semibold cursor-pointer"
             >
               <RotateCcw size={14} className="mr-1.5" />
-              Làm lại Test đầu vào
+              {isVi ? 'Làm lại Test đầu vào' : 'Retake Placement Test'}
             </Button>
           </div>
         </section>
@@ -462,11 +495,12 @@ export default function ExamAttemptDetailPage() {
         <section className="space-y-2 rounded-[28px] border border-border/85 bg-card p-12 text-center text-xs text-text-secondary shadow-2xs">
           <AlertCircle size={28} className="mx-auto text-amber-500" />
           <h4 className="text-sm font-extrabold text-text-primary">
-            Không có dữ liệu câu hỏi chi tiết
+            {isVi ? 'Không có dữ liệu câu hỏi chi tiết' : 'No Detailed Question Data'}
           </h4>
           <p>
-            Lần thi này chưa được lưu lại danh sách câu hỏi từng phần trong cơ
-            sở dữ liệu.
+            {isVi
+              ? 'Lần thi này chưa được lưu lại danh sách câu hỏi từng phần trong cơ sở dữ liệu.'
+              : 'Question-by-question breakdown was not recorded for this attempt.'}
           </p>
         </section>
       )}

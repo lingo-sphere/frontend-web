@@ -1,17 +1,26 @@
 // Component phân tích kỹ năng TOEIC và tiến độ từ vựng sử dụng TanStack Query tối ưu hiệu năng hỗ trợ đa ngôn ngữ.
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
+import {
+  AudioLines,
+  BookCheck,
+  BookOpen,
+  Headphones,
+  Layers,
+  LayoutGrid,
+  Loader2,
+  Mic,
+  PenLine,
+  RotateCcw,
+} from "lucide-react";
 import { useLanguage } from "@/hooks/use.language";
+import { Button } from "@/components/button";
+import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import { PronunciationDetailTab } from "@/features/progress/components/pronunciation.detail.tab";
 import type { VocabStatsSummary } from "@/features/progress/hooks/use.progress.data";
-import type {
-  SkillsSummary,
-  TimePeriod,
-} from "@/features/progress/services/progress.service";
-import {
-  usePracticeDashboardQuery,
-} from "@/features/progress/hooks/use.progress.query";
+import type { TimePeriod } from "@/features/progress/services/progress.service";
+import { usePracticeDashboardQuery } from "@/features/progress/hooks/use.progress.query";
 import {
   OverviewTab,
   ReadingDetailTab,
@@ -42,16 +51,91 @@ export interface ProgressSkillsTabProps {
   writingScore?: number;
   selectedSkillsType?: string;
   vocabStats: VocabStatsSummary;
-  skillsSummary?: SkillsSummary | null;
   onNavigate: (path: string) => void;
   userId?: string;
 }
+
+const SKILL_TABS: Array<{
+  id: SkillTabType;
+  labelVi: string;
+  labelEn: string;
+  icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+  activeClass: string;
+}> = [
+  {
+    id: "overview",
+    labelVi: "Tổng quan",
+    labelEn: "Overview",
+    icon: LayoutGrid,
+    activeClass: "bg-primary text-white shadow-xs",
+  },
+  {
+    id: "reading",
+    labelVi: "Đọc hiểu",
+    labelEn: "Reading",
+    icon: BookOpen,
+    activeClass: "bg-blue-600 text-white shadow-xs",
+  },
+  {
+    id: "listening",
+    labelVi: "Nghe hiểu",
+    labelEn: "Listening",
+    icon: Headphones,
+    activeClass: "bg-sky-600 text-white shadow-xs",
+  },
+  {
+    id: "grammar",
+    labelVi: "Ngữ pháp",
+    labelEn: "Grammar",
+    icon: BookCheck,
+    activeClass: "bg-amber-600 text-white shadow-xs",
+  },
+  {
+    id: "writing",
+    labelVi: "Viết",
+    labelEn: "Writing",
+    icon: PenLine,
+    activeClass: "bg-violet-600 text-white shadow-xs",
+  },
+  {
+    id: "speaking",
+    labelVi: "Nói",
+    labelEn: "Speaking",
+    icon: Mic,
+    activeClass: "bg-rose-600 text-white shadow-xs",
+  },
+  {
+    id: "vocabulary",
+    labelVi: "Từ vựng",
+    labelEn: "Vocabulary",
+    icon: Layers,
+    activeClass: "bg-purple-600 text-white shadow-xs",
+  },
+  {
+    id: "pronunciation",
+    labelVi: "Ngữ âm",
+    labelEn: "Pronunciation",
+    icon: AudioLines,
+    activeClass: "bg-emerald-600 text-white shadow-xs",
+  },
+];
+
+const PERIOD_OPTIONS: Array<{
+  id: TimePeriod;
+  labelVi: string;
+  labelEn: string;
+}> = [
+  { id: "today", labelVi: "Hôm nay", labelEn: "Today" },
+  { id: "7d", labelVi: "7 ngày", labelEn: "7d" },
+  { id: "30d", labelVi: "30 ngày", labelEn: "30d" },
+  { id: "90d", labelVi: "90 ngày", labelEn: "90d" },
+  { id: "all", labelVi: "Tất cả", labelEn: "All" },
+];
 
 export function ProgressSkillsTab({
   listeningScore,
   readingScore,
   vocabStats,
-  skillsSummary,
   onNavigate,
   userId,
 }: ProgressSkillsTabProps) {
@@ -60,11 +144,18 @@ export function ProgressSkillsTab({
   const [activeSkillTab, setActiveSkillTab] =
     useState<SkillTabType>("overview");
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>("7d");
-  const { data: dashboardDataRes, isLoading: loadingDashboard, isError: dashboardError } = usePracticeDashboardQuery(
-    userId, selectedPeriod, Boolean(userId)
-  );
+  const {
+    data: dashboardDataRes,
+    isLoading: loadingDashboard,
+    isFetching: fetchingDashboard,
+    isPlaceholderData,
+    isError: dashboardError,
+    refetch: refetchDashboard,
+  } = usePracticeDashboardQuery(userId, selectedPeriod, Boolean(userId));
   const dashboardData = dashboardDataRes || null;
-  const currentSummary = dashboardData?.analytics ? { skills: dashboardData.analytics.skills } : null;
+  const currentSummary = dashboardData?.analytics
+    ? { skills: dashboardData.analytics.skills }
+    : null;
   const allWeaknesses = dashboardData?.analytics?.weaknesses || [];
   const loadingWeaknesses = loadingDashboard;
 
@@ -73,217 +164,222 @@ export function ProgressSkillsTab({
   const grammarStats = currentSummary?.skills?.grammar;
   const writingStats = currentSummary?.skills?.writing;
   const speakingStats = currentSummary?.skills?.speaking;
-  const rawPronStats = currentSummary?.skills?.pronunciation;
-  const pronunciationStats = rawPronStats;
+  const pronunciationStats = currentSummary?.skills?.pronunciation;
 
-  if (loadingDashboard) return <p role="status" className="text-sm text-text-secondary">Đang tải thống kê practice…</p>;
-  if (!dashboardData) return <p role="alert" className="text-sm text-text-secondary">Chưa tải được thống kê practice. Vui lòng thử lại; hệ thống chưa thể kết luận số liệu.</p>;
+  if (!userId) {
+    return <CardsGridSkeleton count={6} />;
+  }
+
+  const needsPracticeDashboard =
+    activeSkillTab !== "vocabulary" && activeSkillTab !== "pronunciation";
+  const isSwitchingPeriod =
+    Boolean(dashboardData) && (isPlaceholderData || fetchingDashboard);
+
+  const staleSnapshotLabel = dashboardData?.as_of
+    ? new Date(dashboardData.as_of).toLocaleString(isVi ? "vi-VN" : "en-US", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+    : isVi
+      ? "trước đó"
+      : "earlier";
 
   return (
-    <div className="space-y-4">
-      {dashboardError && <p role="alert" className="text-xs text-amber-700">Chưa cập nhật được dữ liệu mới. Đang hiển thị bản thống kê lúc {dashboardData.as_of ? new Date(dashboardData.as_of).toLocaleString('vi-VN') : 'trước đó'}.</p>}
-      {/* Bộ lọc thời gian duy nhất (Giờ Việt Nam UTC+7) */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-medium text-text-secondary mr-1">{isVi ? "Thời gian:" : "Period:"}</span>
-          {(["today", "7d", "30d", "90d", "all"] as TimePeriod[]).map((period) => (
-            <button
-              key={period}
-              type="button"
-              onClick={() => setSelectedPeriod(period)}
-              className={`px-3 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
-                selectedPeriod === period
-                  ? "bg-primary text-white font-semibold"
-                  : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              {period === "today"
-                ? (isVi ? "Hôm nay" : "Today")
-                : period === "7d"
-                ? (isVi ? "7 ngày" : "7 days")
-                : period === "30d"
-                ? (isVi ? "30 ngày" : "30 days")
-                : period === "90d"
-                ? (isVi ? "90 ngày" : "90 days")
-                : (isVi ? "Tất cả" : "All time")}
-            </button>
-          ))}
+    <div className="space-y-5">
+      {/* Thanh điều khiển hợp nhất: Chọn kỹ năng + Bộ lọc thời gian (UTC+7) */}
+      <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between rounded-2xl border border-border/80 bg-card p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+        <div
+          role="tablist"
+          aria-label={isVi ? "Kỹ năng luyện tập" : "Practice skills"}
+          className="flex items-center gap-1 overflow-x-auto scrollbar-none"
+        >
+          {SKILL_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSkillTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveSkillTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.96] ${
+                  isActive
+                    ? tab.activeClass
+                    : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                }`}
+              >
+                <Icon size={14} strokeWidth={2} />
+                <span>{isVi ? tab.labelVi : tab.labelEn}</span>
+              </button>
+            );
+          })}
         </div>
-        <span className="text-[11px] text-text-tertiary">
-          {isVi ? "Theo giờ Việt Nam (UTC+7)" : "Vietnam Time (UTC+7)"}
-        </span>
-      </div>
 
-      {/* Danh sách Tab Kỹ năng */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("overview")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "overview"
-              ? "bg-primary text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "Tổng quan" : "Overview"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("reading")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "reading"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "📖 Đọc hiểu" : "📖 Reading"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("listening")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "listening"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "🎧 Nghe hiểu" : "🎧 Listening"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("grammar")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "grammar"
-              ? "bg-amber-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "📚 Ngữ pháp" : "📚 Grammar"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("writing")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "writing"
-              ? "bg-violet-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "✍️ Viết" : "✍️ Writing"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("speaking")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "speaking"
-              ? "bg-pink-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "🎤 Nói" : "🎤 Speaking"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("vocabulary")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "vocabulary"
-              ? "bg-rose-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "📝 Từ vựng" : "📝 Vocabulary"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSkillTab("pronunciation")}
-          className={`px-4 py-2 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-            activeSkillTab === "pronunciation"
-              ? "bg-blue-600 text-white shadow-xs"
-              : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          {isVi ? "🗣️ Ngữ âm" : "🗣️ Pronunciation"}
-        </button>
+        <div className="flex items-center justify-between gap-2 xl:justify-end shrink-0 border-t border-border/60 pt-2 xl:border-t-0 xl:pt-0">
+          {needsPracticeDashboard && isSwitchingPeriod && (
+            <Loader2
+              aria-label={isVi ? "Đang cập nhật" : "Updating"}
+              className="h-3.5 w-3.5 animate-spin text-primary shrink-0"
+            />
+          )}
+          <div
+            title={isVi ? "Thống kê theo giờ Việt Nam (UTC+7)" : "Calculated in Vietnam Time (UTC+7)"}
+            className="inline-flex items-center gap-0.5 rounded-xl bg-surface-subtle/85 p-1"
+          >
+            {PERIOD_OPTIONS.map((period) => {
+              const isSelected = selectedPeriod === period.id;
+              return (
+                <button
+                  key={period.id}
+                  type="button"
+                  onClick={() => setSelectedPeriod(period.id)}
+                  className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? "bg-card text-primary shadow-2xs ring-1 ring-border/70"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  {isVi ? period.labelVi : period.labelEn}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Nội dung theo Tab đang chọn */}
-      {activeSkillTab === "overview" && (
-        <OverviewTab
-          period={selectedPeriod}
-          readingStats={readingStats}
-          listeningStats={listeningStats}
-          grammarStats={grammarStats}
-          writingStats={writingStats}
-          speakingStats={speakingStats}
-          pronunciationStats={pronunciationStats}
-          vocabStats={vocabStats}
-          listeningScore={listeningScore}
-          readingScore={readingScore}
-          weaknesses={allWeaknesses}
-          loadingWeaknesses={loadingWeaknesses}
-          dashboardData={dashboardData}
-          loadingDashboard={loadingDashboard}
-          onNavigate={onNavigate}
-          onSelectSkillTab={(tab) => setActiveSkillTab(tab)}
-        />
-      )}
+      {needsPracticeDashboard ? (
+        loadingDashboard && !dashboardData ? (
+          <CardsGridSkeleton count={6} />
+        ) : !dashboardData ? (
+          <div
+            role="alert"
+            className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p className="text-sm text-text-secondary">
+              {isVi
+                ? "Chưa tải được thống kê luyện tập. Vui lòng thử lại."
+                : "Could not load practice statistics. Please try again."}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetchDashboard()}
+              className="gap-1.5 shrink-0"
+            >
+              <RotateCcw size={13} />
+              <span>{isVi ? "Thử lại" : "Retry"}</span>
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {dashboardError && (
+              <p
+                role="alert"
+                className="text-xs text-amber-700 dark:text-amber-400"
+              >
+                {isVi
+                  ? `Chưa cập nhật được dữ liệu mới. Đang hiển thị bản lúc ${staleSnapshotLabel}.`
+                  : `Could not refresh latest data. Showing snapshot from ${staleSnapshotLabel}.`}
+              </p>
+            )}
+            <div
+              className={
+                isSwitchingPeriod
+                  ? "opacity-60 transition-opacity duration-150"
+                  : "transition-opacity duration-150"
+              }
+            >
+              {activeSkillTab === "overview" && (
+                <OverviewTab
+                  period={selectedPeriod}
+                  readingStats={readingStats}
+                  listeningStats={listeningStats}
+                  grammarStats={grammarStats}
+                  writingStats={writingStats}
+                  speakingStats={speakingStats}
+                  pronunciationStats={pronunciationStats}
+                  vocabStats={vocabStats}
+                  listeningScore={listeningScore}
+                  readingScore={readingScore}
+                  weaknesses={allWeaknesses}
+                  loadingWeaknesses={loadingWeaknesses}
+                  dashboardData={dashboardData}
+                  loadingDashboard={loadingDashboard}
+                  onNavigate={onNavigate}
+                  onSelectSkillTab={(tab) => setActiveSkillTab(tab)}
+                />
+              )}
 
-      {activeSkillTab === "reading" && (
-        <ReadingDetailTab
-          stats={readingStats}
-          period={selectedPeriod}
-          userId={userId}
-          dashboardData={dashboardData}
-          onNavigate={onNavigate}
-        />
-      )}
+              {activeSkillTab === "reading" && (
+                <ReadingDetailTab
+                  stats={readingStats}
+                  period={selectedPeriod}
+                  userId={userId}
+                  dashboardData={dashboardData}
+                  onNavigate={onNavigate}
+                />
+              )}
 
-      {activeSkillTab === "listening" && (
-        <ListeningDetailTab
-          stats={listeningStats}
-          period={selectedPeriod}
-          userId={userId}
-          dashboardData={dashboardData}
-          onNavigate={onNavigate}
-        />
-      )}
+              {activeSkillTab === "listening" && (
+                <ListeningDetailTab
+                  stats={listeningStats}
+                  period={selectedPeriod}
+                  userId={userId}
+                  dashboardData={dashboardData}
+                  onNavigate={onNavigate}
+                />
+              )}
 
-      {activeSkillTab === "grammar" && (
-        <GrammarDetailTab
-          stats={grammarStats}
-          period={selectedPeriod}
-          userId={userId}
-          dashboardData={dashboardData}
-          onNavigate={onNavigate}
-        />
-      )}
+              {activeSkillTab === "grammar" && (
+                <GrammarDetailTab
+                  stats={grammarStats}
+                  period={selectedPeriod}
+                  userId={userId}
+                  dashboardData={dashboardData}
+                  onNavigate={onNavigate}
+                />
+              )}
 
-      {activeSkillTab === "writing" && (
-        <WritingDetailTab
-          stats={writingStats}
-          period={selectedPeriod}
-          userId={userId}
-          dashboardData={dashboardData}
-          onNavigate={onNavigate}
-        />
-      )}
+              {activeSkillTab === "writing" && (
+                <WritingDetailTab
+                  stats={writingStats}
+                  period={selectedPeriod}
+                  userId={userId}
+                  dashboardData={dashboardData}
+                  onNavigate={onNavigate}
+                />
+              )}
 
-      {activeSkillTab === "speaking" && (
-        <SpeakingDetailTab
-          stats={speakingStats}
-          period={selectedPeriod}
-          userId={userId}
-          dashboardData={dashboardData}
-          onNavigate={onNavigate}
-        />
-      )}
+              {activeSkillTab === "speaking" && (
+                <SpeakingDetailTab
+                  stats={speakingStats}
+                  period={selectedPeriod}
+                  userId={userId}
+                  dashboardData={dashboardData}
+                  onNavigate={onNavigate}
+                />
+              )}
+            </div>
+          </div>
+        )
+      ) : null}
 
       {activeSkillTab === "vocabulary" && (
-        <><p className="text-xs text-text-secondary">Trạng thái SRS là số liệu hiện tại; hoạt động và độ chính xác được tính theo ngày lịch Việt Nam trong khoảng đã chọn.</p><VocabularyDetailTab period={selectedPeriod} stats={vocabStats} onNavigate={onNavigate} /></>
+        <VocabularyDetailTab
+          period={selectedPeriod}
+          stats={vocabStats}
+          onNavigate={onNavigate}
+        />
       )}
 
       {activeSkillTab === "pronunciation" && (
-        <><p className="text-xs text-text-secondary">Ma trận làm chủ âm vị là tiến độ tích lũy; lượt luyện, lịch sử và hành vi theo khoảng thời gian đã chọn.</p><PronunciationDetailTab userId={userId} period={selectedPeriod} onNavigate={onNavigate} /></>
+        <PronunciationDetailTab
+          userId={userId}
+          period={selectedPeriod}
+          onNavigate={onNavigate}
+        />
       )}
     </div>
   );

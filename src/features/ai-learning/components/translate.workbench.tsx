@@ -21,39 +21,47 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { TranslationResponse } from '@/features/ai-learning/services/ai.service'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface TranslateSamplePrompt {
   tone: string
   tag: string
+  tagEn?: string
   text: string
 }
 
 export interface TranslateToneOption {
   id: string
   label: string
+  labelEn?: string
   icon: LucideIcon
   desc: string
+  descEn?: string
 }
 
 export const TRANSLATE_SAMPLE_PROMPTS: readonly TranslateSamplePrompt[] = [
   {
     tone: 'kinh doanh',
     tag: 'Công sở & TOEIC',
+    tagEn: 'Business & TOEIC',
     text: 'We are pleased to inform you that your proposal has been accepted by the board of directors.',
   },
   {
     tone: 'học thuật',
     tag: 'Học thuật & Đề thi',
+    tagEn: 'Academic & Exam',
     text: 'The rapid advancement of artificial intelligence is fundamentally transforming the landscape of modern education.',
   },
   {
     tone: 'giao tiếp',
     tag: 'Giao tiếp hàng ngày',
+    tagEn: 'Daily Conversation',
     text: 'Could you please give me a hand with this task when you get a chance? I really appreciate your help.',
   },
   {
     tone: 'trang trọng',
     tag: 'Thư tín trang trọng',
+    tagEn: 'Formal Correspondence',
     text: 'Please do not hesitate to contact our customer support team should you require any further assistance.',
   },
 ]
@@ -62,26 +70,34 @@ export const TRANSLATE_TONE_OPTIONS: readonly TranslateToneOption[] = [
   {
     id: 'học thuật',
     label: 'Học thuật',
+    labelEn: 'Academic',
     icon: GraduationCap,
     desc: 'Chuẩn học thuật, bài thi',
+    descEn: 'Academic & exam standard',
   },
   {
     id: 'giao tiếp',
     label: 'Tự nhiên',
+    labelEn: 'Natural',
     icon: MessageSquare,
     desc: 'Giao tiếp đời sống thân mật',
+    descEn: 'Casual everyday conversation',
   },
   {
     id: 'kinh doanh',
     label: 'Công sở',
+    labelEn: 'Business',
     icon: Briefcase,
     desc: 'Văn phong kinh doanh, TOEIC',
+    descEn: 'Business & TOEIC style',
   },
   {
     id: 'trang trọng',
     label: 'Trang trọng',
+    labelEn: 'Formal',
     icon: ShieldCheck,
     desc: 'Thư từ, hợp đồng, lễ nghi',
+    descEn: 'Letters, contracts & official tone',
   },
 ]
 
@@ -138,15 +154,18 @@ export function TranslateWorkbench({
   onKeyDown,
   onTranslate,
 }: TranslateWorkbenchProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const activeTone =
     TRANSLATE_TONE_OPTIONS.find((item) => item.id === requestedTone) ||
     TRANSLATE_TONE_OPTIONS[0]
+  const activeToneLabel = isVi ? activeTone.label : activeTone.labelEn || activeTone.label
+  const activeToneDesc = isVi ? activeTone.desc : activeTone.descEn || activeTone.desc
   const isOverCharLimit = !isPremiumUser && charCount > FREE_CHAR_LIMIT
   const charPercent = Math.min(100, Math.round((charCount / FREE_CHAR_LIMIT) * 100))
 
   return (
     <section
-      aria-label="Khung dịch thuật AI"
+      aria-label={isVi ? 'Khung dịch thuật AI' : 'AI Translation Workbench'}
       className="overflow-hidden rounded-[26px] border border-border/85 bg-card shadow-md shadow-slate-900/[0.04]"
     >
       <div className="h-1 w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#7c3aed]" />
@@ -158,7 +177,13 @@ export function TranslateWorkbench({
               {sourceLang === 'en' ? 'EN' : 'VI'}
             </span>
             <span className="text-xs font-extrabold text-text-primary sm:text-[13px]">
-              {sourceLang === 'en' ? 'Tiếng Anh' : 'Tiếng Việt'}
+              {sourceLang === 'en'
+                ? isVi
+                  ? 'Tiếng Anh'
+                  : 'English'
+                : isVi
+                  ? 'Tiếng Việt'
+                  : 'Vietnamese'}
             </span>
           </div>
 
@@ -166,8 +191,8 @@ export function TranslateWorkbench({
             type="button"
             onClick={onSwapLanguages}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/90 bg-card text-text-secondary shadow-2xs transition-all duration-300 hover:rotate-180 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 cursor-pointer"
-            title="Đổi chiều ngôn ngữ"
-            aria-label="Đổi chiều ngôn ngữ"
+            title={isVi ? 'Đổi chiều ngôn ngữ' : 'Swap languages'}
+            aria-label={isVi ? 'Đổi chiều ngôn ngữ' : 'Swap languages'}
           >
             <ArrowRightLeft size={14} />
           </button>
@@ -177,14 +202,20 @@ export function TranslateWorkbench({
               {targetLang === 'vi' ? 'VI' : 'EN'}
             </span>
             <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 sm:text-[13px]">
-              {targetLang === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}
+              {targetLang === 'vi'
+                ? isVi
+                  ? 'Tiếng Việt'
+                  : 'Vietnamese'
+                : isVi
+                  ? 'Tiếng Anh'
+                  : 'English'}
             </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 hidden text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary md:inline">
-            Văn phong
+            {isVi ? 'Văn phong' : 'Tone'}
           </span>
           <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-border/80 bg-card/85 p-1 shadow-2xs">
             {TRANSLATE_TONE_OPTIONS.map((tone) => {
@@ -195,7 +226,7 @@ export function TranslateWorkbench({
                   key={tone.id}
                   type="button"
                   onClick={() => onSelectTone(tone.id)}
-                  title={tone.desc}
+                  title={isVi ? tone.desc : tone.descEn || tone.desc}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm'
@@ -203,7 +234,7 @@ export function TranslateWorkbench({
                   }`}
                 >
                   <ToneIcon size={13} />
-                  <span>{tone.label}</span>
+                  <span>{isVi ? tone.label : tone.labelEn || tone.label}</span>
                 </button>
               )
             })}
@@ -220,7 +251,7 @@ export function TranslateWorkbench({
                   <BookOpen size={13} />
                 </span>
                 <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-text-secondary">
-                  Văn bản gốc
+                  {isVi ? 'Văn bản gốc' : 'Source Text'}
                 </span>
               </div>
 
@@ -229,10 +260,10 @@ export function TranslateWorkbench({
                   type="button"
                   onClick={onPaste}
                   className="inline-flex items-center gap-1 rounded-lg border border-border/75 bg-surface-subtle/60 px-2.5 py-1 text-[11px] font-semibold text-text-secondary transition hover:border-indigo-300 hover:bg-card hover:text-primary cursor-pointer"
-                  title="Dán từ Clipboard"
+                  title={isVi ? 'Dán từ Clipboard' : 'Paste from Clipboard'}
                 >
                   <Clipboard size={12} />
-                  <span className="hidden sm:inline">Dán</span>
+                  <span className="hidden sm:inline">{isVi ? 'Dán' : 'Paste'}</span>
                 </button>
 
                 {sourceText && (
@@ -245,21 +276,21 @@ export function TranslateWorkbench({
                           ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                           : 'border-border/75 bg-surface-subtle/60 text-text-secondary hover:border-indigo-300 hover:bg-card hover:text-primary'
                       }`}
-                      title="Nghe phát âm"
+                      title={isVi ? 'Nghe phát âm' : 'Listen'}
                     >
                       <Volume2
                         size={12}
                         className={isSpeakingSource ? 'animate-pulse' : ''}
                       />
-                      <span className="hidden sm:inline">Nghe</span>
+                      <span className="hidden sm:inline">{isVi ? 'Nghe' : 'Listen'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={onClear}
                       className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border/75 bg-surface-subtle/60 text-text-tertiary transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 cursor-pointer"
-                      title="Xóa văn bản"
-                      aria-label="Xóa văn bản"
+                      title={isVi ? 'Xóa văn bản' : 'Clear text'}
+                      aria-label={isVi ? 'Xóa văn bản' : 'Clear text'}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -273,7 +304,11 @@ export function TranslateWorkbench({
               value={sourceText}
               onChange={(event) => onChangeSourceText(event.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Nhập câu tiếng Anh, đoạn văn bản hoặc dán nội dung bài thi cần dịch ngữ cảnh..."
+              placeholder={
+                isVi
+                  ? 'Nhập câu tiếng Anh, đoạn văn bản hoặc dán nội dung bài thi cần dịch ngữ cảnh...'
+                  : 'Enter an English sentence, paragraph, or paste exam text for contextual translation...'
+              }
               className="w-full flex-1 resize-none border-0 bg-transparent text-[15.5px] font-medium leading-[1.8] text-text-primary outline-none placeholder:font-normal placeholder:text-text-tertiary focus:ring-0 sm:text-[16.5px]"
             />
           </div>
@@ -281,7 +316,7 @@ export function TranslateWorkbench({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-[11.5px] text-text-tertiary">
             <div className="flex items-center gap-3">
               <span className="rounded-md bg-surface-subtle px-2 py-0.5 font-bold text-text-secondary tabular-nums">
-                {wordCount} từ
+                {wordCount} {isVi ? 'từ' : 'words'}
               </span>
               <div className="flex items-center gap-2">
                 <span
@@ -289,7 +324,8 @@ export function TranslateWorkbench({
                     isOverCharLimit ? 'font-extrabold text-rose-600' : ''
                   }`}
                 >
-                  {charCount.toLocaleString('vi-VN')} / 3.500 ký tự
+                  {charCount.toLocaleString(isVi ? 'vi-VN' : 'en-US')} /{' '}
+                  {isVi ? '3.500 ký tự' : '3,500 chars'}
                 </span>
                 <div className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-border/70 sm:block">
                   <div
@@ -303,11 +339,11 @@ export function TranslateWorkbench({
             </div>
 
             <span className="hidden items-center gap-1 text-[11px] sm:inline-flex">
-              <span>Nhấn</span>
+              <span>{isVi ? 'Nhấn' : 'Press'}</span>
               <kbd className="rounded-md border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-bold text-text-secondary">
                 Ctrl + Enter
               </kbd>
-              <span>để dịch</span>
+              <span>{isVi ? 'để dịch' : 'to translate'}</span>
             </span>
           </div>
         </div>
@@ -320,10 +356,10 @@ export function TranslateWorkbench({
                   <Sparkles size={13} />
                 </span>
                 <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  Bản dịch AI
+                  {isVi ? 'Bản dịch AI' : 'AI Translation'}
                 </span>
                 <span className="rounded-full border border-indigo-200/90 bg-card/85 px-2.5 py-0.5 text-[10.5px] font-bold text-indigo-700 dark:border-indigo-800/60 dark:text-indigo-300">
-                  {activeTone.label}
+                  {activeToneLabel}
                 </span>
               </div>
 
@@ -339,13 +375,13 @@ export function TranslateWorkbench({
                         ? 'border-indigo-300 bg-indigo-100/80 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
                         : 'border-border/80 bg-card text-text-secondary hover:border-indigo-300 hover:text-indigo-700'
                     }`}
-                    title="Nghe phát âm bản dịch"
+                    title={isVi ? 'Nghe phát âm bản dịch' : 'Listen to translation'}
                   >
                     <Volume2
                       size={12}
                       className={isSpeakingTarget ? 'animate-pulse' : ''}
                     />
-                    <span>Nghe</span>
+                    <span>{isVi ? 'Nghe' : 'Listen'}</span>
                   </button>
 
                   <button
@@ -356,10 +392,18 @@ export function TranslateWorkbench({
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                         : 'border-border/80 bg-card text-text-secondary hover:border-indigo-300 hover:text-indigo-700'
                     }`}
-                    title="Sao chép bản dịch"
+                    title={isVi ? 'Sao chép bản dịch' : 'Copy translation'}
                   >
                     {hasCopied ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{hasCopied ? 'Đã chép' : 'Sao chép'}</span>
+                    <span>
+                      {hasCopied
+                        ? isVi
+                          ? 'Đã chép'
+                          : 'Copied'
+                        : isVi
+                          ? 'Sao chép'
+                          : 'Copy'}
+                    </span>
                   </button>
                 </div>
               )}
@@ -375,7 +419,9 @@ export function TranslateWorkbench({
                 <div className="inline-flex items-center gap-2 pt-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                   <Sparkles size={14} className="animate-spin" />
                   <span>
-                    AI đang phân tích sắc thái ngữ cảnh & biên dịch...
+                    {isVi
+                      ? 'AI đang phân tích sắc thái ngữ cảnh & biên dịch...'
+                      : 'AI is analyzing contextual nuances & translating...'}
                   </span>
                 </div>
               </div>
@@ -392,23 +438,34 @@ export function TranslateWorkbench({
                 </div>
                 <div className="max-w-sm space-y-1">
                   <p className="text-sm font-extrabold text-text-primary">
-                    Sẵn sàng biên dịch ngữ cảnh
+                    {isVi
+                      ? 'Sẵn sàng biên dịch ngữ cảnh'
+                      : 'Ready for contextual translation'}
                   </p>
                   <p className="text-xs leading-relaxed text-text-secondary">
-                    Bấm <strong className="text-primary">Dịch Ngay Với AI</strong>{' '}
-                    để nhận bản dịch tự nhiên theo văn phong{' '}
-                    <strong>{activeTone.label}</strong> kèm giải thích chi tiết.
+                    {isVi ? (
+                      <>
+                        Bấm <strong className="text-primary">Dịch Ngay Với AI</strong>{' '}
+                        để nhận bản dịch tự nhiên theo văn phong{' '}
+                        <strong>{activeToneLabel}</strong> kèm giải thích chi tiết.
+                      </>
+                    ) : (
+                      <>
+                        Click <strong className="text-primary">Translate with AI</strong>{' '}
+                        for a natural <strong>{activeToneLabel}</strong> translation with detailed explanations.
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-text-secondary">
                   <span className="rounded-full border border-border/80 bg-card/90 px-3 py-1">
-                    Sát ngữ cảnh & văn phong
+                    {isVi ? 'Sát ngữ cảnh & văn phong' : 'Context & tone aware'}
                   </span>
                   <span className="rounded-full border border-border/80 bg-card/90 px-3 py-1">
-                    Bóc tách từ vựng
+                    {isVi ? 'Bóc tách từ vựng' : 'Vocabulary breakdown'}
                   </span>
                   <span className="rounded-full border border-border/80 bg-card/90 px-3 py-1">
-                    Phân tích ngữ pháp
+                    {isVi ? 'Phân tích ngữ pháp' : 'Grammar analysis'}
                   </span>
                 </div>
               </div>
@@ -423,11 +480,11 @@ export function TranslateWorkbench({
             {result ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <Check size={11} strokeWidth={3} />
-                <span>Hoàn tất</span>
+                <span>{isVi ? 'Hoàn tất' : 'Done'}</span>
               </span>
             ) : (
               <span className="text-[11px] font-medium text-text-tertiary">
-                {activeTone.desc}
+                {activeToneDesc}
               </span>
             )}
           </div>
@@ -437,7 +494,7 @@ export function TranslateWorkbench({
       <div className="flex flex-col items-stretch justify-between gap-3 border-t border-border/80 bg-surface-subtle/55 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary">
-            Câu mẫu nhanh:
+            {isVi ? 'Câu mẫu nhanh:' : 'Quick Samples:'}
           </span>
           {TRANSLATE_SAMPLE_PROMPTS.map((sample, idx) => {
             const isSelectedSample = sourceText.trim() === sample.text.trim()
@@ -452,7 +509,7 @@ export function TranslateWorkbench({
                     : 'border-border/85 bg-card text-text-secondary hover:border-indigo-300 hover:text-indigo-700'
                 }`}
               >
-                {sample.tag}
+                {isVi ? sample.tag : sample.tagEn || sample.tag}
               </button>
             )
           })}
@@ -467,12 +524,12 @@ export function TranslateWorkbench({
           {isLoading ? (
             <>
               <Sparkles size={15} className="animate-spin" />
-              <span>Đang dịch thuật...</span>
+              <span>{isVi ? 'Đang dịch thuật...' : 'Translating...'}</span>
             </>
           ) : (
             <>
               <Sparkles size={15} />
-              <span>Dịch Ngay Với AI</span>
+              <span>{isVi ? 'Dịch Ngay Với AI' : 'Translate with AI'}</span>
               <ArrowRight
                 size={15}
                 className="transition-transform group-hover:translate-x-0.5"

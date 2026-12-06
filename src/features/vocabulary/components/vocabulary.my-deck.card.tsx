@@ -94,7 +94,15 @@ export function VocabularyMyDeckCard({
                 e.stopPropagation()
                 onToggleVisibility(deck)
               }}
-              title={isPublic ? 'Công khai - Bấm để chuyển Riêng tư' : 'Riêng tư - Bấm để chuyển Công khai'}
+              title={
+                isPublic
+                  ? isVietnamese
+                    ? 'Công khai - Bấm để chuyển Riêng tư'
+                    : 'Public - Click to switch to Private'
+                  : isVietnamese
+                    ? 'Riêng tư - Bấm để chuyển Công khai'
+                    : 'Private - Click to switch to Public'
+              }
               className={`p-1.5 rounded-xl border backdrop-blur-xs transition-colors cursor-pointer ${
                 isPublic
                   ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
@@ -124,7 +132,7 @@ export function VocabularyMyDeckCard({
                 onRequestDelete(deck)
               }}
               disabled={isDeleting}
-              title="Xóa bộ thẻ"
+              title={isVietnamese ? 'Xóa bộ thẻ' : 'Delete deck'}
               className="p-1.5 rounded-xl border border-border/60 bg-surface-subtle/80 text-text-tertiary hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 transition-colors cursor-pointer disabled:opacity-50"
             >
               {isDeleting ? <Loader2 size={13} className="animate-spin text-rose-600" /> : <Trash2 size={13} />}
@@ -163,16 +171,18 @@ export function VocabularyMyDeckCard({
       <div className="absolute right-3.5 bottom-9 z-20 flex max-w-[70%] items-center justify-end gap-2.5">
         <div className="space-y-0.5 text-right text-[10px] font-semibold leading-tight text-slate-200/95 sm:text-[11px]">
           <div className="flex items-center justify-end gap-1.5">
-            <span>{cardCount} từ vựng</span>
+            <span>{cardCount} {isVietnamese ? 'từ vựng' : 'words'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>Tiến độ: {progressPercent}%</span>
+            <span>{isVietnamese ? 'Tiến độ' : 'Progress'}: {progressPercent}%</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
             <span>
               {createdDateLabel
                 ? `${isVietnamese ? 'Tạo' : 'Created'}: ${createdDateLabel}`
-                : 'Chu kỳ Spaced SRS'}
+                : isVietnamese
+                  ? 'Chu kỳ Spaced SRS'
+                  : 'Spaced SRS Cycle'}
             </span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">

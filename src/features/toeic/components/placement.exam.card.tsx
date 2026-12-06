@@ -14,6 +14,7 @@ import {
   Users,
 } from 'lucide-react'
 import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
+import { useLanguage } from '@/hooks/use.language'
 
 interface PlacementExamCardProps {
   exam: BackendToeicExam
@@ -24,8 +25,10 @@ interface PlacementExamCardProps {
 export function PlacementExamCard({
   exam,
   onStartExam,
-  isVietnamese = true,
+  isVietnamese: isVietnameseProp,
 }: PlacementExamCardProps) {
+  const { isVietnamese: langIsVi } = useLanguage()
+  const isVietnamese = isVietnameseProp ?? langIsVi
   const rawId = useId()
   const uniqueId = rawId.replace(/[^a-zA-Z0-9]/g, '')
 

@@ -4,7 +4,7 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, Award, Languages, Sparkles, Zap } from 'lucide-react'
+import { AlertCircle, Award, Zap } from 'lucide-react'
 import { Button } from '@/components/button'
 import {
   aiService,
@@ -25,8 +25,10 @@ import { TranslateInsightsPanel } from '@/features/ai-learning/components/transl
 import { TranslateHistorySection } from '@/features/ai-learning/components/translate.history.section'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { toast } from '@/store/toast.store'
+import { useLanguage } from '@/hooks/use.language'
 
 export default function AiTranslationAppPage() {
+  const { isVietnamese: isVi } = useLanguage()
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
   const { data: quota } = useAiQuotaQuery()
@@ -63,14 +65,18 @@ export default function AiTranslationAppPage() {
 
     if (isOutOfQuota) {
       setErrorBanner(
-        'Bạn đã sử dụng hết 5 lượt dịch thuật miễn phí. Vui lòng nâng cấp gói Premium để dịch thuật không giới hạn!',
+        isVi
+          ? 'Bạn đã sử dụng hết 5 lượt dịch thuật miễn phí. Vui lòng nâng cấp gói Premium để dịch thuật không giới hạn!'
+          : 'You have used all 5 free translations. Upgrade to Premium for unlimited translations!',
       )
       return
     }
 
     if (!isPremiumUser && sourceText.length > 3500) {
       setErrorBanner(
-        'Văn bản vượt quá giới hạn 1.000 tokens (~3.500 ký tự) của gói Miễn phí. Vui lòng rút gọn nội dung hoặc nâng cấp VIP.',
+        isVi
+          ? 'Văn bản vượt quá giới hạn 1.000 tokens (~3.500 ký tự) của gói Miễn phí. Vui lòng rút gọn nội dung hoặc nâng cấp VIP.'
+          : 'Text exceeds the Free plan limit of 1,000 tokens (~3,500 characters). Please shorten your text or upgrade to VIP.',
       )
       return
     }
@@ -119,7 +125,9 @@ export default function AiTranslationAppPage() {
         setErrorBanner(errMsg)
       } else {
         setErrorBanner(
-          'Dịch vụ AI đang bận hoặc xảy ra lỗi kết nối. Vui lòng thử lại sau.',
+          isVi
+            ? 'Dịch vụ AI đang bận hoặc xảy ra lỗi kết nối. Vui lòng thử lại sau.'
+            : 'AI service is busy or a connection error occurred. Please try again later.',
         )
       }
     } finally {
@@ -142,7 +150,11 @@ export default function AiTranslationAppPage() {
     if (!text) return
     void navigator.clipboard.writeText(text)
     setHasCopied(true)
-    toast.success('Đã sao chép bản dịch vào clipboard')
+    toast.success(
+      isVi
+        ? 'Đã sao chép bản dịch vào clipboard'
+        : 'Translation copied to clipboard',
+    )
     setTimeout(() => setHasCopied(false), 2000)
   }
 
@@ -151,10 +163,18 @@ export default function AiTranslationAppPage() {
       const text = await navigator.clipboard.readText()
       if (text) {
         setSourceText(text)
-        toast.success('Đã dán nội dung từ clipboard')
+        toast.success(
+          isVi
+            ? 'Đã dán nội dung từ clipboard'
+            : 'Pasted content from clipboard',
+        )
       }
     } catch {
-      toast.error('Không thể truy cập clipboard của trình duyệt')
+      toast.error(
+        isVi
+          ? 'Không thể truy cập clipboard của trình duyệt'
+          : 'Unable to access browser clipboard',
+      )
     }
   }
 
@@ -206,7 +226,11 @@ export default function AiTranslationAppPage() {
       context_explanation: item.context_explanation,
     })
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    toast.success('Đã tải lại bản dịch từ lịch sử')
+    toast.success(
+      isVi
+        ? 'Đã tải lại bản dịch từ lịch sử'
+        : 'Translation loaded from history',
+    )
   }
 
   useEffect(() => {
@@ -218,34 +242,21 @@ export default function AiTranslationAppPage() {
   }, [])
 
   return (
-    <main className="w-full space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+    <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#232DC4] via-[#4f46e5] to-[#7c3aed] text-white shadow-md shadow-indigo-600/20">
-            <Languages size={21} aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-black tracking-tight text-text-primary sm:text-xl">
-                Dịch Thuật Ngữ Cảnh AI
-              </h1>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
-                <Sparkles size={11} />
-                <span>Contextual AI</span>
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-text-secondary sm:text-[13px]">
-              Biên dịch tự nhiên theo đúng văn phong, tự động bóc tách từ vựng học
-              thuật và cấu trúc ngữ pháp.
-            </p>
-          </div>
-        </div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+          {isVi ? 'Dịch thuật ngữ cảnh AI' : 'AI Contextual Translation'}
+        </h1>
 
         <div className="flex shrink-0 items-center gap-2.5">
           {isPremiumUser ? (
             <div className="inline-flex items-center gap-2 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50/70 px-3.5 py-2 text-xs font-extrabold text-amber-800 shadow-2xs dark:border-amber-700/60 dark:from-amber-950/50 dark:to-orange-950/40 dark:text-amber-300">
               <Award size={15} className="text-amber-500" />
-              <span>Thành viên VIP · Không giới hạn</span>
+              <span>
+                {isVi
+                  ? 'Thành viên VIP · Không giới hạn'
+                  : 'VIP Member · Unlimited'}
+              </span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-2.5 rounded-2xl border border-border/85 bg-card px-3.5 py-2 text-xs shadow-2xs">
@@ -256,13 +267,17 @@ export default function AiTranslationAppPage() {
                     transRemaining > 1 ? 'text-indigo-600' : 'text-rose-500'
                   }
                 />
-                <span>Còn {Math.max(0, transRemaining)}/5 lượt</span>
+                <span>
+                  {isVi
+                    ? `Còn ${Math.max(0, transRemaining)}/5 lượt`
+                    : `${Math.max(0, transRemaining)}/5 left`}
+                </span>
               </span>
               <Link
                 href="/settings"
                 className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-700 transition hover:bg-amber-500/25 dark:text-amber-300"
               >
-                Nâng cấp
+                {isVi ? 'Nâng cấp' : 'Upgrade'}
               </Link>
             </div>
           )}
@@ -283,7 +298,7 @@ export default function AiTranslationAppPage() {
               size="sm"
               className="h-8 rounded-xl bg-amber-500 px-3.5 text-xs font-extrabold text-white hover:bg-amber-600 cursor-pointer"
             >
-              Nâng cấp VIP ngay
+              {isVi ? 'Nâng cấp VIP ngay' : 'Upgrade to VIP'}
             </Button>
           </Link>
         </div>

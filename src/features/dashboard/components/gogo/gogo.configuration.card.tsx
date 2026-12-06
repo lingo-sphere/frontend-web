@@ -126,12 +126,19 @@ export function GogoConfigurationCard({
 
   const hasExamScore = currentScore > 0 || baselineScore > 0
   const toeicPercent = targetScore > 0 ? Math.min(100, Math.round((currentScore / targetScore) * 100)) : 0
-  const displayPercent = hasExamScore ? toeicPercent : (totalCourses > 0 ? courseProgressPercent : 0)
-  const gaugeLabel = hasExamScore
+  const useToeicGauge = currentScore > 0 && (targetScore > 0 || totalCourses === 0)
+  const displayPercent = useToeicGauge
+    ? toeicPercent
+    : totalCourses > 0
+      ? courseProgressPercent
+      : 0
+  const gaugeLabel = useToeicGauge
     ? (isVi ? 'Tiến độ chạm đích TOEIC' : 'TOEIC Goal Progress')
     : totalCourses > 0
       ? (isVi ? 'Tiến độ khóa học' : 'Course Progress')
-      : (isVi ? 'Chưa có bài kiểm tra' : 'No Exam Data Yet')
+      : hasExamScore
+        ? (isVi ? 'Tiến độ chạm đích TOEIC' : 'TOEIC Goal Progress')
+        : (isVi ? 'Chưa có bài kiểm tra' : 'No Exam Data Yet')
 
   return (
     <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between h-full space-y-4">

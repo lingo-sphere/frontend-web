@@ -16,7 +16,6 @@ import { GrammarWorkspace } from "@/features/practice/components/grammar.workspa
 import { useSearchParams, useNavigate } from "@/lib/navigation";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
-import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import type { GrammarTopicItem } from "@/features/practice/types/grammar-practice";
 import {
@@ -219,7 +218,9 @@ export default function GrammarAppPage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Không tạo được phiên luyện tập"
+          : isVietnamese
+            ? "Không tạo được phiên luyện tập"
+            : "Could not create practice session"
       );
     } finally {
       startingRef.current = false;
@@ -233,21 +234,27 @@ export default function GrammarAppPage() {
     if (!userId)
       return (
         <main className="p-6">
-          <Button onClick={login}>Đăng nhập để mở phiên Grammar</Button>
+          <Button onClick={login}>
+            {isVietnamese ? "Đăng nhập để mở phiên Grammar" : "Sign in to open Grammar session"}
+          </Button>
         </main>
       );
     if (sessionQuery.isPending || sessionQuery.isFetching)
       return (
         <p role="status" className="p-6">
-          Đang mở phiên Grammar…
+          {isVietnamese ? "Đang mở phiên Grammar…" : "Opening Grammar session…"}
         </p>
       );
     if (sessionQuery.error || !activeSession)
       return (
         <div role="alert" className="p-6">
-          Không mở được phiên: {sessionQuery.error?.message}
-          <Button onClick={() => void sessionQuery.refetch()}>Thử lại</Button>
-          <Button onClick={closeSession}>Quay lại</Button>
+          {isVietnamese ? "Không mở được phiên:" : "Could not open session:"} {sessionQuery.error?.message}
+          <Button onClick={() => void sessionQuery.refetch()}>
+            {isVietnamese ? "Thử lại" : "Retry"}
+          </Button>
+          <Button onClick={closeSession}>
+            {isVietnamese ? "Quay lại" : "Back"}
+          </Button>
         </div>
       );
     return (
@@ -271,20 +278,11 @@ export default function GrammarAppPage() {
   }
 
   return (
-    <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <SectionHeading
-          eyebrow={isVietnamese ? "Luyện tập Ngữ Pháp" : "Grammar Practice"}
-          title={isVietnamese ? "Ngữ pháp tiếng Anh" : "English Grammar"}
-          description={
-            isVietnamese
-              ? "Luyện tập theo 6 cấp độ CEFR từ nền tảng đến nâng cao kèm giải thích chi tiết."
-              : "Practice across 6 CEFR levels with interactive exercises and clear explanations."
-          }
-        />
-
-      </div>
-      <nav role="tablist" aria-label={isVietnamese ? "Điều hướng Ngữ pháp" : "Grammar navigation"} className="mt-6 inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+    <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        {isVietnamese ? "Ngữ pháp" : "Grammar"}
+      </h1>
+      <nav role="tablist" aria-label={isVietnamese ? "Điều hướng Ngữ pháp" : "Grammar navigation"} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
         <button
           type="button"
           role="tab"
@@ -338,7 +336,7 @@ export default function GrammarAppPage() {
       {activeTab === "history" && <GrammarHistory navigate={navigateView} onOpenSession={navigateSession} />}
 
       {activeTab === "practice" && (
-        <div className="mt-8 space-y-6">
+        <div className="space-y-6">
           {(hasTargetedLookup || targetContextId) && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <div>
@@ -403,7 +401,14 @@ export default function GrammarAppPage() {
               </div>
             </div>
           )}
-          {levelsQuery.error && <div role="alert">Không tải được tiến độ cấp độ. <Button onClick={() => void levelsQuery.refetch()}>Thử lại</Button></div>}
+          {levelsQuery.error && (
+            <div role="alert">
+              {isVietnamese ? "Không tải được tiến độ cấp độ." : "Could not load level progress."}{" "}
+              <Button onClick={() => void levelsQuery.refetch()}>
+                {isVietnamese ? "Thử lại" : "Retry"}
+              </Button>
+            </div>
+          )}
           <GrammarLevelCards
             selectedLevel={selectedLevel}
             levels={levels}
@@ -426,15 +431,18 @@ export default function GrammarAppPage() {
                   </h3>
                 </div>
                 <p className="mt-1 text-xs text-text-secondary">
-                  Hoàn thành 80% chủ điểm và đạt 80% độ chính xác để tự động mở
-                  khóa level kế tiếp.
+                  {isVietnamese
+                    ? "Hoàn thành 80% chủ điểm và đạt 80% độ chính xác để tự động mở khóa level kế tiếp."
+                    : "Complete 80% of topics with at least 80% accuracy to automatically unlock the next level."}
                 </p>
               </div>
 
               <div className="flex items-center gap-4 text-xs font-medium text-text-secondary">
                 <div className="flex items-center gap-1.5">
                   <Icon name="bookCheck" size={15} className="text-primary" />
-                  <span>{topics.length} chủ đề</span>
+                  <span>
+                    {topics.length} {isVietnamese ? "chủ đề" : "topics"}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Icon name="award" size={15} className="text-success" />
@@ -488,9 +496,9 @@ export default function GrammarAppPage() {
 
             return topicsQuery.error ? (
               <div role="alert">
-                Không tải được chủ điểm.{" "}
+                {isVietnamese ? "Không tải được chủ điểm." : "Could not load topics."}{" "}
                 <Button onClick={() => void topicsQuery.refetch()}>
-                  Thử lại
+                  {isVietnamese ? "Thử lại" : "Retry"}
                 </Button>
               </div>
             ) : isLoadingTopics || (isSearching && targetedTopicsQuery.isPending) ? (

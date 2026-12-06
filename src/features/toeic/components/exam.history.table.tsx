@@ -1,4 +1,5 @@
 // Component hiển thị danh sách các bài thi và kiểm tra đã hoàn thành.
+'use client'
 
 import {
   Trophy,
@@ -14,6 +15,7 @@ import {
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
+import { useLanguage } from '@/hooks/use.language'
 import { UnifiedTestAttempt, ExamHistoryTab } from '@/features/toeic/hooks/use.exam.history'
 
 interface ExamHistoryTableProps {
@@ -35,6 +37,8 @@ export function ExamHistoryTable({
   formatDate,
   formatDuration,
 }: ExamHistoryTableProps) {
+  const { isVietnamese: isVi } = useLanguage()
+
   if (filteredList.length === 0) {
     return (
       <div className="py-16 text-center rounded-2xl border border-dashed border-border bg-surface-subtle/50 space-y-3">
@@ -43,22 +47,26 @@ export function ExamHistoryTable({
         </div>
         <h3 className="text-base font-bold text-text-primary">
           {activeTab === 'PLACEMENT'
-            ? 'Chưa có bài test đầu vào nào'
+            ? (isVi ? 'Chưa có bài test đầu vào nào' : 'No placement tests yet')
             : activeTab === 'CHAPTER_TEST'
-            ? 'Chưa có bài kiểm tra chương nào'
-            : 'Chưa có bài kiểm tra nào'}
+            ? (isVi ? 'Chưa có bài kiểm tra chương nào' : 'No chapter tests yet')
+            : (isVi ? 'Chưa có bài kiểm tra nào' : 'No exam attempts yet')}
         </h3>
         <p className="text-xs text-text-secondary max-w-sm mx-auto">
           {activeTab === 'PLACEMENT'
-            ? 'Bạn chưa hoàn thành bài test đánh giá năng lực đầu vào. Hãy làm bài test nhanh để hệ thống gợi ý lộ trình phù hợp nhất nhé!'
-            : 'Bạn chưa hoàn thành bài kiểm tra nào trong mục này. Hãy làm bài test đầu vào hoặc bài kiểm tra trong khóa học để ghi nhận kết quả nhé!'}
+            ? (isVi
+                ? 'Bạn chưa hoàn thành bài test đánh giá năng lực đầu vào. Hãy làm bài test nhanh để hệ thống gợi ý lộ trình phù hợp nhất nhé!'
+                : 'You have not completed a placement test yet. Take a quick test so we can recommend the best learning path for you!')
+            : (isVi
+                ? 'Bạn chưa hoàn thành bài kiểm tra nào trong mục này. Hãy làm bài test đầu vào hoặc bài kiểm tra trong khóa học để ghi nhận kết quả nhé!'
+                : 'You have not completed any tests in this category yet. Take a placement test or course quiz to record your results!')}
         </p>
         <div className="pt-2 flex items-center justify-center gap-3">
           <Button
             onClick={onNavigatePlacement}
             className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl cursor-pointer"
           >
-            Làm bài Test đầu vào ngay
+            {isVi ? 'Làm bài Test đầu vào ngay' : 'Take Placement Test Now'}
           </Button>
         </div>
       </div>
@@ -73,18 +81,18 @@ export function ExamHistoryTable({
         const isFinal = item.testType === 'final-test'
 
         let badgeClass = 'bg-indigo-600 text-white'
-        let badgeText = 'Đề thi TOEIC'
+        let badgeText = isVi ? 'Đề thi TOEIC' : 'TOEIC Exam'
 
         if (isPlacement) {
           badgeClass = 'bg-sky-600 text-white'
-          badgeText = 'Test đầu vào'
+          badgeText = isVi ? 'Test đầu vào' : 'Placement Test'
         } else if (!isToeic) {
           if (isFinal) {
             badgeClass = 'bg-purple-600 text-white'
-            badgeText = 'Tốt nghiệp Exit Test'
+            badgeText = isVi ? 'Tốt nghiệp Exit Test' : 'Final Exit Test'
           } else {
             badgeClass = 'bg-indigo-600 text-white'
-            badgeText = 'Kiểm tra chương'
+            badgeText = isVi ? 'Kiểm tra chương' : 'Chapter Test'
           }
         }
 
@@ -111,7 +119,7 @@ export function ExamHistoryTable({
                     </Badge>
                     {item.status === 'EXPIRED' && (
                       <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-md">
-                        Hết giờ
+                        {isVi ? 'Hết giờ' : 'Time Up'}
                       </Badge>
                     )}
                     <h3 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-primary transition-colors truncate">
@@ -137,7 +145,7 @@ export function ExamHistoryTable({
                     </span>
                     <span>•</span>
                     <span>
-                      Tổng số câu: <strong>{item.totalQuestions}</strong>
+                      {isVi ? 'Tổng số câu:' : 'Total questions:'} <strong>{item.totalQuestions}</strong>
                     </span>
                   </div>
 
@@ -171,7 +179,7 @@ export function ExamHistoryTable({
                 <div className="flex items-center gap-4 text-left">
                   <div>
                     <span className="text-[11px] font-semibold text-text-tertiary block">
-                      Điểm số
+                      {isVi ? 'Điểm số' : 'Score'}
                     </span>
                     {item.is4Skills ? (
                       <div className="space-y-0.5 tabular-nums">
@@ -193,7 +201,7 @@ export function ExamHistoryTable({
 
                   <div>
                     <span className="text-[11px] font-semibold text-text-tertiary block">
-                      Kết quả
+                      {isVi ? 'Kết quả' : 'Result'}
                     </span>
                     <div className="flex items-center gap-1 text-xs font-bold">
                       <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
@@ -219,7 +227,7 @@ export function ExamHistoryTable({
                     className="bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl gap-1.5 shadow-xs cursor-pointer"
                   >
                     <Eye size={14} />
-                    <span>Xem chi tiết</span>
+                    <span>{isVi ? 'Xem chi tiết' : 'View Details'}</span>
                   </Button>
 
                   <Button
@@ -232,7 +240,11 @@ export function ExamHistoryTable({
                     className="rounded-xl gap-1.5 text-xs font-semibold cursor-pointer hover:border-primary/40"
                   >
                     <RotateCcw size={14} />
-                    <span>{isToeic ? 'Làm lại' : 'Làm lại bài'}</span>
+                    <span>
+                      {isToeic
+                        ? (isVi ? 'Làm lại' : 'Retake')
+                        : (isVi ? 'Làm lại bài' : 'Retake Quiz')}
+                    </span>
                   </Button>
                 </div>
               </div>

@@ -1,11 +1,9 @@
 // Component tiêu đề trang và bộ lọc thời gian theo phong cách thiết kế Cuba Dashboard hỗ trợ đa ngôn ngữ.
 'use client'
 
-import { ChevronRight } from 'lucide-react'
 import { AppSelect } from '@/components/select'
 import { useLanguage } from '@/hooks/use.language'
 import type { User } from '@/types/api.types'
-import { HomeLeaderboardWidget } from '@/features/user/components/home.leaderboard.widget'
 
 interface GogoWelcomeHeroProps {
   user?: User | null
@@ -18,7 +16,6 @@ interface GogoWelcomeHeroProps {
 }
 
 export function GogoWelcomeHero({
-  user,
   selectedPeriod = 'today',
   onPeriodChange,
 }: GogoWelcomeHeroProps) {
@@ -27,21 +24,11 @@ export function GogoWelcomeHero({
 
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black tracking-tight text-text-primary">
-          {isVi ? 'Bảng Phân Tích Năng Lực Học Tập' : 'Learning Competency Analytics'}
-        </h1>
-        <p className="text-xs text-text-secondary mt-0.5 flex items-center gap-1.5">
-          <span>{isVi ? 'Trang chủ' : 'Home'}</span>
-          <ChevronRight className="w-3 h-3 text-text-tertiary" />
-          <span className="font-semibold text-primary">
-            {isVi ? 'Phân tích năng lực học tập' : 'Learning Competency Analytics'}
-          </span>
-        </p>
-      </div>
+      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        {isVi ? 'Bảng Phân Tích Năng Lực Học Tập' : 'Learning Competency Analytics'}
+      </h1>
 
       <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-        <HomeLeaderboardWidget currentUserId={user?.user_id} />
         <AppSelect
           value={selectedPeriod}
           onChange={(val) => onPeriodChange?.(val)}

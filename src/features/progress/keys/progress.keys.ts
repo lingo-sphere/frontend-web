@@ -9,6 +9,7 @@ export const progressKeys = {
   vocabProgress: () => [...progressKeys.all, 'vocab-progress'] as const,
   growthChart: (courseId: string) => [...progressKeys.all, 'growth-chart', courseId] as const,
   skillsSummary: (userId: string, period: string) => [...progressKeys.all, 'skills-summary', userId, period] as const,
-  weaknesses: (userId: string, limit?: number) => [...progressKeys.all, 'weaknesses', userId, limit ?? 10] as const,
+  weaknesses: (userId: string, limit?: number, period: string = '7d') =>
+    [...progressKeys.all, 'weaknesses', userId, limit ?? 10, period] as const,
   practiceDashboard: (userId: string, period: string) => [...progressKeys.all, 'practice-dashboard', userId, period] as const,
 }

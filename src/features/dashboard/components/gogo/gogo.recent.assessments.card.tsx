@@ -50,7 +50,7 @@ export function GogoRecentAssessmentsCard({ activities }: GogoRecentAssessmentsC
           </div>
         ) : (
           displayList.map((item) => {
-            const isPassed = item.scoreValue >= (item.maxScore ? item.maxScore * 0.7 : 70)
+            const isPassed = Boolean(item.isPassed)
 
             return (
               <div

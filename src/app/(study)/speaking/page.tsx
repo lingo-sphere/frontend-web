@@ -64,10 +64,9 @@ export default function SpeakingAppPage() {
     const error = history ? historyError : exercisesError
     return (
       <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <header className="rounded-3xl bg-primary p-6 text-white">
-          <h1 className="text-2xl font-bold">{vi ? 'Luyện nói Speaking' : 'Speaking practice'}</h1>
-          <p className="mt-2 text-sm">{vi ? 'Luyện nói theo chủ đề, thu âm, nhận phản hồi AI và xem lại các bài đã làm.' : 'Practice speaking, record your response, get AI feedback and review your submissions.'}</p>
-        </header>
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+          {vi ? 'Luyện nói' : 'Speaking'}
+        </h1>
         <nav role="tablist" aria-label={vi ? 'Điều hướng Speaking' : 'Speaking navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
           <button
             type="button"

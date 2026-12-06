@@ -15,6 +15,7 @@ import {
 import { toast } from '@/store/toast.store'
 import { userService } from '@/features/user/services/user.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { useLanguage } from '@/hooks/use.language'
 import type { UserScoreData } from '@/features/user/utils/user.score.utils'
 
 interface UserScoreEditModalProps {
@@ -30,6 +31,7 @@ export function UserScoreEditModal({
   currentScores,
   onSuccess,
 }: UserScoreEditModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const storedUser = useAuthStore((state) => state.user)
 
@@ -225,52 +227,96 @@ export function UserScoreEditModal({
 
   const handleSave = async () => {
     if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để cập nhật điểm trình độ của bạn.')
+      toast.warning(
+        isVi
+          ? 'Vui lòng đăng nhập để cập nhật điểm trình độ của bạn.'
+          : 'Please log in to update your proficiency score.',
+      )
       return
     }
 
     if (is4Skills) {
       const lrTotal4K = listening4K + reading4K
       if (listening4K < 0 || listening4K > 495) {
-        toast.error('Điểm Nghe (Listening) phải từ 0 đến 495.')
+        toast.error(
+          isVi
+            ? 'Điểm Nghe (Listening) phải từ 0 đến 495.'
+            : 'Listening score must be between 0 and 495.',
+        )
         return
       }
       if (reading4K < 0 || reading4K > 495) {
-        toast.error('Điểm Đọc (Reading) phải từ 0 đến 495.')
+        toast.error(
+          isVi
+            ? 'Điểm Đọc (Reading) phải từ 0 đến 495.'
+            : 'Reading score must be between 0 and 495.',
+        )
         return
       }
       if (speaking4K < 0 || speaking4K > 200) {
-        toast.error('Điểm Nói (Speaking) phải từ 0 đến 200.')
+        toast.error(
+          isVi
+            ? 'Điểm Nói (Speaking) phải từ 0 đến 200.'
+            : 'Speaking score must be between 0 and 200.',
+        )
         return
       }
       if (writing4K < 0 || writing4K > 200) {
-        toast.error('Điểm Viết (Writing) phải từ 0 đến 200.')
+        toast.error(
+          isVi
+            ? 'Điểm Viết (Writing) phải từ 0 đến 200.'
+            : 'Writing score must be between 0 and 200.',
+        )
         return
       }
       if (lrTotal4K < 990 && target4K <= lrTotal4K) {
-        toast.error(`Mục tiêu L&R (${target4K}đ) phải lớn hơn tổng điểm L&R hiện tại (${lrTotal4K}đ).`)
+        toast.error(
+          isVi
+            ? `Mục tiêu L&R (${target4K}đ) phải lớn hơn tổng điểm L&R hiện tại (${lrTotal4K}đ).`
+            : `L&R target (${target4K}) must be greater than your current L&R total (${lrTotal4K}).`,
+        )
         return
       }
       if (target4K > 990) {
-        toast.error('Mục tiêu L&R không được vượt quá tối đa 990đ.')
+        toast.error(
+          isVi
+            ? 'Mục tiêu L&R không được vượt quá tối đa 990đ.'
+            : 'L&R target cannot exceed the maximum of 990.',
+        )
         return
       }
     } else {
       const total2K = listening2K + reading2K
       if (listening2K < 0 || listening2K > 495) {
-        toast.error('Điểm Nghe (Listening) phải từ 0 đến 495.')
+        toast.error(
+          isVi
+            ? 'Điểm Nghe (Listening) phải từ 0 đến 495.'
+            : 'Listening score must be between 0 and 495.',
+        )
         return
       }
       if (reading2K < 0 || reading2K > 495) {
-        toast.error('Điểm Đọc (Reading) phải từ 0 đến 495.')
+        toast.error(
+          isVi
+            ? 'Điểm Đọc (Reading) phải từ 0 đến 495.'
+            : 'Reading score must be between 0 and 495.',
+        )
         return
       }
       if (total2K < 990 && target2K <= total2K) {
-        toast.error(`Mục tiêu L&R (${target2K}đ) phải lớn hơn tổng điểm L&R hiện tại (${total2K}đ).`)
+        toast.error(
+          isVi
+            ? `Mục tiêu L&R (${target2K}đ) phải lớn hơn tổng điểm L&R hiện tại (${total2K}đ).`
+            : `L&R target (${target2K}) must be greater than your current L&R total (${total2K}).`,
+        )
         return
       }
       if (target2K > 990) {
-        toast.error('Mục tiêu L&R không được vượt quá tối đa 990đ.')
+        toast.error(
+          isVi
+            ? 'Mục tiêu L&R không được vượt quá tối đa 990đ.'
+            : 'L&R target cannot exceed the maximum of 990.',
+        )
         return
       }
     }
@@ -319,7 +365,11 @@ export function UserScoreEditModal({
           ...(updatedUser || {}),
         })
       }
-      toast.success('Cập nhật điểm trình độ thành công!')
+      toast.success(
+        isVi
+          ? 'Cập nhật điểm trình độ thành công!'
+          : 'Proficiency score updated successfully!',
+      )
       onSuccess({
         ...payload,
         totalScore: activeTotal,
@@ -334,7 +384,12 @@ export function UserScoreEditModal({
       })
       onOpenChange(false)
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Không thể cập nhật điểm. Vui lòng thử lại.'
+      const message =
+        err instanceof Error
+          ? err.message
+          : isVi
+            ? 'Không thể cập nhật điểm. Vui lòng thử lại.'
+            : 'Unable to update score. Please try again.'
       toast.error(message)
     } finally {
       setIsSaving(false)
@@ -355,10 +410,12 @@ export function UserScoreEditModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Cập Nhật Điểm Trình Độ Năng Lực
+                {isVi ? 'Cập Nhật Điểm Trình Độ Năng Lực' : 'Update Proficiency Score'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tự điều chỉnh điểm thi hoặc mức điểm thực tế của bạn
+                {isVi
+                  ? 'Tự điều chỉnh điểm thi hoặc mức điểm thực tế của bạn'
+                  : 'Manually enter your exam score or estimated level'}
               </p>
             </div>
           </div>
@@ -375,8 +432,12 @@ export function UserScoreEditModal({
           <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11.5px] text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold">Yêu cầu đăng nhập: </span>
-              <span>Bạn cần đăng nhập tài khoản LingoSphere để lưu và cập nhật điểm trình độ vào hệ thống.</span>
+              <span className="font-bold">{isVi ? 'Yêu cầu đăng nhập: ' : 'Login required: '}</span>
+              <span>
+                {isVi
+                  ? 'Bạn cần đăng nhập tài khoản LingoSphere để lưu và cập nhật điểm trình độ vào hệ thống.'
+                  : 'Please sign in to your LingoSphere account to save and update your proficiency score.'}
+              </span>
             </div>
           </div>
         )}
@@ -384,17 +445,23 @@ export function UserScoreEditModal({
         <div className="p-3.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>Khuyến Nghị Quan Trọng Từ Hệ Thống</span>
+            <span>
+              {isVi
+                ? 'Khuyến Nghị Quan Trọng Từ Hệ Thống'
+                : 'Important System Recommendation'}
+            </span>
           </div>
           <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
-            Hệ thống khuyên bạn nên làm bài kiểm tra đầu vào trên hệ thống để đo lường chính xác nhất. TOEIC 2 kỹ năng và TOEIC 4 kỹ năng là 2 thang đánh giá riêng biệt. Điểm số giữa 2 hình thức thi này hoàn toàn độc lập và không dùng chung điểm Nghe & Đọc của nhau.
+            {isVi
+              ? 'Hệ thống khuyên bạn nên làm bài kiểm tra đầu vào trên hệ thống để đo lường chính xác nhất. TOEIC 2 kỹ năng và TOEIC 4 kỹ năng là 2 thang đánh giá riêng biệt. Điểm số giữa 2 hình thức thi này hoàn toàn độc lập và không dùng chung điểm Nghe & Đọc của nhau.'
+              : 'We recommend taking an official placement test for the most accurate assessment. TOEIC 2-Skill and 4-Skill are tracked separately and do not share Listening & Reading scores.'}
           </p>
         </div>
 
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              Hình thức bài thi bạn có điểm:
+              {isVi ? 'Hình thức bài thi bạn có điểm:' : 'Test format:'}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -407,7 +474,7 @@ export function UserScoreEditModal({
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>2 Kỹ Năng (LR)</span>
+                <span>{isVi ? '2 Kỹ Năng (LR)' : '2 Skills (L&R)'}</span>
               </button>
               <button
                 type="button"
@@ -419,7 +486,7 @@ export function UserScoreEditModal({
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>4 Kỹ Năng (Toàn diện)</span>
+                <span>{isVi ? '4 Kỹ Năng (Toàn diện)' : '4 Skills (Full)'}</span>
               </button>
             </div>
           </div>
@@ -429,7 +496,7 @@ export function UserScoreEditModal({
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                   <Headphones className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>Điểm Nghe (0 - 495):</span>
+                  <span>{isVi ? 'Điểm Nghe (0 - 495):' : 'Listening (0 - 495):'}</span>
                 </label>
                 <input
                   type="number"
@@ -444,7 +511,7 @@ export function UserScoreEditModal({
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>Điểm Đọc (0 - 495):</span>
+                  <span>{isVi ? 'Điểm Đọc (0 - 495):' : 'Reading (0 - 495):'}</span>
                 </label>
                 <input
                   type="number"
@@ -462,7 +529,7 @@ export function UserScoreEditModal({
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                     <Headphones className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Điểm Nghe 4KN (0 - 495):</span>
+                    <span>{isVi ? 'Điểm Nghe 4KN (0 - 495):' : 'Listening 4S (0 - 495):'}</span>
                   </label>
                   <input
                     type="number"
@@ -477,7 +544,7 @@ export function UserScoreEditModal({
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Điểm Đọc 4KN (0 - 495):</span>
+                    <span>{isVi ? 'Điểm Đọc 4KN (0 - 495):' : 'Reading 4S (0 - 495):'}</span>
                   </label>
                   <input
                     type="number"
@@ -494,7 +561,7 @@ export function UserScoreEditModal({
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                     <Mic className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Điểm Nói (0 - 200):</span>
+                    <span>{isVi ? 'Điểm Nói (0 - 200):' : 'Speaking (0 - 200):'}</span>
                   </label>
                   <input
                     type="number"
@@ -509,7 +576,7 @@ export function UserScoreEditModal({
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
                     <FileEdit className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Điểm Viết (0 - 200):</span>
+                    <span>{isVi ? 'Điểm Viết (0 - 200):' : 'Writing (0 - 200):'}</span>
                   </label>
                   <input
                     type="number"
@@ -526,7 +593,13 @@ export function UserScoreEditModal({
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-              {is4Skills ? 'Điểm TOEIC 4 Kỹ Năng (Chuẩn ETS):' : 'Tổng điểm TOEIC L&R (2 Kỹ Năng):'}
+              {is4Skills
+                ? isVi
+                  ? 'Điểm TOEIC 4 Kỹ Năng (Chuẩn ETS):'
+                  : 'TOEIC 4-Skill Score (ETS Standard):'
+                : isVi
+                  ? 'Tổng điểm TOEIC L&R (2 Kỹ Năng):'
+                  : 'Total TOEIC L&R Score (2 Skills):'}
             </span>
             {is4Skills ? (
               <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold tabular-nums">
@@ -548,10 +621,10 @@ export function UserScoreEditModal({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Mục tiêu L&R (tối đa 990):
+                {isVi ? 'Mục tiêu L&R (tối đa 990):' : 'L&R Target (max 990):'}
               </label>
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                Tối đa: {maxLrScore}đ
+                {isVi ? `Tối đa: ${maxLrScore}đ` : `Max: ${maxLrScore}`}
               </span>
             </div>
             <input
@@ -576,11 +649,15 @@ export function UserScoreEditModal({
             />
             {isTargetInvalid ? (
               <p className="text-[11px] font-bold text-rose-500 mt-1">
-                Lưu ý: Mục tiêu L&R phải lớn hơn tổng điểm L&R hiện tại ({calculatedLrTotal}đ) và tối đa {maxLrScore}đ. Gợi ý: {Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}đ
+                {isVi
+                  ? `Lưu ý: Mục tiêu L&R phải lớn hơn tổng điểm L&R hiện tại (${calculatedLrTotal}đ) và tối đa ${maxLrScore}đ. Gợi ý: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}đ`
+                  : `Note: L&R target must be higher than your current L&R score (${calculatedLrTotal}) and at most ${maxLrScore}. Suggested: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}`}
               </p>
             ) : (
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Mục tiêu L&R cần cao hơn điểm L&R hiện tại ({calculatedLrTotal}đ) để hệ thống xây dựng lộ trình cải thiện.
+                {isVi
+                  ? `Mục tiêu L&R cần cao hơn điểm L&R hiện tại (${calculatedLrTotal}đ) để hệ thống xây dựng lộ trình cải thiện.`
+                  : `Your L&R target should be higher than your current L&R score (${calculatedLrTotal}) so we can build an improvement roadmap.`}
               </p>
             )}
           </div>
@@ -592,17 +669,21 @@ export function UserScoreEditModal({
             onClick={() => onOpenChange(false)}
             className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            Hủy bỏ
+            {isVi ? 'Hủy bỏ' : 'Cancel'}
           </button>
           {!isAuthenticated ? (
             <button
               type="button"
               onClick={() => {
-                toast.warning('Vui lòng đăng nhập để cập nhật điểm trình độ của bạn.')
+                toast.warning(
+                  isVi
+                    ? 'Vui lòng đăng nhập để cập nhật điểm trình độ của bạn.'
+                    : 'Please log in to update your proficiency score.',
+                )
               }}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold hover:shadow-md transition-all cursor-pointer flex items-center gap-2"
             >
-              Đăng nhập để cập nhật điểm
+              {isVi ? 'Đăng nhập để cập nhật điểm' : 'Log in to update score'}
             </button>
           ) : (
             <button
@@ -611,7 +692,13 @@ export function UserScoreEditModal({
               onClick={handleSave}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold hover:shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {isSaving ? 'Đang lưu...' : 'Xác nhận cập nhật điểm'}
+              {isSaving
+                ? isVi
+                  ? 'Đang lưu...'
+                  : 'Saving...'
+                : isVi
+                  ? 'Xác nhận cập nhật điểm'
+                  : 'Confirm Score Update'}
             </button>
           )}
         </div>

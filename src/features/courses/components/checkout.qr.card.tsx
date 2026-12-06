@@ -135,7 +135,7 @@ export function CheckoutQrCard({
                   <span className="font-bold text-text-primary text-right truncate">{bankName}</span>
                   <button
                     type="button"
-                    onClick={() => handleLocalCopy(bankName, 'bank', 'Ngân hàng')}
+                    onClick={() => handleLocalCopy(bankName, 'bank', isVi ? 'Ngân hàng' : 'Bank name')}
                     className="p-1.5 rounded-lg text-text-tertiary hover:text-purple-600 hover:bg-surface transition-colors cursor-pointer shrink-0"
                     title={isVi ? 'Sao chép' : 'Copy'}
                   >
@@ -156,7 +156,7 @@ export function CheckoutQrCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleLocalCopy(accountNumber, 'acc', 'Số tài khoản')}
+                    onClick={() => handleLocalCopy(accountNumber, 'acc', isVi ? 'Số tài khoản' : 'Account number')}
                     className="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg bg-purple-600/10 hover:bg-purple-600 text-purple-600 dark:text-purple-400 hover:text-white transition-colors cursor-pointer text-[11px] font-bold flex items-center gap-1"
                     title={isVi ? 'Sao chép số tài khoản' : 'Copy account number'}
                   >
@@ -197,7 +197,7 @@ export function CheckoutQrCard({
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleLocalCopy(memoCode, 'memo', 'Nội dung chuyển khoản')}
+                    onClick={() => handleLocalCopy(memoCode, 'memo', isVi ? 'Nội dung chuyển khoản' : 'Transfer memo')}
                     className="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                     title={isVi ? 'Sao chép nội dung' : 'Copy memo'}
                   >
@@ -242,7 +242,7 @@ export function CheckoutQrCard({
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleLocalCopy(String(remainingAmount), 'amount', 'Số tiền cần chuyển nốt')}
+                        onClick={() => handleLocalCopy(String(remainingAmount), 'amount', isVi ? 'Số tiền cần chuyển nốt' : 'Remaining amount')}
                         className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
                         title={isVi ? 'Sao chép số tiền còn thiếu' : 'Copy remaining amount'}
                       >
@@ -264,7 +264,7 @@ export function CheckoutQrCard({
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleLocalCopy(String(totalAmount), 'amount', 'Số tiền')}
+                      onClick={() => handleLocalCopy(String(totalAmount), 'amount', isVi ? 'Số tiền' : 'Amount')}
                       className="p-1.5 rounded-lg text-text-tertiary hover:text-indigo-600 hover:bg-surface transition-colors cursor-pointer shrink-0"
                       title={isVi ? 'Sao chép số tiền' : 'Copy amount'}
                     >

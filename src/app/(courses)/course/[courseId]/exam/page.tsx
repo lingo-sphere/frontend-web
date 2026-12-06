@@ -26,8 +26,10 @@ import {
 } from '@/features/courses/hooks/use.courses.query'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { toast } from '@/store/toast.store'
+import { useLanguage } from '@/hooks/use.language'
 
 function CourseExamContent() {
+  const { isVietnamese: isVi } = useLanguage()
   const params = useParams<{ courseId: string }>()
   const searchParams = useSearchParams()
   const navigate = useNavigate()
@@ -48,10 +50,14 @@ function CourseExamContent() {
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) {
       if (useAuthStore.getState().isKickedOut) return
-      toast.warning('Vui lòng đăng nhập để tham gia làm bài thi khóa học')
+      toast.warning(
+        isVi
+          ? 'Vui lòng đăng nhập để tham gia làm bài thi khóa học'
+          : 'Please sign in to take this course exam'
+      )
       navigate(`/login?returnUrl=/course/${rawParam}/exam`)
     }
-  }, [isAuthLoading, isAuthenticated, rawParam, navigate])
+  }, [isAuthLoading, isAuthenticated, rawParam, navigate, isVi])
 
   const { data: fetchedCourse, isLoading: isCourseLoading } = useCourseDetailQuery(courseId, Boolean(courseId))
   const { data: enrollmentRes, isLoading: isEnrollmentLoading } = useCourseEnrollmentStatusQuery(courseId, Boolean(courseId && isAuthenticated))
@@ -94,9 +100,13 @@ function CourseExamContent() {
           <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
             <AlertCircle size={28} />
           </div>
-          <h2 className="text-xl font-bold text-text-primary">Không thể mở bài thi</h2>
+          <h2 className="text-xl font-bold text-text-primary">
+            {isVi ? 'Không thể mở bài thi' : 'Unable to open exam'}
+          </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Dữ liệu khóa học chưa sẵn sàng để làm bài thi.
+            {isVi
+              ? 'Dữ liệu khóa học chưa sẵn sàng để làm bài thi.'
+              : 'Course data is not ready for this exam yet.'}
           </p>
           <div className="pt-2">
             <Button
@@ -104,7 +114,7 @@ function CourseExamContent() {
               className="w-full bg-primary text-white font-bold rounded-xl gap-2 cursor-pointer shadow-md"
             >
               <ArrowLeft size={16} />
-              <span>Quay lại khóa học</span>
+              <span>{isVi ? 'Quay lại khóa học' : 'Back to course'}</span>
             </Button>
           </div>
         </div>
@@ -121,9 +131,13 @@ function CourseExamContent() {
           <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
             <Lock size={28} />
           </div>
-          <h2 className="text-xl font-bold text-text-primary">Khóa học chưa được mở khóa</h2>
+          <h2 className="text-xl font-bold text-text-primary">
+            {isVi ? 'Khóa học chưa được mở khóa' : 'Course not unlocked'}
+          </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Bài thi này chỉ dành cho học viên đã đăng ký hoặc mua khóa học. Vui lòng mở khóa khóa học để tham gia làm bài thi.
+            {isVi
+              ? 'Bài thi này chỉ dành cho học viên đã đăng ký hoặc mua khóa học. Vui lòng mở khóa khóa học để tham gia làm bài thi.'
+              : 'This exam is only available to enrolled students. Please unlock the course to take the exam.'}
           </p>
           <div className="pt-2">
             <Button
@@ -131,7 +145,7 @@ function CourseExamContent() {
               className="w-full bg-primary text-white font-bold rounded-xl gap-2 cursor-pointer shadow-md"
             >
               <ArrowLeft size={16} />
-              <span>Quay lại khóa học</span>
+              <span>{isVi ? 'Quay lại khóa học' : 'Back to course'}</span>
             </Button>
           </div>
         </div>
@@ -153,9 +167,13 @@ function CourseExamContent() {
           <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
             <AlertCircle size={28} />
           </div>
-          <h2 className="text-xl font-bold text-text-primary">Không tìm thấy chương học</h2>
+          <h2 className="text-xl font-bold text-text-primary">
+            {isVi ? 'Không tìm thấy chương học' : 'Chapter not found'}
+          </h2>
           <p className="text-sm text-text-secondary leading-relaxed">
-            Chương học hoặc bài kiểm tra yêu cầu không tồn tại trong khóa học này.
+            {isVi
+              ? 'Chương học hoặc bài kiểm tra yêu cầu không tồn tại trong khóa học này.'
+              : 'The requested chapter or assessment does not exist in this course.'}
           </p>
           <div className="pt-2">
             <Button
@@ -163,7 +181,7 @@ function CourseExamContent() {
               className="w-full bg-primary text-white font-bold rounded-xl gap-2 cursor-pointer shadow-md"
             >
               <ArrowLeft size={16} />
-              <span>Quay lại khóa học</span>
+              <span>{isVi ? 'Quay lại khóa học' : 'Back to course'}</span>
             </Button>
           </div>
         </div>

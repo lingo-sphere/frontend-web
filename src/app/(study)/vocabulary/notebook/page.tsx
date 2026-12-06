@@ -6,7 +6,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/use.language";
 import {
   Bookmark,
   Search,
@@ -63,8 +63,7 @@ const ITEMS_PER_PAGE = 20;
 
 export default function NotebookAppPage() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const isVietnamese = i18n.language === "vi";
+  const { isVietnamese } = useLanguage();
   const { showAction } = useApp();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.user_id);
@@ -595,10 +594,16 @@ function SavedMeaningCard({
             }`}
             title={
               isSelected
-                ? "Bỏ chọn"
+                ? isVietnamese
+                  ? "Bỏ chọn"
+                  : "Deselect"
                 : isMaxReached
-                ? `Đã đạt giới hạn ${MAX_DECK_WORDS} từ`
-                : "Chọn từ này"
+                ? isVietnamese
+                  ? `Đã đạt giới hạn ${MAX_DECK_WORDS} từ`
+                  : `Reached limit of ${MAX_DECK_WORDS} words`
+                : isVietnamese
+                ? "Chọn từ này"
+                : "Select this word"
             }
           >
             {isSelected && <Check size={13} strokeWidth={3} />}

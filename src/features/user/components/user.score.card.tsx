@@ -23,6 +23,7 @@ import {
 import { userService } from '@/features/user/services/user.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
+import { useLanguage } from '@/hooks/use.language'
 
 interface UserScoreCardProps {
   userScores: UserScoreData
@@ -112,6 +113,7 @@ export function UserScoreCard({
   userScores,
   onScoresUpdated,
 }: UserScoreCardProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const router = useRouter()
   const [showEditModal, setShowEditModal] = useState<boolean>(false)
   const { data: activePlacements = [] } = useActivePlacementExamsQuery()
@@ -239,27 +241,29 @@ export function UserScoreCard({
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-black tracking-tight text-text-primary sm:text-lg">
-                  Điểm Đánh Giá Năng Lực Đầu Vào
+                  {isVi ? 'Điểm Đánh Giá Năng Lực Đầu Vào' : 'Placement Assessment Score'}
                 </h3>
                 {!hasTested ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[10.5px] font-bold text-text-secondary">
                     <AlertCircle className="h-3 w-3 text-text-tertiary" />
-                    <span>Chưa có điểm kiểm tra</span>
+                    <span>{isVi ? 'Chưa có điểm kiểm tra' : 'No test score yet'}</span>
                   </span>
                 ) : isManuallyEdited ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                     <AlertCircle className="h-3 w-3 text-amber-500" />
-                    <span>Học viên tự cập nhật</span>
+                    <span>{isVi ? 'Học viên tự cập nhật' : 'Self-reported'}</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                     <ShieldCheck className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                    <span>Đã kiểm chứng bài test hệ thống</span>
+                    <span>{isVi ? 'Đã kiểm chứng bài test hệ thống' : 'Verified by placement test'}</span>
                   </span>
                 )}
               </div>
               <p className="text-xs text-text-secondary">
-                Dùng để định hướng lộ trình & mở khóa bộ gợi ý khóa học tối ưu
+                {isVi
+                  ? 'Dùng để định hướng lộ trình & mở khóa bộ gợi ý khóa học tối ưu'
+                  : 'Used to personalize your study roadmap and unlock course recommendations'}
               </p>
             </div>
           </div>
@@ -270,7 +274,7 @@ export function UserScoreCard({
             className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 sm:self-auto cursor-pointer"
           >
             <FileEdit className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-            <span>Chỉnh sửa điểm</span>
+            <span>{isVi ? 'Chỉnh sửa điểm' : 'Edit Score'}</span>
           </button>
         </div>
 
@@ -279,7 +283,13 @@ export function UserScoreCard({
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-card to-card p-5 shadow-2xs dark:border-indigo-800/50 dark:from-indigo-950/35">
               <div className="min-w-0 space-y-1.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
-                  {is4Skills ? 'Điểm TOEIC hiện tại (ETS)' : 'Điểm L&R hiện tại'}
+                  {is4Skills
+                    ? isVi
+                      ? 'Điểm TOEIC hiện tại (ETS)'
+                      : 'Current TOEIC Score (ETS)'
+                    : isVi
+                      ? 'Điểm L&R hiện tại'
+                      : 'Current L&R Score'}
                 </span>
                 {hasTested ? (
                   is4Skills ? (
@@ -320,7 +330,7 @@ export function UserScoreCard({
                   )
                 ) : (
                   <div className="text-base font-bold text-text-tertiary">
-                    Chưa thiết lập
+                    {isVi ? 'Chưa thiết lập' : 'Not set'}
                   </div>
                 )}
                 <span className="inline-flex items-center rounded-lg border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/60 dark:text-indigo-300">
@@ -366,7 +376,7 @@ export function UserScoreCard({
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-tertiary">
                   <TrendingUp className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                  <span>Mục tiêu TOEIC L&R</span>
+                  <span>{isVi ? 'Mục tiêu TOEIC L&R' : 'TOEIC L&R Target'}</span>
                 </span>
                 <div className="text-3xl font-black tracking-tight text-violet-700 dark:text-violet-300 tabular-nums">
                   {hasTargetScore ? (
@@ -378,7 +388,7 @@ export function UserScoreCard({
                     </>
                   ) : (
                     <span className="text-base font-bold text-text-tertiary">
-                      Chưa thiết lập
+                      {isVi ? 'Chưa thiết lập' : 'Not set'}
                     </span>
                   )}
                 </div>
@@ -397,16 +407,25 @@ export function UserScoreCard({
                   {hasTargetScore ? (
                     hasTested ? (
                       <>
-                        Cần tích lũy thêm (L&R):{' '}
+                        {isVi ? 'Cần tích lũy thêm (L&R):' : 'Points to go (L&R):'}{' '}
                         <strong className="font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
-                          {Math.max(0, displayTarget - lrScore)} điểm
+                          {Math.max(0, displayTarget - lrScore)}{' '}
+                          {isVi ? 'điểm' : 'pts'}
                         </strong>
                       </>
                     ) : (
-                      <span>Mục tiêu đầu ra L&R dự kiến</span>
+                      <span>
+                        {isVi
+                          ? 'Mục tiêu đầu ra L&R dự kiến'
+                          : 'Expected L&R target score'}
+                      </span>
                     )
                   ) : (
-                    <span>Chưa đặt mục tiêu đầu ra L&R</span>
+                    <span>
+                      {isVi
+                        ? 'Chưa đặt mục tiêu đầu ra L&R'
+                        : 'No L&R target score set'}
+                    </span>
                   )}
                 </p>
               </div>
@@ -415,10 +434,16 @@ export function UserScoreCard({
             <div className="flex flex-col justify-between gap-3 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-card to-card p-5 shadow-2xs dark:border-sky-800/50 dark:from-sky-950/35">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
-                  Hình thức đánh giá
+                  {isVi ? 'Hình thức đánh giá' : 'Assessment Format'}
                 </span>
                 <span className="rounded-full border border-sky-200/90 bg-sky-100/80 px-2.5 py-0.5 text-[10.5px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300">
-                  {selectedSkillsType === '4SKILLS' ? '4 Kỹ Năng' : '2 Kỹ Năng'}
+                  {selectedSkillsType === '4SKILLS'
+                    ? isVi
+                      ? '4 Kỹ Năng'
+                      : '4 Skills'
+                    : isVi
+                      ? '2 Kỹ Năng'
+                      : '2 Skills'}
                 </span>
               </div>
 
@@ -433,7 +458,7 @@ export function UserScoreCard({
                   }`}
                 >
                   <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                  <span>2 Kỹ Năng</span>
+                  <span>{isVi ? '2 Kỹ Năng' : '2 Skills'}</span>
                 </button>
                 <button
                   type="button"
@@ -445,14 +470,18 @@ export function UserScoreCard({
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5 shrink-0" />
-                  <span>4 Kỹ Năng</span>
+                  <span>{isVi ? '4 Kỹ Năng' : '4 Skills'}</span>
                 </button>
               </div>
 
               <p className="text-[11.5px] font-medium text-text-secondary">
                 {selectedSkillsType === '4SKILLS'
-                  ? 'L&R (Thang điểm 990) + S&W (Thang điểm 400)'
-                  : 'Listening & Reading (Thang điểm 990)'}
+                  ? isVi
+                    ? 'L&R (Thang điểm 990) + S&W (Thang điểm 400)'
+                    : 'L&R (990 scale) + S&W (400 scale)'
+                  : isVi
+                    ? 'Listening & Reading (Thang điểm 990)'
+                    : 'Listening & Reading (990 scale)'}
               </p>
             </div>
           </div>
@@ -476,11 +505,14 @@ export function UserScoreCard({
                   </span>
                   <div className="space-y-0.5">
                     <p className="text-sm font-extrabold text-text-primary">
-                      Bạn muốn đo lường lại năng lực thực tế?
+                      {isVi
+                        ? 'Bạn muốn đo lường lại năng lực thực tế?'
+                        : 'Want to re-evaluate your actual proficiency?'}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      Làm bài test chính thức của hệ thống để cập nhật kết quả
-                      kiểm chứng mới nhất.
+                      {isVi
+                        ? 'Làm bài test chính thức của hệ thống để cập nhật kết quả kiểm chứng mới nhất.'
+                        : 'Take an official placement test to update your latest verified score.'}
                     </p>
                   </div>
                 </div>
@@ -494,7 +526,7 @@ export function UserScoreCard({
                       }
                       className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-4 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:brightness-105 cursor-pointer whitespace-nowrap"
                     >
-                      <span>Test 2 Kỹ Năng</span>
+                      <span>{isVi ? 'Test 2 Kỹ Năng' : '2-Skill Test'}</span>
                       <ArrowRight size={14} />
                     </button>
                   )}
@@ -506,7 +538,7 @@ export function UserScoreCard({
                       }
                       className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-indigo-200/90 bg-card px-4 text-xs font-extrabold text-indigo-700 shadow-2xs transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-indigo-800/60 dark:text-indigo-300 dark:hover:bg-indigo-950/60 cursor-pointer whitespace-nowrap"
                     >
-                      <span>Test 4 Kỹ Năng</span>
+                      <span>{isVi ? 'Test 4 Kỹ Năng' : '4-Skill Test'}</span>
                       <ArrowRight size={14} />
                     </button>
                   )}

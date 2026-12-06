@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
-import { SectionHeading } from '@/features/dashboard/components/section.heading'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
 import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
@@ -199,19 +198,9 @@ export default function PlacementTestPage() {
   return (
     <>
       <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
-        <SectionHeading
-          eyebrow={isVietnamese ? 'ĐÁNH GIÁ NĂNG LỰC ĐẦU VÀO' : 'PLACEMENT TEST'}
-          title={
-            isVietnamese
-              ? 'Đề thi Đánh Giá Năng Lực Đầu Vào'
-              : 'System Placement & Entrance Tests'
-          }
-          description={
-            isVietnamese
-              ? 'Làm bài kiểm tra năng lực đầu vào chuẩn hóa ETS để hệ thống AI định vị chính xác trình độ hiện tại và thiết lập lộ trình học tập tối ưu cho bạn.'
-              : 'Take official standardized placement tests to assess your current proficiency and tailor your personalized learning path.'
-          }
-        />
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+          {isVietnamese ? 'Đề thi đánh giá năng lực' : 'Placement Test'}
+        </h1>
 
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-7 border border-indigo-500/30 shadow-xl shadow-indigo-950/20">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">

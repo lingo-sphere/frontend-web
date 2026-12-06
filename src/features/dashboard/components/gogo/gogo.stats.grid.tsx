@@ -72,120 +72,153 @@ function MiniCircularGauge({
   )
 }
 
-function getCefrBadge(score: number): { label: string; bg: string } {
-  if (score >= 85) return { label: 'C1', bg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30' }
-  if (score >= 70) return { label: 'B2', bg: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30' }
-  if (score >= 50) return { label: 'B1', bg: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30' }
-  if (score >= 30) return { label: 'A2', bg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30' }
-  if (score > 0) return { label: 'A1', bg: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30' }
-  return { label: '--', bg: 'bg-surface-subtle text-text-tertiary border-border' }
-}
-
 export function GogoStatsGrid({
   vocabStats,
   skillsSummary,
-  listeningScore = 0,
-  readingScore = 0,
-  speakingScore = 0,
-  writingScore = 0,
 }: GogoStatsGridProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const readingAcc = skillsSummary?.skills?.reading?.accuracy ?? readingScore
-  const listeningAcc = skillsSummary?.skills?.listening?.accuracy ?? listeningScore
-  const grammarAcc = skillsSummary?.skills?.grammar?.accuracy ?? 0
-  const masteredVocab = vocabStats?.learned_words ?? 0
-  const totalCards = vocabStats?.total_cards ?? 0
-  const vocabPct = totalCards > 0 ? Math.round((masteredVocab / totalCards) * 100) : 0
-  const speakingPts = skillsSummary?.skills?.speaking?.accuracy ?? speakingScore
-  const writingPts = skillsSummary?.skills?.writing?.accuracy ?? writingScore
+  const readingStat = skillsSummary?.skills?.reading
+  const listeningStat = skillsSummary?.skills?.listening
+  const grammarStat = skillsSummary?.skills?.grammar
+  const speakingStat = skillsSummary?.skills?.speaking
+  const writingStat = skillsSummary?.skills?.writing
 
-  const statItems = [
+  const hasReadingData = Boolean(
+    readingStat && (readingStat.has_data || (readingStat.total_questions ?? 0) > 0),
+  )
+  const hasListeningData = Boolean(
+    listeningStat &&
+      (listeningStat.has_data ||
+        (listeningStat.total_questions ?? 0) > 0 ||
+        (listeningStat.dictation_words ?? 0) > 0),
+  )
+  const hasGrammarData = Boolean(
+    grammarStat && (grammarStat.has_data || (grammarStat.total_questions ?? 0) > 0),
+  )
+  const hasSpeakingData = Boolean(
+    speakingStat && ((speakingStat.graded_attempts ?? 0) > 0 || speakingStat.has_data),
+  )
+  const hasWritingData = Boolean(
+    writingStat && ((writingStat.graded_attempts ?? 0) > 0 || writingStat.has_data),
+  )
+
+  const readingAcc = hasReadingData ? Math.round(readingStat?.accuracy ?? 0) : 0
+  const listeningAcc = hasListeningData ? Math.round(listeningStat?.accuracy ?? 0) : 0
+  const grammarAcc = hasGrammarData ? Math.round(grammarStat?.accuracy ?? 0) : 0
+  const speakingPts = hasSpeakingData ? Math.round(speakingStat?.accuracy ?? 0) : 0
+  const writingPts = hasWritingData ? Math.round(writingStat?.accuracy ?? 0) : 0
+
+  const learnedVocab = vocabStats?.learned_words ?? 0
+  const masteredVocab = vocabStats?.mastered_words ?? 0
+  const totalCards = vocabStats?.total_cards ?? learnedVocab
+  const vocabPct = totalCards > 0 ? Math.round((masteredVocab / totalCards) * 100) : 0
+
+  const statItems: Array<{
+    id: string
+    label: string
+    value: number
+    displayValue: string
+    icon: typeof BookOpen
+    color: string
+    textColor: string
+    iconBg: string
+    badge: { label: string; bg: string } | null
+    sub: string
+    cardHover: string
+  }> = [
     {
       id: 'reading',
       label: isVi ? 'Đọc hiểu' : 'Reading',
-      value: readingAcc,
-      displayValue: readingAcc > 0 ? `${Math.round(readingAcc)}%` : '0%',
+      value: hasReadingData ? readingAcc : 0,
+      displayValue: hasReadingData ? `${readingAcc}%` : '--',
       icon: BookOpen,
       color: '#4F46E5',
       textColor: 'text-indigo-600 dark:text-indigo-400',
       iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-      badge: getCefrBadge(readingAcc),
-      sub: isVi ? `${skillsSummary?.skills?.reading?.total_questions ?? 0} câu đã làm` : `${skillsSummary?.skills?.reading?.total_questions ?? 0} questions completed`,
+      badge: null,
+      sub: isVi ? `${readingStat?.total_questions ?? 0} câu đã làm` : `${readingStat?.total_questions ?? 0} questions completed`,
       cardHover: 'hover:border-indigo-400/60 dark:hover:border-indigo-600/60',
     },
     {
       id: 'listening',
       label: isVi ? 'Nghe hiểu' : 'Listening',
-      value: listeningAcc,
-      displayValue: listeningAcc > 0 ? `${Math.round(listeningAcc)}%` : '0%',
+      value: hasListeningData ? listeningAcc : 0,
+      displayValue: hasListeningData ? `${listeningAcc}%` : '--',
       icon: Headphones,
       color: '#0284c7',
       textColor: 'text-sky-600 dark:text-sky-400',
       iconBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
-      badge: getCefrBadge(listeningAcc),
-      sub: (skillsSummary?.skills?.listening?.dictation_words ?? 0) > 0
+      badge: null,
+      sub: (listeningStat?.dictation_words ?? 0) > 0
         ? (isVi
-            ? `${(skillsSummary?.skills?.listening?.total_questions ?? 0) + (skillsSummary?.skills?.listening?.dictation_words ?? 0)} câu & ô đã làm`
-            : `${(skillsSummary?.skills?.listening?.total_questions ?? 0) + (skillsSummary?.skills?.listening?.dictation_words ?? 0)} questions & blanks completed`)
+            ? `${(listeningStat?.total_questions ?? 0) + (listeningStat?.dictation_words ?? 0)} câu & ô đã làm`
+            : `${(listeningStat?.total_questions ?? 0) + (listeningStat?.dictation_words ?? 0)} questions & blanks completed`)
         : (isVi
-            ? `${skillsSummary?.skills?.listening?.total_questions ?? 0} câu đã làm`
-            : `${skillsSummary?.skills?.listening?.total_questions ?? 0} questions completed`),
+            ? `${listeningStat?.total_questions ?? 0} câu đã làm`
+            : `${listeningStat?.total_questions ?? 0} questions completed`),
       cardHover: 'hover:border-sky-400/60 dark:hover:border-sky-600/60',
     },
     {
       id: 'grammar',
       label: isVi ? 'Ngữ pháp' : 'Grammar',
-      value: grammarAcc,
-      displayValue: grammarAcc > 0 ? `${Math.round(grammarAcc)}%` : '0%',
+      value: hasGrammarData ? grammarAcc : 0,
+      displayValue: hasGrammarData ? `${grammarAcc}%` : '--',
       icon: FileText,
       color: '#84cc16',
       textColor: 'text-indigo-600 dark:text-indigo-400',
       iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-      badge: getCefrBadge(grammarAcc),
-      sub: isVi ? `${skillsSummary?.skills?.grammar?.total_questions ?? 0} câu đã làm` : `${skillsSummary?.skills?.grammar?.total_questions ?? 0} questions completed`,
+      badge: null,
+      sub: isVi ? `${grammarStat?.total_questions ?? 0} câu đã làm` : `${grammarStat?.total_questions ?? 0} questions completed`,
       cardHover: 'hover:border-indigo-400/60 dark:hover:border-indigo-600/60',
     },
     {
       id: 'vocab',
       label: isVi ? 'Từ vựng SRS' : 'SRS Vocabulary',
       value: vocabPct,
-      displayValue: `${masteredVocab}`,
+      displayValue: `${learnedVocab}`,
       icon: Layers,
       color: '#6366f1',
       textColor: 'text-indigo-600 dark:text-indigo-400',
       iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
-      badge: { label: `${masteredVocab}/${totalCards}`, bg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30' },
-      sub: totalCards > 0
-        ? (masteredVocab > 0 ? (isVi ? `${masteredVocab}/${totalCards} từ đã thuộc` : `${masteredVocab}/${totalCards} mastered`) : (isVi ? `${totalCards} từ đang nạp SRS` : `${totalCards} in SRS cycle`))
-        : (isVi ? '0 từ đã thuộc' : '0 words mastered'),
+      badge: learnedVocab > 0
+        ? {
+            label: isVi ? `${masteredVocab} thuộc` : `${masteredVocab} mastered`,
+            bg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30',
+          }
+        : null,
+      sub: learnedVocab > 0
+        ? (masteredVocab > 0
+            ? (isVi ? `${masteredVocab}/${learnedVocab} từ đã thuộc` : `${masteredVocab}/${learnedVocab} mastered`)
+            : (isVi ? `${learnedVocab} từ đang học SRS` : `${learnedVocab} in SRS cycle`))
+        : (isVi ? '0 từ đã học' : '0 words studied'),
       cardHover: 'hover:border-indigo-400/60 dark:hover:border-indigo-600/60',
     },
     {
       id: 'speaking',
       label: isVi ? 'Luyện nói' : 'Speaking',
-      value: speakingPts,
-      displayValue: speakingPts > 0 ? `${Math.round(speakingPts)}` : '0',
+      value: hasSpeakingData ? speakingPts : 0,
+      displayValue: hasSpeakingData ? `${speakingPts}` : '--',
       icon: Mic,
       color: '#f59e0b',
       textColor: 'text-amber-600 dark:text-amber-400',
       iconBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-      badge: getCefrBadge(speakingPts),
-      sub: isVi ? `${skillsSummary?.skills?.speaking?.total_attempts ?? 0} bài ghi âm` : `${skillsSummary?.skills?.speaking?.total_attempts ?? 0} recordings`,
+      badge: null,
+      sub: isVi ? `${speakingStat?.total_attempts ?? 0} bài ghi âm` : `${speakingStat?.total_attempts ?? 0} recordings`,
       cardHover: 'hover:border-amber-400/60 dark:hover:border-amber-600/60',
     },
     {
       id: 'writing',
       label: isVi ? 'Luyện viết' : 'Writing',
-      value: writingPts,
-      displayValue: writingPts > 0 ? `${Math.round(writingPts)}` : '0',
+      value: hasWritingData ? writingPts : 0,
+      displayValue: hasWritingData ? `${writingPts}` : '--',
       icon: PenTool,
       color: '#2563EB',
       textColor: 'text-blue-600 dark:text-blue-400',
       iconBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-      badge: getCefrBadge(writingPts),
-      sub: isVi ? `${skillsSummary?.skills?.writing?.total_attempts ?? 0} bài luận` : `${skillsSummary?.skills?.writing?.total_attempts ?? 0} essays written`,
+      badge: null,
+      sub: isVi ? `${writingStat?.total_attempts ?? 0} bài luận` : `${writingStat?.total_attempts ?? 0} essays written`,
       cardHover: 'hover:border-blue-400/60 dark:hover:border-blue-600/60',
     },
   ]
@@ -210,9 +243,11 @@ export function GogoStatsGrid({
                 <span className={`p-1.5 rounded-xl flex items-center justify-center ${item.iconBg}`}>
                   <Icon className="w-4 h-4 stroke-[2]" />
                 </span>
-                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${item.badge.bg}`}>
-                  {item.badge.label}
-                </span>
+                {item.badge && (
+                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${item.badge.bg}`}>
+                    {item.badge.label}
+                  </span>
+                )}
               </div>
 
               <div className="my-1">

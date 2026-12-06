@@ -10,6 +10,7 @@ interface GogoSkillsRadarCardProps {
   writingScore: number
   grammarScore?: number
   pronunciationScore?: number
+  hasData?: boolean
 }
 
 export function GogoSkillsRadarCard({
@@ -19,6 +20,7 @@ export function GogoSkillsRadarCard({
   writingScore = 0,
   grammarScore = 0,
   pronunciationScore = 0,
+  hasData,
 }: GogoSkillsRadarCardProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
@@ -56,7 +58,7 @@ export function GogoSkillsRadarCard({
   }).join(' ')
 
   const gridRings = [0.33, 0.66, 1]
-  const hasAnyData = axes.some((a) => a.value > 0)
+  const hasAnyData = hasData ?? axes.some((a) => a.value > 0)
 
   return (
     <div className="space-y-3 h-full flex flex-col">

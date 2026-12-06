@@ -17,6 +17,7 @@ import { toast } from '@/store/toast.store'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { UserScoreEditModal } from '@/features/user/components/user.score.edit.modal'
 import { useMounted } from '@/hooks/use.mounted'
+import { useLanguage } from '@/hooks/use.language'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
 
 interface PlacementData {
@@ -109,6 +110,7 @@ export function CoursePlacementBannerSkeleton() {
 export function CoursePlacementBanner() {
   const navigate = useNavigate()
   const mounted = useMounted()
+  const { isVietnamese: isVi } = useLanguage()
   const { user } = useAuthStore()
   const [showEditScoreModal, setShowEditScoreModal] = useState(false)
   const [customPlacementData, setCustomPlacementData] = useState<PlacementData | null>(null)
@@ -183,7 +185,7 @@ export function CoursePlacementBanner() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  2 Kỹ Năng
+                  {isVi ? '2 Kỹ Năng' : '2 Skills'}
                 </button>
                 <button
                   type="button"
@@ -197,11 +199,11 @@ export function CoursePlacementBanner() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  4 Kỹ Năng
+                  {isVi ? '4 Kỹ Năng' : '4 Skills'}
                 </button>
               </div>
               <span className="text-xs sm:text-sm font-bold text-white">
-                Trình độ:{' '}
+                {isVi ? 'Trình độ:' : 'Level:'}{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-blue-300 font-extrabold">
                   {is4Skills
                     ? `L&R ${placementData.lrScore}/990 • S&W ${placementData.swScore ?? 0}/400`
@@ -211,14 +213,14 @@ export function CoursePlacementBanner() {
               <span className="text-slate-400 text-xs hidden md:inline">•</span>
               <div className="hidden md:flex items-center gap-2 text-xs text-slate-300">
                 <span>
-                  🎧 Nghe:{' '}
+                  🎧 {isVi ? 'Nghe:' : 'Listening:'}{' '}
                   <strong className="text-slate-100">
                     {placementData.listening != null ? `${placementData.listening}/495` : '--'}
                   </strong>
                 </span>
                 <span>•</span>
                 <span>
-                  📖 Đọc:{' '}
+                  📖 {isVi ? 'Đọc:' : 'Reading:'}{' '}
                   <strong className="text-slate-100">
                     {placementData.reading != null ? `${placementData.reading}/495` : '--'}
                   </strong>
@@ -227,14 +229,14 @@ export function CoursePlacementBanner() {
                   <>
                     <span>•</span>
                     <span className="text-blue-300">
-                      🗣️ Nói:{' '}
+                      🗣️ {isVi ? 'Nói:' : 'Speaking:'}{' '}
                       <strong>
                         {placementData.speaking != null ? `${placementData.speaking}/200` : '--'}
                       </strong>
                     </span>
                     <span>•</span>
                     <span className="text-blue-300">
-                      ✍️ Viết:{' '}
+                      ✍️ {isVi ? 'Viết:' : 'Writing:'}{' '}
                       <strong>
                         {placementData.writing != null ? `${placementData.writing}/200` : '--'}
                       </strong>
@@ -251,7 +253,7 @@ export function CoursePlacementBanner() {
                 className="rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-bold text-xs px-3.5 py-1.5 h-8 shadow-sm cursor-pointer flex items-center gap-1.5 transition-all hover:scale-102"
               >
                 <Compass size={14} />
-                <span>Luyện đề TOEIC</span>
+                <span>{isVi ? 'Luyện đề TOEIC' : 'TOEIC Practice'}</span>
                 <ArrowRight size={13} />
               </Button>
 
@@ -260,7 +262,11 @@ export function CoursePlacementBanner() {
                 variant="outline"
                 onClick={() => {
                   if (!user) {
-                    toast.warning('Vui lòng đăng nhập để cập nhật điểm trình độ.')
+                    toast.warning(
+                      isVi
+                        ? 'Vui lòng đăng nhập để cập nhật điểm trình độ.'
+                        : 'Please sign in to update your proficiency score.'
+                    )
                     return
                   }
                   setShowEditScoreModal(true)
@@ -268,7 +274,7 @@ export function CoursePlacementBanner() {
                 className="rounded-xl bg-white/10 hover:bg-white/20 text-white border-white/20 font-bold text-xs px-3 py-1.5 h-8 cursor-pointer flex items-center gap-1"
               >
                 <RotateCcw size={13} />
-                <span>Test lại</span>
+                <span>{isVi ? 'Test lại' : 'Retest'}</span>
               </Button>
             </div>
           </div>
@@ -349,14 +355,16 @@ export function CoursePlacementBanner() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
-                  Chưa Rõ Trình Độ Của Mình?
+                  {isVi ? 'Chưa Rõ Trình Độ Của Mình?' : 'Unsure About Your Current Level?'}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold border border-indigo-500/30">
-                  Miễn phí
+                  {isVi ? 'Miễn phí' : 'Free'}
                 </span>
               </div>
               <p className="text-[11.5px] text-indigo-200/90 line-clamp-1 sm:line-clamp-none mt-0.5">
-                Làm bài test rút gọn chuẩn ETS để hệ thống AI định vị trình độ và gợi ý khóa học sát nhất.
+                {isVi
+                  ? 'Làm bài test rút gọn chuẩn ETS để hệ thống AI định vị trình độ và gợi ý khóa học sát nhất.'
+                  : 'Take a quick ETS-aligned placement test so our AI can evaluate your level and recommend the best courses.'}
               </p>
             </div>
           </div>
@@ -369,7 +377,7 @@ export function CoursePlacementBanner() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 transition-all hover:scale-102 cursor-pointer"
               >
                 <Headphones size={14} />
-                <span>Test 2 Kỹ Năng</span>
+                <span>{isVi ? 'Test 2 Kỹ Năng' : '2-Skill Test'}</span>
               </button>
             )}
 
@@ -380,7 +388,7 @@ export function CoursePlacementBanner() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-all hover:scale-102 cursor-pointer"
               >
                 <Mic size={14} />
-                <span>Test 4 Kỹ Năng</span>
+                <span>{isVi ? 'Test 4 Kỹ Năng' : '4-Skill Test'}</span>
               </button>
             )}
 
@@ -388,14 +396,18 @@ export function CoursePlacementBanner() {
               type="button"
               onClick={() => {
                 if (!user) {
-                  toast.warning('Vui lòng đăng nhập để cập nhật điểm trình độ.')
+                  toast.warning(
+                    isVi
+                      ? 'Vui lòng đăng nhập để cập nhật điểm trình độ.'
+                      : 'Please sign in to update your proficiency score.'
+                  )
                   return
                 }
                 setShowEditScoreModal(true)
               }}
               className="text-[11.5px] font-bold text-indigo-200 hover:text-white underline underline-offset-4 cursor-pointer px-2 py-1"
             >
-              Nhập điểm thi thật
+              {isVi ? 'Nhập điểm thi thật' : 'Enter official score'}
             </button>
           </div>
         </div>

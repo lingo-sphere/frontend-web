@@ -224,7 +224,6 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
 
       <p className="mb-4 text-[13px] font-medium text-text-secondary">
         {isVietnamese ? `Tổng cộng: ${filteredExercises.length} bài tập` : `Total: ${filteredExercises.length} exercises`}
-        {filteredExercises.length > 0 && <span> · {isVietnamese ? 'Hiển thị' : 'Showing'} {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredExercises.length)} / {filteredExercises.length}</span>}
       </p>
 
       {filteredExercises.length === 0 ? (

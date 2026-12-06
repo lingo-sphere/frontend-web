@@ -568,9 +568,16 @@ export interface RecentHistoryItem {
 }
 
 export interface AIDiagnosticWeakness {
+  topic_id?: string
   weakness_type: string
   target_id: string
+  target_aliases?: string[]
+  skill?: string
+  domain?: string
   topic_name?: string
+  display_topic?: string
+  dimension_id?: string
+  dimension_name?: string
   total_attempts?: number
   total_mistakes: number
   accuracy_rate: number
@@ -583,10 +590,26 @@ export interface AIDiagnosticWeakness {
   severity_score?: number
   severity_level?: 'CRITICAL' | 'BLIND_SPOT' | 'MODERATE'
   severity_label?: string
+  evidence_reliability?: 'HIGH' | 'MEDIUM' | 'LOW' | string
+  evidence_label?: string
+  recovery_status?: {
+    status: 'RECOVERING' | 'RECURRENT' | 'FLUCTUATING' | 'NEW' | string
+    label: string
+    desc?: string
+  }
+  practice_action_url?: string
+  diagnosis_source?: 'AI' | 'RULES' | string
   context_hint?: string
   root_cause?: string
   exam_trap?: string
   next_morning_step?: string
+  suggested_fix?: string
+  ai_insights?: {
+    root_cause?: string
+    exam_trap?: string
+    context_hint?: string
+    suggested_fix?: string
+  }
 }
 
 export interface AIDailySummary {

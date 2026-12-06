@@ -23,22 +23,38 @@ export function GogoVocabularyDonutCard({
   const summary = dashboardData?.summary
   const memory = dashboardData?.memory_strength
 
-  const totalWords = summary?.total_words ?? vocabStats?.total_cards ?? 0
-  const masteredWords = summary?.mastered_count ?? vocabStats?.learned_words ?? 0
-  const learningWords = summary?.learning_count ?? (totalWords > masteredWords ? totalWords - masteredWords : 0)
+  const totalWords = summary?.total_words ?? vocabStats?.total_cards ?? vocabStats?.learned_words ?? 0
+  const masteredWords = summary?.mastered_count ?? vocabStats?.mastered_words ?? 0
+  const learningWords = summary?.learning_count ?? Math.max(0, totalWords - masteredWords)
   const dueToday = summary?.due_today_count ?? vocabStats?.review_due ?? 0
 
-  const deepMemCount = memory?.deep_memory?.count ?? masteredWords
-  const stableCount = memory?.stable?.count ?? 0
-  const learningCount = memory?.learning?.count ?? learningWords
-  const fragileCount = memory?.fragile?.count ?? 0
+  const deepMemCount = memory ? memory.deep_memory.count : masteredWords
+  const stableCount = memory ? memory.stable.count : 0
+  const learningCount = memory ? memory.learning.count : learningWords
+  const fragileCount = memory ? memory.fragile.count : 0
 
-  const deepPct = totalWords > 0 ? Math.round((deepMemCount / totalWords) * 100) : 0
-  const stablePct = totalWords > 0 ? Math.round((stableCount / totalWords) * 100) : 0
-  const learningPct = totalWords > 0 ? Math.round((learningCount / totalWords) * 100) : 0
-  const fragilePct = totalWords > 0 ? Math.max(0, 100 - deepPct - stablePct - learningPct) : 0
+  const deepPct = memory
+    ? Math.round(memory.deep_memory.percentage)
+    : totalWords > 0
+      ? Math.round((deepMemCount / totalWords) * 100)
+      : 0
+  const stablePct = memory
+    ? Math.round(memory.stable.percentage)
+    : totalWords > 0
+      ? Math.round((stableCount / totalWords) * 100)
+      : 0
+  const learningPct = memory
+    ? Math.round(memory.learning.percentage)
+    : totalWords > 0
+      ? Math.round((learningCount / totalWords) * 100)
+      : 0
+  const fragilePct = memory
+    ? Math.round(memory.fragile.percentage)
+    : totalWords > 0
+      ? Math.round((fragileCount / totalWords) * 100)
+      : 0
 
-  const radius = 56
+  const radius = 68
   const circumference = 2 * Math.PI * radius
 
   return (
@@ -62,24 +78,24 @@ export function GogoVocabularyDonutCard({
       <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex-1 flex flex-col justify-between gap-4">
         <div className="my-auto flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
           <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
+            <svg viewBox="0 0 156 156" className="w-full h-full -rotate-90">
               <circle
-                cx="70"
-                cy="70"
+                cx="78"
+                cy="78"
                 r={radius}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="10"
+                strokeWidth="7"
                 className="text-border/40"
               />
               {totalWords > 0 && deepPct > 0 && (
                 <circle
-                  cx="70"
-                  cy="70"
+                  cx="78"
+                  cy="78"
                   r={radius}
                   fill="none"
-                  stroke="#4F46E5"
-                  strokeWidth="10"
+                  stroke="#10b981"
+                  strokeWidth="7"
                   strokeDasharray={`${(deepPct / 100) * circumference} ${circumference}`}
                   strokeLinecap="round"
                   className="transition-all duration-500"
@@ -87,26 +103,39 @@ export function GogoVocabularyDonutCard({
               )}
               {totalWords > 0 && stablePct > 0 && (
                 <circle
-                  cx="70"
-                  cy="70"
-                  r={radius - 12}
+                  cx="78"
+                  cy="78"
+                  r={radius - 9}
                   fill="none"
-                  stroke="#06b6d4"
-                  strokeWidth="8"
-                  strokeDasharray={`${(stablePct / 100) * (2 * Math.PI * (radius - 12))} ${2 * Math.PI * (radius - 12)}`}
+                  stroke="#0ea5e9"
+                  strokeWidth="6"
+                  strokeDasharray={`${(stablePct / 100) * (2 * Math.PI * (radius - 9))} ${2 * Math.PI * (radius - 9)}`}
                   strokeLinecap="round"
                   className="transition-all duration-500"
                 />
               )}
               {totalWords > 0 && learningPct > 0 && (
                 <circle
-                  cx="70"
-                  cy="70"
-                  r={radius - 22}
+                  cx="78"
+                  cy="78"
+                  r={radius - 17}
                   fill="none"
-                  stroke="#6366f1"
-                  strokeWidth="6"
-                  strokeDasharray={`${(learningPct / 100) * (2 * Math.PI * (radius - 22))} ${2 * Math.PI * (radius - 22)}`}
+                  stroke="#f59e0b"
+                  strokeWidth="5.5"
+                  strokeDasharray={`${(learningPct / 100) * (2 * Math.PI * (radius - 17))} ${2 * Math.PI * (radius - 17)}`}
+                  strokeLinecap="round"
+                  className="transition-all duration-500"
+                />
+              )}
+              {totalWords > 0 && fragilePct > 0 && (
+                <circle
+                  cx="78"
+                  cy="78"
+                  r={radius - 24.5}
+                  fill="none"
+                  stroke="#f43f5e"
+                  strokeWidth="5"
+                  strokeDasharray={`${(fragilePct / 100) * (2 * Math.PI * (radius - 24.5))} ${2 * Math.PI * (radius - 24.5)}`}
                   strokeLinecap="round"
                   className="transition-all duration-500"
                 />
@@ -125,32 +154,34 @@ export function GogoVocabularyDonutCard({
           <div className="flex-1 w-full space-y-2">
             {[
               {
-                label: isVi ? 'Trí nhớ sâu (≥30d)' : 'Deep Memory (≥30d)',
+                label: memory
+                  ? (isVi ? 'Trí nhớ sâu (≥30d)' : 'Deep Memory (≥30d)')
+                  : (isVi ? 'Đã thành thạo (≥21d)' : 'Mastered (≥21d)'),
                 count: deepMemCount,
                 pct: deepPct,
-                dotColor: 'bg-indigo-500',
-                barColor: 'bg-indigo-500',
+                dotColor: 'bg-emerald-500',
+                barColor: 'bg-emerald-500',
               },
               {
                 label: isVi ? 'Vững vàng (7-30d)' : 'Stable (7-30d)',
                 count: stableCount,
                 pct: stablePct,
-                dotColor: 'bg-cyan-500',
-                barColor: 'bg-cyan-500',
+                dotColor: 'bg-sky-500',
+                barColor: 'bg-sky-500',
               },
               {
                 label: isVi ? 'Đang ghi nhớ (1-7d)' : 'Learning (1-7d)',
                 count: learningCount,
                 pct: learningPct,
-                dotColor: 'bg-indigo-500',
-                barColor: 'bg-indigo-500',
+                dotColor: 'bg-amber-500',
+                barColor: 'bg-amber-500',
               },
               {
-                label: isVi ? 'Mới học / Cần ôn' : 'Fragile / Review',
+                label: isVi ? 'Mới học / Cần ôn (<1d)' : 'Fragile / Review (<1d)',
                 count: fragileCount,
                 pct: fragilePct,
-                dotColor: 'bg-amber-400',
-                barColor: 'bg-amber-400',
+                dotColor: 'bg-rose-500',
+                barColor: 'bg-rose-500',
               },
             ].map((item) => (
               <div key={item.label} className="space-y-1">
@@ -179,7 +210,7 @@ export function GogoVocabularyDonutCard({
             {dueToday > 0 ? (
               <button
                 type="button"
-                onClick={() => onNavigate?.('/vocabulary/review')}
+                onClick={() => onNavigate?.('/vocabulary/learn/due-srs')}
                 className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" />

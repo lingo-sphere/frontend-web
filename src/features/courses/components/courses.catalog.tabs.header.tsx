@@ -25,27 +25,16 @@ export function CoursesCatalogTabsHeader({
   const isWishlist = activeTab === 'wishlist'
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary" suppressHydrationWarning>
-          {activeTab === 'my-courses'
-            ? isVi
-              ? 'Khóa học của tôi'
-              : 'My Courses'
-            : isVi
-            ? 'Khóa học yêu thích'
-            : 'Liked Courses'}
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-text-secondary" suppressHydrationWarning>
-          {activeTab === 'my-courses'
-            ? isVi
-              ? 'Tiếp tục hành trình học tập và hoàn thành các bài giảng của bạn.'
-              : 'Continue your enrolled courses and finish lessons.'
-            : isVi
-            ? 'Danh sách các khóa học bạn đã lưu lại để học sau.'
-            : 'Your saved wishlist courses for future learning.'}
-        </p>
-      </div>
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-text-primary" suppressHydrationWarning>
+        {activeTab === 'my-courses'
+          ? isVi
+            ? 'Khóa học của tôi'
+            : 'My Courses'
+          : isVi
+          ? 'Khóa học yêu thích'
+          : 'Liked Courses'}
+      </h1>
       <div
         className={cn(
           'flex items-center gap-2 self-start sm:self-auto rounded-full px-3 py-1.5 text-xs font-semibold',

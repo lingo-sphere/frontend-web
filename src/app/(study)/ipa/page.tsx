@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
-import { SectionHeading } from '@/features/dashboard/components/section.heading'
 import { useApp } from '@/contexts/app.context'
 import { Volume2, AlertTriangle, Sparkles, Target, Info } from 'lucide-react'
 import type { BackendIpaSymbol } from '@/features/vocabulary/services/vocabulary.service'
@@ -26,7 +25,7 @@ import {
 } from '@/features/practice/lib/pronunciation.helpers'
 
 function IpaPageContent() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
   const { showAction } = useApp()
   const { user } = useAuthStore()
@@ -276,7 +275,7 @@ function IpaPageContent() {
             </span>
             <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-text-tertiary">
               <Volume2 size={11} className={isPlayingSymbol ? 'animate-pulse text-primary' : ''} />
-              <span>âm IPA</span>
+              <span>{isVietnamese ? 'âm IPA' : 'IPA sound'}</span>
             </span>
           </button>
 
@@ -320,7 +319,11 @@ function IpaPageContent() {
                     ? 'text-amber-600 dark:text-amber-400'
                     : 'text-text-tertiary'
               }>
-                {masteryScore > 0 ? `${masteryScore}%` : 'Chưa luyện'}
+                {masteryScore > 0
+                  ? `${masteryScore}%`
+                  : isVietnamese
+                    ? 'Chưa luyện'
+                    : 'Not practiced'}
               </span>
               <div className="flex items-center gap-1">
                 <button
@@ -376,20 +379,10 @@ function IpaPageContent() {
   return (
     <>
       <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <SectionHeading
-            eyebrow={t('practice.title')}
-            title={
-              isVietnamese
-                ? 'Bảng phiên âm quốc tế IPA (44 âm)'
-                : 'International Phonetic Alphabet (44 Sounds)'
-            }
-            description={
-              isVietnamese
-                ? 'Theo dõi mức độ làm chủ từng âm vị (Mastery) và khắc phục các lỗi phát âm từ bài Speaking'
-                : 'Track individual phoneme mastery and resolve recurring pronunciation weaknesses'
-            }
-          />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+            {isVietnamese ? 'Bảng phiên âm IPA' : 'IPA Chart'}
+          </h1>
           <div className="flex flex-wrap items-center gap-3">
             {/* Toggle chọn giọng en-US / en-UK */}
             <div className="flex items-center rounded-xl border border-border bg-surface-subtle p-1 shadow-2xs">
@@ -408,7 +401,7 @@ function IpaPageContent() {
                     ? 'border-primary bg-primary text-white shadow-xs'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
-                title="Chuẩn giọng Anh - Mỹ (en-US)"
+                title={isVietnamese ? 'Chuẩn giọng Anh - Mỹ (en-US)' : 'American English (en-US)'}
               >
                 <span>en-US</span>
               </button>
@@ -427,7 +420,7 @@ function IpaPageContent() {
                     ? 'border-primary bg-primary text-white shadow-xs'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
-                title="Chuẩn giọng Anh - Anh (en-UK)"
+                title={isVietnamese ? 'Chuẩn giọng Anh - Anh (en-UK)' : 'British English (en-UK)'}
               >
                 <span>en-UK</span>
               </button>
@@ -458,7 +451,7 @@ function IpaPageContent() {
                     type="button"
                     onClick={() => startPracticeSession('TARGETED', p.expected_phoneme)}
                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-0.5 font-mono text-xs font-bold text-text-primary hover:border-primary transition cursor-pointer"
-                    title="Bấm để luyện cặp âm này"
+                    title={isVietnamese ? 'Bấm để luyện cặp âm này' : 'Click to practice this sound pair'}
                   >
                     <span>{p.expected_phoneme}</span>
                     <span className="text-text-tertiary">➔</span>

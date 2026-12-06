@@ -51,11 +51,17 @@ export function classifyPhonemeTier(
 export function getEffectiveChronicPhonemes(
   analytics?: PronunciationAnalyticsResponse | null,
   mastery?: PhonemeMasteryResponse | null,
+  period?: string,
 ): ChronicPhonemeWeakness[] {
   if (analytics?.chronic_phonemes && analytics.chronic_phonemes.length > 0) {
     return analytics.chronic_phonemes
   }
-  if (mastery?.top_chronic_phonemes && mastery.top_chronic_phonemes.length > 0) {
+  const allowAllTimeFallback = !period || period === 'all'
+  if (
+    allowAllTimeFallback &&
+    mastery?.top_chronic_phonemes &&
+    mastery.top_chronic_phonemes.length > 0
+  ) {
     return mastery.top_chronic_phonemes.map((item) => ({
       expected: item.expected_phoneme,
       actual: item.actual_phoneme,
