@@ -1,3 +1,4 @@
+// Service quản lý vòng đời phiên luyện nghe TOEIC Part 1-4 và Dictation.
 import { api } from '@/services/api.client'
 import type {
   ListeningDraft,
@@ -231,6 +232,9 @@ export const listeningLifecycleService = {
       part4: 'talk_types',
       dictation: '',
     }[kind]
+    const subtypeValues = subtype
+      ? subtype.split(',').map((item) => item.trim()).filter(Boolean)
+      : []
     const payload =
       kind === 'dictation'
         ? {
@@ -240,8 +244,8 @@ export const listeningLifecycleService = {
           }
         : {
             ...common,
-            ...(subtype
-              ? { [field]: kind === 'part1' ? subtype : [subtype] }
+            ...(subtypeValues.length > 0
+              ? { [field]: kind === 'part1' ? subtypeValues.join(',') : subtypeValues }
               : {}),
             ...(exerciseId ? { exercise_ids: [exerciseId] } : {}),
             limit: exerciseId
