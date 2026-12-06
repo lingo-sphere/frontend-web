@@ -1,3 +1,4 @@
+// Lịch sử các phiên luyện tập Ngữ pháp kèm bộ lọc đa chọn theo cấp độ và trạng thái.
 'use client'
 
 import { useEffect } from 'react'
@@ -18,6 +19,18 @@ const PAGE_SIZE = 10
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 const STATUSES = ['COMPLETED', 'IN_PROGRESS', 'ABANDONED'] as const
 
+function parseCsvParam(raw: string | null, allowed: readonly string[]): string[] {
+  if (!raw) return []
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => allowed.includes(item)),
+    ),
+  )
+}
+
 export function GrammarHistory({ navigate, onOpenSession }: {
   navigate: (patch: Record<string, string | null>) => void
   onOpenSession: (id: string) => void
@@ -28,13 +41,14 @@ export function GrammarHistory({ navigate, onOpenSession }: {
   const params = useSearchParams()
   const requestedPage = Number(params.get('history_page') || 1)
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const requestedStatus = params.get('history_status')
-  const status = STATUSES.find(value => value === requestedStatus) || 'COMPLETED'
-  const requestedLevel = params.get('history_level') || ''
-  const level = LEVELS.includes(requestedLevel) ? requestedLevel : undefined
+  const rawStatus = params.get('history_status')
+  const statuses = rawStatus === null ? ['COMPLETED'] : parseCsvParam(rawStatus, STATUSES)
+  const levels = parseCsvParam(params.get('history_level'), LEVELS)
+  const statusQuery = statuses.length > 0 ? statuses.join(',') : undefined
+  const levelQuery = levels.length > 0 ? levels.join(',') : undefined
   const query = useQuery({
-    queryKey: ['grammar-sessions', userId, 'history', page, status, level],
-    queryFn: () => grammarPracticeService.getSessions(page, { limit: PAGE_SIZE, status, level }),
+    queryKey: ['grammar-sessions', userId, 'history', page, statusQuery, levelQuery],
+    queryFn: () => grammarPracticeService.getSessions(page, { limit: PAGE_SIZE, status: statusQuery, level: levelQuery }),
     enabled: Boolean(userId),
     staleTime: 0,
   })
@@ -44,7 +58,7 @@ export function GrammarHistory({ navigate, onOpenSession }: {
       navigate({ history_page: totalPages > 1 ? String(totalPages) : null })
     }
   }, [query.data, query.isFetching, page, totalPages, navigate])
-  const statusLabel = {
+  const statusLabel: Record<string, string> = {
     COMPLETED: vi ? 'Đã hoàn thành' : 'Completed',
     IN_PROGRESS: vi ? 'Đang làm' : 'In progress',
     ABANDONED: vi ? 'Đã dừng' : 'Abandoned',
@@ -68,15 +82,33 @@ export function GrammarHistory({ navigate, onOpenSession }: {
       filters={
         <>
           <AppSelect
+            multiple
+            allowClear
+            size="sm"
             ariaLabel={vi ? 'Lọc cấp độ ngữ pháp' : 'Filter grammar level'}
-            value={level || 'all'}
-            onChange={value => navigate({ history_level: value === 'all' ? null : value, history_page: null })}
-            options={[{ value: 'all', label: vi ? 'Tất cả cấp độ' : 'All levels' }, ...LEVELS.map(value => ({ value, label: value }))]}
+            placeholder={vi ? 'Cấp độ CEFR' : 'CEFR levels'}
+            values={levels}
+            onValuesChange={nextLevels =>
+              navigate({
+                history_level: nextLevels.length > 0 ? nextLevels.join(',') : null,
+                history_page: null,
+              })
+            }
+            options={LEVELS.map(value => ({ value, label: value }))}
           />
           <AppSelect
+            multiple
+            allowClear
+            size="sm"
             ariaLabel={vi ? 'Lọc trạng thái bài làm' : 'Filter session status'}
-            value={status}
-            onChange={value => navigate({ history_status: value === 'COMPLETED' ? null : value, history_page: null })}
+            placeholder={vi ? 'Trạng thái' : 'Status'}
+            values={statuses}
+            onValuesChange={nextStatuses =>
+              navigate({
+                history_status: nextStatuses.length > 0 ? nextStatuses.join(',') : '',
+                history_page: null,
+              })
+            }
             options={STATUSES.map(value => ({ value, label: statusLabel[value] }))}
           />
         </>
@@ -104,7 +136,7 @@ export function GrammarHistory({ navigate, onOpenSession }: {
             title={vi ? row.topic_name_vi : row.topic_name_en || row.topic_name_vi}
             badges={[
               ...(row.cefr_level ? [{ label: row.cefr_level }] : []),
-              { label: statusLabel[row.status as typeof status] || row.status },
+              { label: statusLabel[row.status] || row.status },
             ]}
             dateTime={date}
             durationSeconds={seconds}
@@ -116,7 +148,7 @@ export function GrammarHistory({ navigate, onOpenSession }: {
                   : `${row.answered_questions}/${row.total_questions} ${vi ? 'câu đã trả lời' : 'answered'}`,
               },
             ]}
-            scoreText={completed ? `${row.score_percent}%` : statusLabel[row.status as typeof status] || row.status}
+            scoreText={completed ? `${row.score_percent}%` : statusLabel[row.status] || row.status}
             scoreToneClass={completed ? resolveHistoryScoreTone(row.score_percent) : undefined}
             actionLabel={completed ? (vi ? 'Xem kết quả' : 'View result') : (vi ? 'Tiếp tục' : 'Continue')}
             actionDisabled={row.status === 'ABANDONED'}

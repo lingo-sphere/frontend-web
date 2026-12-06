@@ -7,6 +7,33 @@ export enum MistakeStatus {
   MASTERED = 'MASTERED',
 }
 
+export interface MistakeListeningReviewData {
+  part?: number
+  image_url?: string
+  audio_url?: string
+  start_time?: number
+  end_time?: number
+  questions?: Array<{
+    question_text: string
+    options?: Array<{ key: string; text: string }>
+    correct_answer: string
+    was_incorrect?: boolean
+  }>
+}
+
+export interface MistakeCourseReviewData {
+  image_url?: string
+  audio_url?: string
+}
+
+export interface MistakeQuestionData {
+  listening_review?: MistakeListeningReviewData
+  course_review?: MistakeCourseReviewData
+  alternative_answers?: string[]
+  ordering_items?: string[]
+  [key: string]: unknown
+}
+
 export interface UserMistakeItem {
   _id: string
   user_id: string
@@ -15,7 +42,7 @@ export interface UserMistakeItem {
   options: string[]
   question_type?: 'MULTIPLE_CHOICE' | 'FILL_BLANK' | 'ORDERING' | string
   ordering_items?: string[]
-  question_data?: Record<string, any>
+  question_data?: MistakeQuestionData
   user_answer: string
   correct_answer: string
   explanation?: string
@@ -53,7 +80,6 @@ export interface RecordMistakeItemPayload {
   source_type?: string
   source_id?: string
   source_title?: string
-  // Taxonomy: Practice Context for mistake classification & remedial practice
   context_id?: string
 }
 
@@ -61,10 +87,13 @@ export interface BatchRecordMistakesPayload {
   mistakes: RecordMistakeItemPayload[]
 }
 
+export type MistakeStatusFilter = MistakeStatus | 'ALL' | 'DUE' | 'IN_PRACTICE'
+
 export interface QueryMistakesParams {
-  status?: MistakeStatus
+  status?: MistakeStatusFilter
   topic?: string
-  domain?: string  // 'LISTENING' | 'READING' | 'GRAMMAR' | 'SPEAKING' | 'WRITING'
+  topics?: string
+  domain?: string
   due_only?: boolean
   page?: number
   limit?: number

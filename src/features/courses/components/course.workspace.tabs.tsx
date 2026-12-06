@@ -18,6 +18,7 @@ import { CourseQnATab } from '@/features/courses/components/course.qna.tab'
 import { CourseNotesTab } from '@/features/courses/components/course.notes.tab'
 import { CourseReviewsTab } from '@/features/courses/components/course.reviews.tab'
 import { LessonPracticeQuizView } from '@/features/courses/components/lesson.practice.quiz.view'
+import { KeepAliveTabPanels, TabIndicator } from '@/components/motion/tab.transition'
 import type {
   Course,
   CourseProgressDetailInfo,
@@ -131,7 +132,11 @@ export function CourseWorkspaceTabs({
           </div>
         )}
 
-      <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/85 bg-card p-1.5 shadow-2xs no-scrollbar">
+      <div
+        role="tablist"
+        aria-label="Nội dung bài học"
+        className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/85 bg-card p-1.5 shadow-2xs no-scrollbar"
+      >
         {tabsList.map((tab) => {
           const isActive = activeTab === tab.id
           const TabIcon = tab.icon
@@ -139,97 +144,127 @@ export function CourseWorkspaceTabs({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onTabChange(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+              className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm shadow-indigo-600/20'
+                  ? 'text-white'
                   : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
               }`}
             >
-              <TabIcon size={14} />
-              <span>{tab.label}</span>
-              {tab.count > 0 && (
-                <span
-                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                    isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-surface-subtle text-text-tertiary'
-                  }`}
-                >
-                  {tab.count}
-                </span>
+              {isActive && (
+                <TabIndicator
+                  layoutId="course-workspace-tab"
+                  className="bg-gradient-to-r from-[#232DC4] to-[#4f46e5] shadow-sm shadow-indigo-600/20"
+                />
               )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <TabIcon size={14} />
+                <span>{tab.label}</span>
+                {tab.count > 0 && (
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-surface-subtle text-text-tertiary'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </span>
             </button>
           )
         })}
       </div>
 
-      {activeTab === 'overview' && <CourseOverviewTab course={course} />}
-
-      {activeTab === 'progress' && (
-        <div className="space-y-6">
-          <CourseGrowthChart courseId={course._id || course.id} />
-        </div>
-      )}
-
-      {activeTab === 'quiz' && (
-        <LessonPracticeQuizView
-          questions={currentLesson?.questions}
-          lessonTitle={currentLesson?.title}
-        />
-      )}
-
-      {activeTab === 'resources' && (
-        <CourseResourcesTab
-          currentLesson={currentLesson}
-          course={course}
-          isEnrolled={isEnrolled}
-          onOpenCheckout={onInitiateEnrollOrBuy}
-        />
-      )}
-
-      {activeTab === 'qna' && (
-        <CourseQnATab
-          qnaList={course.qna || []}
-          currentLessonTitle={currentLesson?.title || ''}
-          isEnrolled={isEnrolled}
-          isAuthenticated={isAuthenticated}
-          currentUserRole={currentUserRole}
-          currentUserId={currentUserId}
-          onCreateQuestion={onCreateQnA}
-          onAddAnswer={onAddQnAAnswer}
-          onUpvote={onUpvoteQnA}
-        />
-      )}
-
-      {activeTab === 'notes' && (
-        <CourseNotesTab
-          notesList={course.notes || []}
-          currentLessonId={currentLesson?.id || ''}
-          currentLessonTitle={currentLesson?.title || ''}
-          currentTime={playerCurrentTime}
-          isEnrolled={isEnrolled}
-          isAuthenticated={isAuthenticated}
-          onSeekTo={(time) => {
-            window.dispatchEvent(
-              new CustomEvent('lingosphere:seek-video', { detail: { time } }),
-            )
-          }}
-          onAddNote={(content, timestamp) => onAddNote(timestamp, content)}
-          onDeleteNote={onDeleteNote}
-        />
-      )}
-
-      {activeTab === 'reviews' && (
-        <CourseReviewsTab
-          reviewsList={course.reviews || []}
-          rating={course.rating}
-          ratingCount={course.ratingCount}
-          isEnrolled={isEnrolled}
-          isAuthenticated={isAuthenticated}
-          onAddReview={onAddReview}
-        />
-      )}
+      <KeepAliveTabPanels
+        activeKey={activeTab}
+        panels={[
+          {
+            key: 'overview',
+            render: () => <CourseOverviewTab course={course} />,
+          },
+          {
+            key: 'progress',
+            render: () => (
+              <div className="space-y-6">
+                <CourseGrowthChart courseId={course._id || course.id} />
+              </div>
+            ),
+          },
+          {
+            key: 'quiz',
+            render: () => (
+              <LessonPracticeQuizView
+                questions={currentLesson?.questions}
+                lessonTitle={currentLesson?.title}
+              />
+            ),
+          },
+          {
+            key: 'resources',
+            render: () => (
+              <CourseResourcesTab
+                currentLesson={currentLesson}
+                course={course}
+                isEnrolled={isEnrolled}
+                onOpenCheckout={onInitiateEnrollOrBuy}
+              />
+            ),
+          },
+          {
+            key: 'qna',
+            render: () => (
+              <CourseQnATab
+                qnaList={course.qna || []}
+                currentLessonTitle={currentLesson?.title || ''}
+                isEnrolled={isEnrolled}
+                isAuthenticated={isAuthenticated}
+                currentUserRole={currentUserRole}
+                currentUserId={currentUserId}
+                onCreateQuestion={onCreateQnA}
+                onAddAnswer={onAddQnAAnswer}
+                onUpvote={onUpvoteQnA}
+              />
+            ),
+          },
+          {
+            key: 'notes',
+            render: () => (
+              <CourseNotesTab
+                notesList={course.notes || []}
+                currentLessonId={currentLesson?.id || ''}
+                currentLessonTitle={currentLesson?.title || ''}
+                currentTime={playerCurrentTime}
+                isEnrolled={isEnrolled}
+                isAuthenticated={isAuthenticated}
+                onSeekTo={(time) => {
+                  window.dispatchEvent(
+                    new CustomEvent('lingosphere:seek-video', { detail: { time } }),
+                  )
+                }}
+                onAddNote={(content, timestamp) => onAddNote(timestamp, content)}
+                onDeleteNote={onDeleteNote}
+              />
+            ),
+          },
+          {
+            key: 'reviews',
+            render: () => (
+              <CourseReviewsTab
+                reviewsList={course.reviews || []}
+                rating={course.rating}
+                ratingCount={course.ratingCount}
+                isEnrolled={isEnrolled}
+                isAuthenticated={isAuthenticated}
+                onAddReview={onAddReview}
+              />
+            ),
+          },
+        ]}
+      />
     </div>
   )
 }

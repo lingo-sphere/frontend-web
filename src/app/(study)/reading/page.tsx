@@ -5,10 +5,12 @@ import { Suspense, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
 import { useAuthStore } from '@/features/auth/store/auth.store'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
 import { Pagination } from '@/components/pagination'
+import { TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
+import { CardsGridSkeleton, PageContentSkeleton } from '@/components/skeletons/page.skeleton'
 import { ReadingPassageCard } from '@/features/practice/components/reading.passage.card'
 import { ReadingModeCards, isReadingType } from '@/features/practice/components/reading.mode.cards'
 import { ReadingContextNavigation } from '@/features/practice/components/reading.context.navigation'
@@ -31,7 +33,7 @@ const HISTORY_PAGE_SIZE = 10
 
 export default function ReadingPracticePage() {
   return (
-    <Suspense fallback={<p className="p-6">Loading...</p>}>
+    <Suspense fallback={<PageContentSkeleton />}>
       <ReadingPractice />
     </Suspense>
   )
@@ -53,7 +55,7 @@ function ReadingPractice() {
   const attemptId = params.get('attempt')
   const historyView = params.get('view') === 'history'
 
-  const [historyTypeFilter, setHistoryTypeFilter] = useState<string>('all')
+  const [historyTypeFilters, setHistoryTypeFilters] = useState<string[]>([])
   const [historySortBy, setHistorySortBy] = useState<'recent' | 'highest' | 'lowest'>('recent')
   const [error, setError] = useState('')
   const startRef = useRef<{ key: string; id: string } | null>(null)
@@ -91,6 +93,8 @@ function ReadingPractice() {
         limit: ITEMS_PER_PAGE,
       }),
     enabled: !sessionId && !attemptId && !historyView,
+    staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 
   const active = useQuery({
@@ -123,7 +127,7 @@ function ReadingPractice() {
         page: 1,
       }),
     enabled: Boolean(userId && historyView),
-    staleTime: 0,
+    staleTime: 30_000,
   })
 
   const home = () => {
@@ -223,29 +227,50 @@ function ReadingPractice() {
             : 'Part 6, Part 7, real-world tasks, and information matching.'}
         </p>
       </header>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant={historyView ? 'outline' : 'default'}
+      <nav role="tablist" aria-label={isVi ? 'Điều hướng Reading' : 'Reading navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!historyView}
           onClick={() => navigate({ view: null, page: null })}
+          className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+            !historyView
+              ? 'text-white'
+              : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+          }`}
         >
-          {isVi ? 'Danh sách bài đọc' : 'Reading Passages'}
-        </Button>
-        <Button
-          variant={historyView ? 'default' : 'outline'}
+          {!historyView && (
+            <TabIndicator layoutId="reading-view-tab" className="bg-primary shadow-xs" />
+          )}
+          <span className="relative z-10">{isVi ? 'Danh sách bài đọc' : 'Reading Passages'}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={historyView}
           onClick={() => {
             if (!userId) login()
             else navigate({ view: 'history', page: null })
           }}
+          className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+            historyView
+              ? 'text-white'
+              : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+          }`}
         >
-          {isVi ? 'Lịch sử làm bài' : 'Attempt History'}
-        </Button>
-      </div>
+          {historyView && (
+            <TabIndicator layoutId="reading-view-tab" className="bg-primary shadow-xs" />
+          )}
+          <span className="relative z-10">{isVi ? 'Lịch sử làm bài' : 'Attempt History'}</span>
+        </button>
+      </nav>
+      <TabPanelContent activeKey={historyView ? 'history' : 'catalog'} className="space-y-6">
       {historyView ? (
         (() => {
           const rawAttempts = history.data || []
           const filteredAttempts = rawAttempts.filter((attempt) => {
-            if (historyTypeFilter === 'all') return true
-            return attempt.reading_type === historyTypeFilter
+            if (historyTypeFilters.length === 0) return true
+            return Boolean(attempt.reading_type) && historyTypeFilters.includes(attempt.reading_type!)
           })
           const sortedAttempts = [...filteredAttempts].sort((a, b) => {
             if (historySortBy === 'highest') return (b.score_percent || 0) - (a.score_percent || 0)
@@ -275,15 +300,17 @@ function ReadingPractice() {
               filters={
                 <>
                   <AppSelect
+                    multiple
+                    allowClear
                     ariaLabel={isVi ? 'Lọc dạng bài đọc' : 'Filter reading type'}
-                    value={historyTypeFilter}
-                    onChange={(val) => {
-                      setHistoryTypeFilter(val)
+                    placeholder={isVi ? 'Dạng bài đọc' : 'Reading types'}
+                    values={historyTypeFilters}
+                    onValuesChange={(vals) => {
+                      setHistoryTypeFilters(vals)
                       navigate({ page: null })
                     }}
                     size="sm"
                     options={[
-                      { value: 'all', label: isVi ? 'Tất cả dạng bài' : 'All reading types' },
                       { value: 'PART_6', label: 'TOEIC Part 6' },
                       { value: 'PART_7', label: 'TOEIC Part 7' },
                       { value: 'REAL_WORLD_TASK', label: 'Real-World Task' },
@@ -391,7 +418,7 @@ function ReadingPractice() {
             {isVi ? 'Danh sách bài đọc' : 'Reading Passages'} ({catalog.data?.pagination.total ?? 0})
           </h2>
           {catalog.isPending ? (
-            <p role="status">{isVi ? 'Đang tải danh sách…' : 'Loading passages…'}</p>
+            <CardsGridSkeleton count={6} />
           ) : catalog.error ? (
             <div role="alert" className="rounded-xl border border-red-300 p-4">
               {isVi ? 'Không tải được danh sách: ' : 'Failed to load list: '}{catalog.error.message}
@@ -400,7 +427,7 @@ function ReadingPractice() {
           ) : !catalog.data?.passages.length ? (
             <p>{isVi ? 'Chưa có bài đọc nào phù hợp bộ lọc.' : 'No reading passages match the selected filter.'}</p>
           ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <TabPanelContent activeKey={activeTab} className={`grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${catalog.isPlaceholderData ? 'opacity-65' : 'opacity-100'}`}>
               {catalog.data.passages.map((passage) => (
                 <ReadingPassageCard
                   key={passage._id}
@@ -414,24 +441,26 @@ function ReadingPractice() {
                   }}
                 />
               ))}
-            </div>
+            </TabPanelContent>
           )}
-          {!catalog.isPending && !catalog.error && catalog.data && catalog.data.pagination.total_pages > 1 && (
-            <nav aria-label={isVi ? 'Phân trang bài đọc' : 'Reading pagination'} className="mt-8 flex justify-center">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={catalog.data.pagination.total_pages}
-                itemsPerPage={ITEMS_PER_PAGE}
-                totalItems={catalog.data.pagination.total}
-                onPageChange={(newPage) => {
-                  navigate({ page: String(newPage) }, { scroll: false })
-                  window.scrollTo({ top: 120, behavior: 'smooth' })
-                }}
-              />
-            </nav>
+          {!catalog.isPending && !catalog.error && catalog.data && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={catalog.data.pagination.total_pages}
+              itemsPerPage={ITEMS_PER_PAGE}
+              totalItems={catalog.data.pagination.total}
+              itemLabel={isVi ? 'bài đọc' : 'passages'}
+              ariaLabel={isVi ? 'Phân trang bài đọc' : 'Reading pagination'}
+              onPageChange={(newPage) => {
+                navigate({ page: String(newPage) }, { scroll: false })
+                window.scrollTo({ top: 120, behavior: 'smooth' })
+              }}
+              className="mt-8"
+            />
           )}
         </>
       )}
+      </TabPanelContent>
     </main>
   )
 }

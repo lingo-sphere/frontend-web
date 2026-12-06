@@ -2,9 +2,10 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { Calendar, ChevronRight, Clock, Loader2 } from 'lucide-react'
+import { Calendar, ChevronRight, Clock } from 'lucide-react'
 import { Button } from '@/components/button'
 import { Pagination } from '@/components/pagination'
+import { TableListSkeleton } from '@/components/skeletons/page.skeleton'
 import { cn } from '@/lib/utils'
 
 /**
@@ -98,10 +99,7 @@ export function PracticeHistorySection({
       </div>
 
       {isLoading ? (
-        <div role="status" className="flex items-center gap-2 py-8 text-sm text-text-secondary">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span>{isVietnamese ? 'Đang tải lịch sử…' : 'Loading history…'}</span>
-        </div>
+        <TableListSkeleton rows={5} />
       ) : errorMessage ? (
         <div role="alert" className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50/40 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
           <p className="text-sm text-rose-700 dark:text-rose-300">{errorMessage}</p>
@@ -134,20 +132,21 @@ export function PracticeHistorySection({
           <div className="space-y-3">{children}</div>
 
           {pagination && pagination.totalItems > 0 && (
-            <nav aria-label={title} className="mt-8 flex justify-center">
-              <Pagination
-                currentPage={pagination.currentPage}
-                totalPages={Math.max(1, pagination.totalPages)}
-                totalItems={pagination.totalItems}
-                itemsPerPage={pagination.itemsPerPage}
-                onPageChange={(nextPage) => {
-                  pagination.onPageChange(nextPage)
-                  if (typeof window !== 'undefined') {
-                    window.scrollTo({ top: 120, behavior: 'smooth' })
-                  }
-                }}
-              />
-            </nav>
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={Math.max(1, pagination.totalPages)}
+              totalItems={pagination.totalItems}
+              itemsPerPage={pagination.itemsPerPage}
+              itemLabel={isVietnamese ? 'bài làm' : 'attempts'}
+              ariaLabel={title}
+              onPageChange={(nextPage) => {
+                pagination.onPageChange(nextPage)
+                if (typeof window !== 'undefined') {
+                  window.scrollTo({ top: 120, behavior: 'smooth' })
+                }
+              }}
+              className="mt-8"
+            />
           )}
         </>
       )}

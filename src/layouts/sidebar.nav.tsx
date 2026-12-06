@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { useLocation, useNavigate } from '@/lib/navigation'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,7 @@ import { useMounted } from '@/hooks/use.mounted'
 import { Icon } from '@/components/icon.map'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 import { SidebarBranchedSubmenu } from '@/layouts/sidebar.branched.submenu'
+import { TAB_INDICATOR_TRANSITION } from '@/config/motion.config'
 import type { NavGroup, NavItem } from '@/config/navigation.config'
 
 interface SidebarNavProps {
@@ -17,6 +19,7 @@ interface SidebarNavProps {
   activeItem?: string
   onNavigate: (id: string) => void
   collapsed?: boolean
+  mobile?: boolean
 }
 
 const routeMap: Record<string, string> = {
@@ -46,15 +49,16 @@ const routeMap: Record<string, string> = {
   profile: '/profile',
 }
 
-export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNavProps) {
+export function SidebarNav({ groups, onNavigate, collapsed = false, mobile = false }: SidebarNavProps) {
   const { i18n } = useTranslation()
   const mounted = useMounted()
   const location = useLocation()
   const navigate = useNavigate()
   const currentPath = location.pathname
   const currentSearch = location.search
+  const activeRailLayoutId = mobile ? 'sidebar-active-rail-mobile' : 'sidebar-active-rail-desktop'
 
-  const isVietnamese = mounted ? i18n.language === 'vi' : true
+  const isVietnamese = mounted ? i18n.language.toLowerCase().startsWith('vi') : true
 
   const isChildActive = (child: NavItem) => {
     const tabParam = new URLSearchParams(currentSearch).get('tab')
@@ -198,7 +202,12 @@ export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNav
                         }`}
                       >
                         {active && (
-                          <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                          <motion.span
+                            layoutId={activeRailLayoutId}
+                            transition={TAB_INDICATOR_TRANSITION}
+                            aria-hidden="true"
+                            className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary"
+                          />
                         )}
 
                         <span className="flex w-[47px] shrink-0 items-center justify-center">
@@ -262,7 +271,12 @@ export function SidebarNav({ groups, onNavigate, collapsed = false }: SidebarNav
                         type="button"
                       >
                         {active && collapsed && (
-                          <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />
+                          <motion.span
+                            layoutId={activeRailLayoutId}
+                            transition={TAB_INDICATOR_TRANSITION}
+                            aria-hidden="true"
+                            className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary"
+                          />
                         )}
 
                         <span className="flex w-[47px] shrink-0 items-center justify-center">

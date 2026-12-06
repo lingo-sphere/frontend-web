@@ -779,17 +779,15 @@ export default function VocabularyAppPage() {
                 })}
               </div>
 
-              {totalPages > 1 && (
-                <div className="mt-8 flex justify-center">
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                    itemsPerPage={PAGE_SIZE}
-                    totalItems={filteredPacks.length}
-                  />
-                </div>
-              )}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                itemsPerPage={PAGE_SIZE}
+                totalItems={filteredPacks.length}
+                itemLabel={isVietnamese ? "bộ thẻ" : "decks"}
+                className="mt-8"
+              />
             </>
           ) : (
             <div className="mt-8 rounded-2xl border border-dashed border-border p-8 text-center">

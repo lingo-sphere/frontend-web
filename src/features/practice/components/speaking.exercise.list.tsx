@@ -8,7 +8,7 @@ import { AppSelect } from '@/components/select'
 import { Pagination } from '@/components/pagination'
 import { PracticeDifficultyFilter } from '@/features/practice/components/practice.difficulty.filter'
 import { practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
-import type { SpeakingExercise, SpeakingExerciseType, DifficultyLevel } from '@/features/practice/types/speaking'
+import type { SpeakingExercise, DifficultyLevel } from '@/features/practice/types/speaking'
 
 interface SpeakingExerciseListProps {
   embedded?: boolean
@@ -27,7 +27,7 @@ export function SpeakingExerciseList({
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [typeFilter, setTypeFilter] = useState<SpeakingExerciseType | 'all'>('all')
+  const [typeFilters, setTypeFilters] = useState<string[]>([])
   const [levelFilter, setLevelFilter] = useState<DifficultyLevel | 'all'>('all')
 
   const PAGE_SIZE = 9
@@ -55,10 +55,10 @@ export function SpeakingExerciseList({
           ex.topic_name?.toLowerCase().includes(query)
         if (!matchesSearch) return false
       }
-      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
+      if (typeFilters.length > 0 && !typeFilters.includes(ex.exercise_type)) return false
       return true
     })
-  }, [exercises, searchQuery, typeFilter])
+  }, [exercises, searchQuery, typeFilters])
 
   const filteredExercises = useMemo(() => matchingExercises.filter(exercise => levelFilter === 'all' || (exercise.difficulty_level || 'MEDIUM') === levelFilter), [matchingExercises, levelFilter])
 
@@ -114,9 +114,12 @@ export function SpeakingExerciseList({
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 text-xs font-medium text-text-tertiary">{isVietnamese ? 'Dạng bài:' : 'Type:'}</span>
             <AppSelect
-              value={typeFilter}
-              onChange={value => { setTypeFilter(value as SpeakingExerciseType | 'all'); setCurrentPage(1) }}
-              options={[{ value: 'all', label: isVietnamese ? 'Tất cả dạng bài' : 'All types' }, ...Object.entries(typeLabels).filter(([type]) => exercises.some(ex => ex.exercise_type === type)).map(([value, label]) => ({ value, label }))]}
+              multiple
+              allowClear
+              values={typeFilters}
+              onValuesChange={values => { setTypeFilters(values); setCurrentPage(1) }}
+              placeholder={isVietnamese ? 'Dạng bài' : 'Exercise types'}
+              options={Object.entries(typeLabels).filter(([type]) => exercises.some(ex => ex.exercise_type === type)).map(([value, label]) => ({ value, label }))}
               size="sm"
               ariaLabel={isVietnamese ? 'Dạng bài' : 'Exercise type'}
             />
@@ -156,17 +159,15 @@ export function SpeakingExerciseList({
             ))}
           </div>
 
-          {totalPages > 1 && (
-            <div className="mt-8 flex justify-center">
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-                itemsPerPage={PAGE_SIZE}
-                totalItems={filteredExercises.length}
-              />
-            </div>
-          )}
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            itemsPerPage={PAGE_SIZE}
+            totalItems={filteredExercises.length}
+            itemLabel={isVietnamese ? 'bài tập' : 'exercises'}
+            className="mt-8"
+          />
         </>
       )}
     </section>

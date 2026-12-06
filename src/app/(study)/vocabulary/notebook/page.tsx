@@ -12,8 +12,6 @@ import {
   Search,
   Volume2,
   Volume1,
-  ChevronLeft,
-  ChevronRight,
   Loader2,
   Trash2,
   LogIn,
@@ -27,6 +25,7 @@ import {
   Square,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { Pagination } from "@/components/pagination";
 import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { useNavigate } from "@/lib/navigation";
 import { useApp } from "@/contexts/app.context";
@@ -460,31 +459,16 @@ export default function NotebookAppPage() {
               })}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && !searchQuery && (
-              <div className="mt-8 flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                >
-                  <ChevronLeft size={16} />
-                </Button>
-
-                <span className="px-3 text-sm text-text-secondary">
-                  {page} / {totalPages}
-                </span>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                >
-                  <ChevronRight size={16} />
-                </Button>
-              </div>
+            {!searchQuery && (
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                itemsPerPage={ITEMS_PER_PAGE}
+                totalItems={totalItems}
+                itemLabel={isVietnamese ? "từ" : "words"}
+                onPageChange={setPage}
+                className="mt-8"
+              />
             )}
           </>
         )}

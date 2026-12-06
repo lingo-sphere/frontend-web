@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Trophy, Layers } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
-import type { WritingSubmission, WritingLevel, WritingExercise } from '@/features/practice/types/writing'
+import type { WritingSubmission, WritingExercise } from '@/features/practice/types/writing'
 import {
   PracticeHistorySection,
   PracticeHistoryItemCard,
@@ -29,7 +29,6 @@ interface WritingHistoryProps {
 }
 
 type SortOption = 'recent' | 'highest_score' | 'lowest_score'
-type LevelFilter = 'all' | WritingLevel
 
 export function WritingHistory({
   submissions,
@@ -42,9 +41,9 @@ export function WritingHistory({
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
 
-  const [standardFilter, setStandardFilter] = useState<'all' | 'TOEIC' | 'PRACTICAL'>('all')
+  const [standardFilters, setStandardFilters] = useState<string[]>([])
   const [sortBy, setSortBy] = useState<SortOption>('recent')
-  const [levelFilter, setLevelFilter] = useState<LevelFilter>('all')
+  const [levelFilters, setLevelFilters] = useState<string[]>([])
   const [currentPage, setCurrentPage] = useState(1)
 
   const getExercise = (exerciseId: string) => {
@@ -52,11 +51,11 @@ export function WritingHistory({
   }
 
   const filteredSubmissions = submissions
-    .filter(sub => standardFilter === 'all' || (sub.grading_standard || 'PRACTICAL') === standardFilter)
+    .filter(sub => standardFilters.length === 0 || standardFilters.includes(sub.grading_standard || 'PRACTICAL'))
     .filter((sub) => {
-      if (levelFilter === 'all') return true
+      if (levelFilters.length === 0) return true
       const exercise = sub.exercise || getExercise(sub.exercise_id)
-      if (exercise && exercise.writing_level === levelFilter) return true
+      if (exercise && exercise.writing_level && levelFilters.includes(exercise.writing_level)) return true
       return false
     })
     .sort((a, b) => {
@@ -88,7 +87,6 @@ export function WritingHistory({
   ]
 
   const levelOptions = [
-    { value: 'all', label: isVietnamese ? 'Tất cả cấp độ' : 'All levels' },
     { value: 'BASIC', label: isVietnamese ? 'Cơ bản' : 'Basic' },
     { value: 'INTERMEDIATE', label: isVietnamese ? 'Trung bình' : 'Intermediate' },
     { value: 'ADVANCED', label: isVietnamese ? 'Nâng cao' : 'Advanced' },
@@ -114,13 +112,15 @@ export function WritingHistory({
         filters={
           <>
             <AppSelect
-              value={standardFilter}
-              onChange={(val) => {
-                setStandardFilter(val as typeof standardFilter)
+              multiple
+              allowClear
+              values={standardFilters}
+              onValuesChange={(vals) => {
+                setStandardFilters(vals)
                 setCurrentPage(1)
               }}
+              placeholder={isVietnamese ? 'Chuẩn chấm' : 'Standards'}
               options={[
-                { value: 'all', label: isVietnamese ? 'Tất cả chuẩn chấm' : 'All standards' },
                 { value: 'PRACTICAL', label: isVietnamese ? 'Giao tiếp thực tế' : 'Practical' },
                 { value: 'TOEIC', label: 'TOEIC' },
               ]}
@@ -128,11 +128,14 @@ export function WritingHistory({
               ariaLabel={isVietnamese ? 'Lọc chuẩn chấm' : 'Filter grading standard'}
             />
             <AppSelect
-              value={levelFilter}
-              onChange={(val) => {
-                setLevelFilter(val as LevelFilter)
+              multiple
+              allowClear
+              values={levelFilters}
+              onValuesChange={(vals) => {
+                setLevelFilters(vals)
                 setCurrentPage(1)
               }}
+              placeholder={isVietnamese ? 'Cấp độ' : 'Levels'}
               options={levelOptions}
               size="sm"
               ariaLabel={isVietnamese ? 'Cấp độ' : 'Level'}

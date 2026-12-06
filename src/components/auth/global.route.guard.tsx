@@ -28,7 +28,10 @@ const emptySubscribe = () => () => {}
 
 export function GlobalRouteGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/'
-  const { user, isAuthenticated, isLoading, isKickedOut } = useAuthStore()
+  const userRole = useAuthStore((state) => state.user?.role)
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const isLoading = useAuthStore((state) => state.isLoading)
+  const isKickedOut = useAuthStore((state) => state.isKickedOut)
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -87,7 +90,7 @@ export function GlobalRouteGuard({ children }: { children: ReactNode }) {
     )
   }
 
-  if (user?.role === 'ADMIN') {
+  if (userRole === 'ADMIN') {
     const adminUrl = API_CONFIG.ADMIN_WEB_URL
     if (adminUrl && typeof window !== 'undefined') {
       window.location.replace(adminUrl)

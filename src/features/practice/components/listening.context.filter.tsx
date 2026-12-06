@@ -9,13 +9,13 @@ import { AppSelect } from '@/components/select'
 import type { PracticeContext } from '@/features/practice/types/context.types'
 
 interface Props {
-  value: string
-  onChange: (id: string) => void
+  values: string[]
+  onChange: (ids: string[]) => void
   isVietnamese: boolean
 }
 
 export function ListeningContextFilter({
-  value,
+  values,
   onChange,
   isVietnamese: vi,
 }: Props) {
@@ -50,24 +50,19 @@ export function ListeningContextFilter({
     .filter((row) => row.status === 'ACTIVE')
     .map((row) => ({ id: row._id, code: row.code, label: path(row) }))
     .sort((a, b) => a.label.localeCompare(b.label, vi ? 'vi' : 'en'))
-  const selected = options.find(
-    (option) => option.id === value || option.code === value,
-  )
+
+  const normalizedValues = values.map((val) => {
+    const matched = options.find((opt) => opt.id === val || opt.code === val)
+    return matched ? matched.id : val
+  })
+
+  const knownIds = new Set(options.map((opt) => opt.id))
+  const extraOptions = normalizedValues
+    .filter((val) => !knownIds.has(val))
+    .map((val) => ({ value: val, label: vi ? 'Chủ đề từ liên kết' : 'Topic from link' }))
 
   const topicOptions = [
-    {
-      value: '',
-      label: isPending
-        ? vi
-          ? 'Đang tải chủ đề…'
-          : 'Loading topics…'
-        : vi
-        ? 'Tất cả chủ đề'
-        : 'All topics',
-    },
-    ...(value && !selected
-      ? [{ value, label: vi ? 'Chủ đề từ liên kết' : 'Topic from link' }]
-      : []),
+    ...extraOptions,
     ...options.map((opt) => ({ value: opt.id, label: opt.label })),
   ]
 
@@ -76,11 +71,22 @@ export function ListeningContextFilter({
       <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
         <span className="font-medium">{vi ? 'Chủ đề:' : 'Topic:'}</span>
         <AppSelect
-          value={selected?.id || value}
-          onChange={(newVal) => onChange(newVal)}
+          multiple
+          allowClear
+          values={normalizedValues}
+          onValuesChange={onChange}
           options={topicOptions}
           disabled={isPending}
           size="sm"
+          placeholder={
+            isPending
+              ? vi
+                ? 'Đang tải chủ đề…'
+                : 'Loading topics…'
+              : vi
+                ? 'Tất cả chủ đề'
+                : 'All topics'
+          }
           ariaLabel={vi ? 'Chủ đề' : 'Topic'}
           triggerClassName="w-full sm:w-64 max-w-full justify-between"
         />
@@ -93,7 +99,7 @@ export function ListeningContextFilter({
           </Button>
         </div>
       ) : (
-        value && (
+        normalizedValues.length > 0 && (
           <span className="text-xs text-text-tertiary">
             {vi ? 'Bao gồm các chủ đề con.' : 'Includes subtopics.'}
           </span>

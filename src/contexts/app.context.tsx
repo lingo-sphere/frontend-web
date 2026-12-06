@@ -1,23 +1,50 @@
-// Quản lý trạng thái giao diện toàn cục, thanh bên và hiển thị thông báo tác vụ nhanh
+// Quản lý tách biệt context giao diện sáng tối, trạng thái thanh bên và thông báo tác vụ nhanh nhằm hạn chế re-render toàn cục.
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 
 export type ThemeMode = 'light' | 'dark'
 
-interface AppContextType {
-  actionMessage: string
-  showAction: (message: string) => void
+interface ThemeContextType {
   theme: ThemeMode
   setTheme: (theme: ThemeMode) => void
   toggleTheme: () => void
+}
+
+interface SidebarStateContextType {
   sidebarCollapsed: boolean
+  mobileSidebarOpen: boolean
+}
+
+interface SidebarActionsContextType {
   setSidebarCollapsed: (collapsed: boolean) => void
   toggleSidebarCollapsed: () => void
-  mobileSidebarOpen: boolean
   setMobileSidebarOpen: (open: boolean) => void
 }
+
+interface ActionContextType {
+  showAction: (message: string) => void
+}
+
+interface AppContextType
+  extends ThemeContextType,
+    SidebarStateContextType,
+    SidebarActionsContextType,
+    ActionContextType {
+  actionMessage: string
+}
+
+const ACTION_EVENT_NAME = 'lingosphere:action-toast'
 
 const applyThemeToDOM = (theme: ThemeMode) => {
   if (typeof window === 'undefined') return
@@ -29,7 +56,9 @@ const applyThemeToDOM = (theme: ThemeMode) => {
     document.documentElement.classList.add('light')
     document.documentElement.classList.remove('dark')
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f8fafc' : '#020617')
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'light' ? '#f8fafc' : '#020617')
 }
 
 const getInitialTheme = (): ThemeMode => {
@@ -40,21 +69,97 @@ const getInitialTheme = (): ThemeMode => {
   return theme
 }
 
-export const AppContext = createContext<AppContextType>({
-  actionMessage: '',
-  showAction: () => {},
+const ThemeContext = createContext<ThemeContextType>({
   theme: 'light',
   setTheme: () => {},
   toggleTheme: () => {},
+})
+
+const SidebarStateContext = createContext<SidebarStateContextType>({
   sidebarCollapsed: false,
+  mobileSidebarOpen: false,
+})
+
+const SidebarActionsContext = createContext<SidebarActionsContextType>({
   setSidebarCollapsed: () => {},
   toggleSidebarCollapsed: () => {},
-  mobileSidebarOpen: false,
   setMobileSidebarOpen: () => {},
 })
 
-export function useApp() {
-  return useContext(AppContext)
+const ActionContext = createContext<ActionContextType>({
+  showAction: () => {},
+})
+
+export function useAppTheme() {
+  return useContext(ThemeContext)
+}
+
+export function useAppSidebar() {
+  const state = useContext(SidebarStateContext)
+  const actions = useContext(SidebarActionsContext)
+  return { ...state, ...actions }
+}
+
+export function useAppSidebarActions() {
+  return useContext(SidebarActionsContext)
+}
+
+export function useAppAction() {
+  return useContext(ActionContext)
+}
+
+export function useApp(): AppContextType {
+  const themeCtx = useContext(ThemeContext)
+  const sidebarState = useContext(SidebarStateContext)
+  const sidebarActions = useContext(SidebarActionsContext)
+  const actionCtx = useContext(ActionContext)
+
+  return {
+    actionMessage: '',
+    ...actionCtx,
+    ...themeCtx,
+    ...sidebarState,
+    ...sidebarActions,
+  }
+}
+
+function ActionToastBanner() {
+  const [message, setMessage] = useState('')
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    const handleAction = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail
+      const nextMessage = detail?.message || ''
+      setMessage(nextMessage)
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+      }
+      timerRef.current = window.setTimeout(() => {
+        setMessage('')
+        timerRef.current = null
+      }, 2800)
+    }
+
+    window.addEventListener(ACTION_EVENT_NAME, handleAction)
+    return () => {
+      window.removeEventListener(ACTION_EVENT_NAME, handleAction)
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+      }
+    }
+  }, [])
+
+  if (!message) return null
+
+  return (
+    <div
+      aria-live="polite"
+      className="animate-tab-enter fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-border bg-surface px-4 py-3 text-[13px] font-semibold text-text-primary shadow-[var(--shadow-popover)]"
+    >
+      {message}
+    </div>
+  )
 }
 
 interface AppProviderProps {
@@ -62,7 +167,6 @@ interface AppProviderProps {
 }
 
 export function AppProvider({ children }: AppProviderProps) {
-  const [actionMessage, setActionMessage] = useState('')
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
@@ -91,47 +195,39 @@ export function AppProvider({ children }: AppProviderProps) {
   }, [theme])
 
   const showAction = useCallback((message: string) => {
-    setActionMessage(message)
-    window.setTimeout(() => setActionMessage(''), 2800)
+    if (typeof window === 'undefined') return
+    window.dispatchEvent(
+      new CustomEvent(ACTION_EVENT_NAME, { detail: { message } })
+    )
   }, [])
 
-  const value = useMemo(
-    () => ({
-      actionMessage,
-      showAction,
-      theme,
-      setTheme,
-      toggleTheme,
-      sidebarCollapsed,
-      setSidebarCollapsed,
-      toggleSidebarCollapsed,
-      mobileSidebarOpen,
-      setMobileSidebarOpen,
-    }),
-    [
-      actionMessage,
-      showAction,
-      theme,
-      setTheme,
-      toggleTheme,
-      sidebarCollapsed,
-      toggleSidebarCollapsed,
-      mobileSidebarOpen,
-    ]
+  const themeValue = useMemo(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, setTheme, toggleTheme]
   )
+
+  const sidebarStateValue = useMemo(
+    () => ({ sidebarCollapsed, mobileSidebarOpen }),
+    [sidebarCollapsed, mobileSidebarOpen]
+  )
+
+  const sidebarActionsValue = useMemo(
+    () => ({ setSidebarCollapsed, toggleSidebarCollapsed, setMobileSidebarOpen }),
+    [toggleSidebarCollapsed]
+  )
+
+  const actionValue = useMemo(() => ({ showAction }), [showAction])
 
   return (
-    <AppContext.Provider value={value}>
-      {children}
-      {actionMessage && (
-        <div
-          aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-border bg-surface px-4 py-3 text-[13px] font-semibold text-text-primary shadow-[var(--shadow-popover)]"
-        >
-          {actionMessage}
-        </div>
-      )}
-    </AppContext.Provider>
+    <ActionContext.Provider value={actionValue}>
+      <ThemeContext.Provider value={themeValue}>
+        <SidebarActionsContext.Provider value={sidebarActionsValue}>
+          <SidebarStateContext.Provider value={sidebarStateValue}>
+            {children}
+            <ActionToastBanner />
+          </SidebarStateContext.Provider>
+        </SidebarActionsContext.Provider>
+      </ThemeContext.Provider>
+    </ActionContext.Provider>
   )
 }
-

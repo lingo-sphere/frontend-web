@@ -1,7 +1,7 @@
 // Trang chi tiết kết quả bài kiểm tra và phân tích lời giải từng câu hỏi của học viên.
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
   FilterX,
@@ -162,7 +162,10 @@ export default function ExamAttemptDetailPage() {
     )
   }
 
+  const [activeQuestionNumber, setActiveQuestionNumber] = useState<number | null>(null)
+
   const handleJumpToQuestion = (questionNumber: number) => {
+    setActiveQuestionNumber(questionNumber)
     const scrollTarget = () => {
       const target = document.getElementById(`question-${questionNumber}`)
       if (target) {
@@ -189,6 +192,41 @@ export default function ExamAttemptDetailPage() {
   const shownQuestionCount = hasCourseQuestions
     ? filteredCourseQuestions.length
     : filteredToeicAnswers.length
+
+  useEffect(() => {
+    if (!hasReviewableQuestions || navItems.length === 0) return
+    const elements = navItems
+      .map((item) => document.getElementById(`question-${item.questionNumber}`))
+      .filter((el): el is HTMLElement => Boolean(el))
+    if (elements.length === 0) return
+
+    const visibleMap = new Map<number, number>()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const num = Number(entry.target.id.replace('question-', ''))
+          if (!Number.isFinite(num)) continue
+          if (entry.isIntersecting) {
+            visibleMap.set(num, entry.boundingClientRect.top)
+          } else {
+            visibleMap.delete(num)
+          }
+        }
+        if (visibleMap.size > 0) {
+          const topVisible = Array.from(visibleMap.entries()).sort(
+            (a, b) => Math.abs(a[1] - 96) - Math.abs(b[1] - 96),
+          )[0]
+          if (topVisible) {
+            setActiveQuestionNumber(topVisible[0])
+          }
+        }
+      },
+      { rootMargin: '-96px 0px -55% 0px', threshold: 0 },
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [hasReviewableQuestions, navItems, filterAnswerStatus])
 
   return (
     <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
@@ -332,13 +370,13 @@ export default function ExamAttemptDetailPage() {
             )}
           </div>
 
-          <div className="lg:col-span-4 xl:col-span-3">
-            <AttemptQuestionNavigator
-              items={navItems}
-              counts={answerCounts}
-              onJumpToQuestion={handleJumpToQuestion}
-            />
-          </div>
+          <AttemptQuestionNavigator
+            items={navItems}
+            counts={answerCounts}
+            activeQuestionNumber={activeQuestionNumber}
+            className="lg:col-span-4 xl:col-span-3"
+            onJumpToQuestion={handleJumpToQuestion}
+          />
         </div>
       ) : isCourseTest ? (
         <section className="space-y-4 rounded-[28px] border border-border/85 bg-card p-8 text-center shadow-2xs">

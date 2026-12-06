@@ -14,7 +14,7 @@ function makeQueryClient() {
           return failureCount < 1
         },
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
-        refetchOnWindowFocus: true,
+        refetchOnWindowFocus: false,
       },
     },
   })

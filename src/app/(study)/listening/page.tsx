@@ -5,12 +5,13 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Icon } from "@/components/icon.map";
 import { Pagination } from "@/components/pagination";
+import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
 import { AppSelect } from "@/components/select";
 import { ListeningContextFilter } from "@/features/practice/components/listening.context.filter";
 import { LISTENING_SUBTYPES, readListeningCatalog, listeningCatalogParams, type ListeningCatalogState } from "@/features/practice/utils/listening.catalog";
@@ -111,7 +112,7 @@ export default function ListeningAppPage() {
   const isVietnamese = i18n.language === "vi";
 
   const catalog = readListeningCatalog(new URLSearchParams(searchParams.toString()));
-  const { tab: activeTab, context: selectedContextId, page, difficulty: difficultyFilter, cefr: cefrFilter, subtype: subTypeFilter } = catalog;
+  const { tab: activeTab, contexts: selectedContextIds, page, difficulties: difficultyFilters, cefrs: cefrFilters, subtypes: subTypeFilters } = catalog;
   const [activeWorkspace, setActiveWorkspace] = useState<ActiveWorkspace>(null);
   const userId = useAuthStore(state => state.user?.user_id);
   const pending = useQuery({ queryKey: ['listening-pending', userId], queryFn: listeningLifecycleService.pending, enabled: Boolean(userId) && !historyView });
@@ -143,9 +144,9 @@ export default function ListeningAppPage() {
     window.history.pushState(null, "", `${window.location.pathname}?${next}${window.location.hash}`);
   };
   const setPage = (next: number) => updateCatalog({ page: next });
-  const setDifficultyFilter = (difficulty: string) => updateCatalog({ difficulty, page: 1 });
-  const setCefrFilter = (cefr: string) => updateCatalog({ cefr, page: 1 });
-  const setSubTypeFilter = (subtype: string) => updateCatalog({ subtype, page: 1 });
+  const setDifficultyFilters = (difficulties: string[]) => updateCatalog({ difficulties, page: 1 });
+  const setCefrFilters = (cefrs: string[]) => updateCatalog({ cefrs, page: 1 });
+  const setSubTypeFilters = (subtypes: string[]) => updateCatalog({ subtypes, page: 1 });
 
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
@@ -155,23 +156,67 @@ export default function ListeningAppPage() {
     }
   }, [searchParams]);
 
-  const handleTabChange = (tab: TabId) => updateCatalog({ tab, subtype: "ALL", page: 1 });
+  const handleTabChange = (tab: TabId) => updateCatalog({ tab, subtypes: [], page: 1 });
+  const queryClient = useQueryClient();
 
+  const prefetchTab = (tab: TabId) => {
+    if (tab === activeTab) return;
+    const baseParams = {
+      page: 1,
+      limit: ITEMS_PER_PAGE,
+      ...(selectedContextIds.length > 0 ? { context_id: selectedContextIds.join(',') } : {}),
+      ...(difficultyFilters.length > 0 ? { difficulty: difficultyFilters.join(',') } : {}),
+      ...(cefrFilters.length > 0 ? { cefr_level: cefrFilters.join(',') } : {}),
+    };
+    if (tab === "PART_1") {
+      void queryClient.prefetchQuery({
+        queryKey: ["listening-part1", baseParams],
+        queryFn: () => listeningPracticeService.getPart1Questions(baseParams),
+        staleTime: 60 * 1000,
+      });
+    } else if (tab === "PART_2") {
+      void queryClient.prefetchQuery({
+        queryKey: ["listening-part2", baseParams],
+        queryFn: () => listeningPracticeService.getPart2Questions(baseParams),
+        staleTime: 60 * 1000,
+      });
+    } else if (tab === "PART_3") {
+      void queryClient.prefetchQuery({
+        queryKey: ["listening-part3", baseParams],
+        queryFn: () => listeningPracticeService.getPart3Conversations(baseParams),
+        staleTime: 60 * 1000,
+      });
+    } else if (tab === "PART_4") {
+      void queryClient.prefetchQuery({
+        queryKey: ["listening-part4", baseParams],
+        queryFn: () => listeningPracticeService.getPart4Talks(baseParams),
+        staleTime: 60 * 1000,
+      });
+    } else if (tab === "DICTATION") {
+      void queryClient.prefetchQuery({
+        queryKey: ["listening-dictation", baseParams],
+        queryFn: () => listeningPracticeService.getDictationExercises(baseParams),
+        staleTime: 60 * 1000,
+      });
+    }
+  };
+
+  const subTypeCsv = subTypeFilters.join(',');
   const queryParams = {
     page,
     limit: ITEMS_PER_PAGE,
-    ...(selectedContextId ? { context_id: selectedContextId } : {}),
-    ...(difficultyFilter !== "ALL" ? { difficulty: difficultyFilter } : {}),
-    ...(cefrFilter !== "ALL" ? { cefr_level: cefrFilter } : {}),
-    ...(subTypeFilter !== "ALL"
+    ...(selectedContextIds.length > 0 ? { context_id: selectedContextIds.join(',') } : {}),
+    ...(difficultyFilters.length > 0 ? { difficulty: difficultyFilters.join(',') } : {}),
+    ...(cefrFilters.length > 0 ? { cefr_level: cefrFilters.join(',') } : {}),
+    ...(subTypeCsv
       ? activeTab === "PART_1"
-        ? { picture_type: subTypeFilter }
+        ? { picture_type: subTypeCsv }
         : activeTab === "PART_2"
-        ? { question_type: subTypeFilter }
+        ? { question_type: subTypeCsv }
         : activeTab === "PART_3"
-        ? { conversation_type: subTypeFilter }
+        ? { conversation_type: subTypeCsv }
         : activeTab === "PART_4"
-        ? { talk_type: subTypeFilter }
+        ? { talk_type: subTypeCsv }
         : {}
       : {}),
   };
@@ -186,6 +231,7 @@ export default function ListeningAppPage() {
     queryFn: () => listeningPracticeService.getPart1Questions(queryParams),
     enabled: activeTab === "PART_1" && !historyView,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const {
@@ -198,6 +244,7 @@ export default function ListeningAppPage() {
     queryFn: () => listeningPracticeService.getPart2Questions(queryParams),
     enabled: activeTab === "PART_2" && !historyView,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const {
@@ -210,6 +257,7 @@ export default function ListeningAppPage() {
     queryFn: () => listeningPracticeService.getPart3Conversations(queryParams),
     enabled: activeTab === "PART_3" && !historyView,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const {
@@ -222,6 +270,7 @@ export default function ListeningAppPage() {
     queryFn: () => listeningPracticeService.getPart4Talks(queryParams),
     enabled: activeTab === "PART_4" && !historyView,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const {
@@ -234,6 +283,7 @@ export default function ListeningAppPage() {
     queryFn: () => listeningPracticeService.getDictationExercises(queryParams),
     enabled: activeTab === "DICTATION" && !historyView,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 
   const currentLoading =
@@ -269,8 +319,8 @@ export default function ListeningAppPage() {
     const retry = { PART_1: refetchPart1, PART_2: refetchPart2, PART_3: refetchPart3, PART_4: refetchPart4, DICTATION: refetchDictation };
     void retry[activeTab]();
   };
-  const handleClearFilters = () => updateCatalog({ context: "", difficulty: "ALL", cefr: "ALL", subtype: "ALL", page: 1 });
-  const hasActiveFilters = difficultyFilter !== "ALL" || cefrFilter !== "ALL" || subTypeFilter !== "ALL" || Boolean(selectedContextId);
+  const handleClearFilters = () => updateCatalog({ contexts: [], difficulties: [], cefrs: [], subtypes: [], page: 1 });
+  const hasActiveFilters = difficultyFilters.length > 0 || cefrFilters.length > 0 || subTypeFilters.length > 0 || selectedContextIds.length > 0;
 
   const categoryName = (tab: TabId, value?: string) => {
     const item = LISTENING_SUBTYPES[tab].find(option => option.value === value);
@@ -327,9 +377,9 @@ export default function ListeningAppPage() {
           totalWords: "total_words" in item ? item.total_words : undefined,
         }
       : {
-          difficulty: difficultyFilter !== "ALL" ? difficultyFilter : undefined,
-          cefrLevel: cefrFilter !== "ALL" ? cefrFilter : undefined,
-          categoryLabel: subTypeFilter !== "ALL" ? categoryName(tab, subTypeFilter) : undefined,
+          difficulty: difficultyFilters.length === 1 ? difficultyFilters[0] : undefined,
+          cefrLevel: cefrFilters.length === 1 ? cefrFilters[0] : undefined,
+          categoryLabel: subTypeFilters.length === 1 ? categoryName(tab, subTypeFilters[0]) : undefined,
         };
 
     const close = () => {
@@ -345,7 +395,12 @@ export default function ListeningAppPage() {
       resumeId={resumeId}
       title={item ? (isVietnamese ? item.title_vi || item.title : item.title) : undefined}
       preview={preview}
-      filters={{ context_id: selectedContextId || undefined, difficulty: difficultyFilter === "ALL" ? undefined : difficultyFilter, cefr_level: cefrFilter === "ALL" ? undefined : cefrFilter, subtype: subTypeFilter === "ALL" ? undefined : subTypeFilter }}
+      filters={{
+        context_id: selectedContextIds[0] || undefined,
+        difficulty: difficultyFilters[0] || undefined,
+        cefr_level: cefrFilters[0] || undefined,
+        subtype: subTypeFilters[0] || undefined,
+      }}
       onStarted={id => { const params = new URLSearchParams(window.location.search); params.set('session_id', id); params.set('tab', tab); params.delete('practice'); params.delete('exercise_id'); window.history.replaceState(null, '', `${window.location.pathname}?${params}`); }}
       onBack={close}
     />;
@@ -378,13 +433,43 @@ export default function ListeningAppPage() {
             }
           />
 
-          <nav aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="flex flex-wrap gap-2">
-            <Button variant={historyView ? 'outline' : 'default'} aria-current={!historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: null, result_id: null, result_kind: null })}>{isVietnamese ? 'Danh sách bài nghe' : 'Listening exercises'}</Button>
-            <Button variant={historyView ? 'default' : 'outline'} aria-current={historyView ? 'page' : undefined} onClick={() => navigateHistory({ view: 'history', result_id: null, result_kind: null })}>{isVietnamese ? 'Lịch sử làm bài' : 'Submission history'}</Button>
+          <nav role="tablist" aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!historyView}
+              onClick={() => navigateHistory({ view: null, result_id: null, result_kind: null })}
+              className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+                !historyView
+                  ? 'text-white'
+                  : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+              }`}
+            >
+              {!historyView && (
+                <TabIndicator layoutId="listening-view-tab" className="bg-primary shadow-xs" />
+              )}
+              <span className="relative z-10">{isVietnamese ? 'Danh sách bài nghe' : 'Listening exercises'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={historyView}
+              onClick={() => navigateHistory({ view: 'history', result_id: null, result_kind: null })}
+              className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+                historyView
+                  ? 'text-white'
+                  : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+              }`}
+            >
+              {historyView && (
+                <TabIndicator layoutId="listening-view-tab" className="bg-primary shadow-xs" />
+              )}
+              <span className="relative z-10">{isVietnamese ? 'Lịch sử làm bài' : 'Submission history'}</span>
+            </button>
           </nav>
         </>
       )}
-      {historyView ? <ListeningHistory navigate={navigateHistory} /> : <>
+      {historyView ? <TabPanelContent activeKey="history"><ListeningHistory navigate={navigateHistory} /></TabPanelContent> : <>
       {userId && (
         <ListeningPendingSessions
           sessions={Array.isArray(pending.data) ? pending.data : []}
@@ -415,30 +500,42 @@ export default function ListeningAppPage() {
 
       
       <div className="border-b border-border">
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div role="tablist" aria-label={isVietnamese ? "Dạng bài nghe" : "Listening sections"} className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
-                aria-pressed={isActive}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onMouseEnter={() => prefetchTab(tab.id)}
+                onFocus={() => prefetchTab(tab.id)}
                 onClick={() => handleTabChange(tab.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                className={`relative flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? "bg-primary text-white shadow-sm"
+                    ? "text-white"
                     : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                 }`}
               >
-                <Icon name={tab.icon} size={16} />
-                <span>{isVietnamese ? tab.labelVi : tab.labelEn}</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-border text-text-tertiary"
-                  }`}
-                >
-                  {tab.badge}
+                {isActive && (
+                  <TabIndicator
+                    layoutId="listening-part-tab"
+                    className="bg-primary shadow-sm"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-2.5">
+                  <Icon name={tab.icon} size={16} />
+                  <span>{isVietnamese ? tab.labelVi : tab.labelEn}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-border text-text-tertiary"
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
                 </span>
               </button>
             );
@@ -459,21 +556,22 @@ export default function ListeningAppPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
             <div className="flex flex-wrap items-center gap-3">
               <ListeningContextFilter
-                value={selectedContextId}
-                onChange={context => updateCatalog({ context, page: 1 })}
+                values={selectedContextIds}
+                onChange={contexts => updateCatalog({ contexts, page: 1 })}
                 isVietnamese={isVietnamese}
               />
 
-              
               <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <span className="font-medium">
                   {isVietnamese ? "Độ khó:" : "Difficulty:"}
                 </span>
                 <AppSelect
-                  value={difficultyFilter}
-                  onChange={(val) => setDifficultyFilter(val)}
+                  multiple
+                  allowClear
+                  values={difficultyFilters}
+                  onValuesChange={setDifficultyFilters}
+                  placeholder={isVietnamese ? "Độ khó" : "Difficulty"}
                   options={[
-                    { value: "ALL", label: isVietnamese ? "Tất cả độ khó" : "All Difficulties" },
                     { value: "EASY", label: isVietnamese ? "Dễ" : "Easy" },
                     { value: "MEDIUM", label: isVietnamese ? "Trung bình" : "Medium" },
                     { value: "HARD", label: isVietnamese ? "Khó" : "Hard" },
@@ -486,10 +584,12 @@ export default function ListeningAppPage() {
               <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <span className="font-medium">CEFR:</span>
                 <AppSelect
-                  value={cefrFilter}
-                  onChange={(val) => setCefrFilter(val)}
+                  multiple
+                  allowClear
+                  values={cefrFilters}
+                  onValuesChange={setCefrFilters}
+                  placeholder={isVietnamese ? "Cấp độ CEFR" : "CEFR levels"}
                   options={[
-                    { value: "ALL", label: isVietnamese ? "Tất cả cấp độ" : "All Levels" },
                     { value: "A1", label: "A1" },
                     { value: "A2", label: "A2" },
                     { value: "B1", label: "B1" },
@@ -506,15 +606,15 @@ export default function ListeningAppPage() {
                 <div className="flex items-center gap-2 text-xs text-text-secondary">
                   <span className="font-medium">{isVietnamese ? "Phân loại:" : "Category:"}</span>
                   <AppSelect
-                    value={subTypeFilter}
-                    onChange={(val) => setSubTypeFilter(val)}
-                    options={[
-                      { value: "ALL", label: isVietnamese ? "Tất cả phân loại" : "All categories" },
-                      ...LISTENING_SUBTYPES[activeTab].map((item) => ({
-                        value: item.value,
-                        label: isVietnamese ? item.vi : item.en,
-                      })),
-                    ]}
+                    multiple
+                    allowClear
+                    values={subTypeFilters}
+                    onValuesChange={setSubTypeFilters}
+                    placeholder={isVietnamese ? "Phân loại" : "Category"}
+                    options={LISTENING_SUBTYPES[activeTab].map((item) => ({
+                      value: item.value,
+                      label: isVietnamese ? item.vi : item.en,
+                    }))}
                     size="sm"
                     ariaLabel={isVietnamese ? "Phân loại" : "Category"}
                   />
@@ -570,8 +670,7 @@ export default function ListeningAppPage() {
             </div>
           ) : (
             
-            <>
-              
+            <TabPanelContent activeKey={activeTab}>
               {activeTab === "PART_1" && (
                 <>
                   {!part1Data?.items?.length ? (
@@ -706,21 +805,21 @@ export default function ListeningAppPage() {
               )}
 
               
-              {currentPagination && currentPagination.totalPages > 1 && (
-                <div className="mt-8 flex justify-center">
-                  <Pagination
-                    currentPage={page}
-                    totalPages={currentPagination.totalPages}
-                    itemsPerPage={ITEMS_PER_PAGE}
-                    totalItems={currentPagination.total}
-                    onPageChange={(newPage) => {
-                      setPage(newPage);
-                      window.scrollTo({ top: 120, behavior: "smooth" });
-                    }}
-                  />
-                </div>
+              {currentPagination && (
+                <Pagination
+                  currentPage={page}
+                  totalPages={currentPagination.totalPages}
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  totalItems={currentPagination.total}
+                  itemLabel={isVietnamese ? "bài tập" : "exercises"}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    window.scrollTo({ top: 120, behavior: "smooth" });
+                  }}
+                  className="mt-8"
+                />
               )}
-            </>
+            </TabPanelContent>
           )}
         </div>
       </>}

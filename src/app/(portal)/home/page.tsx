@@ -2,8 +2,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { useNavigate } from '@/lib/navigation'
+import { DashboardSkeleton } from '@/components/skeletons/page.skeleton'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
 import { useProgressGrowthAnalytics } from '@/features/progress/hooks/use.progress.growth.analytics'
 import type { TimePeriod } from '@/features/progress/services/progress.service'
@@ -77,20 +77,13 @@ export default function HomeAppPage() {
   })
 
   if (isLoading) {
-    return (
-      <main className="w-full min-h-[60vh] flex flex-col items-center justify-center gap-3 text-text-secondary">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="text-xs font-semibold">Đang chuẩn bị bảng phân tích học tập LingoSphere...</p>
-      </main>
-    )
+    return <DashboardSkeleton />
   }
 
   const timeGrowth = practiceDashboard?.growth_analytics?.time_growth
   const activityOverview = practiceDashboard?.growth_analytics?.activity_overview
   const dailyBreakdown = timeGrowth?.daily_breakdown_30d || timeGrowth?.daily_breakdown_7d || []
 
-  // Chuẩn hóa điểm 6 kỹ năng về thang 0-100%: ưu tiên dữ liệu luyện tập thực tế (skillsSummary),
-  // chỉ fallback sang điểm Placement/TOEIC đã quy đổi % khi kỹ năng đó chưa có lượt luyện tập.
   const resolveRadarSkillScore = (
     skillKey: 'listening' | 'reading' | 'speaking' | 'writing' | 'grammar' | 'pronunciation',
     placementFallback = 0,

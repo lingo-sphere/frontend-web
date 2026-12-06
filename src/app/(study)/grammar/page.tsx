@@ -14,7 +14,9 @@ import { grammarPracticeService } from "@/features/practice/services/grammar-pra
 import { GrammarHistory } from "@/features/practice/components/grammar.history";
 import { GrammarWorkspace } from "@/features/practice/components/grammar.workspace";
 import { useSearchParams, useNavigate } from "@/lib/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
+import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import type { GrammarTopicItem } from "@/features/practice/types/grammar-practice";
 
 import { GrammarHandbook } from "@/features/vocabulary/components/grammar.handbook";
@@ -81,6 +83,8 @@ export default function GrammarAppPage() {
     queryKey: ["grammar-topics", userId, selectedLevel, "authenticated-progress"],
     queryFn: () => grammarPracticeService.getTopics(selectedLevel, userId),
     enabled: activeTab === "practice" && !sessionId,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });
   const targetedTopicsQuery = useQuery({
     queryKey: ["grammar-topics-all", userId, targetGrammarId],
@@ -224,11 +228,57 @@ export default function GrammarAppPage() {
         />
 
       </div>
-      <nav aria-label={isVietnamese ? "Điều hướng Ngữ pháp" : "Grammar navigation"} className="mt-6 flex flex-wrap gap-2">
-        <Button variant={activeTab === "practice" ? "default" : "outline"} aria-current={activeTab === "practice" ? "page" : undefined} onClick={() => navigateView({ view: "practice" })}>{isVietnamese ? "Danh sách bài ngữ pháp" : "Grammar exercises"}</Button>
-        <Button variant={activeTab === "history" ? "default" : "outline"} aria-current={activeTab === "history" ? "page" : undefined} onClick={() => navigateView({ view: "history" })}>{isVietnamese ? "Lịch sử làm bài" : "Submission history"}</Button>
-        <Button variant={activeTab === "handbook" ? "default" : "outline"} aria-current={activeTab === "handbook" ? "page" : undefined} onClick={() => navigateView({ view: "handbook" })}>{isVietnamese ? "Tra cứu lý thuyết" : "Grammar handbook"}</Button>
+      <nav role="tablist" aria-label={isVietnamese ? "Điều hướng Ngữ pháp" : "Grammar navigation"} className="mt-6 inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "practice"}
+          onClick={() => navigateView({ view: "practice" })}
+          className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+            activeTab === "practice"
+              ? "text-white"
+              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+          }`}
+        >
+          {activeTab === "practice" && (
+            <TabIndicator layoutId="grammar-view-tab" className="bg-primary shadow-xs" />
+          )}
+          <span className="relative z-10">{isVietnamese ? "Danh sách bài ngữ pháp" : "Grammar exercises"}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "history"}
+          onClick={() => navigateView({ view: "history" })}
+          className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+            activeTab === "history"
+              ? "text-white"
+              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+          }`}
+        >
+          {activeTab === "history" && (
+            <TabIndicator layoutId="grammar-view-tab" className="bg-primary shadow-xs" />
+          )}
+          <span className="relative z-10">{isVietnamese ? "Lịch sử làm bài" : "Submission history"}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "handbook"}
+          onClick={() => navigateView({ view: "handbook" })}
+          className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+            activeTab === "handbook"
+              ? "text-white"
+              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+          }`}
+        >
+          {activeTab === "handbook" && (
+            <TabIndicator layoutId="grammar-view-tab" className="bg-primary shadow-xs" />
+          )}
+          <span className="relative z-10">{isVietnamese ? "Tra cứu lý thuyết" : "Grammar handbook"}</span>
+        </button>
       </nav>
+      <TabPanelContent activeKey={activeTab}>
       {activeTab === "history" && <GrammarHistory navigate={navigateView} onOpenSession={navigateSession} />}
 
       {activeTab === "practice" && (
@@ -320,11 +370,7 @@ export default function GrammarAppPage() {
               </Button>
             </div>
           ) : isLoadingTopics ? (
-            <div className="flex h-48 items-center justify-center">
-              <p className="text-sm text-text-secondary">
-                Đang tải danh sách chủ đề ngữ pháp...
-              </p>
-            </div>
+            <CardsGridSkeleton count={6} />
           ) : topics.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-12 text-center">
               <Icon
@@ -337,7 +383,12 @@ export default function GrammarAppPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <TabPanelContent
+              activeKey={selectedLevel}
+              className={`grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${
+                topicsQuery.isPlaceholderData ? "opacity-65" : "opacity-100"
+              }`}
+            >
               {topics.map((topic) => (
                 <GrammarTopicCard
                   key={topic._id}
@@ -346,12 +397,13 @@ export default function GrammarAppPage() {
                   onStartPractice={handleStartPractice}
                 />
               ))}
-            </div>
+            </TabPanelContent>
           )}
         </div>
       )}
 
       {activeTab === "handbook" && <GrammarHandbook vi={isVietnamese} />}
+      </TabPanelContent>
     </main>
   );
 }

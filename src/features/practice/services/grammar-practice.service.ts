@@ -23,7 +23,7 @@ export const grammarPracticeService = {
     return api.post(`/practice/grammar/theory/${encodeURIComponent(slug)}/sessions`, { topic_code, session_key })
   },
   getSession(id: string): Promise<GrammarSession> { return api.get('/practice/grammar/sessions/' + id) },
-  getSessions(page = 1, filters?: { limit?: number; status?: 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED'; level?: string }): Promise<GrammarSessionList> {
+  getSessions(page = 1, filters?: { limit?: number; status?: string; level?: string }): Promise<GrammarSessionList> {
     return api.get('/practice/grammar/sessions', { page, limit: 20, ...filters })
   },
   saveDraft(id: string, payload: GrammarDraft): Promise<{ revision: number }> { return api.put('/practice/grammar/sessions/' + id, payload) },

@@ -8,24 +8,28 @@ import { AiTutorFloatingButton } from '@/features/ai-learning/components/ai.tuto
 import { CommunityChatFloatingButton } from '@/features/community/components/community.chat.floating.button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
 
+const DEFAULT_BOTTOM_PX = 104
+const MIN_BOTTOM_PX = 20
+const TOP_SAFE_OFFSET_PX = 76
+
 export function FloatingActionsDock({ readingMode = false }: { readingMode?: boolean }) {
-  const [bottomPx, setBottomPx] = useState(24)
+  const [bottomPx, setBottomPx] = useState(DEFAULT_BOTTOM_PX)
   const [isDragging, setIsDragging] = useState(false)
 
   const dragStartYRef = useRef(0)
-  const dragStartBottomRef = useRef(24)
+  const dragStartBottomRef = useRef(DEFAULT_BOTTOM_PX)
   const dockRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleResize = () => {
       setBottomPx((prev) => {
         const dockHeight = dockRef.current?.offsetHeight || 180
-        const minBottom = 20
-        const maxBottom = Math.max(minBottom, window.innerHeight - dockHeight - 76)
+        const maxBottom = Math.max(MIN_BOTTOM_PX, window.innerHeight - dockHeight - TOP_SAFE_OFFSET_PX)
         return Math.min(prev, maxBottom)
       })
     }
 
+    handleResize()
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
@@ -44,9 +48,8 @@ export function FloatingActionsDock({ readingMode = false }: { readingMode?: boo
     if (!isDragging) return
     const deltaY = dragStartYRef.current - e.clientY
     const dockHeight = dockRef.current?.offsetHeight || 180
-    const minBottom = 20
-    const maxBottom = Math.max(minBottom, window.innerHeight - dockHeight - 76)
-    const nextBottom = Math.max(minBottom, Math.min(maxBottom, dragStartBottomRef.current + deltaY))
+    const maxBottom = Math.max(MIN_BOTTOM_PX, window.innerHeight - dockHeight - TOP_SAFE_OFFSET_PX)
+    const nextBottom = Math.max(MIN_BOTTOM_PX, Math.min(maxBottom, dragStartBottomRef.current + deltaY))
     setBottomPx(nextBottom)
   }
 

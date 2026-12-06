@@ -61,7 +61,8 @@ function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeRe
   useEffect(() => { setAnswers({}); setRevealed(false); setError('') }, [mistake?._id, open])
   if (!open || !mistake) return null
   const review = mistake.question_data?.listening_review
-  const questions: Array<{ question_text: string; options?: Array<{ key: string; text: string }>; correct_answer: string; was_incorrect?: boolean }> = review.questions || []
+  if (!review) return null
+  const questions = review.questions || []
   const submit = async () => {
     const correct = questions.every((q, i) => normalizePunctuation(answers[i] || '') === normalizePunctuation(q.correct_answer))
     try {

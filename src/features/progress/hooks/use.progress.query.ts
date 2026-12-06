@@ -1,7 +1,7 @@
 // Custom hook quản lý truy vấn tiến độ học tập và hồ sơ cá nhân bằng TanStack Query.
 'use client'
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import {
   progressService,
@@ -110,6 +110,7 @@ export function useSkillsSummaryQuery(userId?: string, period: string = '7d', en
     queryFn: () => progressService.getSkillsSummary(userId!, period as TimePeriod),
     enabled: Boolean(userId) && enabled,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -129,6 +130,7 @@ export function usePracticeDashboardQuery(userId?: string, period: string = '7d'
     queryFn: () => progressService.getPracticeDashboard(userId!, period),
     enabled: Boolean(userId) && enabled,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   })
   const pending = dashboard.data?.ai_daily_summary?.diagnosis_status === 'PENDING'
   const status = useQuery({

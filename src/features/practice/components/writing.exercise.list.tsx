@@ -34,7 +34,7 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
 
   const [searchQuery, setSearchQuery] = useState('')
   const [levelFilter, setLevelFilter] = useState<PracticeDifficulty | 'all'>('all')
-  const [typeFilter, setTypeFilter] = useState<string | 'all'>('all')
+  const [typeFilters, setTypeFilters] = useState<string[]>([])
   const [page, setPage] = useState(1)
 
   const matchingExercises = useMemo(() => {
@@ -48,10 +48,10 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
           ex.topic_name?.toLowerCase().includes(query)
         if (!matchesSearch) return false
       }
-      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
+      if (typeFilters.length > 0 && !typeFilters.includes(ex.exercise_type)) return false
       return true
     })
-  }, [exercises, searchQuery, typeFilter])
+  }, [exercises, searchQuery, typeFilters])
 
   const filteredExercises = useMemo(() => matchingExercises.filter(exercise => levelFilter === 'all' || resolvePracticeDifficulty(exercise.difficulty_level, exercise.writing_level, exercise.cefr_level) === levelFilter), [matchingExercises, levelFilter])
 
@@ -118,19 +118,19 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
           <div className="flex items-center gap-2">
             <span className="text-[12px] font-medium text-text-tertiary">{isVietnamese ? 'Dạng bài:' : 'Type:'}</span>
             <AppSelect
-              value={typeFilter}
-              onChange={(val) => { setTypeFilter(val); setPage(1) }}
-              options={[
-                { value: 'all', label: `${isVietnamese ? 'Tất cả dạng bài' : 'All Types'} (${exercises.length})` },
-                ...availableTypes.map((key) => {
-                  const label = typeLabels[key]
-                  const count = exercises.filter((e) => e.exercise_type === key).length
-                  return {
-                    value: key,
-                    label: `${label ? (isVietnamese ? label.vi : label.en) : key} (${count})`,
-                  }
-                }),
-              ]}
+              multiple
+              allowClear
+              values={typeFilters}
+              onValuesChange={(vals) => { setTypeFilters(vals); setPage(1) }}
+              placeholder={`${isVietnamese ? 'Dạng bài' : 'Types'} (${exercises.length})`}
+              options={availableTypes.map((key) => {
+                const label = typeLabels[key]
+                const count = exercises.filter((e) => e.exercise_type === key).length
+                return {
+                  value: key,
+                  label: `${label ? (isVietnamese ? label.vi : label.en) : key} (${count})`,
+                }
+              })}
               size="sm"
               ariaLabel={isVietnamese ? 'Dạng bài' : 'Type'}
             />
@@ -162,20 +162,19 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
         </div>
       )}
 
-      {totalPages > 1 && (
-        <nav aria-label={isVietnamese ? 'Phân trang bài viết' : 'Writing exercise pagination'} className="mt-8 flex justify-center">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            itemsPerPage={ITEMS_PER_PAGE}
-            totalItems={filteredExercises.length}
-            onPageChange={(newPage) => {
-              setPage(newPage)
-              window.scrollTo({ top: 120, behavior: 'smooth' })
-            }}
-          />
-        </nav>
-      )}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        itemsPerPage={ITEMS_PER_PAGE}
+        totalItems={filteredExercises.length}
+        itemLabel={isVietnamese ? 'bài tập' : 'exercises'}
+        ariaLabel={isVietnamese ? 'Phân trang bài viết' : 'Writing exercise pagination'}
+        onPageChange={(newPage) => {
+          setPage(newPage)
+          window.scrollTo({ top: 120, behavior: 'smooth' })
+        }}
+        className="mt-8"
+      />
     </section>
   )
 }

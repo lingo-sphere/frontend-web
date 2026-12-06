@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Bell, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/button'
 import { EmptyState } from '@/components/empty.state'
+import { TabPanelContent } from '@/components/motion/tab.transition'
 import { useNavigate } from '@/lib/navigation'
 import {
   useMarkAllNotificationsAsReadMutation,
@@ -263,74 +264,78 @@ export default function NotificationsAppPage() {
 
             {isLoading ? (
               <NotificationFeedSkeleton />
-            ) : groupedNotifications.length > 0 ? (
-              <div className="space-y-6">
-                {groupedNotifications.map((group) => (
-                  <section key={group.id} className="space-y-3">
-                    <div className="flex items-center gap-3 px-1">
-                      <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-text-tertiary">
-                        {group.label}
-                      </span>
-                      <span className="rounded-full border border-border/80 bg-surface-subtle px-2 py-0.5 text-[10.5px] font-extrabold text-text-secondary tabular-nums">
-                        {group.items.length}
-                      </span>
-                      <div className="h-px flex-1 bg-border/65" />
-                    </div>
-
-                    <div className="space-y-3">
-                      {group.items.map((notification) => (
-                        <NotificationFeedItem
-                          key={notification._id}
-                          notification={notification}
-                          isVietnamese={isVietnamese}
-                          onOpen={handleNotificationOpen}
-                          onMarkAsRead={(id) => markAsReadMutate(id)}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
             ) : (
-              <section className="rounded-[24px] border border-border/85 bg-card p-6 shadow-2xs">
-                <EmptyState
-                  icon={Bell}
-                  title={
-                    hasActiveFilters
-                      ? isVietnamese
-                        ? 'Không tìm thấy thông báo phù hợp'
-                        : 'No matching notifications'
-                      : isVietnamese
-                        ? 'Không có thông báo nào'
-                        : 'No notifications'
-                  }
-                  description={
-                    hasActiveFilters
-                      ? isVietnamese
-                        ? 'Thử đổi danh mục lọc hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ thông báo.'
-                        : 'Try changing the active filter or clearing your search query.'
-                      : isVietnamese
-                        ? 'Bạn đã xem hết tất cả thông báo mới'
-                        : "You're all caught up!"
-                  }
-                  action={
-                    hasActiveFilters ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleResetFilters}
-                        className="inline-flex items-center gap-1.5 rounded-xl cursor-pointer"
-                      >
-                        <RotateCcw size={13} />
-                        <span>
-                          {isVietnamese ? 'Xóa bộ lọc' : 'Reset filters'}
-                        </span>
-                      </Button>
-                    ) : undefined
-                  }
-                  className="py-12"
-                />
-              </section>
+              <TabPanelContent activeKey={`${activeTab}-${showRead ? 'all' : 'unread'}`}>
+                {groupedNotifications.length > 0 ? (
+                  <div className="space-y-6">
+                    {groupedNotifications.map((group) => (
+                      <section key={group.id} className="space-y-3">
+                        <div className="flex items-center gap-3 px-1">
+                          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-text-tertiary">
+                            {group.label}
+                          </span>
+                          <span className="rounded-full border border-border/80 bg-surface-subtle px-2 py-0.5 text-[10.5px] font-extrabold text-text-secondary tabular-nums">
+                            {group.items.length}
+                          </span>
+                          <div className="h-px flex-1 bg-border/65" />
+                        </div>
+
+                        <div className="space-y-3">
+                          {group.items.map((notification) => (
+                            <NotificationFeedItem
+                              key={notification._id}
+                              notification={notification}
+                              isVietnamese={isVietnamese}
+                              onOpen={handleNotificationOpen}
+                              onMarkAsRead={(id) => markAsReadMutate(id)}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ) : (
+                  <section className="rounded-[24px] border border-border/85 bg-card p-6 shadow-2xs">
+                    <EmptyState
+                      icon={Bell}
+                      title={
+                        hasActiveFilters
+                          ? isVietnamese
+                            ? 'Không tìm thấy thông báo phù hợp'
+                            : 'No matching notifications'
+                          : isVietnamese
+                            ? 'Không có thông báo nào'
+                            : 'No notifications'
+                      }
+                      description={
+                        hasActiveFilters
+                          ? isVietnamese
+                            ? 'Thử đổi danh mục lọc hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ thông báo.'
+                            : 'Try changing the active filter or clearing your search query.'
+                          : isVietnamese
+                            ? 'Bạn đã xem hết tất cả thông báo mới'
+                            : "You're all caught up!"
+                      }
+                      action={
+                        hasActiveFilters ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleResetFilters}
+                            className="inline-flex items-center gap-1.5 rounded-xl cursor-pointer"
+                          >
+                            <RotateCcw size={13} />
+                            <span>
+                              {isVietnamese ? 'Xóa bộ lọc' : 'Reset filters'}
+                            </span>
+                          </Button>
+                        ) : undefined
+                      }
+                      className="py-12"
+                    />
+                  </section>
+                )}
+              </TabPanelContent>
             )}
           </div>
         </div>

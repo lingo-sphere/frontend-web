@@ -1,11 +1,7 @@
-/**
- * @file pagination.tsx
- * @description Component giao diện React Pagination cho học viên
- */
-
-import { useState } from 'react'
+// Thanh phân trang dùng chung theo chuẩn giao diện thẻ bo tròn hiển thị tổng mục và điều hướng trang.
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/button'
+import { cn } from '@/lib/utils'
 
 interface PaginationProps {
   currentPage: number
@@ -13,6 +9,8 @@ interface PaginationProps {
   onPageChange: (page: number) => void
   itemsPerPage?: number
   totalItems?: number
+  itemLabel?: string
+  ariaLabel?: string
   className?: string
 }
 
@@ -22,123 +20,119 @@ export function Pagination({
   onPageChange,
   itemsPerPage,
   totalItems,
-  className = '',
+  itemLabel,
+  ariaLabel,
+  className,
 }: PaginationProps) {
   const { i18n } = useTranslation()
-  const isVietnamese = i18n.language === 'vi'
+  const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
 
   if (totalPages <= 1) return null
 
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages)
+  const resolvedItemLabel = itemLabel ?? (isVietnamese ? 'mục' : 'items')
+
+  const summaryText =
+    typeof totalItems === 'number'
+      ? isVietnamese
+        ? `Trang ${safeCurrentPage} / ${totalPages} · Tổng ${totalItems} ${resolvedItemLabel}`
+        : `Page ${safeCurrentPage} / ${totalPages} · ${totalItems} ${resolvedItemLabel}`
+      : isVietnamese
+        ? `Trang ${safeCurrentPage} / ${totalPages}`
+        : `Page ${safeCurrentPage} / ${totalPages}`
+
   const getShowingText = () => {
     if (!itemsPerPage || !totalItems) return null
-    const start = (currentPage - 1) * itemsPerPage + 1
-    const end = Math.min(currentPage * itemsPerPage, totalItems)
+    const start = (safeCurrentPage - 1) * itemsPerPage + 1
+    const end = Math.min(safeCurrentPage * itemsPerPage, totalItems)
     return isVietnamese
       ? `Hiển thị ${start} - ${end} của ${totalItems}`
       : `Showing ${start} - ${end} of ${totalItems}`
   }
 
-  const getPageNumbers = () => {
+  const getPageNumbers = (): Array<number | string> => {
     if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1)
+      return Array.from({ length: totalPages }, (_, index) => index + 1)
     }
-    if (currentPage <= 4) {
+    if (safeCurrentPage <= 4) {
       return [1, 2, 3, 4, 5, '...', totalPages]
     }
-    if (currentPage >= totalPages - 3) {
+    if (safeCurrentPage >= totalPages - 3) {
       return [1, '...', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
     }
-    return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages]
+    return [1, '...', safeCurrentPage - 1, safeCurrentPage, safeCurrentPage + 1, '...', totalPages]
   }
 
   const pagesToRender = getPageNumbers()
   const showingText = getShowingText()
 
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-2 ${className}`}>
-      {showingText && (
-        <span className="mr-2 text-[13px] text-text-secondary">{showingText}</span>
+    <nav
+      aria-label={ariaLabel ?? (isVietnamese ? 'Phân trang' : 'Pagination')}
+      className={cn(
+        'flex w-full flex-col items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 shadow-2xs sm:flex-row',
+        className
       )}
+    >
+      <span className="text-xs font-semibold text-text-secondary tabular-nums">
+        {summaryText}
+      </span>
 
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={currentPage === 1}
-        onClick={() => onPageChange(currentPage - 1)}
-        className="min-w-[70px]"
-      >
-        {isVietnamese ? 'Trước' : 'Previous'}
-      </Button>
-
-      <div className="flex items-center gap-1">
-        {pagesToRender.map((page, idx) =>
-          typeof page === 'string' ? (
-            <span key={`dots-${idx}`} className="flex h-8 w-6 items-center justify-center text-[13px] text-text-tertiary">
-              ...
-            </span>
-          ) : (
-            <button
-              key={page}
-              onClick={() => onPageChange(page)}
-              className={`flex h-8 min-w-[32px] items-center justify-center rounded-full px-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                currentPage === page ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:bg-surface-hover'
-              }`}
-            >
-              {page}
-            </button>
-          )
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {showingText && (
+          <span className="mr-2 text-[13px] text-text-secondary tabular-nums">
+            {showingText}
+          </span>
         )}
+
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={safeCurrentPage <= 1}
+          onClick={() => onPageChange(safeCurrentPage - 1)}
+          className="min-w-[70px]"
+        >
+          {isVietnamese ? 'Trước' : 'Previous'}
+        </Button>
+
+        <div className="flex items-center gap-1">
+          {pagesToRender.map((page, idx) =>
+            typeof page === 'string' ? (
+              <span
+                key={`dots-${idx}`}
+                className="flex h-8 w-6 items-center justify-center text-[13px] text-text-tertiary"
+              >
+                ...
+              </span>
+            ) : (
+              <button
+                key={page}
+                type="button"
+                aria-current={safeCurrentPage === page ? 'page' : undefined}
+                onClick={() => onPageChange(page)}
+                className={cn(
+                  'flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full px-2 text-[13px] font-medium tabular-nums transition-colors',
+                  safeCurrentPage === page
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-text-secondary hover:bg-surface-hover'
+                )}
+              >
+                {page}
+              </button>
+            )
+          )}
+        </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={safeCurrentPage >= totalPages}
+          onClick={() => onPageChange(safeCurrentPage + 1)}
+          className="min-w-[70px]"
+        >
+          {isVietnamese ? 'Sau' : 'Next'}
+        </Button>
       </div>
-
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={currentPage === totalPages}
-        onClick={() => onPageChange(currentPage + 1)}
-        className="min-w-[70px]"
-      >
-        {isVietnamese ? 'Sau' : 'Next'}
-      </Button>
-    </div>
+    </nav>
   )
-}
-
-export function usePagination(totalItems: number, initialPageSize: number = 10) {
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(initialPageSize)
-
-  const totalPages = Math.ceil(totalItems / pageSize)
-
-  const paginatedData = <T,>(data: T[]): T[] => {
-    const start = (currentPage - 1) * pageSize
-    const end = start + pageSize
-    return data.slice(start, end)
-  }
-
-  const goToPage = (page: number) => {
-    const validPage = Math.max(1, Math.min(page, totalPages))
-    setCurrentPage(validPage)
-  }
-
-  const nextPage = () => goToPage(currentPage + 1)
-  const prevPage = () => goToPage(currentPage - 1)
-
-  const setPageSizeAndReset = (size: number) => {
-    setPageSize(size)
-    setCurrentPage(1)
-  }
-
-  return {
-    currentPage,
-    pageSize,
-    totalPages,
-    totalItems,
-    goToPage,
-    nextPage,
-    prevPage,
-    setPageSize: setPageSizeAndReset,
-    paginatedData,
-    canGoNext: currentPage < totalPages,
-    canGoPrev: currentPage > 1,
-  }
 }

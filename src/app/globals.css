@@ -252,6 +252,101 @@
   .animate-fly-heart-sparkle {
     animation: flyHeartSparkle 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
+
+  .animate-page-enter {
+    animation: lingoPageEnter 185ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-tab-enter {
+    animation: lingoTabEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in-subtle {
+    animation: lingoFadeIn 150ms ease-out both;
+  }
+
+  .animate-skeleton-delayed {
+    opacity: 0;
+    animation: lingoFadeIn 180ms ease-out 120ms both;
+  }
+
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--surface) 55%, transparent) 50%,
+      transparent 100%
+    );
+    animation: lingoSkeletonShimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes lingoPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lingoTabEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lingoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lingoSkeletonShimmer {
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-tab-enter,
+  .animate-fade-in-subtle,
+  .animate-skeleton-delayed {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .skeleton-shimmer::after {
+    animation: none !important;
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes flyTargetPop {

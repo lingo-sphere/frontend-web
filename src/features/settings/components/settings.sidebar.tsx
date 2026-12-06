@@ -11,6 +11,7 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react'
+import { TabIndicator } from '@/components/motion/tab.transition'
 
 export type SettingsTab =
   | 'account'
@@ -114,7 +115,7 @@ export function SettingsSidebar({
 
   return (
     <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24">
-      <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+      <div role="tablist" aria-label={isVi ? 'Danh mục cài đặt' : 'Settings Navigation'} className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
         {tabsConfig.map((tab) => {
           const IconComp = tab.icon
           const isActive = activeTab === tab.id
@@ -122,15 +123,25 @@ export function SettingsSidebar({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onSelectTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+              className={`relative inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer ${
                 isActive
-                  ? 'border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm'
+                  ? 'border-transparent text-white'
                   : 'border-border/85 bg-card text-text-secondary hover:border-indigo-300 hover:text-text-primary'
               }`}
             >
-              <IconComp size={14} />
-              <span>{tab.label}</span>
+              {isActive && (
+                <TabIndicator
+                  layoutId="settings-tab-mobile"
+                  className="rounded-full bg-gradient-to-r from-[#232DC4] to-[#4f46e5] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-2">
+                <IconComp size={14} />
+                <span>{tab.label}</span>
+              </span>
             </button>
           )
         })}
@@ -141,7 +152,7 @@ export function SettingsSidebar({
           {isVi ? 'Danh mục cài đặt' : 'Settings Navigation'}
         </div>
 
-        <nav className="space-y-1.5" aria-label={isVi ? 'Danh mục cài đặt' : 'Settings Navigation'}>
+        <nav className="space-y-1.5" role="tablist" aria-orientation="vertical" aria-label={isVi ? 'Danh mục cài đặt' : 'Settings Navigation'}>
           {tabsConfig.map((tab) => {
             const IconComp = tab.icon
             const isActive = activeTab === tab.id
@@ -150,14 +161,22 @@ export function SettingsSidebar({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group flex w-full items-center justify-between gap-2.5 rounded-2xl p-3 text-left transition-all duration-200 cursor-pointer ${
+                className={`group relative flex w-full items-center justify-between gap-2.5 rounded-2xl p-3 text-left transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#232DC4] via-[#3441DC] to-[#4f46e5] text-white shadow-md shadow-indigo-600/20'
+                    ? 'text-white'
                     : 'text-text-secondary hover:bg-surface-subtle/80 hover:text-text-primary'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
+                {isActive && (
+                  <TabIndicator
+                    layoutId="settings-tab-desktop"
+                    className="rounded-2xl bg-gradient-to-r from-[#232DC4] via-[#3441DC] to-[#4f46e5] shadow-md shadow-indigo-600/20"
+                  />
+                )}
+                <div className="relative z-10 flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${
                       isActive
@@ -183,7 +202,7 @@ export function SettingsSidebar({
 
                 {tab.badge ? (
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    className={`relative z-10 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                       isActive
                         ? 'bg-white/20 text-white'
                         : isPremium
@@ -196,7 +215,7 @@ export function SettingsSidebar({
                 ) : (
                   <ChevronRight
                     size={15}
-                    className={`shrink-0 transition-transform duration-200 ${
+                    className={`relative z-10 shrink-0 transition-transform duration-200 ${
                       isActive
                         ? 'translate-x-0.5 text-white/90'
                         : 'text-text-tertiary/60 group-hover:translate-x-0.5 group-hover:text-text-secondary'

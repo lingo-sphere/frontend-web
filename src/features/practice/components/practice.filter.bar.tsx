@@ -19,17 +19,23 @@ export interface PracticeFilterBarProps {
   searchPlaceholder?: string
   contextId?: string
   onContextChange?: (contextId: string) => void
+  contextIds?: string[]
+  onContextIdsChange?: (contextIds: string[]) => void
   contextDomain?: PracticeContextDomain
   readingType?: string
   difficulty?: {
-    value: string
+    values?: string[]
+    onValuesChange?: (values: string[]) => void
+    value?: string
     allValue?: string
-    onChange: (value: string) => void
+    onChange?: (value: string) => void
   }
   cefr?: {
-    value: string
+    values?: string[]
+    onValuesChange?: (values: string[]) => void
+    value?: string
     allValue?: string
-    onChange: (value: string) => void
+    onChange?: (value: string) => void
   }
   extraFilters?: ReactNode
   rightAction?: ReactNode
@@ -44,6 +50,8 @@ export function PracticeFilterBar({
   searchPlaceholder,
   contextId,
   onContextChange,
+  contextIds,
+  onContextIdsChange,
   contextDomain,
   readingType,
   difficulty,
@@ -56,7 +64,7 @@ export function PracticeFilterBar({
   const diffAll = difficulty?.allValue ?? 'ALL'
   const cefrAll = cefr?.allValue ?? 'ALL'
   const showFilterRow = Boolean(
-    onContextChange || difficulty || cefr || extraFilters || rightAction || (hasActiveFilters && onClearFilters),
+    onContextChange || onContextIdsChange || difficulty || cefr || extraFilters || rightAction || (hasActiveFilters && onClearFilters),
   )
 
   return (
@@ -88,8 +96,11 @@ export function PracticeFilterBar({
       {showFilterRow && (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          {onContextChange && (
+          {(onContextIdsChange || onContextChange) && (
             <PracticeContextSelect
+              multiple={Boolean(onContextIdsChange)}
+              values={contextIds}
+              onValuesChange={onContextIdsChange}
               value={contextId || ''}
               onChange={onContextChange}
               isVietnamese={vi}
@@ -102,10 +113,23 @@ export function PracticeFilterBar({
             <div className="flex items-center gap-1.5 text-xs text-text-secondary">
               <span className="font-medium">{vi ? 'Độ khó:' : 'Difficulty:'}</span>
               <AppSelect
-                value={difficulty.value}
-                onChange={difficulty.onChange}
+                multiple
+                allowClear
+                values={
+                  difficulty.values ??
+                  (difficulty.value && difficulty.value !== diffAll
+                    ? difficulty.value.split(',').filter(Boolean)
+                    : [])
+                }
+                onValuesChange={(vals) => {
+                  if (difficulty.onValuesChange) {
+                    difficulty.onValuesChange(vals)
+                  } else {
+                    difficulty.onChange?.(vals.length > 0 ? vals.join(',') : diffAll)
+                  }
+                }}
+                placeholder={vi ? 'Độ khó' : 'Difficulty'}
                 options={[
-                  { value: diffAll, label: vi ? 'Tất cả độ khó' : 'All difficulties' },
                   { value: 'EASY', label: vi ? 'Dễ' : 'Easy' },
                   { value: 'MEDIUM', label: vi ? 'Trung bình' : 'Medium' },
                   { value: 'HARD', label: vi ? 'Khó' : 'Hard' },
@@ -120,12 +144,23 @@ export function PracticeFilterBar({
             <div className="flex items-center gap-1.5 text-xs text-text-secondary">
               <span className="font-medium">CEFR:</span>
               <AppSelect
-                value={cefr.value}
-                onChange={cefr.onChange}
-                options={[
-                  { value: cefrAll, label: vi ? 'Tất cả cấp độ' : 'All levels' },
-                  ...CEFR_OPTIONS.map((level) => ({ value: level, label: level })),
-                ]}
+                multiple
+                allowClear
+                values={
+                  cefr.values ??
+                  (cefr.value && cefr.value !== cefrAll
+                    ? cefr.value.split(',').filter(Boolean)
+                    : [])
+                }
+                onValuesChange={(vals) => {
+                  if (cefr.onValuesChange) {
+                    cefr.onValuesChange(vals)
+                  } else {
+                    cefr.onChange?.(vals.length > 0 ? vals.join(',') : cefrAll)
+                  }
+                }}
+                placeholder={vi ? 'Cấp độ CEFR' : 'CEFR levels'}
+                options={CEFR_OPTIONS.map((level) => ({ value: level, label: level }))}
                 size="sm"
                 ariaLabel="CEFR"
               />

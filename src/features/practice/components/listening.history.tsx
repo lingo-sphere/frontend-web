@@ -30,15 +30,18 @@ export function ListeningHistory({ navigate }: {
   const params = useSearchParams()
   const pageValue = Number(params.get('history_page') || 1)
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1
-  const requestedKind = params.get('history_kind') as ListeningKind | null
-  const kind = requestedKind && KINDS.includes(requestedKind) ? requestedKind : undefined
+  const requestedKinds = (params.get('history_kind') || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item): item is ListeningKind => KINDS.includes(item as ListeningKind))
+  const kindQuery = requestedKinds.length > 0 ? requestedKinds.join(',') : undefined
   const resultId = params.get('result_id')
   const resultKind = params.get('result_kind') as ListeningKind | null
   const validResultKind = resultKind && KINDS.includes(resultKind) ? resultKind : null
   const back = () => navigate({ result_id: null, result_kind: null })
   const history = useQuery({
-    queryKey: ['listening-history', userId, page, kind],
-    queryFn: () => listeningLifecycleService.history(page, PAGE_SIZE, kind),
+    queryKey: ['listening-history', userId, page, kindQuery],
+    queryFn: () => listeningLifecycleService.history(page, PAGE_SIZE, kindQuery),
     enabled: Boolean(userId) && !resultId,
     staleTime: 0,
   })
@@ -85,16 +88,22 @@ export function ListeningHistory({ navigate }: {
       onEmptyAction={() => navigate({ view: null, result_id: null, result_kind: null, history_page: null })}
       filters={
         <AppSelect
+          multiple
+          allowClear
+          size="sm"
           ariaLabel={vi ? 'Lọc dạng bài nghe' : 'Filter listening type'}
-          value={kind || 'all'}
-          onChange={value => navigate({ history_kind: value === 'all' ? null : value, history_page: null })}
-          options={[
-            { value: 'all', label: vi ? 'Tất cả dạng bài' : 'All practice types' },
-            ...KINDS.map(value => ({
-              value,
-              label: value === 'dictation' ? (vi ? 'Nghe chép chính tả' : 'Dictation') : value.replace('part', 'TOEIC Part '),
-            })),
-          ]}
+          placeholder={vi ? 'Dạng bài nghe' : 'Practice types'}
+          values={requestedKinds}
+          onValuesChange={nextKinds =>
+            navigate({
+              history_kind: nextKinds.length > 0 ? nextKinds.join(',') : null,
+              history_page: null,
+            })
+          }
+          options={KINDS.map(value => ({
+            value,
+            label: value === 'dictation' ? (vi ? 'Nghe chép chính tả' : 'Dictation') : value.replace('part', 'TOEIC Part '),
+          }))}
         />
       }
       pagination={

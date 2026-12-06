@@ -10,8 +10,9 @@ import { SpeakingResult } from '@/features/practice/components/speaking.result'
 import { SpeakingHistory } from '@/features/practice/components/speaking.history'
 import { useSpeakingWorkspace } from '@/features/practice/hooks/use.speaking.workspace'
 import { useTranslation } from 'react-i18next'
-import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
+import { CardsGridSkeleton, TableListSkeleton } from '@/components/skeletons/page.skeleton'
 
 export default function SpeakingAppPage() {
   const {
@@ -57,13 +58,44 @@ export default function SpeakingAppPage() {
           <h1 className="text-2xl font-bold">{vi ? 'Luyện nói Speaking' : 'Speaking practice'}</h1>
           <p className="mt-2 text-sm">{vi ? 'Luyện nói theo chủ đề, thu âm, nhận phản hồi AI và xem lại các bài đã làm.' : 'Practice speaking, record your response, get AI feedback and review your submissions.'}</p>
         </header>
-        <nav aria-label={vi ? 'Điều hướng Speaking' : 'Speaking navigation'} className="flex flex-wrap gap-2">
-          <Button variant={history ? 'outline' : 'default'} aria-current={!history ? 'page' : undefined} onClick={handleGoList}>{vi ? 'Danh sách bài nói' : 'Speaking exercises'}</Button>
-          <Button variant={history ? 'default' : 'outline'} aria-current={history ? 'page' : undefined} onClick={handleGoHistory}>{vi ? 'Lịch sử làm bài' : 'Submission history'}</Button>
+        <nav role="tablist" aria-label={vi ? 'Điều hướng Speaking' : 'Speaking navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!history}
+            onClick={handleGoList}
+            className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+              !history
+                ? 'text-white'
+                : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+            }`}
+          >
+            {!history && (
+              <TabIndicator layoutId="speaking-view-tab" className="bg-primary shadow-xs" />
+            )}
+            <span className="relative z-10">{vi ? 'Danh sách bài nói' : 'Speaking exercises'}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={history}
+            onClick={handleGoHistory}
+            className={`relative rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm cursor-pointer ${
+              history
+                ? 'text-white'
+                : 'text-text-secondary hover:bg-surface-subtle hover:text-text-primary'
+            }`}
+          >
+            {history && (
+              <TabIndicator layoutId="speaking-view-tab" className="bg-primary shadow-xs" />
+            )}
+            <span className="relative z-10">{vi ? 'Lịch sử làm bài' : 'Submission history'}</span>
+          </button>
         </nav>
         <PracticeGradingJobs skill="SPEAKING" />
+        <TabPanelContent activeKey={history ? 'history' : 'list'}>
         <div aria-live="polite" aria-busy={loading}>
-          {loading ? <p className="flex items-center gap-2 py-6 text-text-secondary"><Loader2 className="h-4 w-4 animate-spin" />{vi ? 'Đang tải…' : 'Loading…'}</p> : error ? (
+          {loading ? (history ? <TableListSkeleton rows={5} /> : <CardsGridSkeleton count={6} />) : error ? (
             <div role="alert" className="space-y-3 rounded-xl border border-border p-4">
               <p>{error.message}</p>
               <Button variant="outline" onClick={() => void (history ? refetchHistory() : refetchExercises())}>{vi ? 'Thử lại' : 'Retry'}</Button>
@@ -94,6 +126,7 @@ export default function SpeakingAppPage() {
             </div>
           )}
         </div>
+        </TabPanelContent>
       </main>
     )
   }

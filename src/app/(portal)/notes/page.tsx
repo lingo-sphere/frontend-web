@@ -231,15 +231,15 @@ export default function NotesAppPage() {
             ))}
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex justify-center pt-4">
-              <Pagination
-                currentPage={safeCurrentPage}
-                totalPages={totalPages}
-                onPageChange={(p) => setCurrentPage(p)}
-              />
-            </div>
-          )}
+          <Pagination
+            currentPage={safeCurrentPage}
+            totalPages={totalPages}
+            itemsPerPage={ITEMS_PER_PAGE}
+            totalItems={filteredNotes.length}
+            itemLabel={isVi ? 'ghi chú' : 'notes'}
+            onPageChange={(p) => setCurrentPage(p)}
+            className="mt-4"
+          />
         </>
       )}
 
