@@ -2,6 +2,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
@@ -25,6 +26,7 @@ import {
 } from '@/features/practice/components/writing.result.hero'
 import { WritingResultPromptCard } from '@/features/practice/components/writing.result.prompt.card'
 import { Button } from '@/components/button'
+import { practiceService } from '@/features/practice/services/practice.service'
 import { useNavigate } from '@/lib/navigation'
 import { resolveMediaUrlAsync } from '@/utils/media.utils'
 import type {
@@ -53,6 +55,13 @@ export function WritingResult({
     submission.id,
     Number.isFinite(submission.overall_score),
   )
+  const comparisonQuery = useQuery({
+    queryKey: ['writing-comparison', submission.id],
+    queryFn: () => practiceService.getSubmissionComparison(submission.id),
+    enabled: Boolean(submission.parent_submission_id && /^[a-f\d]{24}$/i.test(submission.id)),
+    staleTime: 5 * 60 * 1000,
+  })
+  const comparison = comparisonQuery.data?.has_comparison ? comparisonQuery.data : null
   const navigate = useNavigate()
   const { i18n } = useTranslation()
   const vi = i18n.language.startsWith('vi')
@@ -344,6 +353,66 @@ export function WritingResult({
             </section>
           )}
         </div>
+      )}
+
+      {comparison && (
+        <section
+          aria-label={vi ? 'So sánh với phiên bản trước' : 'Comparison with previous draft'}
+          className="rounded-3xl border border-indigo-200/80 bg-surface p-5 shadow-xs dark:border-indigo-900/50"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <BarChart3 size={16} />
+              </span>
+              <div>
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
+                  {vi ? 'Tiến bộ so với lần viết trước' : 'Progress vs. Previous Version'}
+                </h2>
+                <p className="text-[11px] text-text-tertiary">
+                  {vi
+                    ? `Lần ${comparison.v1?.version_number || 1} → Lần ${submission.version_number}`
+                    : `Version ${comparison.v1?.version_number || 1} → Version ${submission.version_number}`}
+                </p>
+              </div>
+            </div>
+            {typeof comparison.delta?.overall_score === 'number' && (
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-extrabold tabular-nums ${
+                  comparison.delta.overall_score >= 0
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                }`}
+              >
+                {comparison.delta.overall_score >= 0 ? `+${comparison.delta.overall_score}` : comparison.delta.overall_score} {vi ? 'điểm' : 'pts'}
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              { label: vi ? 'Nhiệm vụ' : 'Task', val: comparison.delta?.task_achievement_score },
+              { label: vi ? 'Liên kết' : 'Coherence', val: comparison.delta?.coherence_score },
+              { label: vi ? 'Từ vựng' : 'Vocabulary', val: comparison.delta?.lexical_resource_score },
+              { label: vi ? 'Ngữ pháp' : 'Grammar', val: comparison.delta?.grammatical_accuracy_score },
+            ]
+              .filter((item) => typeof item.val === 'number')
+              .map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-border/70 bg-surface-subtle/50 px-3 py-2 text-xs"
+                >
+                  <span className="block text-[11px] text-text-tertiary">{item.label}</span>
+                  <span
+                    className={`font-bold tabular-nums ${
+                      (item.val as number) >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                    }`}
+                  >
+                    {(item.val as number) >= 0 ? `+${item.val}` : item.val}
+                  </span>
+                </div>
+              ))}
+          </div>
+        </section>
       )}
 
       <div className="grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-12">

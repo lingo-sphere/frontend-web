@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { PracticeOptionKey } from '@/features/practice/components/practice.keyboard'
 import { formatReadingSkillLabel } from '@/features/practice/lib/reading-display'
+import { useLanguage } from '@/hooks/use.language'
 import type { ReadingQuestion } from '@/features/practice/types/reading'
 
 export interface ReadingQuestionPanelProps {
@@ -31,6 +32,7 @@ export function ReadingQuestionPanel({
   onSelectQuestion,
   onSelectOption,
 }: ReadingQuestionPanelProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const currentQuestion = questions[activeQuestionIndex]
   const currentQuestionId = currentQuestion
     ? currentQuestion._id || currentQuestion.id || ''
@@ -41,7 +43,7 @@ export function ReadingQuestionPanel({
 
   return (
     <section
-      aria-label="Câu hỏi và lựa chọn đáp án"
+      aria-label={isVi ? 'Câu hỏi và lựa chọn đáp án' : 'Questions and answer choices'}
       className="flex min-h-[480px] flex-col overflow-hidden rounded-2xl border border-border/85 bg-card shadow-xs lg:col-span-5 lg:min-h-0"
     >
       <div className="shrink-0 space-y-2.5 border-b border-border/75 bg-surface-subtle/60 px-4 py-3 sm:px-5">
@@ -51,12 +53,12 @@ export function ReadingQuestionPanel({
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Danh sách câu hỏi
+              {isVi ? 'Danh sách câu hỏi' : 'Questions'}
             </h2>
           </div>
 
           <span className="rounded-full border border-border/80 bg-card px-2.5 py-0.5 text-[11px] font-bold text-text-secondary tabular-nums">
-            Câu{' '}
+            {isVi ? 'Câu' : 'Q'}{' '}
             <span className="text-text-primary">
               {questions.length > 0 ? activeQuestionIndex + 1 : 0}
             </span>{' '}
@@ -101,7 +103,7 @@ export function ReadingQuestionPanel({
             data-practice-question
             tabIndex={-1}
             role="group"
-            aria-label={`Câu ${activeQuestionIndex + 1}: ${currentQuestion.question_text_en}`}
+            aria-label={`${isVi ? 'Câu' : 'Question'} ${activeQuestionIndex + 1}: ${currentQuestion.question_text_en}`}
             className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5"
           >
             <div className="space-y-3">
@@ -109,12 +111,12 @@ export function ReadingQuestionPanel({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                     <Tag size={11} />
-                    <span>{formatReadingSkillLabel(currentQuestion.exercise_type)}</span>
+                    <span>{formatReadingSkillLabel(currentQuestion.exercise_type, isVi)}</span>
                   </span>
 
                   {currentQuestion.line_start !== undefined && (
                     <span className="rounded-lg border border-border/80 bg-surface-subtle/70 px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
-                      Dòng {currentQuestion.line_start}
+                      {isVi ? 'Dòng' : 'Line'} {currentQuestion.line_start}
                       {currentQuestion.line_end !== undefined
                         ? ` – ${currentQuestion.line_end}`
                         : ''}
@@ -125,7 +127,7 @@ export function ReadingQuestionPanel({
                 {Boolean(userAnswers[currentQuestionId]) && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
                     <Check size={11} strokeWidth={3} />
-                    <span>Đã chọn {userAnswers[currentQuestionId]}</span>
+                    <span>{isVi ? 'Đã chọn' : 'Selected'} {userAnswers[currentQuestionId]}</span>
                   </span>
                 )}
               </div>
@@ -133,24 +135,26 @@ export function ReadingQuestionPanel({
               <div className="space-y-1.5">
                 <h3 className="text-[15.5px] font-extrabold leading-snug text-text-primary sm:text-base">
                   <span className="mr-2 inline-flex items-center rounded-md bg-primary/12 px-2 py-0.5 text-xs font-black text-primary align-middle">
-                    Câu {activeQuestionIndex + 1}
+                    {isVi ? 'Câu' : 'Q'} {activeQuestionIndex + 1}
                   </span>
                   <span className="align-middle">
                     {currentQuestion.question_text_en}
                   </span>
                 </h3>
 
-                {currentQuestion.question_text_vi && (
+                {isVi && currentQuestion.question_text_vi && (
                   <p className="text-xs italic leading-relaxed text-text-secondary">
                     {currentQuestion.question_text_vi}
                   </p>
                 )}
 
-                {(currentQuestion.instruction_vi ||
-                  currentQuestion.instruction_en) && (
+                {(isVi
+                  ? currentQuestion.instruction_vi || currentQuestion.instruction_en
+                  : currentQuestion.instruction_en || currentQuestion.instruction_vi) && (
                   <p className="text-xs font-medium text-text-tertiary">
-                    {currentQuestion.instruction_vi ||
-                      currentQuestion.instruction_en}
+                    {isVi
+                      ? currentQuestion.instruction_vi || currentQuestion.instruction_en
+                      : currentQuestion.instruction_en || currentQuestion.instruction_vi}
                   </p>
                 )}
               </div>
@@ -219,11 +223,11 @@ export function ReadingQuestionPanel({
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-surface px-3.5 text-xs font-bold text-text-secondary shadow-2xs transition hover:border-primary/40 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
             >
               <ChevronLeft size={15} />
-              <span>Câu trước</span>
+              <span>{isVi ? 'Câu trước' : 'Previous'}</span>
             </button>
 
             <span className="text-[11.5px] font-semibold text-text-tertiary tabular-nums">
-              Đã chọn {answeredCount}/{questions.length}
+              {isVi ? 'Đã chọn' : 'Answered'} {answeredCount}/{questions.length}
             </span>
 
             <button
@@ -237,14 +241,14 @@ export function ReadingQuestionPanel({
               disabled={activeQuestionIndex === questions.length - 1}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200/90 bg-indigo-50 px-3.5 text-xs font-extrabold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface disabled:text-text-tertiary disabled:opacity-45 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 cursor-pointer"
             >
-              <span>Câu tiếp</span>
+              <span>{isVi ? 'Câu tiếp' : 'Next'}</span>
               <ChevronRight size={15} />
             </button>
           </div>
         </>
       ) : (
         <div className="flex flex-1 items-center justify-center p-6 text-xs font-medium text-text-tertiary">
-          Chưa có câu hỏi cho bài đọc này.
+          {isVi ? 'Chưa có câu hỏi cho bài đọc này.' : 'No questions available for this passage.'}
         </div>
       )}
     </section>

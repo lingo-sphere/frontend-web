@@ -60,17 +60,23 @@ export default function PlacementTestPage() {
     ? user.placement_reading_score
     : (user?.placement_reading_score ?? 0)
 
-  const score2K = typeof user?.placement_2skills_test_score === 'number' && user.placement_2skills_test_score > 0
+  const explicitScore2K = typeof user?.placement_2skills_test_score === 'number' && user.placement_2skills_test_score > 0
     ? user.placement_2skills_test_score
     : (user?.placement_skills_type !== '4SKILLS' && typeof user?.placement_test_score === 'number' && user.placement_test_score > 0)
     ? user.placement_test_score
-    : (listening2K + reading2K > 0 ? listening2K + reading2K : 0)
+    : 0
 
-  const target2K = typeof user?.target_toeic_2skills_score === 'number' && user.target_toeic_2skills_score > 0
+  const score2K =
+    listening2K + reading2K > 0
+      ? Math.min(990, listening2K + reading2K)
+      : Math.min(990, Math.max(0, explicitScore2K))
+
+  const rawTarget2K = typeof user?.target_toeic_2skills_score === 'number' && user.target_toeic_2skills_score > 0
     ? user.target_toeic_2skills_score
-    : (user?.placement_skills_type !== '4SKILLS' && typeof user?.target_toeic_score === 'number' && user.target_toeic_score <= 990)
+    : (user?.placement_skills_type !== '4SKILLS' && typeof user?.target_toeic_score === 'number' && user.target_toeic_score > 0)
     ? user.target_toeic_score
     : 0
+  const target2K = Math.min(990, Math.max(0, rawTarget2K))
 
   const hasTested2K = Boolean(
     score2K > 0 ||
@@ -99,28 +105,36 @@ export default function PlacementTestPage() {
     ? user.placement_4skills_writing_score
     : (user?.placement_writing_score ?? 0)
 
-  const score4K = typeof user?.placement_4skills_test_score === 'number' && user.placement_4skills_test_score > 0
+  const explicitScore4K = typeof user?.placement_4skills_test_score === 'number' && user.placement_4skills_test_score > 0
     ? user.placement_4skills_test_score
     : (user?.placement_skills_type === '4SKILLS' && typeof user?.placement_test_score === 'number' && user.placement_test_score > 0)
     ? user.placement_test_score
-    : (listening4K + reading4K + speaking4K + writing4K > 0 ? listening4K + reading4K + speaking4K + writing4K : 0)
-
-  const target4K = typeof user?.target_toeic_4skills_score === 'number' && user.target_toeic_4skills_score > 0
-    ? user.target_toeic_4skills_score
-    : (user?.placement_skills_type === '4SKILLS' && typeof user?.target_toeic_score === 'number')
-    ? user.target_toeic_score
     : 0
 
+  const lrTotal4K =
+    listening4K + reading4K > 0
+      ? Math.min(990, listening4K + reading4K)
+      : Math.min(990, Math.max(0, explicitScore4K))
+
+  const swTotal4K = Math.min(400, Math.max(0, speaking4K + writing4K))
+
+  const rawTarget4K = typeof user?.target_toeic_4skills_score === 'number' && user.target_toeic_4skills_score > 0
+    ? user.target_toeic_4skills_score
+    : (user?.placement_skills_type === '4SKILLS' && typeof user?.target_toeic_score === 'number' && user.target_toeic_score > 0)
+    ? user.target_toeic_score
+    : 0
+  const target4K = Math.min(990, Math.max(0, rawTarget4K))
+
   const hasTested4K = Boolean(
-    score4K > 0 ||
+    lrTotal4K > 0 ||
+    swTotal4K > 0 ||
     user?.placement_4skills_test_score != null ||
     (user?.placement_skills_type === '4SKILLS' && user?.placement_tested_at)
   )
-  const levelInfo4K = getUserScoreLevelInfo(score4K, hasTested4K, 1390)
+  const levelInfo4K = getUserScoreLevelInfo(lrTotal4K, hasTested4K, 990)
 
   const is4Skills = activeTab === '4SKILLS'
-  const currentScore = is4Skills ? score4K : score2K
-  const currentMaxScore = is4Skills ? 1390 : 990
+  const currentLrScore = is4Skills ? lrTotal4K : score2K
   const currentHasTested = is4Skills ? hasTested4K : hasTested2K
   const currentLevelInfo = is4Skills ? levelInfo4K : levelInfo2K
   const currentListening = is4Skills ? listening4K : listening2K
@@ -243,7 +257,7 @@ export default function PlacementTestPage() {
                           : 'bg-white/10 text-indigo-200'
                       }`}
                     >
-                      {score2K > 0 ? `${score2K} / 990` : '990đ'}
+                      {score2K > 0 ? `L&R ${score2K}/990` : '990'}
                     </span>
                   </span>
                 </button>
@@ -275,7 +289,9 @@ export default function PlacementTestPage() {
                           : 'bg-white/10 text-indigo-200'
                       }`}
                     >
-                      {score4K > 0 ? `${score4K} / 1390` : '1390đ'}
+                      {hasTested4K && (lrTotal4K > 0 || swTotal4K > 0)
+                        ? `${lrTotal4K}/990 + ${swTotal4K}/400`
+                        : '990 + 400'}
                     </span>
                   </span>
                 </button>
@@ -285,9 +301,13 @@ export default function PlacementTestPage() {
                 <div>
                   <h3 className="text-lg sm:text-2xl font-black text-white tracking-tight">
                     {currentHasTested
-                      ? isVietnamese
-                        ? `Trình độ hiện tại: ${currentScore} / ${currentMaxScore} TOEIC`
-                        : `Current Level: ${currentScore} / ${currentMaxScore} TOEIC`
+                      ? is4Skills
+                        ? isVietnamese
+                          ? `Trình độ hiện tại: L&R ${lrTotal4K}/990 • S&W ${swTotal4K}/400`
+                          : `Current Level: L&R ${lrTotal4K}/990 • S&W ${swTotal4K}/400`
+                        : isVietnamese
+                          ? `Trình độ hiện tại: L&R ${score2K} / 990 TOEIC`
+                          : `Current Level: L&R ${score2K} / 990 TOEIC`
                       : isVietnamese
                       ? activeTab === '2SKILLS'
                         ? 'Bạn chưa có điểm đánh giá TOEIC 2 kỹ năng'
@@ -310,7 +330,7 @@ export default function PlacementTestPage() {
                       <span>
                         {isVietnamese ? 'Nghe:' : 'Listening:'}{' '}
                         <strong className="text-white">
-                          {currentListening}đ
+                          {currentListening}/495
                         </strong>
                       </span>
                     </div>
@@ -319,7 +339,7 @@ export default function PlacementTestPage() {
                       <span>
                         {isVietnamese ? 'Đọc:' : 'Reading:'}{' '}
                         <strong className="text-white">
-                          {currentReading}đ
+                          {currentReading}/495
                         </strong>
                       </span>
                     </div>
@@ -330,7 +350,7 @@ export default function PlacementTestPage() {
                           <span>
                             {isVietnamese ? 'Nói:' : 'Speaking:'}{' '}
                             <strong className="text-white">
-                              {currentSpeaking}đ
+                              {currentSpeaking}/200
                             </strong>
                           </span>
                         </div>
@@ -339,7 +359,7 @@ export default function PlacementTestPage() {
                           <span>
                             {isVietnamese ? 'Viết:' : 'Writing:'}{' '}
                             <strong className="text-white">
-                              {currentWriting}đ
+                              {currentWriting}/200
                             </strong>
                           </span>
                         </div>
@@ -349,9 +369,9 @@ export default function PlacementTestPage() {
                       <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 backdrop-blur-sm border border-amber-400/30 flex items-center gap-2 text-amber-200">
                         <Target size={14} className="text-amber-400" />
                         <span>
-                          {isVietnamese ? 'Mục tiêu:' : 'Target:'}{' '}
+                          {isVietnamese ? 'Mục tiêu L&R:' : 'L&R Target:'}{' '}
                           <strong className="text-white">
-                            {currentTargetScore} / {currentMaxScore} TOEIC
+                            {currentTargetScore} / 990
                           </strong>
                         </span>
                       </div>
@@ -489,13 +509,13 @@ export default function PlacementTestPage() {
           open={showEditScoreModal}
           onOpenChange={setShowEditScoreModal}
           currentScores={{
-            totalScore: currentScore || (is4Skills ? 700 : 450),
-            listeningScore: currentListening || 225,
-            readingScore: currentReading || 225,
-            speakingScore: currentSpeaking || 110,
-            writingScore: currentWriting || 110,
+            totalScore: currentLrScore,
+            listeningScore: currentListening,
+            readingScore: currentReading,
+            speakingScore: currentSpeaking,
+            writingScore: currentWriting,
             skillsType: activeTab,
-            targetScore: currentTargetScore || (is4Skills ? 850 : 650),
+            targetScore: currentTargetScore,
             placement_2skills_test_score: user?.placement_2skills_test_score ?? undefined,
             placement_2skills_listening_score: user?.placement_2skills_listening_score ?? undefined,
             placement_2skills_reading_score: user?.placement_2skills_reading_score ?? undefined,

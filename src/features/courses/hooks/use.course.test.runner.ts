@@ -10,6 +10,12 @@ import type { Chapter } from '@/features/courses/types/course'
 import { courseService, type SpeakingSubmissionResponse, type CourseSkillProfile } from '@/features/courses/services/course.service'
 import { mistakeService } from '@/features/practice/services/mistake.service'
 import { courseMistakeDomain } from '@/features/courses/lib/mistake-domain'
+import {
+  filterModuleAttemptsByType,
+  resolveCourseTestDurationMinutes,
+  resolveCourseTestPassingScore,
+  type CourseAssessmentConfig,
+} from '@/features/courses/lib/course-test-sync'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { toast } from '@/store/toast.store'
 import {
@@ -42,6 +48,8 @@ interface UseCourseTestRunnerOptions {
   chapter: Chapter | null
   testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test'
   durationMinutes?: number
+  finalTestPassingScore?: number
+  assessmentConfig?: CourseAssessmentConfig
   isRetry?: boolean
   finalTestQuestions?: CourseTestQuestion[]
   finalTestAudioUrl?: string
@@ -62,6 +70,8 @@ export function useCourseTestRunner({
   chapter,
   testType,
   durationMinutes,
+  finalTestPassingScore,
+  assessmentConfig,
   isRetry,
   finalTestQuestions,
   finalTestAudioUrl,
@@ -88,26 +98,12 @@ export function useCourseTestRunner({
   const [skillScores, setSkillScores] = useState<Record<string, number>>({})
   const [missingSkills, setMissingSkills] = useState<string[]>([])
   const [skillProfiles, setSkillProfiles] = useState<{ speaking?: CourseSkillProfile; writing?: CourseSkillProfile }>({})
+  const [serverPassingScore, setServerPassingScore] = useState<number | null>(null)
+  const [serverDurationMinutes, setServerDurationMinutes] = useState<number | null>(null)
+  const [minimumScores, setMinimumScores] = useState<Record<string, number>>(
+    assessmentConfig?.minimum_scores || {}
+  )
   const [sessionPrompts, setSessionPrompts] = useState<{ speaking?: string; writing?: string }>({})
-
-  const hasSpeaking = Boolean(speakingPrompt || chapter?.speaking_prompt)
-  const hasWriting = Boolean(writingPrompt || chapter?.writing_prompt)
-
-  const is4Skills = useMemo(() => {
-    if (
-      category === 'TOEIC_4_SKILLS' ||
-      category === 'IELTS_4_SKILLS' ||
-      category === '4_SKILLS'
-    )
-      return true
-    if (
-      Array.isArray(skills) &&
-      (skills.includes('SPEAKING') || skills.includes('WRITING') || skills.length >= 4)
-    )
-      return true
-    if (hasSpeaking || hasWriting) return true
-    return false
-  }, [category, skills, hasSpeaking, hasWriting])
 
   const effectiveSpeakingPrompt = useMemo(() => {
     return (
@@ -142,6 +138,35 @@ export function useCourseTestRunner({
       ''
     )
   }, [writingFileUrl, chapter])
+
+  const hasSpeakingPrompt = Boolean(
+    effectiveSpeakingPrompt || skillProfiles.speaking?.task_prompt
+  )
+  const hasWritingPrompt = Boolean(
+    effectiveWritingPrompt || skillProfiles.writing?.task_prompt
+  )
+  const requiredSkills = useMemo<Array<'SPEAKING' | 'WRITING'>>(() => {
+    const list: Array<'SPEAKING' | 'WRITING'> = []
+    if (hasSpeakingPrompt) list.push('SPEAKING')
+    if (hasWritingPrompt) list.push('WRITING')
+    return list
+  }, [hasSpeakingPrompt, hasWritingPrompt])
+
+  const is4Skills = useMemo(() => {
+    if (
+      category === 'TOEIC_4_SKILLS' ||
+      category === 'IELTS_4_SKILLS' ||
+      category === '4_SKILLS'
+    )
+      return true
+    if (
+      Array.isArray(skills) &&
+      (skills.includes('SPEAKING') || skills.includes('WRITING') || skills.length >= 4)
+    )
+      return true
+    if (hasSpeakingPrompt || hasWritingPrompt) return true
+    return false
+  }, [category, skills, hasSpeakingPrompt, hasWritingPrompt])
 
   const [showHistoryModal, setShowHistoryModal] = useState(false)
   const [attemptsList, setAttemptsList] = useState<TestAttemptItem[]>(
@@ -224,12 +249,14 @@ export function useCourseTestRunner({
     )
   }, [testType, finalTestAudioUrl, chapter, rawQuestions])
 
-  const passingScore =
-    testType === 'challenge'
-      ? chapter?.challengeTest?.passingScore ||
-        chapter?.challenge_passing_score ||
-        80
-      : 80
+  const configuredPassingScore = resolveCourseTestPassingScore({
+    testType,
+    challengePassingScore:
+      chapter?.challengeTest?.passingScore ?? chapter?.challenge_passing_score,
+    postMiniPassingScore: chapter?.post_mini_passing_score,
+    finalTestPassingScore,
+  })
+  const passingScore = serverPassingScore ?? configuredPassingScore
 
   const testTitle =
     testType === 'challenge'
@@ -240,20 +267,72 @@ export function useCourseTestRunner({
       ? (isVietnamese ? 'Bài thi tốt nghiệp khóa học (Exit Test)' : 'Course Final Graduation Test (Exit Test)')
       : (isVietnamese ? `Bài luyện tập trắc nghiệm (${chapter?.title || ''})` : `Multiple Choice Practice (${chapter?.title || ''})`)
 
-  const effectiveDurationMinutes = useMemo(() => {
-    if (typeof durationMinutes === 'number' && durationMinutes > 0) return durationMinutes
-    const chDur =
-      chapter?.challenge_duration_minutes
-    if (typeof chDur === 'number' && chDur > 0) return chDur
-    return testType === 'final-test' ? 60 : 15
-  }, [durationMinutes, chapter, testType])
+  const configuredDurationMinutes = useMemo(
+    () =>
+      resolveCourseTestDurationMinutes({
+        testType,
+        assessmentConfig,
+        challengeDurationMinutes: chapter?.challenge_duration_minutes,
+        fallbackDurationMinutes: durationMinutes,
+      }),
+    [testType, assessmentConfig, chapter?.challenge_duration_minutes, durationMinutes]
+  )
+  const effectiveDurationMinutes = serverDurationMinutes ?? configuredDurationMinutes
 
   const hasInitializedRef = useRef(false)
-  const handleSubmitTestRef = useRef<(isTimeout?: boolean, isExit?: boolean) => Promise<void>>(async () => {})
+  const handleSubmitTestRef = useRef<
+    (
+      isTimeout?: boolean,
+      isExit?: boolean,
+      overrideAnswers?: Record<number, number>,
+      overrideQuestions?: CourseTestQuestion[]
+    ) => Promise<void>
+  >(async () => {})
   const sessionIdRef = useRef<string | null>(null)
-  const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const expiresAtMsRef = useRef<number | null>(null)
+  const warned5mRef = useRef(false)
+  const warned1mRef = useRef(false)
+  const hasAutoSubmittedRef = useRef(false)
+  const selectedAnswersRef = useRef<Record<number, number>>({})
+  const rawQuestionsRef = useRef<CourseTestQuestion[]>([])
   const [timeLeft, setTimeLeft] = useState<number>(effectiveDurationMinutes * 60)
-  const [hasAutoSubmitted, setHasAutoSubmitted] = useState(false)
+
+  useEffect(() => {
+    selectedAnswersRef.current = selectedAnswers
+  }, [selectedAnswers])
+
+  useEffect(() => {
+    rawQuestionsRef.current = rawQuestions
+  }, [rawQuestions])
+
+  useEffect(() => {
+    return () => {
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current)
+        syncTimeoutRef.current = null
+      }
+    }
+  }, [])
+
+  const anchorExamDeadline = useCallback(
+    (expiresAt?: string | null, fallbackTotalSecs?: number) => {
+      const totalSecs = Math.max(0, fallbackTotalSecs ?? effectiveDurationMinutes * 60)
+      const parsedMs = expiresAt ? new Date(expiresAt).getTime() : Number.NaN
+      const deadlineMs =
+        Number.isFinite(parsedMs) && parsedMs > 0
+          ? parsedMs
+          : Date.now() + totalSecs * 1000
+      expiresAtMsRef.current = deadlineMs
+      hasAutoSubmittedRef.current = false
+      warned5mRef.current = totalSecs <= 300
+      warned1mRef.current = totalSecs <= 60
+      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
+      setTimeLeft(remaining)
+      return remaining
+    },
+    [effectiveDurationMinutes]
+  )
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600)
@@ -266,24 +345,51 @@ export function useCourseTestRunner({
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
   }
 
+  const buildAnswersToSync = useCallback((answersMap: Record<number, number>) => {
+    const questions = rawQuestionsRef.current
+    return Object.entries(answersMap).map(([idxStr, oIdx]) => {
+      const numIdx = Number(idxStr)
+      const q = questions[numIdx]
+      return {
+        question_index: numIdx,
+        question_id: q?._id || q?.id,
+        selected_index: oIdx,
+        selected_option: q?.options?.[oIdx] ?? '',
+      }
+    })
+  }, [])
+
+  const flushMcqAnswersNow = useCallback(async () => {
+    if (syncTimeoutRef.current) {
+      clearTimeout(syncTimeoutRef.current)
+      syncTimeoutRef.current = null
+    }
+    const currentSessionId = sessionIdRef.current
+    if (!currentSessionId) return
+    const answersToSync = buildAnswersToSync(selectedAnswersRef.current)
+    if (answersToSync.length === 0) return
+    try {
+      const res = await courseService.syncCourseTestAnswers(currentSessionId, answersToSync)
+      if (res?.is_expired && !hasAutoSubmittedRef.current) {
+        hasAutoSubmittedRef.current = true
+        void handleSubmitTestRef.current(true)
+      }
+    } catch {
+      // Non-blocking flush; final submission still sends full MCQ answers payload.
+    }
+  }, [buildAnswersToSync])
+
   const handleSelectOption = (qIdx: number, optIdx: number) => {
     if (isSubmitted || awaitingGrading) return
     setSelectedAnswers((prev) => {
       const next = { ...prev, [qIdx]: optIdx }
+      selectedAnswersRef.current = next
       if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current)
       syncTimeoutRef.current = setTimeout(() => {
+        syncTimeoutRef.current = null
         const currentSessionId = sessionIdRef.current
         if (currentSessionId) {
-          const answersToSync = Object.entries(next).map(([idxStr, oIdx]) => {
-            const numIdx = Number(idxStr)
-            const q = rawQuestions[numIdx]
-            return {
-              question_index: numIdx,
-              question_id: q?._id || q?.id,
-              selected_index: oIdx,
-              selected_option: q?.options?.[oIdx] ?? '',
-            }
-          })
+          const answersToSync = buildAnswersToSync(next)
           courseService.syncCourseTestAnswers(currentSessionId, answersToSync).catch(() => {})
         }
       }, 1500)
@@ -295,6 +401,10 @@ export function useCourseTestRunner({
   const handleRetry = useCallback(() => {
     clearTestDraftStorage(courseId, testType, chapter?.id)
     sessionIdRef.current = null
+    expiresAtMsRef.current = null
+    warned5mRef.current = false
+    warned1mRef.current = false
+    hasAutoSubmittedRef.current = false
     setSessionId(null)
     setSkillSubmissions([])
     setAwaitingGrading(false)
@@ -302,7 +412,9 @@ export function useCourseTestRunner({
     setSessionQuestions(null)
     if (syncTimeoutRef.current) {
       clearTimeout(syncTimeoutRef.current)
+      syncTimeoutRef.current = null
     }
+    selectedAnswersRef.current = {}
     setSelectedAnswers({})
     setIsSubmitted(false)
     setScoreResult(null)
@@ -311,7 +423,6 @@ export function useCourseTestRunner({
     setRevealedQuestions(null)
     setShowAiDetails(false)
     setTimeLeft(effectiveDurationMinutes * 60)
-    setHasAutoSubmitted(false)
 
     setIsStartingSession(true)
     setSessionInitDone(false)
@@ -331,16 +442,27 @@ export function useCourseTestRunner({
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
           setSkillProfiles(sessionRes.skill_profiles || {})
-          if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
+          if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
+          const resolvedDurationMins =
+            typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
+              ? sessionRes.duration_minutes
+              : effectiveDurationMinutes
+          if (typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0) setServerDurationMinutes(sessionRes.duration_minutes)
+          if (sessionRes.minimum_scores) setMinimumScores(sessionRes.minimum_scores)
+          if (sessionRes.questions?.length) {
+            rawQuestionsRef.current = sessionRes.questions
+            setSessionQuestions(sessionRes.questions)
+          }
           if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
-          if (sessionRes.expires_at) {
-            const serverRemaining = Math.max(
-              0,
-              Math.floor((new Date(sessionRes.expires_at).getTime() - Date.now()) / 1000)
+          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+          if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
+            hasAutoSubmittedRef.current = true
+            void handleSubmitTestRef.current(
+              true,
+              false,
+              undefined,
+              sessionRes.questions?.length ? sessionRes.questions : undefined
             )
-            if (serverRemaining > 0) {
-              setTimeLeft(serverRemaining)
-            }
           }
         }
       })
@@ -357,21 +479,48 @@ export function useCourseTestRunner({
     effectiveDurationMinutes,
     passingScore,
     rawQuestions,
+    anchorExamDeadline,
   ])
 
   const handleSubmitTest = useCallback(
-    async (isTimeout = false, isExit = false) => {
+    async (
+      isTimeout = false,
+      isExit = false,
+      overrideAnswers?: Record<number, number>,
+      overrideQuestions?: CourseTestQuestion[]
+    ) => {
       if (syncTimeoutRef.current) {
         clearTimeout(syncTimeoutRef.current)
+        syncTimeoutRef.current = null
       }
       if (!sessionIdRef.current && testType !== 'exercise') { toast.error('Chưa có phiên thi hợp lệ. Vui lòng mở lại bài kiểm tra.'); return }
-      if (!isTimeout && !isExit && is4Skills && !awaitingGrading && ['SPEAKING', 'WRITING'].some(skill => !skillSubmissions.some(item => item.skill === skill))) {
-        toast.info('Hãy nộp bài Nói và Viết trước khi nộp kết quả tổng. Nếu AI lỗi, bạn có thể thử chấm lại bài đã nộp.')
+      if (
+        !isTimeout &&
+        !isExit &&
+        requiredSkills.length > 0 &&
+        !awaitingGrading &&
+        requiredSkills.some(
+          (skill) => !skillSubmissions.some((item) => item.skill === skill)
+        )
+      ) {
+        const missingLabels = requiredSkills
+          .filter((skill) => !skillSubmissions.some((item) => item.skill === skill))
+          .map((skill) => (skill === 'SPEAKING' ? 'Nói (Speaking)' : 'Viết (Writing)'))
+        toast.info(
+          `Hãy nộp bài ${missingLabels.join(' và ')} trước khi nộp kết quả tổng. Nếu AI lỗi, bạn có thể thử chấm lại bài đã nộp.`
+        )
         setShowSubmitConfirm(false)
         return
       }
-      const answersPayload = rawQuestions.map((q, idx) => {
-        const chosen = selectedAnswers[idx]
+      const effectiveAnswers = overrideAnswers ?? selectedAnswersRef.current
+      const effectiveQuestions =
+        overrideQuestions && overrideQuestions.length > 0
+          ? overrideQuestions
+          : rawQuestions.length > 0
+            ? rawQuestions
+            : rawQuestionsRef.current
+      const answersPayload = effectiveQuestions.map((q, idx) => {
+        const chosen = effectiveAnswers[idx]
         const options = q.options ?? []
         return {
           question_index: idx,
@@ -383,8 +532,8 @@ export function useCourseTestRunner({
 
       let fallbackCorrect = 0
       const fallbackWrongs: WrongQuestionItem[] = []
-      rawQuestions.forEach((q, idx) => {
-        const chosen = selectedAnswers[idx]
+      effectiveQuestions.forEach((q, idx) => {
+        const chosen = effectiveAnswers[idx]
         const options = q.options ?? []
         const correctIdx = getCorrectOptionIndex(q, options)
         if (chosen !== undefined && chosen === correctIdx) {
@@ -406,13 +555,13 @@ export function useCourseTestRunner({
           })
         }
       })
-      const fallbackScore = rawQuestions.length > 0 ? Math.round((fallbackCorrect / rawQuestions.length) * 100) : 100
+      const fallbackScore = effectiveQuestions.length > 0 ? Math.round((fallbackCorrect / effectiveQuestions.length) * 100) : 100
 
       setIsSaving(true)
       try {
         let finalScore = fallbackScore
         let finalCorrect = fallbackCorrect
-        let finalTotal = rawQuestions.length
+        let finalTotal = effectiveQuestions.length
         let finalPassed = fallbackScore >= passingScore
         let finalWrongs: WrongQuestionItem[] = fallbackWrongs
         let completeRes: unknown = null
@@ -422,7 +571,7 @@ export function useCourseTestRunner({
           wrongs?: WrongQuestionItem[]
         ) => {
           if (Array.isArray(gradedList) && gradedList.length > 0) {
-            const updated = rawQuestions.map((q, idx) => {
+            const updated = effectiveQuestions.map((q, idx) => {
               const graded = gradedList.find(
                 (g) => g.question_index === idx || (g.question_id && g.question_id === (q._id || q.id))
               )
@@ -438,7 +587,7 @@ export function useCourseTestRunner({
             })
             setRevealedQuestions(updated)
           } else if (Array.isArray(wrongs)) {
-            const updated = rawQuestions.map((q, idx) => {
+            const updated = effectiveQuestions.map((q, idx) => {
               const wrongItem = wrongs.find((w) => w.question_number === idx + 1)
               if (wrongItem) {
                 let wCorrectIdx = -1
@@ -458,7 +607,7 @@ export function useCourseTestRunner({
                   explanation: wrongItem.explanation || q.explanation,
                 }
               } else {
-                const chosen = selectedAnswers[idx]
+                const chosen = effectiveAnswers[idx]
                 return {
                   ...q,
                   correct_index: chosen !== undefined ? chosen : 0,
@@ -475,7 +624,7 @@ export function useCourseTestRunner({
             session_id: sessionIdRef.current || undefined,
             score: fallbackScore,
             correct_count: fallbackCorrect,
-            total_questions: rawQuestions.length,
+            total_questions: effectiveQuestions.length,
             passing_score: passingScore,
             order_index: Number(chapter.order || 1),
             answers: answersPayload,
@@ -492,6 +641,7 @@ export function useCourseTestRunner({
             return
           }
           setSkillScores(saveRes.skill_scores || {})
+          if (typeof saveRes.passing_score === 'number') setServerPassingScore(saveRes.passing_score)
           completeRes = saveRes
           finalScore = saveRes.score
           finalPassed = saveRes.is_passed
@@ -499,14 +649,14 @@ export function useCourseTestRunner({
           if (typeof saveRes.total_questions === 'number') finalTotal = saveRes.total_questions
           if (Array.isArray(saveRes.wrong_questions)) finalWrongs = saveRes.wrong_questions
           if (saveRes.highest_score) setBestScore(saveRes.highest_score)
-          if (Array.isArray(saveRes.attempts)) setAttemptsList(saveRes.attempts)
+          if (Array.isArray(saveRes.attempts)) setAttemptsList(filterModuleAttemptsByType(saveRes.attempts, testType))
           applyGradedResult(saveRes.graded_questions, saveRes.wrong_questions)
         } else if (testType === 'post-mini' && chapter?.id) {
           const saveRes = await courseService.submitModulePostMini(courseId, chapter.id, {
             session_id: sessionIdRef.current || undefined,
             score: fallbackScore,
             correct_count: fallbackCorrect,
-            total_questions: rawQuestions.length,
+            total_questions: effectiveQuestions.length,
             order_index: Number(chapter.order || 1),
             answers: answersPayload,
           })
@@ -522,6 +672,7 @@ export function useCourseTestRunner({
             return
           }
           setSkillScores(saveRes.skill_scores || {})
+          if (typeof saveRes.passing_score === 'number') setServerPassingScore(saveRes.passing_score)
           completeRes = saveRes
           finalScore = saveRes.score
           if (typeof saveRes.is_passed === 'boolean') finalPassed = saveRes.is_passed
@@ -537,14 +688,14 @@ export function useCourseTestRunner({
           }
           if (saveRes.is_new_high_score) setIsNewHighScore(true)
           if (saveRes.highest_score) setBestScore(saveRes.highest_score)
-          if (Array.isArray(saveRes.attempts)) setAttemptsList(saveRes.attempts)
+          if (Array.isArray(saveRes.attempts)) setAttemptsList(filterModuleAttemptsByType(saveRes.attempts, testType))
           applyGradedResult(saveRes.graded_questions, saveRes.wrong_questions)
         } else if (testType === 'final-test') {
           const saveRes = await courseService.submitCourseFinalTest(courseId, {
             session_id: sessionIdRef.current || undefined,
             score: fallbackScore,
             correct_count: fallbackCorrect,
-            total_questions: rawQuestions.length,
+            total_questions: effectiveQuestions.length,
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
@@ -559,6 +710,7 @@ export function useCourseTestRunner({
             return
           }
           setSkillScores(saveRes.skill_scores || {})
+          if (typeof saveRes.passing_score === 'number') setServerPassingScore(saveRes.passing_score)
           completeRes = saveRes
           finalScore = saveRes.final_test_score
           if (typeof saveRes.is_passed === 'boolean') finalPassed = saveRes.is_passed
@@ -573,7 +725,7 @@ export function useCourseTestRunner({
 
         const enrichedWrongs = finalWrongs.map((w, idx) => {
           const qIdx = (w.question_number || idx + 1) - 1
-          const rawQ = rawQuestions[qIdx]
+          const rawQ = effectiveQuestions[qIdx]
           return {
             ...w,
             domain: courseMistakeDomain(rawQ, w),
@@ -614,7 +766,7 @@ export function useCourseTestRunner({
         if (enrichedWrongs.length > 0 && !sessionIdRef.current) {
           const mistakes = enrichedWrongs.map((w, idx) => {
             const qIdx = (w.question_number || idx + 1) - 1
-            const rawQ = rawQuestions[qIdx]
+            const rawQ = effectiveQuestions[qIdx]
             return {
               question_id: rawQ?.id || rawQ?._id || `${courseId}_${chapter?.id || testType}_q${qIdx + 1}`,
               question_text: w.question_text,
@@ -667,14 +819,13 @@ export function useCourseTestRunner({
     },
     [
       rawQuestions,
-      selectedAnswers,
       passingScore,
       courseId,
       chapter,
       isVietnamese,
       testType,
       testTitle,
-      onComplete, is4Skills, awaitingGrading, skillSubmissions, queryClient,
+      onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient,
     ]
   )
 
@@ -684,17 +835,34 @@ export function useCourseTestRunner({
 
   const lastGradedFinalize = useRef('')
   useEffect(() => {
-    if (!awaitingGrading || isSaving || !sessionId || !['SPEAKING', 'WRITING'].every(skill => skillSubmissions.some(item => item.skill === skill && ['AI_GRADED', 'TEACHER_REVIEWED'].includes(item.status)))) return
+    const skillsToCheck = requiredSkills.length > 0 ? requiredSkills : (['SPEAKING', 'WRITING'] as const)
+    if (
+      !awaitingGrading ||
+      isSaving ||
+      !sessionId ||
+      !skillsToCheck.every((skill) =>
+        skillSubmissions.some(
+          (item) =>
+            item.skill === skill &&
+            ['AI_GRADED', 'TEACHER_REVIEWED'].includes(item.status)
+        )
+      )
+    )
+      return
     const key = `${sessionId}:${skillSubmissions.map(item => `${item._id}:${item.status}:${item.review_revision || 0}`).join('|')}`
     if (lastGradedFinalize.current === key) return
     lastGradedFinalize.current = key
     void handleSubmitTestRef.current()
-  }, [awaitingGrading, isSaving, sessionId, skillSubmissions])
+  }, [awaitingGrading, isSaving, sessionId, skillSubmissions, requiredSkills])
 
 
   useEffect(() => {
     if (!isOpen) {
       hasInitializedRef.current = false
+      expiresAtMsRef.current = null
+      warned5mRef.current = false
+      warned1mRef.current = false
+      hasAutoSubmittedRef.current = false
       return
     }
     if (hasInitializedRef.current) return
@@ -704,9 +872,11 @@ export function useCourseTestRunner({
 
     if (isRetry) {
       clearTestDraftStorage(courseId, testType, chapter?.id)
+      selectedAnswersRef.current = {}
       setSelectedAnswers({})
       setTimeLeft(totalSecs)
-      setHasAutoSubmitted(false)
+      hasAutoSubmittedRef.current = false
+      expiresAtMsRef.current = null
 
       setIsStartingSession(true)
       courseService
@@ -721,24 +891,39 @@ export function useCourseTestRunner({
         .then((sessionRes) => {
           if (sessionRes && sessionRes.session_id) {
             sessionIdRef.current = sessionRes.session_id
-          setSessionId(sessionRes.session_id)
-          setSkillSubmissions(sessionRes.skill_submissions || [])
-          setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
-          setSkillProfiles(sessionRes.skill_profiles || {})
-          if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
-          if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
-            if (sessionRes.expires_at) {
-              const serverRemaining = Math.max(
-                0,
-                Math.floor((new Date(sessionRes.expires_at).getTime() - Date.now()) / 1000)
-              )
-              if (serverRemaining > 0) {
-                setTimeLeft(serverRemaining)
-              }
+            setSessionId(sessionRes.session_id)
+            setSkillSubmissions(sessionRes.skill_submissions || [])
+            setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
+            setSkillProfiles(sessionRes.skill_profiles || {})
+            if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
+            const resolvedDurationMins =
+              typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
+                ? sessionRes.duration_minutes
+                : effectiveDurationMinutes
+            if (typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0) setServerDurationMinutes(sessionRes.duration_minutes)
+            if (sessionRes.minimum_scores) setMinimumScores(sessionRes.minimum_scores)
+            if (sessionRes.questions?.length) {
+              rawQuestionsRef.current = sessionRes.questions
+              setSessionQuestions(sessionRes.questions)
             }
+            if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
+            const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+            if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
+              hasAutoSubmittedRef.current = true
+              void handleSubmitTestRef.current(
+                true,
+                false,
+                undefined,
+                sessionRes.questions?.length ? sessionRes.questions : undefined
+              )
+            }
+          } else {
+            anchorExamDeadline(null, totalSecs)
           }
         })
-        .catch(() => {})
+        .catch(() => {
+          anchorExamDeadline(null, totalSecs)
+        })
         .finally(() => {
           setIsStartingSession(false)
           setSessionInitDone(true)
@@ -749,7 +934,8 @@ export function useCourseTestRunner({
     clearTestDraftStorage(courseId, testType, chapter?.id)
 
     setTimeLeft(totalSecs)
-    setHasAutoSubmitted(false)
+    hasAutoSubmittedRef.current = false
+    expiresAtMsRef.current = null
     setIsStartingSession(true)
 
     courseService
@@ -767,42 +953,62 @@ export function useCourseTestRunner({
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
           setSkillProfiles(sessionRes.skill_profiles || {})
-          if (sessionRes.questions?.length) setSessionQuestions(sessionRes.questions)
-          if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
-          if (sessionRes.expires_at) {
-            const serverRemaining = Math.max(
-              0,
-              Math.floor((new Date(sessionRes.expires_at).getTime() - Date.now()) / 1000)
-            )
-            if (serverRemaining <= 0 && sessionRes.status === 'IN_PROGRESS') {
-              setTimeLeft(0)
-              handleSubmitTestRef.current(true)
-              return
-            }
-            setTimeLeft(serverRemaining)
+          if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
+          const resolvedDurationMins =
+            typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
+              ? sessionRes.duration_minutes
+              : effectiveDurationMinutes
+          if (typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0) setServerDurationMinutes(sessionRes.duration_minutes)
+          if (sessionRes.minimum_scores) setMinimumScores(sessionRes.minimum_scores)
+          const resolvedQuestions = sessionRes.questions?.length
+            ? sessionRes.questions
+            : rawQuestionsRef.current
+          if (sessionRes.questions?.length) {
+            rawQuestionsRef.current = sessionRes.questions
+            setSessionQuestions(sessionRes.questions)
           }
+          if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
 
+          let restoredMap: Record<number, number> | undefined
           if (
             Array.isArray(sessionRes.interim_answers) &&
             sessionRes.interim_answers.length > 0
           ) {
-            const restoredMap: Record<number, number> = {}
+            const nextRestored: Record<number, number> = {}
             sessionRes.interim_answers.forEach((ans) => {
               if (
                 typeof ans.question_index === 'number' &&
                 typeof ans.selected_index === 'number' &&
                 ans.selected_index >= 0
               ) {
-                restoredMap[ans.question_index] = ans.selected_index
+                nextRestored[ans.question_index] = ans.selected_index
               }
             })
-            if (Object.keys(restoredMap).length > 0) {
-              setSelectedAnswers(restoredMap)
+            if (Object.keys(nextRestored).length > 0) {
+              restoredMap = nextRestored
+              selectedAnswersRef.current = nextRestored
+              setSelectedAnswers(nextRestored)
             }
           }
+
+          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+          if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS') {
+            if (!hasAutoSubmittedRef.current) {
+              hasAutoSubmittedRef.current = true
+              void handleSubmitTestRef.current(true, false, restoredMap, resolvedQuestions)
+            }
+            return
+          }
+        } else {
+          anchorExamDeadline(null, totalSecs)
         }
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi'))
+      .catch((error) => {
+        toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi')
+        if (testType === 'exercise') {
+          anchorExamDeadline(null, totalSecs)
+        }
+      })
       .finally(() => {
         setIsStartingSession(false)
         setSessionInitDone(true)
@@ -818,25 +1024,57 @@ export function useCourseTestRunner({
     passingScore,
     rawQuestions,
     isRetry,
+    anchorExamDeadline,
   ])
 
+  // Wall-clock server-anchored countdown: immune to background tab throttling
   useEffect(() => {
-    if (!isOpen || isSubmitted || awaitingGrading || !sessionId || timeLeft <= 0) return
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          if (!hasAutoSubmitted) {
-            setHasAutoSubmitted(true)
-            handleSubmitTest(true)
-          }
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [isOpen, isSubmitted, awaitingGrading, sessionId, timeLeft, hasAutoSubmitted, handleSubmitTest])
+    if (!isOpen || isSubmitted || awaitingGrading) return
+    if (!sessionId && testType !== 'exercise') return
+
+    if (expiresAtMsRef.current === null) {
+      anchorExamDeadline(null, effectiveDurationMinutes * 60)
+    }
+
+    const syncRemaining = () => {
+      const deadlineMs = expiresAtMsRef.current
+      if (deadlineMs === null) return
+      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
+      setTimeLeft((prev) => (prev === remaining ? prev : remaining))
+
+      if (remaining > 0 && remaining <= 60 && !warned1mRef.current) {
+        warned1mRef.current = true
+        warned5mRef.current = true
+        toast.warning('Chỉ còn 1 phút! Bài kiểm tra sẽ tự động nộp khi hết giờ.')
+      } else if (remaining > 60 && remaining <= 300 && !warned5mRef.current) {
+        warned5mRef.current = true
+        toast.warning('Còn 5 phút cuối cùng của bài kiểm tra!')
+      }
+
+      if (remaining <= 0 && !hasAutoSubmittedRef.current) {
+        hasAutoSubmittedRef.current = true
+        void handleSubmitTestRef.current(true)
+      }
+    }
+
+    syncRemaining()
+    const timer = window.setInterval(syncRemaining, 500)
+    const handleWindowFocus = () => syncRemaining()
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncRemaining()
+      }
+    }
+
+    window.addEventListener('focus', handleWindowFocus)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', handleWindowFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [isOpen, isSubmitted, awaitingGrading, sessionId, testType, effectiveDurationMinutes, anchorExamDeadline])
 
   const wasKickedOutRef = useRef(false)
   useEffect(() => {
@@ -858,8 +1096,10 @@ export function useCourseTestRunner({
     isStartingSession,
     sessionInitDone,
     effectiveDurationMinutes,
-    skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles,
+    skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles, minimumScores,
     is4Skills,
+    hasSpeakingPrompt,
+    hasWritingPrompt,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,
     effectiveWritingPrompt,
@@ -893,6 +1133,7 @@ export function useCourseTestRunner({
     timeLeft,
     formatTime,
     handleSelectOption,
+    flushMcqAnswersNow,
     handleRetry,
     handleSubmitTest,
   }

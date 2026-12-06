@@ -66,77 +66,79 @@ export function UserScoreEditModal({
   const initialTotal2K = listening2K + reading2K
 
   const [target2K, setTarget2K] = useState<number>(() => {
-    const existing =
+    const rawExisting =
       typeof currentScores.target_toeic_2skills_score === 'number' && currentScores.target_toeic_2skills_score > 0
         ? currentScores.target_toeic_2skills_score
         : typeof storedUser?.target_toeic_2skills_score === 'number' && storedUser.target_toeic_2skills_score > 0
         ? storedUser.target_toeic_2skills_score
-        : currentScores.skillsType !== '4SKILLS' && typeof currentScores.targetScore === 'number' && currentScores.targetScore > 0 && currentScores.targetScore <= 990
+        : currentScores.skillsType !== '4SKILLS' && typeof currentScores.targetScore === 'number' && currentScores.targetScore > 0
         ? currentScores.targetScore
-        : typeof storedUser?.target_toeic_score === 'number' && storedUser.target_toeic_score > 0 && storedUser.target_toeic_score <= 990
+        : typeof storedUser?.target_toeic_score === 'number' && storedUser.target_toeic_score > 0
         ? storedUser.target_toeic_score
         : 0
 
+    const existing = rawExisting > 0 ? Math.min(990, rawExisting) : 0
     if (existing > initialTotal2K && existing <= 990) return existing
+    if (initialTotal2K >= 990) return 990
     return Math.min(990, Math.max(450, initialTotal2K > 0 ? Math.ceil((initialTotal2K + 50) / 10) * 10 : 450))
   })
 
   const [listening4K, setListening4K] = useState<number>(() => {
     if (typeof currentScores.placement_4skills_listening_score === 'number') {
-      return currentScores.placement_4skills_listening_score
+      return Math.min(495, Math.max(0, currentScores.placement_4skills_listening_score))
     }
     if (typeof storedUser?.placement_4skills_listening_score === 'number') {
-      return storedUser.placement_4skills_listening_score
+      return Math.min(495, Math.max(0, storedUser.placement_4skills_listening_score))
     }
     if (currentScores.skillsType === '4SKILLS' && typeof currentScores.listeningScore === 'number') {
-      return currentScores.listeningScore
+      return Math.min(495, Math.max(0, currentScores.listeningScore))
     }
     return 0
   })
 
   const [reading4K, setReading4K] = useState<number>(() => {
     if (typeof currentScores.placement_4skills_reading_score === 'number') {
-      return currentScores.placement_4skills_reading_score
+      return Math.min(495, Math.max(0, currentScores.placement_4skills_reading_score))
     }
     if (typeof storedUser?.placement_4skills_reading_score === 'number') {
-      return storedUser.placement_4skills_reading_score
+      return Math.min(495, Math.max(0, storedUser.placement_4skills_reading_score))
     }
     if (currentScores.skillsType === '4SKILLS' && typeof currentScores.readingScore === 'number') {
-      return currentScores.readingScore
+      return Math.min(495, Math.max(0, currentScores.readingScore))
     }
     return 0
   })
 
   const [speaking4K, setSpeaking4K] = useState<number>(() => {
     if (typeof currentScores.placement_4skills_speaking_score === 'number') {
-      return currentScores.placement_4skills_speaking_score
+      return Math.min(200, Math.max(0, currentScores.placement_4skills_speaking_score))
     }
     if (typeof storedUser?.placement_4skills_speaking_score === 'number') {
-      return storedUser.placement_4skills_speaking_score
+      return Math.min(200, Math.max(0, storedUser.placement_4skills_speaking_score))
     }
     if (typeof currentScores.speakingScore === 'number') {
-      return currentScores.speakingScore
+      return Math.min(200, Math.max(0, currentScores.speakingScore))
     }
     return 0
   })
 
   const [writing4K, setWriting4K] = useState<number>(() => {
     if (typeof currentScores.placement_4skills_writing_score === 'number') {
-      return currentScores.placement_4skills_writing_score
+      return Math.min(200, Math.max(0, currentScores.placement_4skills_writing_score))
     }
     if (typeof storedUser?.placement_4skills_writing_score === 'number') {
-      return storedUser.placement_4skills_writing_score
+      return Math.min(200, Math.max(0, storedUser.placement_4skills_writing_score))
     }
     if (typeof currentScores.writingScore === 'number') {
-      return currentScores.writingScore
+      return Math.min(200, Math.max(0, currentScores.writingScore))
     }
     return 0
   })
 
-  const initialTotal4K = listening4K + reading4K + speaking4K + writing4K
+  const initialLr4K = listening4K + reading4K
 
   const [target4K, setTarget4K] = useState<number>(() => {
-    const existing =
+    const rawExisting =
       typeof currentScores.target_toeic_4skills_score === 'number' && currentScores.target_toeic_4skills_score > 0
         ? currentScores.target_toeic_4skills_score
         : typeof storedUser?.target_toeic_4skills_score === 'number' && storedUser.target_toeic_4skills_score > 0
@@ -147,8 +149,11 @@ export function UserScoreEditModal({
         ? storedUser.target_toeic_score
         : 0
 
-    if (existing > initialTotal4K && existing <= 1390) return existing
-    return Math.min(1390, Math.max(650, initialTotal4K > 0 ? Math.ceil((initialTotal4K + 50) / 10) * 10 : 650))
+    // Clamp legacy values > 990 to official ETS L&R ceiling (990)
+    const existing = rawExisting > 0 ? Math.min(990, rawExisting) : 0
+    if (existing > initialLr4K && existing <= 990) return existing
+    if (initialLr4K >= 990) return 990
+    return Math.min(990, Math.max(650, initialLr4K > 0 ? Math.ceil((initialLr4K + 50) / 10) * 10 : 650))
   })
 
   const [isSaving, setIsSaving] = useState<boolean>(false)
@@ -156,13 +161,17 @@ export function UserScoreEditModal({
   if (!open) return null
 
   const is4Skills = skillsType === '4SKILLS'
-  const maxPossibleScore = is4Skills ? 1390 : 990
-  const calculatedTotal = is4Skills
-    ? listening4K + reading4K + speaking4K + writing4K
+  const maxLrScore = 990
+  const maxSwScore = 400
+  const calculatedLrTotal = is4Skills
+    ? listening4K + reading4K
     : listening2K + reading2K
+  const calculatedSwTotal = is4Skills ? speaking4K + writing4K : 0
 
   const currentTargetScore = is4Skills ? target4K : target2K
-  const isTargetInvalid = calculatedTotal < maxPossibleScore && currentTargetScore <= calculatedTotal
+  const isTargetInvalid =
+    (calculatedLrTotal < maxLrScore && currentTargetScore <= calculatedLrTotal) ||
+    currentTargetScore > maxLrScore
 
   const handleListening2KChange = (val: number) => {
     const clamped = Math.min(495, Math.max(0, val))
@@ -185,37 +194,29 @@ export function UserScoreEditModal({
   const handleListening4KChange = (val: number) => {
     const clamped = Math.min(495, Math.max(0, val))
     setListening4K(clamped)
-    const newTotal = clamped + reading4K + speaking4K + writing4K
-    if (target4K <= newTotal && newTotal < 1390) {
-      setTarget4K(Math.min(1390, Math.max(newTotal + 10, Math.ceil((newTotal + 50) / 10) * 10)))
+    const newLrTotal = clamped + reading4K
+    if (target4K <= newLrTotal && newLrTotal < 990) {
+      setTarget4K(Math.min(990, Math.max(newLrTotal + 10, Math.ceil((newLrTotal + 50) / 10) * 10)))
     }
   }
 
   const handleReading4KChange = (val: number) => {
     const clamped = Math.min(495, Math.max(0, val))
     setReading4K(clamped)
-    const newTotal = listening4K + clamped + speaking4K + writing4K
-    if (target4K <= newTotal && newTotal < 1390) {
-      setTarget4K(Math.min(1390, Math.max(newTotal + 10, Math.ceil((newTotal + 50) / 10) * 10)))
+    const newLrTotal = listening4K + clamped
+    if (target4K <= newLrTotal && newLrTotal < 990) {
+      setTarget4K(Math.min(990, Math.max(newLrTotal + 10, Math.ceil((newLrTotal + 50) / 10) * 10)))
     }
   }
 
   const handleSpeaking4KChange = (val: number) => {
     const clamped = Math.min(200, Math.max(0, val))
     setSpeaking4K(clamped)
-    const newTotal = listening4K + reading4K + clamped + writing4K
-    if (target4K <= newTotal && newTotal < 1390) {
-      setTarget4K(Math.min(1390, Math.max(newTotal + 10, Math.ceil((newTotal + 50) / 10) * 10)))
-    }
   }
 
   const handleWriting4KChange = (val: number) => {
     const clamped = Math.min(200, Math.max(0, val))
     setWriting4K(clamped)
-    const newTotal = listening4K + reading4K + speaking4K + clamped
-    if (target4K <= newTotal && newTotal < 1390) {
-      setTarget4K(Math.min(1390, Math.max(newTotal + 10, Math.ceil((newTotal + 50) / 10) * 10)))
-    }
   }
 
   const handleSkillsTypeChange = (newType: '2SKILLS' | '4SKILLS') => {
@@ -229,6 +230,7 @@ export function UserScoreEditModal({
     }
 
     if (is4Skills) {
+      const lrTotal4K = listening4K + reading4K
       if (listening4K < 0 || listening4K > 495) {
         toast.error('Điểm Nghe (Listening) phải từ 0 đến 495.')
         return
@@ -245,15 +247,16 @@ export function UserScoreEditModal({
         toast.error('Điểm Viết (Writing) phải từ 0 đến 200.')
         return
       }
-      if (calculatedTotal < 1390 && target4K <= calculatedTotal) {
-        toast.error(`Điểm mục tiêu (${target4K}đ) phải lớn hơn tổng điểm hiện tại (${calculatedTotal}đ).`)
+      if (lrTotal4K < 990 && target4K <= lrTotal4K) {
+        toast.error(`Mục tiêu L&R (${target4K}đ) phải lớn hơn tổng điểm L&R hiện tại (${lrTotal4K}đ).`)
         return
       }
-      if (target4K > 1390) {
-        toast.error('Điểm mục tiêu không được vượt quá tối đa 1390đ.')
+      if (target4K > 990) {
+        toast.error('Mục tiêu L&R không được vượt quá tối đa 990đ.')
         return
       }
     } else {
+      const total2K = listening2K + reading2K
       if (listening2K < 0 || listening2K > 495) {
         toast.error('Điểm Nghe (Listening) phải từ 0 đến 495.')
         return
@@ -262,12 +265,12 @@ export function UserScoreEditModal({
         toast.error('Điểm Đọc (Reading) phải từ 0 đến 495.')
         return
       }
-      if (calculatedTotal < 990 && target2K <= calculatedTotal) {
-        toast.error(`Điểm mục tiêu (${target2K}đ) phải lớn hơn tổng điểm hiện tại (${calculatedTotal}đ).`)
+      if (total2K < 990 && target2K <= total2K) {
+        toast.error(`Mục tiêu L&R (${target2K}đ) phải lớn hơn tổng điểm L&R hiện tại (${total2K}đ).`)
         return
       }
       if (target2K > 990) {
-        toast.error('Điểm mục tiêu không được vượt quá tối đa 990đ.')
+        toast.error('Mục tiêu L&R không được vượt quá tối đa 990đ.')
         return
       }
     }
@@ -275,9 +278,9 @@ export function UserScoreEditModal({
     setIsSaving(true)
     try {
       const total2K = listening2K + reading2K
-      const total4K = listening4K + reading4K + speaking4K + writing4K
+      const lrTotal4K = listening4K + reading4K
 
-      const activeTotal = is4Skills ? total4K : total2K
+      const activeTotal = is4Skills ? lrTotal4K : total2K
       const activeTarget = is4Skills ? target4K : target2K
       const activeListening = is4Skills ? listening4K : listening2K
       const activeReading = is4Skills ? reading4K : reading2K
@@ -299,7 +302,7 @@ export function UserScoreEditModal({
         placement_2skills_listening_score: listening2K,
         placement_2skills_reading_score: reading2K,
         target_toeic_2skills_score: target2K > 0 ? target2K : undefined,
-        placement_4skills_test_score: total4K,
+        placement_4skills_test_score: lrTotal4K,
         placement_4skills_listening_score: listening4K,
         placement_4skills_reading_score: reading4K,
         placement_4skills_speaking_score: speaking4K,
@@ -317,7 +320,18 @@ export function UserScoreEditModal({
         })
       }
       toast.success('Cập nhật điểm trình độ thành công!')
-      onSuccess(payload)
+      onSuccess({
+        ...payload,
+        totalScore: activeTotal,
+        listeningScore: activeListening,
+        readingScore: activeReading,
+        speakingScore: activeSpeaking ?? 0,
+        writingScore: activeWriting ?? 0,
+        targetScore: activeTarget,
+        skillsType,
+        isManuallyEdited: true,
+        testedAt: payload.placement_tested_at,
+      })
       onOpenChange(false)
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Không thể cập nhật điểm. Vui lòng thử lại.'
@@ -510,32 +524,44 @@ export function UserScoreEditModal({
             </div>
           )}
 
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-              Tổng điểm TOEIC dự kiến ({is4Skills ? '4 Kỹ Năng' : '2 Kỹ Năng'}):
+              {is4Skills ? 'Điểm TOEIC 4 Kỹ Năng (Chuẩn ETS):' : 'Tổng điểm TOEIC L&R (2 Kỹ Năng):'}
             </span>
-            <span className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
-              {calculatedTotal} / {maxPossibleScore}
-            </span>
+            {is4Skills ? (
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold tabular-nums">
+                <span className="text-indigo-600 dark:text-indigo-400">
+                  L&R {calculatedLrTotal}/{maxLrScore}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="text-violet-600 dark:text-violet-400">
+                  S&W {calculatedSwTotal}/{maxSwScore}
+                </span>
+              </div>
+            ) : (
+              <span className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                L&R {calculatedLrTotal} / {maxLrScore}
+              </span>
+            )}
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Mục tiêu TOEIC mong muốn đạt được:
+                Mục tiêu L&R (tối đa 990):
               </label>
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                Tối đa: {maxPossibleScore}đ
+                Tối đa: {maxLrScore}đ
               </span>
             </div>
             <input
               type="number"
-              min={Math.min(maxPossibleScore, calculatedTotal + 5)}
-              max={maxPossibleScore}
+              min={Math.min(maxLrScore, calculatedLrTotal + 5)}
+              max={maxLrScore}
               step={5}
               value={currentTargetScore}
               onChange={(e) => {
-                const val = Math.min(maxPossibleScore, Math.max(0, Number(e.target.value)))
+                const val = Math.min(maxLrScore, Math.max(0, Number(e.target.value)))
                 if (is4Skills) {
                   setTarget4K(val)
                 } else {
@@ -550,11 +576,11 @@ export function UserScoreEditModal({
             />
             {isTargetInvalid ? (
               <p className="text-[11px] font-bold text-rose-500 mt-1">
-                Lưu ý: Điểm mục tiêu phải lớn hơn tổng điểm hiện tại ({calculatedTotal}đ). Gợi ý: {Math.min(maxPossibleScore, Math.max(calculatedTotal + 10, Math.ceil((calculatedTotal + 50) / 10) * 10))}đ
+                Lưu ý: Mục tiêu L&R phải lớn hơn tổng điểm L&R hiện tại ({calculatedLrTotal}đ) và tối đa {maxLrScore}đ. Gợi ý: {Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}đ
               </p>
             ) : (
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                Mục tiêu cần cao hơn tổng điểm hiện tại ({calculatedTotal}đ) để hệ thống xây dựng lộ trình cải thiện.
+                Mục tiêu L&R cần cao hơn điểm L&R hiện tại ({calculatedLrTotal}đ) để hệ thống xây dựng lộ trình cải thiện.
               </p>
             )}
           </div>

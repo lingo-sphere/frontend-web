@@ -22,8 +22,8 @@ import type {
   ListeningKind,
 } from '@/features/practice/types/listening-lifecycle'
 
-function LiveDictationInput({ sessionId, blankKey, label, value, limit, disabled, onChange }: {
-  sessionId: string; blankKey: string; label: string; value: string; limit?: number; disabled: boolean; onChange: (value: string) => void
+function LiveDictationInput({ sessionId, blankKey, label, value, limit, disabled, inputRef, onNext, onChange }: {
+  sessionId: string; blankKey: string; label: string; value: string; limit?: number; disabled: boolean; inputRef?: (node: HTMLInputElement | null) => void; onNext?: () => void; onChange: (value: string) => void
 }) {
   const [feedback, setFeedback] = useState<{ answer: string; correct: boolean } | null>(null)
   const [unavailable, setUnavailable] = useState(false)
@@ -40,9 +40,15 @@ function LiveDictationInput({ sessionId, blankKey, label, value, limit, disabled
     return () => { active = false; clearTimeout(timer) }
   }, [sessionId, blankKey, normalized, limit, disabled])
   const current = feedback?.answer === normalized && limit === normalized.length ? feedback : null
-  const update = (text: string) => onChange(limit ? text.normalize('NFC').slice(0, limit) : text)
+  const update = (text: string) => {
+    const trimmed = limit ? text.normalize('NFC').slice(0, limit) : text
+    onChange(trimmed)
+    if (limit && trimmed.length === limit && normalized.length < limit) {
+      onNext?.()
+    }
+  }
   return <div className="min-w-0 w-full sm:w-72">
-    <input aria-label={label} aria-invalid={current ? !current.correct : undefined} value={value} disabled={disabled} maxLength={3000}
+    <input ref={inputRef} aria-label={label} aria-invalid={current ? !current.correct : undefined} value={value} disabled={disabled} maxLength={3000}
       onCompositionStart={() => { composing.current = true }} onCompositionEnd={event => { composing.current = false; update(event.currentTarget.value) }}
       onChange={event => { setUnavailable(false); if (composing.current) onChange(event.target.value); else update(event.target.value) }}
       className={`w-full rounded-lg border bg-surface-subtle p-3 ${current ? current.correct ? 'border-success text-success' : 'border-red-500' : 'border-border'}`} />
@@ -76,12 +82,13 @@ export function ListeningPracticeWorkspace({
 }) {
   const { i18n } = useTranslation(),
     vi = i18n.language === 'vi'
-  const preset = 'standard'
+  const [preset, setPreset] = useState('standard')
   const [difficulty, setDifficulty] = useState('MEDIUM')
   const practice = useListeningLifecycle(kind, resumeId, onStarted)
   const { session, draft, result, busy, error, saveStatus, elapsedSeconds } =
     practice
   const [showExit,setShowExit]=useState(false)
+  const blankInputs = useRef<Record<string, HTMLInputElement | null>>({})
   const multiQuestionGroup = kind === 'part3' || kind === 'part4'
   const group = session?.groups[draft.current_index]
   const expired = false
@@ -127,13 +134,21 @@ export function ListeningPracticeWorkspace({
       : kind.replace('part', 'Part '))
 
   if (session && result) {
+    const retryExerciseId = exerciseId || session.exerciseId
+    const retryPreset = session.preset || preset
+    const retryDifficulty = session.difficulty || difficulty
+    const canRetry = kind !== 'dictation' || Boolean(retryExerciseId)
     return (
       <main className="w-full px-4 py-3 sm:px-6 lg:px-8 flex flex-col lg:h-[calc(100dvh-72px)] lg:overflow-hidden">
         <ListeningSavedResult
           result={result}
           vi={vi}
           onBack={onBack}
-          onRetry={() => void practice.start(exerciseId, filters, preset, difficulty)}
+          onRetry={
+            canRetry
+              ? () => void practice.start(retryExerciseId, filters, retryPreset, retryDifficulty)
+              : undefined
+          }
           kind={kind}
           title={title}
         />
@@ -253,7 +268,7 @@ export function ListeningPracticeWorkspace({
           <AppSelect
             ariaLabel={vi ? 'Tốc độ' : 'Speed'}
             value={String(draft.playback_speed)}
-            disabled={busy}
+            disabled={busy || expired}
             onChange={(val) =>
               practice.update({
                 playback_speed: Number(val),
@@ -338,7 +353,7 @@ export function ListeningPracticeWorkspace({
           {group.preview}
         </p>
       )}
-      {group.blanks.map((blank) => {
+      {group.blanks.map((blank, blankIdx) => {
         const checked = group.checkedResult?.answers?.find(
           (answer) => answer.blank_index === Number(blank.key.split('_')[1]),
         )
@@ -392,6 +407,13 @@ export function ListeningPracticeWorkspace({
                 limit={blank.inputLength}
                 value={draft.answers[blank.key] || ''}
                 disabled={busy || expired || Boolean(group.completed)}
+                inputRef={(node) => {
+                  blankInputs.current[blank.key] = node
+                }}
+                onNext={() => {
+                  const nextBlank = group.blanks[blankIdx + 1]
+                  if (nextBlank) blankInputs.current[nextBlank.key]?.focus()
+                }}
                 onChange={(value) =>
                   practice.update({
                     answers: {
@@ -542,6 +564,8 @@ export function ListeningPracticeWorkspace({
       {!session && !resumeId ? (
         <ListeningSetupCard
           kind={kind}
+          preset={preset}
+          onPresetChange={setPreset}
           title={resolvedTitle}
           vi={vi}
           busy={busy}

@@ -33,53 +33,78 @@ function resolveScoresByMode(userScores: UserScoreData, is4Skills: boolean) {
   const isStored4Skills = userScores.skillsType === '4SKILLS'
 
   if (is4Skills) {
+    const listening =
+      (userScores.placement_4skills_listening_score ??
+        (isStored4Skills ? userScores.listeningScore : 0)) ||
+      0
+    const reading =
+      (userScores.placement_4skills_reading_score ??
+        (isStored4Skills ? userScores.readingScore : 0)) ||
+      0
+    const speaking =
+      (userScores.placement_4skills_speaking_score ??
+        (isStored4Skills ? userScores.speakingScore : 0)) ||
+      0
+    const writing =
+      (userScores.placement_4skills_writing_score ??
+        (isStored4Skills ? userScores.writingScore : 0)) ||
+      0
+    const explicitScore =
+      (userScores.placement_4skills_test_score ??
+        (isStored4Skills ? userScores.totalScore : 0)) ||
+      0
+    const lrTotal =
+      listening + reading > 0
+        ? Math.min(990, listening + reading)
+        : Math.min(990, Math.max(0, explicitScore))
+    const swTotal = Math.min(400, Math.max(0, speaking + writing))
+    const rawTarget =
+      (userScores.target_toeic_4skills_score ??
+        (isStored4Skills ? userScores.targetScore : 0)) ||
+      0
+    const target = Math.min(990, Math.max(0, rawTarget))
+
     return {
-      total:
-        (userScores.placement_4skills_test_score ??
-          (isStored4Skills ? userScores.totalScore : 0)) ||
-        0,
-      listening:
-        (userScores.placement_4skills_listening_score ??
-          (isStored4Skills ? userScores.listeningScore : 0)) ||
-        0,
-      reading:
-        (userScores.placement_4skills_reading_score ??
-          (isStored4Skills ? userScores.readingScore : 0)) ||
-        0,
-      speaking:
-        (userScores.placement_4skills_speaking_score ??
-          (isStored4Skills ? userScores.speakingScore : 0)) ||
-        0,
-      writing:
-        (userScores.placement_4skills_writing_score ??
-          (isStored4Skills ? userScores.writingScore : 0)) ||
-        0,
-      target:
-        (userScores.target_toeic_4skills_score ??
-          (isStored4Skills ? userScores.targetScore : 0)) ||
-        0,
+      lrTotal,
+      swTotal,
+      listening,
+      reading,
+      speaking,
+      writing,
+      target,
     }
   }
 
+  const listening =
+    (userScores.placement_2skills_listening_score ??
+      (!isStored4Skills ? userScores.listeningScore : 0)) ||
+    0
+  const reading =
+    (userScores.placement_2skills_reading_score ??
+      (!isStored4Skills ? userScores.readingScore : 0)) ||
+    0
+  const explicitScore =
+    (userScores.placement_2skills_test_score ??
+      (!isStored4Skills ? userScores.totalScore : 0)) ||
+    0
+  const lrTotal =
+    listening + reading > 0
+      ? Math.min(990, listening + reading)
+      : Math.min(990, Math.max(0, explicitScore))
+  const rawTarget =
+    (userScores.target_toeic_2skills_score ??
+      (!isStored4Skills ? userScores.targetScore : 0)) ||
+    0
+  const target = Math.min(990, Math.max(0, rawTarget))
+
   return {
-    total:
-      (userScores.placement_2skills_test_score ??
-        (!isStored4Skills ? userScores.totalScore : 0)) ||
-      0,
-    listening:
-      (userScores.placement_2skills_listening_score ??
-        (!isStored4Skills ? userScores.listeningScore : 0)) ||
-      0,
-    reading:
-      (userScores.placement_2skills_reading_score ??
-        (!isStored4Skills ? userScores.readingScore : 0)) ||
-      0,
+    lrTotal,
+    swTotal: 0,
+    listening,
+    reading,
     speaking: 0,
     writing: 0,
-    target:
-      (userScores.target_toeic_2skills_score ??
-        (!isStored4Skills ? userScores.targetScore : 0)) ||
-      0,
+    target,
   }
 }
 
@@ -115,10 +140,12 @@ export function UserScoreCard({
       : baseSkillsType
 
   const is4Skills = selectedSkillsType === '4SKILLS'
-  const maxScore = is4Skills ? 1390 : 990
+  const maxLrScore = 990
+  const maxSwScore = 400
 
   const {
-    total: displayTotal,
+    lrTotal: resolvedLrTotal,
+    swTotal: resolvedSwTotal,
     listening: listeningScore,
     reading: readingScore,
     speaking: speakingScore,
@@ -127,29 +154,27 @@ export function UserScoreCard({
   } = resolveScoresByMode(userScores, is4Skills)
 
   const isManuallyEdited = userScores.isManuallyEdited ?? false
+  const isStoredSelectedMode = selectedSkillsType === baseSkillsType
   const hasTested = Boolean(
-    displayTotal > 0 ||
+    resolvedLrTotal > 0 ||
+      resolvedSwTotal > 0 ||
       listeningScore > 0 ||
       readingScore > 0 ||
       speakingScore > 0 ||
       writingScore > 0 ||
-      userScores.testedAt,
+      (isStoredSelectedMode && userScores.testedAt),
   )
-  const totalScore = hasTested
-    ? displayTotal ||
-      (is4Skills
-        ? listeningScore + readingScore + speakingScore + writingScore
-        : listeningScore + readingScore)
-    : 0
+  const lrScore = hasTested ? resolvedLrTotal : 0
+  const swScore = hasTested && is4Skills ? resolvedSwTotal : 0
 
   const hasTargetScore = Boolean(
     displayTarget > 0 && (hasTested || isManuallyEdited),
   )
 
-  const scoreRatio = Math.min(100, Math.round((totalScore / maxScore) * 100))
+  const scoreRatio = Math.min(100, Math.round((lrScore / maxLrScore) * 100))
   const targetRatio =
     hasTargetScore && displayTarget > 0
-      ? Math.min(100, Math.round((totalScore / displayTarget) * 100))
+      ? Math.min(100, Math.round((lrScore / displayTarget) * 100))
       : 0
   const gaugeRadius = 30
   const gaugeCircumference = 2 * Math.PI * gaugeRadius
@@ -163,13 +188,13 @@ export function UserScoreCard({
 
     const updatePayload = {
       placement_skills_type: type,
-      placement_test_score: nextScores.total,
+      placement_test_score: nextScores.lrTotal,
       placement_listening_score: nextScores.listening,
       placement_reading_score: nextScores.reading,
       placement_speaking_score: isNow4 ? nextScores.speaking : undefined,
       placement_writing_score: isNow4 ? nextScores.writing : undefined,
       target_toeic_score: nextScores.target > 0 ? nextScores.target : undefined,
-      current_estimated_score: nextScores.total,
+      current_estimated_score: nextScores.lrTotal,
     }
 
     try {
@@ -186,7 +211,7 @@ export function UserScoreCard({
           ...userScores,
           ...updatePayload,
           skillsType: type,
-          totalScore: nextScores.total,
+          totalScore: nextScores.lrTotal,
           listeningScore: nextScores.listening,
           readingScore: nextScores.reading,
           speakingScore: nextScores.speaking,
@@ -199,7 +224,7 @@ export function UserScoreCard({
     }
   }
 
-  const level = getUserScoreLevelInfo(totalScore, hasTested, maxScore)
+  const level = getUserScoreLevelInfo(lrScore, hasTested, maxLrScore)
 
   return (
     <>
@@ -254,22 +279,50 @@ export function UserScoreCard({
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-card to-card p-5 shadow-2xs dark:border-indigo-800/50 dark:from-indigo-950/35">
               <div className="min-w-0 space-y-1.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-tertiary">
-                  Tổng điểm hiện tại
+                  {is4Skills ? 'Điểm TOEIC hiện tại (ETS)' : 'Điểm L&R hiện tại'}
                 </span>
-                <div className="text-3xl font-black tracking-tight text-indigo-700 dark:text-indigo-300 tabular-nums">
-                  {hasTested ? (
-                    <>
-                      {totalScore}
-                      <span className="ml-1 text-xs font-semibold text-text-tertiary">
-                        / {maxScore}
-                      </span>
-                    </>
+                {hasTested ? (
+                  is4Skills ? (
+                    <div className="space-y-1">
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600/80 dark:text-indigo-400">
+                          L&R
+                        </span>
+                        <span className="text-2xl font-black tracking-tight text-indigo-700 dark:text-indigo-300">
+                          {lrScore}
+                        </span>
+                        <span className="text-xs font-semibold text-text-tertiary">
+                          / {maxLrScore}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-600/80 dark:text-violet-400">
+                          S&W
+                        </span>
+                        <span className="text-xl font-black tracking-tight text-violet-700 dark:text-violet-300">
+                          {swScore}
+                        </span>
+                        <span className="text-xs font-semibold text-text-tertiary">
+                          / {maxSwScore}
+                        </span>
+                      </div>
+                    </div>
                   ) : (
-                    <span className="text-base font-bold text-text-tertiary">
-                      Chưa thiết lập
-                    </span>
-                  )}
-                </div>
+                    <div className="text-3xl font-black tracking-tight text-indigo-700 dark:text-indigo-300 tabular-nums">
+                      <span className="mr-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600/80 dark:text-indigo-400">
+                        L&R
+                      </span>
+                      {lrScore}
+                      <span className="ml-1 text-xs font-semibold text-text-tertiary">
+                        / {maxLrScore}
+                      </span>
+                    </div>
+                  )
+                ) : (
+                  <div className="text-base font-bold text-text-tertiary">
+                    Chưa thiết lập
+                  </div>
+                )}
                 <span className="inline-flex items-center rounded-lg border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/60 dark:text-indigo-300">
                   {level.name}
                 </span>
@@ -313,14 +366,14 @@ export function UserScoreCard({
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-tertiary">
                   <TrendingUp className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-                  <span>Mục tiêu TOEIC</span>
+                  <span>Mục tiêu TOEIC L&R</span>
                 </span>
                 <div className="text-3xl font-black tracking-tight text-violet-700 dark:text-violet-300 tabular-nums">
                   {hasTargetScore ? (
                     <>
                       {displayTarget}
                       <span className="ml-1 text-xs font-semibold text-text-tertiary">
-                        / {maxScore}
+                        / {maxLrScore}
                       </span>
                     </>
                   ) : (
@@ -344,16 +397,16 @@ export function UserScoreCard({
                   {hasTargetScore ? (
                     hasTested ? (
                       <>
-                        Cần tích lũy thêm:{' '}
+                        Cần tích lũy thêm (L&R):{' '}
                         <strong className="font-extrabold text-violet-700 dark:text-violet-300 tabular-nums">
-                          {Math.max(0, displayTarget - totalScore)} điểm
+                          {Math.max(0, displayTarget - lrScore)} điểm
                         </strong>
                       </>
                     ) : (
-                      <span>Mục tiêu đầu ra dự kiến</span>
+                      <span>Mục tiêu đầu ra L&R dự kiến</span>
                     )
                   ) : (
-                    <span>Chưa đặt mục tiêu đầu ra</span>
+                    <span>Chưa đặt mục tiêu đầu ra L&R</span>
                   )}
                 </p>
               </div>
@@ -398,7 +451,7 @@ export function UserScoreCard({
 
               <p className="text-[11.5px] font-medium text-text-secondary">
                 {selectedSkillsType === '4SKILLS'
-                  ? 'Listening & Reading + Speaking & Writing (1390)'
+                  ? 'L&R (Thang điểm 990) + S&W (Thang điểm 400)'
                   : 'Listening & Reading (Thang điểm 990)'}
               </p>
             </div>
@@ -470,7 +523,7 @@ export function UserScoreCard({
           onOpenChange={setShowEditModal}
           currentScores={{
             ...userScores,
-            totalScore,
+            totalScore: lrScore,
             listeningScore,
             readingScore,
             speakingScore,

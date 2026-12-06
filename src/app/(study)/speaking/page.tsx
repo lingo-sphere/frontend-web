@@ -22,7 +22,13 @@ export default function SpeakingAppPage() {
     selectedExercise,
     selectedTier,
     currentSubmission,
-    historyAttempts,
+    paginatedHistoryAttempts,
+    historyPage,
+    historyTotal,
+    historyTotalPages,
+    historySort,
+    handleHistoryPage,
+    handleHistorySort,
     recordingState,
     setRecordingState,
     handleGoList,
@@ -44,9 +50,13 @@ export default function SpeakingAppPage() {
   const requestedContextId = searchParams?.get('context_id') || ''
   const requestedTopicName = searchParams?.get('topic_name') || ''
   const contextMatchedExercises = requestedContextId
-    ? exerciseList.filter((item) => (item as any).context_id === requestedContextId || (item as any).topic_id === requestedContextId)
+    ? exerciseList.filter((item) => {
+        const meta = item as typeof item & { context_id?: string; topic_id?: string }
+        const ctxId = meta.context_id || meta.topic_id
+        return !ctxId || ctxId === requestedContextId
+      })
     : []
-  const displayedExercises = requestedContextId && contextMatchedExercises.length > 0 ? contextMatchedExercises : exerciseList
+  const displayedExercises = requestedContextId ? contextMatchedExercises : exerciseList
 
   if (view === 'home' || view === 'list' || view === 'history') {
     const history = view === 'history'
@@ -101,15 +111,29 @@ export default function SpeakingAppPage() {
               <Button variant="outline" onClick={() => void (history ? refetchHistory() : refetchExercises())}>{vi ? 'Thử lại' : 'Retry'}</Button>
             </div>
           ) : history ? (
-            <SpeakingHistory embedded attempts={historyAttempts} exercises={exerciseList} onBack={handleGoList} onViewAttempt={handleViewSubmission} />
+            <SpeakingHistory
+              embedded
+              attempts={paginatedHistoryAttempts}
+              exercises={exerciseList}
+              onBack={handleGoList}
+              onViewAttempt={handleViewSubmission}
+              sortBy={historySort}
+              onSortChange={handleHistorySort}
+              serverPagination={{
+                currentPage: historyPage,
+                totalPages: historyTotalPages,
+                totalItems: historyTotal,
+                onPageChange: handleHistoryPage,
+              }}
+            />
           ) : (
             <div className="space-y-4">
               {requestedContextId && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
                   <span>
-                    {contextMatchedExercises.length > 0
-                      ? (vi ? `Đang lọc ${contextMatchedExercises.length} bài nói theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${contextMatchedExercises.length} speaking exercises for this context.`)
-                      : (vi ? `Chưa có bài nói riêng cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}, đang hiển thị toàn bộ danh sách.` : 'No exact context match found; showing all speaking exercises.')}
+                    {displayedExercises.length > 0
+                      ? (vi ? `Đang lọc ${displayedExercises.length} bài nói theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${displayedExercises.length} speaking exercises for this context.`)
+                      : (vi ? `Chưa có bài nói nào cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : 'No speaking exercises found for this context yet.')}
                   </span>
                   <Button size="sm" variant="outline" onClick={handleGoList}>{vi ? 'Xem tất cả' : 'Show all'}</Button>
                 </div>
@@ -119,7 +143,7 @@ export default function SpeakingAppPage() {
                 exercises={displayedExercises}
                 onSelectExercise={(exercise) => {
                   setPracticeFocus(requestedExercise === exercise.id ? requestedFocus : '')
-                  handleSelectExercise(exercise, 'MEDIUM')
+                  handleSelectExercise(exercise)
                 }}
                 onBack={handleGoList}
               />

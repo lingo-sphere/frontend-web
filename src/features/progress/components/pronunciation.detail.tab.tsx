@@ -26,6 +26,13 @@ import {
   type PhonemeMasteryResponse,
   type PronunciationAnalyticsResponse,
 } from '@/features/practice/services/pronunciation.service'
+import {
+  buildIpaPracticeUrl,
+  classifyPhonemeTier,
+  getEffectiveChronicPhonemes,
+  getPronunciationExerciseTypeLabel,
+  resolvePhonemeStatus,
+} from '@/features/practice/lib/pronunciation.helpers'
 
 const ALL_44_PHONEMES = [
   // Monophthongs (12)
@@ -133,10 +140,11 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
   let ratedCount = 0
 
   for (const item of skillsList) {
-    if (item.mastery_score >= 85 || item.status === 'MASTERED') masteredCount++
-    else if (item.mastery_score >= 70 || item.status === 'STRONG') strongCount++
-    else if (item.mastery_score >= 30 || item.status === 'DEVELOPING') developingCount++
-    else if (item.mastery_score > 0) weakCount++
+    const tier = classifyPhonemeTier(item)
+    if (tier === 'MASTERED') masteredCount++
+    else if (tier === 'STRONG') strongCount++
+    else if (tier === 'DEVELOPING') developingCount++
+    else if (tier === 'WEAK') weakCount++
 
     if (item.mastery_score > 0) {
       perceptionSum += item.perception_score || 0
@@ -150,8 +158,8 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
   const avgRecognition = ratedCount > 0 ? Math.round(recognitionSum / ratedCount) : 0
   const masteredPercent = Math.round(((masteredCount + strongCount) / 44) * 100)
 
-  // Filter chronic confusion pairs
-  const chronicErrors: NonNullable<PhonemeMasteryResponse['top_chronic_phonemes']> = []
+  // Effective chronic confusion pairs (analytics first, fallback to speaking profile mastery)
+  const chronicErrors = getEffectiveChronicPhonemes(analytics, data)
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -331,16 +339,17 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
               skillsMap[item.symbol]
 
             const score = skill?.mastery_score || 0
-            const status = skill?.status || 'NOT_STARTED'
+            const status = resolvePhonemeStatus(skill)
+            const tier = classifyPhonemeTier(skill)
 
             let bgClass = 'border-border/60 bg-surface-subtle/50 text-text-tertiary hover:border-primary/50'
-            if (score >= 85 || status === 'MASTERED') {
+            if (tier === 'MASTERED') {
               bgClass = 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold'
-            } else if (score >= 70 || status === 'STRONG') {
+            } else if (tier === 'STRONG') {
               bgClass = 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold'
-            } else if (score >= 30 || status === 'DEVELOPING') {
+            } else if (tier === 'DEVELOPING') {
               bgClass = 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold'
-            } else if (score > 0) {
+            } else if (tier === 'WEAK') {
               bgClass = 'border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400'
             }
 
@@ -348,13 +357,13 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
               <button
                 key={item.symbol}
                 type="button"
-                onClick={() => onNavigate('/ipa')}
+                onClick={() => onNavigate(buildIpaPracticeUrl(cleanSym))}
                 className={`flex flex-col items-center justify-center rounded-xl border p-2 text-center transition hover:scale-105 cursor-pointer ${bgClass}`}
-                title={`/${item.symbol}/: ${score > 0 ? `${score}% (${status})` : 'Chưa luyện'}`}
+                title={`/${item.symbol}/: ${tier !== 'NOT_STARTED' ? `${score}% (${status})` : 'Chưa luyện'}`}
               >
                 <span className="font-mono text-sm font-bold">/{item.symbol}/</span>
                 <span className="mt-0.5 text-[9px] font-semibold opacity-90">
-                  {score > 0 ? `${score}%` : '—'}
+                  {tier !== 'NOT_STARTED' ? `${score}%` : '—'}
                 </span>
               </button>
             )
@@ -379,23 +388,15 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
             </div>
           </div>
           <span className="text-xs font-semibold text-text-tertiary">
-            {(analytics?.chronic_phonemes?.length || chronicErrors.length) > 0
-              ? `${analytics?.chronic_phonemes?.length || chronicErrors.length} cặp âm cần chú ý`
+            {chronicErrors.length > 0
+              ? `${chronicErrors.length} cặp âm cần chú ý`
               : 'Chưa phát hiện điểm yếu'}
           </span>
         </div>
 
-        {((analytics?.chronic_phonemes && analytics.chronic_phonemes.length > 0) || chronicErrors.length > 0) ? (
+        {chronicErrors.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {(analytics?.chronic_phonemes && analytics.chronic_phonemes.length > 0
-              ? analytics.chronic_phonemes
-              : chronicErrors.map((c) => ({
-                  expected: c.expected_phoneme,
-                  actual: c.actual_phoneme,
-                  frequency: c.frequency,
-                  last_occurred_at: '',
-                }))
-            ).map((err, idx) => {
+            {chronicErrors.map((err, idx) => {
               const cleanExp = err.expected.replace(/^\/+|\/+$/g, '')
               const cleanAct = err.actual.replace(/^\/+|\/+$/g, '')
 
@@ -591,12 +592,10 @@ export function PronunciationDetailTab({ userId, onNavigate, period = 'all' }: P
                       })
                     : '—'
 
-                  const typeLabel =
-                    att.exercise_type === 'MINIMAL_PAIR_LISTEN'
-                      ? 'Cặp âm đối lập'
-                      : att.exercise_type === 'WORD_TRANSCRIPTION'
-                        ? 'Chữ -> Phiên âm'
-                        : 'Nhận diện âm'
+                  const typeLabel = getPronunciationExerciseTypeLabel(
+                    att.exercise_type,
+                    true,
+                  )
 
                   return (
                     <tr key={att._id} className="hover:bg-surface-subtle/50 transition">

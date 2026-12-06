@@ -12,6 +12,7 @@ import {
   type RecommendedCourseItem,
 } from '@/features/toeic/components/toeic.course.recommendations'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
+import type { AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
 import { ToeicScoreOverview } from '@/features/toeic/components/toeic.score.overview'
 import { ToeicPartBreakdown } from '@/features/toeic/components/toeic.part.breakdown'
 import { ToeicQuestionsReview } from '@/features/toeic/components/toeic.questions.review'
@@ -34,6 +35,7 @@ export interface ExamResultMetrics {
   writingTotal?: number
   writingCompleted?: number
   estimatedWriting?: number
+  swTotalScaled?: number
 }
 
 interface ToeicExamResultProps {
@@ -43,14 +45,7 @@ interface ToeicExamResultProps {
   evaluatedAnswers?: Record<number, {
     whisper_transcript?: string
     ai_score?: number
-    ai_feedback?: {
-      pronunciation_score?: number
-      fluency_score?: number
-      grammar_score?: number
-      vocabulary_score?: number
-      detailed_comment?: string
-      improvement_tips?: string[]
-    }
+    ai_feedback?: AttemptAiFeedback
     is_correct?: boolean
   }>
   isEvaluatingAI?: boolean

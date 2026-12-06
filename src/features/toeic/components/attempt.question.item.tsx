@@ -4,34 +4,81 @@
 import Image from 'next/image'
 import {
   AlertCircle,
+  AlertTriangle,
   BookOpenCheck,
   Bot,
   CheckCircle2,
   Lightbulb,
+  Mic,
   PenTool,
+  Sparkles,
+  ThumbsUp,
   Volume2,
   XCircle,
 } from 'lucide-react'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { resolveMediaUrl } from '@/utils/media.utils'
 
+export interface AiGrammarErrorItem {
+  original?: string
+  error?: string
+  corrected?: string
+  correction?: string
+  explanation?: string
+  reason?: string
+}
+
+export interface AiVocabularyErrorItem {
+  original?: string
+  word?: string
+  suggestion?: string
+  corrected?: string
+  explanation?: string
+  reason?: string
+}
+
+export interface AiMispronouncedWordItem {
+  word?: string
+  expected?: string
+  actual?: string
+  tip?: string
+  suggestion?: string
+}
+
+export interface AttemptAiFeedback {
+  pronunciation_score?: number
+  fluency_score?: number
+  task_achievement_score?: number
+  coherence_score?: number
+  grammar_score?: number
+  vocabulary_score?: number
+  detailed_comment?: string
+  improvement_tips?: string[]
+  strengths?: string[]
+  weaknesses?: string[]
+  grammar_errors?: Array<AiGrammarErrorItem | string>
+  vocabulary_errors?: Array<AiVocabularyErrorItem | string>
+  mispronounced_words?: Array<AiMispronouncedWordItem | string>
+  improved_version?: string
+  evaluation_failed?: boolean
+}
+
 export interface AttemptAnswerDetail {
   question_number: number
+  part_number?: number | string
+  skill_type?: string
+  question_type?: string
   selected_option?: string
   correct_option: string
   is_correct: boolean
   is_skipped: boolean
   whisper_transcript?: string
   ai_score?: number
-  ai_feedback?: {
-    pronunciation_score?: number
-    fluency_score?: number
-    grammar_score?: number
-    vocabulary_score?: number
-    detailed_comment?: string
-    improvement_tips?: string[]
-  }
+  ai_feedback?: AttemptAiFeedback
   question_id?: {
+    part_number?: number | string
+    skill_type?: string
+    question_type?: string
     question_text_en?: string
     question_text_vi?: string
     options?: Array<{ key: string; text_en: string; text_vi?: string }>
@@ -224,7 +271,7 @@ interface ToeicQuestionCardProps {
 export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
   const q = answer.question_id
   const isCorrect = answer.is_correct
-  const isSkipped = answer.is_skipped || !answer.selected_option
+  const isSkipped = answer.is_skipped || !answer.selected_option?.trim()
   const status: QuestionStatus = isCorrect
     ? 'CORRECT'
     : isSkipped
@@ -232,11 +279,127 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
       : 'INCORRECT'
   const styles = getStatusStyles(status)
 
-  const correctKey = answer.correct_option
+  const correctKey = (answer.correct_option || '').trim()
   const rawAnswer = answer.selected_option || ''
+  const trimmedAnswer = rawAnswer.trim()
   const isAudioAns = isAudioString(rawAnswer)
+
+  const rawPart = answer.part_number ?? q?.part_number
+  const partNum = typeof rawPart === 'number' ? rawPart : Number(rawPart)
+  const partStr = String(rawPart ?? '').toLowerCase()
+  const skillType = String(answer.skill_type ?? q?.skill_type ?? '').toUpperCase()
+  const questionType = String(answer.question_type ?? q?.question_type ?? '').toUpperCase()
+  const hasOptions = Boolean(q?.options && q.options.length > 0)
+  const hasCorrectKey = correctKey.length > 0
+
+  const isSpeaking = Boolean(
+    isAudioAns ||
+      partNum === 8 ||
+      partStr.includes('speak') ||
+      skillType === 'SPEAKING' ||
+      questionType === 'SPEAKING' ||
+      Boolean(answer.whisper_transcript) ||
+      answer.ai_feedback?.pronunciation_score !== undefined ||
+      answer.ai_feedback?.fluency_score !== undefined,
+  )
+
+  const isWriting = Boolean(
+    !isSpeaking &&
+      (partNum === 9 ||
+        partStr.includes('writ') ||
+        skillType === 'WRITING' ||
+        questionType === 'WRITING' ||
+        questionType === 'ESSAY' ||
+        answer.ai_feedback?.task_achievement_score !== undefined ||
+        answer.ai_feedback?.coherence_score !== undefined ||
+        (!hasOptions &&
+          !hasCorrectKey &&
+          (answer.ai_score !== undefined || Boolean(answer.ai_feedback) || trimmedAnswer.length > 0))),
+  )
+
+  const isConstructedResponse = isSpeaking || isWriting
+  const essayWordCount = trimmedAnswer ? trimmedAnswer.split(/\s+/).filter(Boolean).length : 0
+
   const audioSrc = q?.audio_url || q?.media_url
   const hasImage = Boolean(q?.image_url)
+
+  const renderUserResponseBlock = (constrainWidth: boolean) => {
+    if (isSpeaking) {
+      if (isAudioAns) {
+        return (
+          <div className={constrainWidth ? 'max-w-2xl' : undefined}>
+            <CustomAudioPlayer
+              src={getAudioSrc(rawAnswer)}
+              title="Bản ghi âm bài nói của bạn"
+            />
+          </div>
+        )
+      }
+      return (
+        <div className="space-y-2 rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4 dark:border-amber-800/50 dark:bg-amber-950/20">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-amber-700 dark:text-amber-300">
+            <Mic size={14} />
+            <span>Câu trả lời bài nói của bạn</span>
+          </div>
+          {trimmedAnswer ? (
+            <p className="whitespace-pre-wrap rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed text-text-primary">
+              {rawAnswer}
+            </p>
+          ) : (
+            <p className="text-xs italic text-text-tertiary">Chưa trả lời</p>
+          )}
+        </div>
+      )
+    }
+
+    if (isWriting) {
+      return (
+        <div className="space-y-2 rounded-2xl border border-indigo-200/80 bg-indigo-50/35 p-4 dark:border-indigo-800/50 dark:bg-indigo-950/20">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+              <PenTool size={14} />
+              <span>Bài viết của bạn</span>
+            </div>
+            <span className="rounded-full border border-indigo-200/80 bg-card px-2.5 py-0.5 text-[11px] font-bold text-text-secondary tabular-nums dark:border-indigo-800/60">
+              {essayWordCount} từ
+            </span>
+          </div>
+          {trimmedAnswer ? (
+            <p className="whitespace-pre-wrap rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed text-text-primary">
+              {rawAnswer}
+            </p>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border bg-card/60 p-3.5 text-xs italic text-text-tertiary">
+              Chưa trả lời
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    return (
+      <AnswerComparisonStrip
+        status={status}
+        selectedLabel={answer.selected_option ?? 'Chưa chọn'}
+        correctLabel={correctKey || 'Đang cập nhật'}
+      />
+    )
+  }
+
+  const aiFeedback = answer.ai_feedback
+  const strengths = Array.isArray(aiFeedback?.strengths)
+    ? aiFeedback.strengths.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    : []
+  const weaknesses = Array.isArray(aiFeedback?.weaknesses)
+    ? aiFeedback.weaknesses.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    : []
+  const grammarErrors = Array.isArray(aiFeedback?.grammar_errors) ? aiFeedback.grammar_errors : []
+  const vocabularyErrors = Array.isArray(aiFeedback?.vocabulary_errors) ? aiFeedback.vocabulary_errors : []
+  const mispronouncedWords = Array.isArray(aiFeedback?.mispronounced_words) ? aiFeedback.mispronounced_words : []
+  const improvedVersion =
+    typeof aiFeedback?.improved_version === 'string' && aiFeedback.improved_version.trim().length > 0
+      ? aiFeedback.improved_version.trim()
+      : ''
 
   return (
     <article
@@ -263,7 +426,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
             {status === 'CORRECT' ? (
               <>
                 <CheckCircle2 size={12} />
-                <span>Làm đúng</span>
+                <span>{isConstructedResponse ? 'Đạt chuẩn' : 'Làm đúng'}</span>
               </>
             ) : status === 'SKIPPED' ? (
               <>
@@ -273,19 +436,31 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
             ) : (
               <>
                 <XCircle size={12} />
-                <span>Chưa chính xác</span>
+                <span>{isConstructedResponse ? 'Cần cải thiện' : 'Chưa chính xác'}</span>
               </>
             )}
           </span>
         </div>
 
-        {!isAudioAns && (
-          <div className="flex items-center gap-2 text-[11.5px] font-bold">
-            <span className="text-text-tertiary">Đáp án đúng:</span>
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-emerald-600 px-1.5 text-xs font-black text-white">
-              {correctKey}
-            </span>
-          </div>
+        {isSpeaking ? (
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
+            <Mic size={12} />
+            <span>Speaking</span>
+          </span>
+        ) : isWriting ? (
+          <span className="inline-flex items-center gap-1 rounded-full border border-purple-200/80 bg-purple-50 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-700 dark:border-purple-800/60 dark:bg-purple-950/60 dark:text-purple-300">
+            <PenTool size={12} />
+            <span>Writing</span>
+          </span>
+        ) : (
+          hasCorrectKey && (
+            <div className="flex items-center gap-2 text-[11.5px] font-bold">
+              <span className="text-text-tertiary">Đáp án đúng:</span>
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-emerald-600 px-1.5 text-xs font-black text-white">
+                {correctKey}
+              </span>
+            </div>
+          )
         )}
       </div>
 
@@ -317,18 +492,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                 />
               )}
 
-              {isAudioAns ? (
-                <CustomAudioPlayer
-                  src={getAudioSrc(rawAnswer)}
-                  title="Bản ghi âm bài nói của bạn"
-                />
-              ) : (
-                <AnswerComparisonStrip
-                  status={status}
-                  selectedLabel={answer.selected_option ?? 'Chưa chọn'}
-                  correctLabel={correctKey}
-                />
-              )}
+              {renderUserResponseBlock(false)}
             </div>
           </div>
         ) : (
@@ -348,24 +512,11 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
               </div>
             )}
 
-            {isAudioAns ? (
-              <div className="max-w-2xl">
-                <CustomAudioPlayer
-                  src={getAudioSrc(rawAnswer)}
-                  title="Bản ghi âm bài nói của bạn"
-                />
-              </div>
-            ) : (
-              <AnswerComparisonStrip
-                status={status}
-                selectedLabel={answer.selected_option ?? 'Chưa chọn'}
-                correctLabel={correctKey}
-              />
-            )}
+            {renderUserResponseBlock(true)}
           </div>
         )}
 
-        {q?.options && q.options.length > 0 && (
+        {!isConstructedResponse && q?.options && q.options.length > 0 && (
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {q.options.map((opt, oIdx) => {
               const optKey = opt.key || ['A', 'B', 'C', 'D'][oIdx]
@@ -382,28 +533,18 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
           </div>
         )}
 
-        {!isAudioAns &&
-          rawAnswer.length > 15 &&
-          (!q?.options || q.options.length === 0) && (
-            <div className="space-y-2 rounded-2xl border border-border/80 bg-surface-subtle/50 p-4">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
-                <PenTool size={14} />
-                <span>Bài viết của bạn</span>
-              </div>
-              <p className="whitespace-pre-wrap rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed text-text-primary">
-                {rawAnswer}
-              </p>
-            </div>
-          )}
-
         {(answer.whisper_transcript ||
           answer.ai_score !== undefined ||
-          answer.ai_feedback) && (
+          aiFeedback) && (
           <div className="space-y-3 rounded-2xl border border-violet-200/80 bg-gradient-to-br from-violet-50/80 via-indigo-50/40 to-card p-4 dark:border-violet-800/50 dark:from-violet-950/35 dark:via-indigo-950/20 dark:to-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold text-violet-700 dark:text-violet-300">
                 <Bot size={15} />
-                <span>Đánh Giá & Chấm Điểm Từ AI (Whisper STT + AI Evaluator)</span>
+                <span>
+                  {isWriting
+                    ? 'Đánh Giá & Chấm Điểm Từ AI (AI Writing Evaluator)'
+                    : 'Đánh Giá & Chấm Điểm Từ AI (Whisper STT + AI Evaluator)'}
+                </span>
               </div>
               {answer.ai_score !== undefined && (
                 <span className="rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-0.5 text-xs font-black text-white shadow-xs tabular-nums">
@@ -424,71 +565,271 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
               </div>
             )}
 
-            {answer.ai_feedback && (
+            {aiFeedback && (
               <div className="space-y-2.5">
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {answer.ai_feedback.pronunciation_score !== undefined && (
-                    <div className="rounded-xl border border-violet-200/60 bg-card p-2.5 text-center dark:border-violet-900/50">
-                      <span className="block text-[10px] font-bold uppercase text-text-tertiary">
-                        Phát âm
-                      </span>
-                      <span className="text-sm font-black text-violet-600 tabular-nums dark:text-violet-400">
-                        {answer.ai_feedback.pronunciation_score}/100
-                      </span>
-                    </div>
-                  )}
-                  {answer.ai_feedback.fluency_score !== undefined && (
-                    <div className="rounded-xl border border-indigo-200/60 bg-card p-2.5 text-center dark:border-indigo-900/50">
-                      <span className="block text-[10px] font-bold uppercase text-text-tertiary">
-                        Trôi chảy
-                      </span>
-                      <span className="text-sm font-black text-indigo-600 tabular-nums dark:text-indigo-400">
-                        {answer.ai_feedback.fluency_score}/100
-                      </span>
-                    </div>
-                  )}
-                  {answer.ai_feedback.grammar_score !== undefined && (
-                    <div className="rounded-xl border border-sky-200/60 bg-card p-2.5 text-center dark:border-sky-900/50">
-                      <span className="block text-[10px] font-bold uppercase text-text-tertiary">
-                        Ngữ pháp
-                      </span>
-                      <span className="text-sm font-black text-sky-600 tabular-nums dark:text-sky-400">
-                        {answer.ai_feedback.grammar_score}/100
-                      </span>
-                    </div>
-                  )}
-                  {answer.ai_feedback.vocabulary_score !== undefined && (
-                    <div className="rounded-xl border border-emerald-200/60 bg-card p-2.5 text-center dark:border-emerald-900/50">
-                      <span className="block text-[10px] font-bold uppercase text-text-tertiary">
-                        Từ vựng
-                      </span>
-                      <span className="text-sm font-black text-emerald-600 tabular-nums dark:text-emerald-400">
-                        {answer.ai_feedback.vocabulary_score}/100
-                      </span>
-                    </div>
-                  )}
-                </div>
+                {aiFeedback.evaluation_failed ? (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    {aiFeedback.detailed_comment ||
+                      'Chưa thể hoàn tất chấm điểm AI cho câu này.'}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {isSpeaking && aiFeedback.pronunciation_score !== undefined && (
+                      <div className="rounded-xl border border-violet-200/60 bg-card p-2.5 text-center dark:border-violet-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Phát âm
+                        </span>
+                        <span className="text-sm font-black text-violet-600 tabular-nums dark:text-violet-400">
+                          {aiFeedback.pronunciation_score}/100
+                        </span>
+                      </div>
+                    )}
+                    {isSpeaking && aiFeedback.fluency_score !== undefined && (
+                      <div className="rounded-xl border border-indigo-200/60 bg-card p-2.5 text-center dark:border-indigo-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Trôi chảy
+                        </span>
+                        <span className="text-sm font-black text-indigo-600 tabular-nums dark:text-indigo-400">
+                          {aiFeedback.fluency_score}/100
+                        </span>
+                      </div>
+                    )}
+                    {aiFeedback.task_achievement_score !== undefined && (
+                      <div className="rounded-xl border border-violet-200/60 bg-card p-2.5 text-center dark:border-violet-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Hoàn thành yêu cầu
+                        </span>
+                        <span className="text-sm font-black text-violet-600 tabular-nums dark:text-violet-400">
+                          {aiFeedback.task_achievement_score}/100
+                        </span>
+                      </div>
+                    )}
+                    {aiFeedback.coherence_score !== undefined && (
+                      <div className="rounded-xl border border-indigo-200/60 bg-card p-2.5 text-center dark:border-indigo-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Mạch lạc
+                        </span>
+                        <span className="text-sm font-black text-indigo-600 tabular-nums dark:text-indigo-400">
+                          {aiFeedback.coherence_score}/100
+                        </span>
+                      </div>
+                    )}
+                    {aiFeedback.grammar_score !== undefined && (
+                      <div className="rounded-xl border border-sky-200/60 bg-card p-2.5 text-center dark:border-sky-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Ngữ pháp
+                        </span>
+                        <span className="text-sm font-black text-sky-600 tabular-nums dark:text-sky-400">
+                          {aiFeedback.grammar_score}/100
+                        </span>
+                      </div>
+                    )}
+                    {aiFeedback.vocabulary_score !== undefined && (
+                      <div className="rounded-xl border border-emerald-200/60 bg-card p-2.5 text-center dark:border-emerald-900/50">
+                        <span className="block text-[10px] font-bold uppercase text-text-tertiary">
+                          Từ vựng
+                        </span>
+                        <span className="text-sm font-black text-emerald-600 tabular-nums dark:text-emerald-400">
+                          {aiFeedback.vocabulary_score}/100
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                {answer.ai_feedback.detailed_comment && (
+                {aiFeedback.detailed_comment && (
                   <div className="space-y-1 rounded-xl border border-violet-200/60 bg-card p-3 text-xs text-text-primary dark:border-violet-900/50">
                     <span className="block font-extrabold text-violet-700 dark:text-violet-300">
                       Nhận xét chi tiết từ AI
                     </span>
                     <p className="whitespace-pre-wrap leading-relaxed text-text-secondary">
-                      {answer.ai_feedback.detailed_comment}
+                      {aiFeedback.detailed_comment}
                     </p>
                   </div>
                 )}
 
-                {answer.ai_feedback.improvement_tips &&
-                  answer.ai_feedback.improvement_tips.length > 0 && (
+                {(strengths.length > 0 || weaknesses.length > 0) && (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {strengths.length > 0 && (
+                      <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-100">
+                        <span className="flex items-center gap-1.5 font-extrabold text-emerald-700 dark:text-emerald-300">
+                          <ThumbsUp size={13} />
+                          <span>Điểm mạnh</span>
+                        </span>
+                        <ul className="list-disc space-y-0.5 pl-4 text-[11.5px]">
+                          {strengths.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {weaknesses.length > 0 && (
+                      <div className="space-y-1.5 rounded-xl border border-rose-200/80 bg-rose-50/70 p-3 text-xs text-rose-950 dark:border-rose-800/50 dark:bg-rose-950/30 dark:text-rose-100">
+                        <span className="flex items-center gap-1.5 font-extrabold text-rose-700 dark:text-rose-300">
+                          <AlertTriangle size={13} />
+                          <span>Điểm cần khắc phục</span>
+                        </span>
+                        <ul className="list-disc space-y-0.5 pl-4 text-[11.5px]">
+                          {weaknesses.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mispronouncedWords.length > 0 && (
+                  <div className="space-y-1.5 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 text-xs dark:border-amber-800/50 dark:bg-amber-950/30">
+                    <span className="flex items-center gap-1.5 font-extrabold text-amber-700 dark:text-amber-300">
+                      <Mic size={13} />
+                      <span>Từ phát âm cần lưu ý</span>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {mispronouncedWords.map((item, idx) => {
+                        if (typeof item === 'string') {
+                          return (
+                            <span
+                              key={idx}
+                              className="rounded-lg border border-amber-300/80 bg-card px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:text-amber-200"
+                            >
+                              {item}
+                            </span>
+                          )
+                        }
+                        const word = item.word || item.actual || ''
+                        const hint = item.expected || item.tip || item.suggestion || ''
+                        return (
+                          <span
+                            key={idx}
+                            className="rounded-lg border border-amber-300/80 bg-card px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:text-amber-200"
+                          >
+                            {word}
+                            {hint ? ` (${hint})` : ''}
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {grammarErrors.length > 0 && (
+                  <div className="space-y-2 rounded-xl border border-rose-200/70 bg-card p-3 text-xs dark:border-rose-900/50">
+                    <span className="flex items-center gap-1.5 font-extrabold text-rose-700 dark:text-rose-300">
+                      <AlertCircle size={13} />
+                      <span>Lỗi ngữ pháp &amp; Cách sửa</span>
+                    </span>
+                    <div className="space-y-1.5">
+                      {grammarErrors.map((err, idx) => {
+                        if (typeof err === 'string') {
+                          return (
+                            <p key={idx} className="text-[11.5px] text-text-secondary">
+                              • {err}
+                            </p>
+                          )
+                        }
+                        const orig = err.original || err.error || ''
+                        const corr = err.corrected || err.correction || ''
+                        const exp = err.explanation || err.reason || ''
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-lg border border-border/70 bg-surface-subtle/50 p-2.5 text-[11.5px] space-y-0.5"
+                          >
+                            {(orig || corr) && (
+                              <p className="font-medium text-text-primary">
+                                {orig && (
+                                  <span className="text-rose-600 line-through dark:text-rose-400">
+                                    {orig}
+                                  </span>
+                                )}
+                                {orig && corr && <span className="mx-1.5 text-text-tertiary">→</span>}
+                                {corr && (
+                                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                                    {corr}
+                                  </span>
+                                )}
+                              </p>
+                            )}
+                            {exp && (
+                              <p className="text-text-secondary leading-relaxed">{exp}</p>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {vocabularyErrors.length > 0 && (
+                  <div className="space-y-2 rounded-xl border border-sky-200/70 bg-card p-3 text-xs dark:border-sky-900/50">
+                    <span className="flex items-center gap-1.5 font-extrabold text-sky-700 dark:text-sky-300">
+                      <BookOpenCheck size={13} />
+                      <span>Lỗi &amp; Gợi ý từ vựng</span>
+                    </span>
+                    <div className="space-y-1.5">
+                      {vocabularyErrors.map((err, idx) => {
+                        if (typeof err === 'string') {
+                          return (
+                            <p key={idx} className="text-[11.5px] text-text-secondary">
+                              • {err}
+                            </p>
+                          )
+                        }
+                        const orig = err.original || err.word || ''
+                        const corr = err.suggestion || err.corrected || ''
+                        const exp = err.explanation || err.reason || ''
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-lg border border-border/70 bg-surface-subtle/50 p-2.5 text-[11.5px] space-y-0.5"
+                          >
+                            {(orig || corr) && (
+                              <p className="font-medium text-text-primary">
+                                {orig && (
+                                  <span className="text-rose-600 line-through dark:text-rose-400">
+                                    {orig}
+                                  </span>
+                                )}
+                                {orig && corr && <span className="mx-1.5 text-text-tertiary">→</span>}
+                                {corr && (
+                                  <span className="font-bold text-sky-700 dark:text-sky-300">
+                                    {corr}
+                                  </span>
+                                )}
+                              </p>
+                            )}
+                            {exp && (
+                              <p className="text-text-secondary leading-relaxed">{exp}</p>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {improvedVersion && (
+                  <div className="space-y-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/55 p-3 text-xs dark:border-indigo-800/50 dark:bg-indigo-950/30">
+                    <span className="flex items-center gap-1.5 font-extrabold text-indigo-700 dark:text-indigo-300">
+                      <Sparkles size={13} />
+                      <span>Phiên bản cải thiện gợi ý</span>
+                    </span>
+                    <p className="whitespace-pre-wrap leading-relaxed text-text-primary">
+                      {improvedVersion}
+                    </p>
+                  </div>
+                )}
+
+                {aiFeedback.improvement_tips &&
+                  aiFeedback.improvement_tips.length > 0 && (
                     <div className="space-y-1.5 rounded-xl border border-amber-200/80 bg-amber-50/75 p-3 text-xs text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/35 dark:text-amber-200">
                       <span className="flex items-center gap-1.5 font-extrabold text-amber-700 dark:text-amber-300">
                         <Lightbulb size={14} />
                         <span>Gợi ý cải thiện</span>
                       </span>
                       <ul className="list-disc space-y-0.5 pl-5 text-[11.5px]">
-                        {answer.ai_feedback.improvement_tips.map((tip, tIdx) => (
+                        {aiFeedback.improvement_tips.map((tip, tIdx) => (
                           <li key={tIdx}>{tip}</li>
                         ))}
                       </ul>

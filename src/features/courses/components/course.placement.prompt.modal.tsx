@@ -62,12 +62,15 @@ export function CoursePlacementPromptModal({
     )
   }, [courseCategory, courseSkills])
 
-  const calculatedTotal = useMemo(() => {
-    if (is4SkillsCourse) {
-      return listeningScore + readingScore + speakingScore + writingScore
-    }
-    return listeningScore + readingScore
-  }, [is4SkillsCourse, listeningScore, readingScore, speakingScore, writingScore])
+  const lrTotal = useMemo(
+    () => Math.min(990, Math.max(0, listeningScore + readingScore)),
+    [listeningScore, readingScore]
+  )
+
+  const swTotal = useMemo(
+    () => (is4SkillsCourse ? Math.min(400, Math.max(0, speakingScore + writingScore)) : 0),
+    [is4SkillsCourse, speakingScore, writingScore]
+  )
 
   const skillBadgeText = is4SkillsCourse
     ? isVietnamese
@@ -135,18 +138,37 @@ export function CoursePlacementPromptModal({
     setIsSavingScore(true)
     try {
       const skillsType = is4SkillsCourse ? '4SKILLS' : '2SKILLS'
+      const normalizedTarget =
+        courseTargetScore && courseTargetScore > 0
+          ? Math.min(990, courseTargetScore)
+          : undefined
+
       const payload = {
-        placement_test_score: calculatedTotal,
+        placement_test_score: lrTotal,
         placement_listening_score: listeningScore,
         placement_reading_score: readingScore,
         placement_speaking_score: is4SkillsCourse ? speakingScore : undefined,
         placement_writing_score: is4SkillsCourse ? writingScore : undefined,
         placement_skills_type: skillsType,
-        target_toeic_score:
-          courseTargetScore && courseTargetScore > 0 ? courseTargetScore : undefined,
-        current_estimated_score: calculatedTotal,
+        target_toeic_score: normalizedTarget,
+        current_estimated_score: lrTotal,
         is_score_manually_edited: true,
         placement_tested_at: new Date().toISOString(),
+        ...(is4SkillsCourse
+          ? {
+              placement_4skills_test_score: lrTotal,
+              placement_4skills_listening_score: listeningScore,
+              placement_4skills_reading_score: readingScore,
+              placement_4skills_speaking_score: speakingScore,
+              placement_4skills_writing_score: writingScore,
+              target_toeic_4skills_score: normalizedTarget,
+            }
+          : {
+              placement_2skills_test_score: lrTotal,
+              placement_2skills_listening_score: listeningScore,
+              placement_2skills_reading_score: readingScore,
+              target_toeic_2skills_score: normalizedTarget,
+            }),
       }
 
       await userService.updateProfile(payload)
@@ -180,7 +202,7 @@ export function CoursePlacementPromptModal({
     speakingScore,
     writingScore,
     is4SkillsCourse,
-    calculatedTotal,
+    lrTotal,
     courseTargetScore,
     onOpenChange,
     onProceedPurchase,
@@ -456,7 +478,9 @@ export function CoursePlacementPromptModal({
                       min={0}
                       max={495}
                       value={listeningScore}
-                      onChange={(e) => setListeningScore(Number(e.target.value))}
+                      onChange={(e) =>
+                        setListeningScore(Math.min(495, Math.max(0, Number(e.target.value) || 0)))
+                      }
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
                     />
                   </div>
@@ -472,7 +496,9 @@ export function CoursePlacementPromptModal({
                       min={0}
                       max={495}
                       value={readingScore}
-                      onChange={(e) => setReadingScore(Number(e.target.value))}
+                      onChange={(e) =>
+                        setReadingScore(Math.min(495, Math.max(0, Number(e.target.value) || 0)))
+                      }
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
                     />
                   </div>
@@ -490,7 +516,9 @@ export function CoursePlacementPromptModal({
                           min={0}
                           max={200}
                           value={speakingScore}
-                          onChange={(e) => setSpeakingScore(Number(e.target.value))}
+                          onChange={(e) =>
+                            setSpeakingScore(Math.min(200, Math.max(0, Number(e.target.value) || 0)))
+                          }
                           className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
                         />
                       </div>
@@ -506,7 +534,9 @@ export function CoursePlacementPromptModal({
                           min={0}
                           max={200}
                           value={writingScore}
-                          onChange={(e) => setWritingScore(Number(e.target.value))}
+                          onChange={(e) =>
+                            setWritingScore(Math.min(200, Math.max(0, Number(e.target.value) || 0)))
+                          }
                           className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
                         />
                       </div>
@@ -514,14 +544,34 @@ export function CoursePlacementPromptModal({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                     <Award className="w-4 h-4 text-amber-500" />
-                    <span>{isVietnamese ? 'Tổng điểm ước tính:' : 'Estimated Total Score:'}</span>
+                    <span>
+                      {isVietnamese
+                        ? is4SkillsCourse
+                          ? 'Điểm TOEIC ước tính (Chuẩn ETS):'
+                          : 'Tổng điểm L&R ước tính:'
+                        : is4SkillsCourse
+                          ? 'Estimated TOEIC Score (ETS):'
+                          : 'Estimated L&R Total:'}
+                    </span>
                   </div>
-                  <span className="text-base font-black text-indigo-600 dark:text-indigo-400">
-                    {calculatedTotal} / {is4SkillsCourse ? '1390' : '990'}
-                  </span>
+                  {is4SkillsCourse ? (
+                    <div className="flex items-center gap-2 text-sm font-black tabular-nums">
+                      <span className="text-indigo-600 dark:text-indigo-400">
+                        L&R {lrTotal}/990
+                      </span>
+                      <span className="text-slate-400">•</span>
+                      <span className="text-violet-600 dark:text-violet-400">
+                        S&W {swTotal}/400
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-base font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                      L&R {lrTotal} / 990
+                    </span>
+                  )}
                 </div>
 
                 {!isAuthenticated ? (

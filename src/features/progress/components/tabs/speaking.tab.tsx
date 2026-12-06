@@ -1,15 +1,19 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
-import type {
-  SkillStats,
-  PracticeDashboardData,
+import {
+  progressService,
+  type SkillStats,
+  type PracticeDashboardData,
+  type TimePeriod,
 } from "@/features/progress/services/progress.service";
 import { formatTrendName } from "@/features/progress/components/progress.helpers";
 
 export interface SpeakingDetailTabProps {
   stats?: SkillStats;
+  period?: TimePeriod;
   userId?: string;
   dashboardData?: PracticeDashboardData | null;
   onNavigate: (path: string) => void;
@@ -17,10 +21,21 @@ export interface SpeakingDetailTabProps {
 
 export function SpeakingDetailTab({
   stats,
-  userId: _userId,
+  period = "7d",
+  userId,
   dashboardData,
   onNavigate,
 }: SpeakingDetailTabProps) {
+  const { data: cefrData } = useQuery({
+    queryKey: ["speaking-skill-cefr", userId, period],
+    queryFn: () => progressService.getSkillCEFR(userId!, "speaking", period),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+  const estimatedCefr =
+    cefrData?.confidence && cefrData.confidence !== "LOW"
+      ? cefrData.estimated_level
+      : "Chưa đủ dữ liệu";
   const speakingBehavior =
     dashboardData?.growth_analytics?.advanced_insights?.behavioral_metrics
       ?.speaking;
@@ -80,7 +95,7 @@ export function SpeakingDetailTab({
               Ước tính CEFR
             </span>
             <span className="text-lg font-black text-primary">
-              Chưa đủ dữ liệu
+              {estimatedCefr}
             </span>
           </div>
         </div>

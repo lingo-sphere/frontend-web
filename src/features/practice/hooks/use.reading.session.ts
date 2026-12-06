@@ -22,14 +22,11 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   const [error, setError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [pending, setPending] = useState(false)
-  const [deadline] = useState(() => Date.now() + (session ? Date.parse(session.deadline_at) - Date.parse(session.server_now) : 0))
-  const [remaining, setRemaining] = useState(() => session && !initial ? Math.max(0, Math.ceil((Date.parse(session.deadline_at) - Date.parse(session.server_now)) / 1000)) : 0)
+  const [deadline] = useState(() => session?.deadline_at ? Date.now() + Date.parse(session.deadline_at) - Date.parse(session.server_now) : Infinity)
+  const [remaining, setRemaining] = useState(() => Number.isFinite(deadline) && !initial ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0)
+  const [startedAt] = useState(() => Date.now() - (session ? Math.max(0, Date.parse(session.server_now) - Date.parse(session.started_at)) : 0))
   const [elapsedSeconds, setElapsedSeconds] = useState(() => {
-    if (initial?.time_spent_seconds) return initial.time_spent_seconds
-    if (!session) return 0
-    const limit = session.time_limit_seconds || 0
-    const rem = Math.max(0, Math.ceil((Date.parse(session.deadline_at) - Date.parse(session.server_now)) / 1000))
-    return Math.max(0, limit - rem)
+    return initial?.time_spent_seconds ?? Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
   })
   const answersRef = useRef(session?.answers || {})
   const revisionRef = useRef(session?.revision || 0)
@@ -78,11 +75,11 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   useEffect(() => {
     if (!session || isSubmitted) return
     const timer = setInterval(() => {
-      setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
-      setElapsedSeconds((prev) => prev + 1)
+      setRemaining(Number.isFinite(deadline) ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0)
+      setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)))
     }, 1000)
     return () => clearInterval(timer)
-  }, [session, deadline, isSubmitted])
+  }, [session, deadline, startedAt, isSubmitted])
   useEffect(() => {
     const leave = (event: BeforeUnloadEvent) => { if (dirtyRef.current && !frozenRef.current) { event.preventDefault(); event.returnValue = '' } }
     window.addEventListener('beforeunload', leave)
@@ -95,7 +92,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
     setUserAnswers(answersRef.current); void persist()
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => { void save() }, 250)
-  }, [session, deadline, ready, save, persist])
+  }, [session, ready, save, persist])
 
   const [aiExplanation, setAiExplanation] = useState<AIReadingExplanation | null>(null)
   const [aiExplanationStatus, setAiExplanationStatus] = useState<'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | null>(initial?.wrong_count ? initial.ai_explanation_status || 'PENDING' : null)

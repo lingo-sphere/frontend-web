@@ -104,7 +104,7 @@ export function ListeningDetailTab({
             </div>
           </div>
           <Button
-            onClick={() => onNavigate("/practice/listening")}
+            onClick={() => onNavigate("/listening")}
             className="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
           >
             Vào Luyện Nghe Ngay
@@ -308,7 +308,7 @@ export function ListeningDetailTab({
                       </span>
                       <Button
                         size="sm"
-                        onClick={() => onNavigate(`/practice/listening?part=${w.dimension_id}`)}
+                        onClick={() => onNavigate(`/listening?part=${w.dimension_id}`)}
                         className="text-[10px] h-6 px-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold"
                       >
                         Luyện ngay
@@ -335,7 +335,21 @@ export function ListeningDetailTab({
       </Card>
 
       {/* 6. HIỆU QUẢ THEO NGỮ CẢNH THỰC TẾ (BY CONTEXT) */}
-      {stats?.by_context && Object.keys(stats.by_context).length > 0 && (
+      {(() => {
+        const classifiedContexts = Object.entries(stats?.by_context || {}).filter(([ctxKey, ctxVal]) => {
+          const k = String(ctxKey || "").trim().toLowerCase();
+          const n = String(ctxVal?.context_name || "").trim().toLowerCase();
+          return (
+            Boolean(k) &&
+            k !== "general" &&
+            k !== "unknown" &&
+            k !== "unclassified" &&
+            !n.includes("chưa phân loại") &&
+            n !== "unclassified"
+          );
+        });
+        if (classifiedContexts.length === 0) return null;
+        return (
         <Card className="dashboard-card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-indigo-500" />
@@ -348,7 +362,7 @@ export function ListeningDetailTab({
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            {Object.entries(stats.by_context).map(([ctxKey, ctxVal]) => (
+            {classifiedContexts.map(([ctxKey, ctxVal]) => (
               <div
                 key={ctxKey}
                 className="p-3 rounded-xl border border-border bg-surface-subtle/30 space-y-1.5"
@@ -388,7 +402,8 @@ export function ListeningDetailTab({
             ))}
           </div>
         </Card>
-      )}
+        );
+      })()}
 
       {/* 7. PART BREAKDOWN (ENHANCED) */}
       {stats?.by_dimension && Object.keys(stats.by_dimension).length > 0 && (

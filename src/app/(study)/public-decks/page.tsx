@@ -14,11 +14,20 @@ import { useApp } from '@/contexts/app.context'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { vocabularyService } from '@/features/vocabulary/services/vocabulary.service'
 import {
+  useFreeDeckLimitsQuery,
   usePublicDecksQuery,
   useMyVocabularyEnrollmentsQuery,
 } from '@/features/vocabulary/hooks/use.vocabulary.query'
 import { vocabularyKeys } from '@/features/vocabulary/keys/vocabulary.keys'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
+import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
+import {
+  extractDeckQuotaError,
+  formatDeckTitleNoOrphan,
+  FREE_MAX_SAVED_DECKS,
+  isDeckOwnedByUser,
+  isVocabularyVipUser,
+} from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface FormattedDeck {
   id: string
@@ -44,7 +53,18 @@ export default function PublicDecksAppPage() {
 
   const { data: liveDecks = [], isLoading } = usePublicDecksQuery()
   const { data: myEnrollments = [] } = useMyVocabularyEnrollmentsQuery()
+  const { data: freeDeckLimits } = useFreeDeckLimitsQuery()
   const [savingDeckId, setSavingDeckId] = useState<string | null>(null)
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false)
+
+  const currentUserId = currentUser?.user_id
+  const savedDecksLimit = freeDeckLimits?.free_saved_decks_limit ?? FREE_MAX_SAVED_DECKS
+  const isVipUser = isVocabularyVipUser(currentUser)
+  const savedDecksCount = useMemo(
+    () =>
+      myEnrollments.filter((d: Deck) => !isDeckOwnedByUser(d, currentUserId)).length,
+    [myEnrollments, currentUserId],
+  )
 
   const enrolledDeckIdSet = useMemo(() => {
     return new Set(
@@ -69,7 +89,9 @@ export default function PublicDecksAppPage() {
 
       return {
         id: (d._id || (d as any).deck_id || `deck-${i}`) as string,
-        title: (isVietnamese && d.name_vi) ? d.name_vi : (d.name || 'Community Deck'),
+        title: formatDeckTitleNoOrphan(
+          (isVietnamese && d.name_vi) ? d.name_vi : (d.name || 'Community Deck'),
+        ),
         author: authorName,
         authorAvatar: ['#6b5ce7', '#4F46E5', '#0984e3', '#fdcb6e', '#e17055'][i % 5],
         wordCount: d.card_count || 0,
@@ -124,6 +146,16 @@ export default function PublicDecksAppPage() {
       return
     }
 
+    if (currentUserId && !isVipUser && !enrolledDeckIdSet.has(deck.id) && savedDecksCount >= savedDecksLimit) {
+      showAction(
+        isVietnamese
+          ? `Gói Miễn phí chỉ lưu/học song song tối đa ${savedDecksLimit} bộ thẻ có sẵn (Hệ thống & Cộng đồng). Gỡ bớt bộ đã học xong hoặc nâng cấp VIP!`
+          : `Free plan allows up to ${savedDecksLimit} saved decks (System & Community). Remove a completed deck or upgrade to VIP!`
+      )
+      setUpgradeModalOpen(true)
+      return
+    }
+
     try {
       setSavingDeckId(deck.id)
       await vocabularyService.enrollDeck(deck.id)
@@ -133,7 +165,18 @@ export default function PublicDecksAppPage() {
           ? `Đã lưu bộ thẻ "${deck.title}" về bộ thẻ của bạn`
           : `Saved deck "${deck.title}" to your decks`
       )
-    } catch {
+    } catch (err) {
+      const quotaErr = extractDeckQuotaError(err)
+      if (quotaErr) {
+        showAction(
+          quotaErr.message ||
+            (isVietnamese
+              ? `Gói Miễn phí chỉ lưu/học tối đa ${savedDecksLimit} bộ thẻ có sẵn. Hãy nâng cấp VIP!`
+              : `Free plan allows up to ${savedDecksLimit} saved decks. Upgrade to VIP!`)
+        )
+        setUpgradeModalOpen(true)
+        return
+      }
       showAction(isVietnamese ? 'Không thể lưu bộ thẻ. Vui lòng thử lại' : 'Failed to save deck')
     } finally {
       setSavingDeckId(null)
@@ -141,10 +184,31 @@ export default function PublicDecksAppPage() {
   }
 
   const handleStudyDeck = (deck: FormattedDeck) => {
-    if (!enrolledDeckIdSet.has(deck.id)) {
+    const isOwn = Boolean(currentUserId && deck.creatorId === currentUserId)
+    if (!enrolledDeckIdSet.has(deck.id) && !isOwn) {
+      if (currentUserId && !isVipUser && savedDecksCount >= savedDecksLimit) {
+        showAction(
+          isVietnamese
+            ? `Gói Miễn phí chỉ lưu/học song song tối đa ${savedDecksLimit} bộ thẻ có sẵn (Hệ thống & Cộng đồng). Gỡ bớt bộ đã học xong hoặc nâng cấp VIP!`
+            : `Free plan allows up to ${savedDecksLimit} saved decks (System & Community). Remove a completed deck or upgrade to VIP!`
+        )
+        setUpgradeModalOpen(true)
+        return
+      }
       vocabularyService.enrollDeck(deck.id).then(() => {
         queryClient.invalidateQueries({ queryKey: vocabularyKeys.all })
-      }).catch(() => {})
+      }).catch((err) => {
+        const quotaErr = extractDeckQuotaError(err)
+        if (quotaErr) {
+          showAction(
+            quotaErr.message ||
+              (isVietnamese
+                ? `Gói Miễn phí chỉ lưu/học tối đa ${savedDecksLimit} bộ thẻ có sẵn.`
+                : `Free plan allows up to ${savedDecksLimit} saved decks.`)
+          )
+          setUpgradeModalOpen(true)
+        }
+      })
     }
     navigate(`/vocabulary/learn/${deck.id}`)
   }
@@ -381,6 +445,10 @@ export default function PublicDecksAppPage() {
           </div>
         )}
       </main>
+      <UpgradeModal
+        open={upgradeModalOpen}
+        onOpenChange={setUpgradeModalOpen}
+      />
     </>
   )
 }

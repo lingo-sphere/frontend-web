@@ -1,7 +1,6 @@
 // Trang giao diện khám phá và quản lý các bộ thẻ từ vựng LingoSphere.
 "use client";
 
-import { VocabularyResumeSessions } from "@/features/vocabulary/components/vocabulary.resume.sessions";
 import { VocabularyDeckCard } from "@/features/vocabulary/components/vocabulary.deck.card";
 import { VocabularyMyDeckCard } from "@/features/vocabulary/components/vocabulary.my-deck.card";
 import { VocabularyTopicMultiSelect } from "@/features/vocabulary/components/vocabulary.topic.multi.select";
@@ -16,6 +15,7 @@ import {
   type DeckDateSortOrder,
   type MyDeckCreatorFilter,
 } from "@/features/vocabulary/utils/deck.filter.utils";
+import { UpgradeModal } from "@/features/upgrade/components/upgrade.modal";
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "@/lib/navigation";
 import { useTranslation } from "react-i18next";
@@ -36,6 +36,7 @@ import {
   Trash2,
   AlertTriangle,
   Loader2,
+  Crown,
 } from "lucide-react";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -90,6 +91,13 @@ export default function VocabularyAppPage() {
     dailyGoal,
     setDailyGoal,
     dailyProgress,
+    isVipUser,
+    ownedDecksCount,
+    savedDecksCount,
+    ownedDecksLimit,
+    savedDecksLimit,
+    upgradeModalOpen,
+    setUpgradeModalOpen,
   } = useVocabularyPage();
 
   const queryClient = useQueryClient();
@@ -318,7 +326,57 @@ export default function VocabularyAppPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {!isVipUser && currentUser && (
+                <div className="inline-flex items-center gap-3 rounded-2xl border border-border/80 bg-surface px-3.5 py-1.5 shadow-2xs">
+                  <div className="flex items-center gap-1.5 text-[12px]">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        ownedDecksCount >= ownedDecksLimit ? "bg-rose-500" : "bg-primary"
+                      }`}
+                    />
+                    <span className="text-text-secondary">
+                      {isVietnamese ? "Tự tạo" : "Created"}
+                    </span>
+                    <span
+                      className={`font-bold ${
+                        ownedDecksCount >= ownedDecksLimit ? "text-rose-600" : "text-text-primary"
+                      }`}
+                    >
+                      {ownedDecksCount}/{ownedDecksLimit}
+                    </span>
+                  </div>
+
+                  <span className="h-3.5 w-px bg-border" />
+
+                  <div className="flex items-center gap-1.5 text-[12px]">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        savedDecksCount >= savedDecksLimit ? "bg-rose-500" : "bg-emerald-500"
+                      }`}
+                    />
+                    <span className="text-text-secondary">
+                      {isVietnamese ? "Đã lưu" : "Saved"}
+                    </span>
+                    <span
+                      className={`font-bold ${
+                        savedDecksCount >= savedDecksLimit ? "text-rose-600" : "text-text-primary"
+                      }`}
+                    >
+                      {savedDecksCount}/{savedDecksLimit}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeModalOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 dark:bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-300 border border-zinc-800 dark:border-amber-400/30 hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <Crown size={11} className="text-amber-400" />
+                    <span>{isVietnamese ? "Mở khóa VIP" : "Go VIP"}</span>
+                  </button>
+                </div>
+              )}
               <span className="rounded-full bg-surface-subtle px-3 py-1 text-[12px] font-semibold text-text-secondary">
                 {filteredMyDecks.length}/{myDecks.length} {isVietnamese ? "bộ thẻ" : "decks"}
               </span>
@@ -1127,6 +1185,11 @@ export default function VocabularyAppPage() {
             );
           })()}
       </Modal>
+
+      <UpgradeModal
+        open={upgradeModalOpen}
+        onOpenChange={setUpgradeModalOpen}
+      />
     </>
   );
 }

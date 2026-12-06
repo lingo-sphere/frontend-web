@@ -231,6 +231,7 @@ export function ProgressSkillsTab({
       {activeSkillTab === "reading" && (
         <ReadingDetailTab
           stats={readingStats}
+          period={selectedPeriod}
           userId={userId}
           dashboardData={dashboardData}
           onNavigate={onNavigate}
@@ -260,6 +261,7 @@ export function ProgressSkillsTab({
       {activeSkillTab === "writing" && (
         <WritingDetailTab
           stats={writingStats}
+          period={selectedPeriod}
           userId={userId}
           dashboardData={dashboardData}
           onNavigate={onNavigate}
@@ -269,6 +271,7 @@ export function ProgressSkillsTab({
       {activeSkillTab === "speaking" && (
         <SpeakingDetailTab
           stats={speakingStats}
+          period={selectedPeriod}
           userId={userId}
           dashboardData={dashboardData}
           onNavigate={onNavigate}

@@ -4,6 +4,11 @@
 import { useCallback, useMemo, Suspense, useEffect } from 'react'
 import { useParams, useSearchParams, useNavigate } from '@/lib/navigation'
 import { mapCourseDataToWorkspace } from '@/features/courses/helpers/course.workspace.adapter'
+import {
+  filterModuleAttemptsByType,
+  resolveCourseTestDurationMinutes,
+  resolveModuleHighestScore,
+} from '@/features/courses/lib/course-test-sync'
 import { CourseTestRunnerWorkspace } from '@/features/courses/components/course.test.runner.workspace'
 import { CourseExamLoadingState } from '@/features/courses/components/course.exam.loading.state'
 import type { Course, Chapter } from '@/features/courses/types/course'
@@ -166,10 +171,17 @@ function CourseExamContent() {
     )
   }
 
-  const durationMins =
+  const activeAssessmentConfig =
     testType === 'final-test'
-      ? Number(course.final_test_duration_minutes || 60)
-      : Number(selectedChapter?.challenge_duration_minutes || 15)
+      ? course.assessment_config
+      : selectedChapter?.assessment_config
+
+  const durationMins = resolveCourseTestDurationMinutes({
+    testType,
+    assessmentConfig: activeAssessmentConfig,
+    finalTestDurationMinutes: course.final_test_duration_minutes,
+    challengeDurationMinutes: selectedChapter?.challenge_duration_minutes,
+  })
 
   const rawProgress = progressDetail as
     | {
@@ -178,28 +190,30 @@ function CourseExamContent() {
           module_id: string
           order_index?: number
           challenge_score?: number
+          post_mini_score?: number
           attempts?: TestAttemptItem[]
         }>
       }
     | undefined
 
-  const previousAttempts =
+  const matchedModuleProgress =
     testType === 'final-test'
-      ? rawProgress?.course_progress?.final_test_attempts || []
+      ? undefined
       : rawProgress?.modules_progress?.find(
           (m) =>
             String(m.module_id) === String(selectedChapter?.id) ||
             Number(m.order_index) === Number(selectedChapter?.order)
-        )?.attempts || []
+        )
+
+  const previousAttempts =
+    testType === 'final-test'
+      ? rawProgress?.course_progress?.final_test_attempts || []
+      : filterModuleAttemptsByType(matchedModuleProgress?.attempts, testType)
 
   const highestScore =
     testType === 'final-test'
       ? rawProgress?.course_progress?.final_test_score || 0
-      : rawProgress?.modules_progress?.find(
-          (m) =>
-            String(m.module_id) === String(selectedChapter?.id) ||
-            Number(m.order_index) === Number(selectedChapter?.order)
-        )?.challenge_score || 0
+      : resolveModuleHighestScore(testType, matchedModuleProgress)
 
   return (
     <CourseTestRunnerWorkspace
@@ -209,6 +223,8 @@ function CourseExamContent() {
       chapter={selectedChapter}
       testType={testType}
       durationMinutes={durationMins}
+      finalTestPassingScore={course.final_test_passing_score}
+      assessmentConfig={activeAssessmentConfig}
       isRetry={isRetry}
       finalTestQuestions={course.final_test_questions}
       finalTestAudioUrl={testType === 'final-test' ? course.final_test_audio_url : undefined}

@@ -114,8 +114,21 @@ export function GogoWeaknessStatusCard({
     }
   }
 
+  const isUnclassifiedContext = (c: ContextPerformanceItem) => {
+    const id = String(c.context_id || '').trim().toLowerCase()
+    const name = String(c.context_name || '').trim().toLowerCase()
+    return (
+      !id ||
+      id === 'general' ||
+      id === 'unknown' ||
+      id === 'unclassified' ||
+      name.includes('chưa phân loại') ||
+      name === 'unclassified'
+    )
+  }
+
   const weakTopics = [...contextPerformance]
-    .filter((c) => c.total_questions > 0 && c.accuracy < 100)
+    .filter((c) => !isUnclassifiedContext(c) && c.total_questions > 0 && c.accuracy < 100)
     .sort((a, b) => {
       const wrongA = Math.max(0, a.total_questions - a.correct_count)
       const wrongB = Math.max(0, b.total_questions - b.correct_count)

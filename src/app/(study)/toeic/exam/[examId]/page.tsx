@@ -1,16 +1,26 @@
 // Trang làm bài thi TOEIC trực tuyến và hiển thị kết quả đánh giá năng lực.
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
-import { RotateCcw, Sparkles } from 'lucide-react'
+import { Loader2, RotateCcw, Sparkles } from 'lucide-react'
 import { ToeicExamEmptyState } from '@/features/toeic/components/toeic.exam.empty.state'
 import { useToeicExam } from '@/features/toeic/hooks/use.toeic.exam'
 import { ToeicExamResult } from '@/features/toeic/components/toeic.exam.result'
 import { ToeicQuestionCard } from '@/features/toeic/components/toeic.question.card'
 import { ToeicQuestionNav } from '@/features/toeic/components/toeic.question.nav'
 import { ToeicExamHeader } from '@/features/toeic/components/toeic.exam.header'
+import {
+  ToeicExamStepper,
+  ToeicStageAdvanceModal,
+  ToeicStageIntroCard,
+} from '@/features/toeic/components/toeic.exam.stepper'
+import {
+  buildToeicExamStages,
+  countAnsweredInStage,
+  resolveInitialStageIndex,
+} from '@/features/toeic/helpers/toeic.exam.stages'
 import { PART_TIMINGS, PART_TIPS } from '@/features/toeic/components/toeic.constants'
 import {
   TestRunnerExitConfirmModal,
@@ -21,6 +31,52 @@ import { UserScoreUpgradeModal } from '@/features/user/components/user.score.upg
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { userService } from '@/features/user/services/user.service'
 import { toast } from '@/store/toast.store'
+
+const getToeicStageStorageKey = (examId?: string) =>
+  examId ? `toeic-stage:${examId}` : null
+
+const readPersistedToeicStage = (examId?: string): number => {
+  if (typeof window === 'undefined') return 0
+  const key = getToeicStageStorageKey(examId)
+  if (!key) return 0
+  try {
+    const raw = window.localStorage.getItem(key)
+    const parsed = raw !== null ? Number.parseInt(raw, 10) : 0
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+const writePersistedToeicStage = (examId: string | undefined, stageIndex: number) => {
+  if (typeof window === 'undefined') return
+  const key = getToeicStageStorageKey(examId)
+  if (!key) return
+  try {
+    const current = readPersistedToeicStage(examId)
+    window.localStorage.setItem(key, String(Math.max(current, Math.max(0, stageIndex))))
+  } catch {}
+}
+
+const clearPersistedToeicStage = (examId?: string) => {
+  if (typeof window === 'undefined') return
+  const key = getToeicStageStorageKey(examId)
+  if (!key) return
+  try {
+    window.localStorage.removeItem(key)
+  } catch {}
+}
+
+const formatExamTimeLeft = (totalSeconds: number) => {
+  const safe = Math.max(0, Math.floor(totalSeconds))
+  const hrs = Math.floor(safe / 3600)
+  const mins = Math.floor((safe % 3600) / 60)
+  const secs = safe % 60
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+}
 
 export default function ToeicExamAppPage() {
   const { i18n } = useTranslation()
@@ -35,6 +91,7 @@ export default function ToeicExamAppPage() {
     isLoadingExam,
     allQuestions,
     state,
+    restoredAnswersSnapshot,
     recommendedCourses,
     targetBand,
     levelLabel,
@@ -55,6 +112,98 @@ export default function ToeicExamAppPage() {
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [hasDismissedUpgrade, setHasDismissedUpgrade] = useState(false)
+  const [activeStageIndex, setActiveStageIndex] = useState(0)
+  const [showStageIntro, setShowStageIntro] = useState(false)
+  const [showStageAdvanceConfirm, setShowStageAdvanceConfirm] = useState(false)
+  const appliedRestoreVersionRef = useRef<number>(0)
+
+  const stages = useMemo(() => buildToeicExamStages(allQuestions), [allQuestions])
+  const safeActiveStageIndex =
+    stages.length > 0 ? Math.min(Math.max(0, activeStageIndex), stages.length - 1) : 0
+  const activeStage = stages[safeActiveStageIndex]
+  const nextStage = stages[safeActiveStageIndex + 1]
+  const previousStage = safeActiveStageIndex > 0 ? stages[safeActiveStageIndex - 1] : undefined
+
+  useEffect(() => {
+    setActiveStageIndex(readPersistedToeicStage(examId))
+    setShowStageIntro(false)
+    setShowStageAdvanceConfirm(false)
+    appliedRestoreVersionRef.current = 0
+  }, [examId])
+
+  useEffect(() => {
+    if (!restoredAnswersSnapshot || stages.length === 0) return
+    if (appliedRestoreVersionRef.current === restoredAnswersSnapshot.version) return
+    appliedRestoreVersionRef.current = restoredAnswersSnapshot.version
+
+    const resolvedStageIdx = resolveInitialStageIndex(
+      stages,
+      allQuestions,
+      restoredAnswersSnapshot.answers
+    )
+    const persistedStageIdx = readPersistedToeicStage(examId)
+    const resumedIdx = Math.min(
+      Math.max(persistedStageIdx, resolvedStageIdx),
+      stages.length - 1
+    )
+    setActiveStageIndex(resumedIdx)
+    if (resumedIdx > 0) {
+      writePersistedToeicStage(examId, resumedIdx)
+    }
+    setShowStageIntro(false)
+    setShowStageAdvanceConfirm(false)
+    const resumedStage = stages[resumedIdx]
+    if (resumedStage) {
+      goToQuestion(resumedStage.firstIndex)
+    }
+  }, [restoredAnswersSnapshot, stages, allQuestions, examId, goToQuestion])
+
+  useEffect(() => {
+    if (state.submitted) {
+      clearPersistedToeicStage(examId)
+    }
+  }, [state.submitted, examId])
+
+  useEffect(() => {
+    if (!state.started || state.submitted || !activeStage) return
+    if (!activeStage.questionIndices.includes(state.currentQuestionIndex)) {
+      goToQuestion(activeStage.firstIndex)
+    }
+  }, [state.started, state.submitted, state.currentQuestionIndex, activeStage, goToQuestion])
+
+  const guardedGoToQuestion = useCallback(
+    (index: number) => {
+      if (!activeStage) return
+      if (!activeStage.questionIndices.includes(index)) return
+      goToQuestion(index)
+    },
+    [activeStage, goToQuestion]
+  )
+
+  const handleConfirmAdvanceStage = useCallback(() => {
+    const nextIdx = safeActiveStageIndex + 1
+    const targetStage = stages[nextIdx]
+    if (!targetStage) return
+
+    setShowStageAdvanceConfirm(false)
+    setActiveStageIndex(nextIdx)
+    writePersistedToeicStage(examId, nextIdx)
+    setShowStageIntro(true)
+    goToQuestion(targetStage.firstIndex)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [safeActiveStageIndex, stages, examId, goToQuestion])
+
+  const handleRetryExam = useCallback(() => {
+    clearPersistedToeicStage(examId)
+    setActiveStageIndex(0)
+    setShowStageIntro(false)
+    setShowStageAdvanceConfirm(false)
+    setHasDismissedUpgrade(false)
+    appliedRestoreVersionRef.current = 0
+    handleRetry()
+  }, [examId, handleRetry])
 
   const user = useAuthStore((s) => s.user)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -71,18 +220,50 @@ export default function ToeicExamAppPage() {
   const is4SkillsExam = Boolean(
     examId?.includes('4skills') ||
     examData?.skills_enabled === 'ALL' ||
+    examData?.skills_enabled === 'LRSW' ||
+    examData?.skills_enabled === '4SKILLS' ||
+    examData?.placement_type === '4SKILLS' ||
     allQuestions.some((q) => q.questionType === 'SPEAKING' || q.questionType === 'WRITING')
   )
 
-  const currentListening = Number(user?.placement_listening_score || 0)
-  const currentReading = Number(user?.placement_reading_score || 0)
-  const currentSpeaking = Number(user?.placement_speaking_score || 0)
-  const currentWriting = Number(user?.placement_writing_score || 0)
-  const currentTotal = Number(
-    user?.placement_test_score ??
-    (user?.placement_skills_type === '4SKILLS'
-      ? currentListening + currentReading + currentSpeaking + currentWriting
-      : currentListening + currentReading)
+  const currentListening = Number(
+    is4SkillsExam
+      ? (user?.placement_4skills_listening_score ?? user?.placement_listening_score ?? 0)
+      : (user?.placement_2skills_listening_score ?? user?.placement_listening_score ?? 0)
+  )
+  const currentReading = Number(
+    is4SkillsExam
+      ? (user?.placement_4skills_reading_score ?? user?.placement_reading_score ?? 0)
+      : (user?.placement_2skills_reading_score ?? user?.placement_reading_score ?? 0)
+  )
+  const currentSpeaking = Number(
+    is4SkillsExam
+      ? (user?.placement_4skills_speaking_score ?? user?.placement_speaking_score ?? 0)
+      : 0
+  )
+  const currentWriting = Number(
+    is4SkillsExam
+      ? (user?.placement_4skills_writing_score ?? user?.placement_writing_score ?? 0)
+      : 0
+  )
+  const rawCurrentModeTotal = is4SkillsExam
+    ? (user?.placement_4skills_test_score ?? user?.placement_test_score)
+    : (user?.placement_2skills_test_score ?? user?.placement_test_score)
+  const currentTotal = (() => {
+    const raw = Number(rawCurrentModeTotal ?? 0)
+    if (raw > 990 && currentListening + currentReading > 0) {
+      return Math.min(990, currentListening + currentReading)
+    }
+    if (raw > 0) return Math.min(990, raw)
+    return Math.min(990, Math.max(0, currentListening + currentReading))
+  })()
+  const currentModeTarget = Math.min(
+    990,
+    Number(
+      is4SkillsExam
+        ? (user?.target_toeic_4skills_score ?? user?.target_toeic_score ?? 0)
+        : (user?.target_toeic_2skills_score ?? user?.target_toeic_score ?? 0)
+    ) || 0
   )
 
   const handleConfirmUpgrade = async () => {
@@ -91,20 +272,39 @@ export default function ToeicExamAppPage() {
     const newReading = Number(results.estimatedReading || 0)
     const newSpeaking = Number(results.estimatedSpeaking || 0)
     const newWriting = Number(results.estimatedWriting || 0)
-    const newTotal = Number(results.estimatedTotal || 0)
+    const newLrTotal = Math.min(
+      990,
+      Math.max(0, newListening + newReading || Number(results.estimatedTotal || 0))
+    )
+    const resolvedTarget =
+      currentModeTarget > newLrTotal
+        ? currentModeTarget
+        : Math.min(990, Math.ceil((newLrTotal + 50) / 10) * 10)
 
     const payload = {
-      placement_test_score: newTotal,
+      placement_test_score: newLrTotal,
+      current_estimated_score: newLrTotal,
       placement_listening_score: newListening,
       placement_reading_score: newReading,
       placement_speaking_score: is4SkillsExam ? newSpeaking : undefined,
       placement_writing_score: is4SkillsExam ? newWriting : undefined,
       placement_skills_type: is4SkillsExam ? '4SKILLS' : '2SKILLS',
-      target_toeic_score:
-        user?.target_toeic_score && user.target_toeic_score > newTotal
-          ? user.target_toeic_score
-          : Math.min(is4SkillsExam ? 1390 : 990, Math.ceil((newTotal + 50) / 10) * 10),
-      current_estimated_score: newTotal,
+      target_toeic_score: resolvedTarget,
+      ...(is4SkillsExam
+        ? {
+            placement_4skills_test_score: newLrTotal,
+            placement_4skills_listening_score: newListening,
+            placement_4skills_reading_score: newReading,
+            placement_4skills_speaking_score: newSpeaking,
+            placement_4skills_writing_score: newWriting,
+            target_toeic_4skills_score: resolvedTarget,
+          }
+        : {
+            placement_2skills_test_score: newLrTotal,
+            placement_2skills_listening_score: newListening,
+            placement_2skills_reading_score: newReading,
+            target_toeic_2skills_score: resolvedTarget,
+          }),
       is_score_manually_edited: false,
       placement_tested_at: new Date().toISOString(),
     }
@@ -140,6 +340,7 @@ export default function ToeicExamAppPage() {
     try {
       const submittedOk = await handleSubmitAttemptAsync()
       if (submittedOk) {
+        clearPersistedToeicStage(examId)
         toast.success('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.')
         setShowExitConfirm(false)
         navigate('/toeic')
@@ -197,11 +398,14 @@ export default function ToeicExamAppPage() {
 
   if (state.submitted) {
     const results = calculateResults()
-    const newTotal = results.estimatedTotal || 0
-    const newListening = results.estimatedListening || 0
-    const newReading = results.estimatedReading || 0
-    const newSpeaking = results.estimatedSpeaking || 0
-    const newWriting = results.estimatedWriting || 0
+    const newListening = Number(results.estimatedListening || 0)
+    const newReading = Number(results.estimatedReading || 0)
+    const newSpeaking = Number(results.estimatedSpeaking || 0)
+    const newWriting = Number(results.estimatedWriting || 0)
+    const newTotal = Math.min(
+      990,
+      Math.max(0, newListening + newReading || Number(results.estimatedTotal || 0))
+    )
 
     const isHigher =
       newTotal > currentTotal ||
@@ -210,7 +414,11 @@ export default function ToeicExamAppPage() {
       (is4SkillsExam && newSpeaking > currentSpeaking) ||
       (is4SkillsExam && newWriting > currentWriting)
 
-    const shouldShowUpgradeModal = !hasDismissedUpgrade && Boolean(user) && isHigher && newTotal > 0
+    const shouldShowUpgradeModal =
+      !hasDismissedUpgrade &&
+      Boolean(user) &&
+      isHigher &&
+      (newTotal > 0 || (is4SkillsExam && (newSpeaking > 0 || newWriting > 0)))
 
     return (
       <>
@@ -229,7 +437,7 @@ export default function ToeicExamAppPage() {
             examData?.exam_type === 'DIAGNOSTIC_TEST' ||
             String(examId || '').startsWith('placement_')
           )}
-          onRetry={handleRetry}
+          onRetry={handleRetryExam}
           onChooseAnother={handleChooseAnother}
         />
         {shouldShowUpgradeModal && (
@@ -243,7 +451,7 @@ export default function ToeicExamAppPage() {
               reading: currentReading,
               speaking: currentSpeaking,
               writing: currentWriting,
-              skillsType: user?.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS',
+              skillsType: is4SkillsExam ? '4SKILLS' : '2SKILLS',
             }}
             newScores={{
               total: newTotal,
@@ -253,7 +461,7 @@ export default function ToeicExamAppPage() {
               writing: newWriting,
               skillsType: is4SkillsExam ? '4SKILLS' : '2SKILLS',
             }}
-            currentTargetScore={Number(user?.target_toeic_score) || undefined}
+            currentTargetScore={currentModeTarget > 0 ? currentModeTarget : undefined}
             onConfirm={handleConfirmUpgrade}
           />
         )}
@@ -285,18 +493,50 @@ export default function ToeicExamAppPage() {
     )
   }
 
-  const currentQuestion = allQuestions[state.currentQuestionIndex]
+  const effectiveQuestionIndex =
+    activeStage && !activeStage.questionIndices.includes(state.currentQuestionIndex)
+      ? activeStage.firstIndex
+      : state.currentQuestionIndex
+  const currentQuestion = allQuestions[effectiveQuestionIndex]
 
-  const isWriting =
-    currentQuestion?.questionType === 'WRITING' ||
-    currentQuestion?.skillType === 'WRITING' ||
-    String(currentQuestion?.partNumber).toLowerCase().includes('writ')
+  const stagePositionZeroBased = activeStage
+    ? Math.max(0, activeStage.questionIndices.indexOf(effectiveQuestionIndex))
+    : 0
+  const posInStage = stagePositionZeroBased + 1
+  const activeStageTotal = activeStage ? activeStage.questionIndices.length : allQuestions.length
+  const isFinalStage = stages.length === 0 || safeActiveStageIndex >= stages.length - 1
+  const activeStageLabel = activeStage
+    ? isVietnamese
+      ? activeStage.labelVi
+      : activeStage.labelEn
+    : undefined
+  const nextStageLabel = nextStage
+    ? isVietnamese
+      ? nextStage.labelVi
+      : nextStage.labelEn
+    : undefined
+  const previousStageLabel = previousStage
+    ? isVietnamese
+      ? previousStage.labelVi
+      : previousStage.labelEn
+    : undefined
+  const answeredInActiveStage = activeStage
+    ? countAnsweredInStage(activeStage, allQuestions, state.answers)
+    : answeredCount
 
   const isSpeaking =
-    !isWriting &&
-    (currentQuestion?.questionType === 'SPEAKING' ||
-      currentQuestion?.skillType === 'SPEAKING' ||
-      String(currentQuestion?.partNumber).toLowerCase().includes('speak'))
+    currentQuestion?.questionType === 'SPEAKING' ||
+    currentQuestion?.skillType === 'SPEAKING' ||
+    Number(currentQuestion?.partNumber) === 8 ||
+    String(currentQuestion?.partNumber ?? '').toLowerCase().includes('speak')
+
+  const isWriting =
+    !isSpeaking &&
+    (currentQuestion?.questionType === 'WRITING' ||
+      currentQuestion?.questionType === 'ESSAY' ||
+      currentQuestion?.skillType === 'WRITING' ||
+      Number(currentQuestion?.partNumber) === 9 ||
+      String(currentQuestion?.partNumber ?? '').toLowerCase().includes('writ'))
 
   const hasExplicitPart =
     !isWriting &&
@@ -321,57 +561,113 @@ export default function ToeicExamAppPage() {
         : undefined
 
   const partTiming = hasExplicitPart && currentPart ? PART_TIMINGS[currentPart] : undefined
+  const safeRemainingSeconds = Math.max(0, state.timeRemaining)
 
   return (
     <div className="min-h-screen bg-surface-secondary">
       <ToeicExamHeader
         title={examData?.title || 'TOEIC Exam'}
-        currentQuestionIndex={state.currentQuestionIndex}
+        currentQuestionIndex={effectiveQuestionIndex}
         totalQuestions={allQuestions.length}
+        stageLabel={activeStageLabel}
+        stagePosition={showStageIntro ? undefined : posInStage}
+        stageTotal={showStageIntro ? undefined : activeStageTotal}
         timedMode={state.timedMode}
-        timeRemaining={state.timeRemaining}
+        timeRemaining={safeRemainingSeconds}
         isVietnamese={isVietnamese}
         onBackToModeSelect={handleBackClick}
         onSubmit={() => setShowSubmitConfirm(true)}
       />
 
-      <div className="w-full grid gap-6 p-4 sm:p-6 lg:p-8 lg:grid-cols-[1fr_320px]">
-        {currentQuestion && (
-          <ToeicQuestionCard
-            question={currentQuestion}
-            currentPart={currentPart}
-            partName={partName}
-            partTip={partTip}
-            selectedOption={state.answers[currentQuestion.questionNumber]}
-            isFlagged={state.flagged.includes(currentQuestion.questionNumber)}
-            showAnswer={state.showAnswer}
-            isSubmitted={state.submitted}
-            currentIndex={state.currentQuestionIndex}
-            totalQuestions={allQuestions.length}
-            onSelectAnswer={handleSelectAnswer}
-            onToggleFlag={toggleFlag}
-            onPrev={() => goToQuestion(state.currentQuestionIndex - 1)}
-            onNext={() => goToQuestion(state.currentQuestionIndex + 1)}
-          />
-        )}
+      <ToeicExamStepper
+        stages={stages}
+        activeStageIndex={safeActiveStageIndex}
+        questions={allQuestions}
+        answers={state.answers}
+        showStageIntro={showStageIntro}
+        isVietnamese={isVietnamese}
+        onRequestAdvanceStage={() => setShowStageAdvanceConfirm(true)}
+        onRequestSubmitExam={() => setShowSubmitConfirm(true)}
+      />
 
-        <ToeicQuestionNav
-          questions={allQuestions}
-          answers={state.answers}
-          flagged={state.flagged}
-          currentIndex={state.currentQuestionIndex}
-          currentPart={currentPart}
-          partTiming={partTiming}
-          onGoToQuestion={goToQuestion}
+      {showStageIntro && activeStage ? (
+        <ToeicStageIntroCard
+          stage={activeStage}
+          stageIndex={safeActiveStageIndex}
+          totalStages={stages.length}
+          previousStageLabel={previousStageLabel}
+          isVietnamese={isVietnamese}
+          onStartStage={() => setShowStageIntro(false)}
         />
-      </div>
+      ) : (
+        <div className="w-full grid gap-6 p-4 sm:p-6 lg:p-8 lg:grid-cols-[1fr_320px]">
+          {currentQuestion && (
+            <ToeicQuestionCard
+              question={currentQuestion}
+              currentPart={currentPart}
+              partName={partName}
+              partTip={partTip}
+              selectedOption={state.answers[currentQuestion.questionNumber]}
+              isFlagged={state.flagged.includes(currentQuestion.questionNumber)}
+              showAnswer={state.showAnswer}
+              isSubmitted={state.submitted || isSubmittingAttempt || (state.timedMode && state.timeRemaining <= 0)}
+              currentIndex={effectiveQuestionIndex}
+              totalQuestions={allQuestions.length}
+              canPrev={posInStage > 1}
+              isLastInStage={posInStage >= activeStageTotal}
+              isFinalStage={isFinalStage}
+              currentStageLabel={activeStageLabel}
+              nextStageLabel={nextStageLabel}
+              onSelectAnswer={handleSelectAnswer}
+              onToggleFlag={toggleFlag}
+              onPrev={() => {
+                if (!activeStage) return
+                const prevIndex = activeStage.questionIndices[stagePositionZeroBased - 1]
+                if (prevIndex !== undefined) guardedGoToQuestion(prevIndex)
+              }}
+              onNext={() => {
+                if (!activeStage) return
+                const nextIndex = activeStage.questionIndices[stagePositionZeroBased + 1]
+                if (nextIndex !== undefined) guardedGoToQuestion(nextIndex)
+              }}
+              onAdvanceStage={() => setShowStageAdvanceConfirm(true)}
+              onSubmitExam={() => setShowSubmitConfirm(true)}
+            />
+          )}
+
+          <ToeicQuestionNav
+            questions={allQuestions}
+            stageQuestionIndices={activeStage?.questionIndices}
+            stageLabel={activeStageLabel}
+            answers={state.answers}
+            flagged={state.flagged}
+            currentIndex={effectiveQuestionIndex}
+            currentPart={currentPart}
+            partTiming={partTiming}
+            onGoToQuestion={guardedGoToQuestion}
+          />
+        </div>
+      )}
+
+      {activeStage && nextStage && (
+        <ToeicStageAdvanceModal
+          isOpen={showStageAdvanceConfirm}
+          currentStage={activeStage}
+          nextStage={nextStage}
+          answeredInStage={answeredInActiveStage}
+          stageTotal={activeStageTotal}
+          isVietnamese={isVietnamese}
+          onCancel={() => setShowStageAdvanceConfirm(false)}
+          onConfirmAdvance={handleConfirmAdvanceStage}
+        />
+      )}
 
       <TestRunnerSubmitConfirmModal
         isOpen={showSubmitConfirm}
         totalQuestions={allQuestions.length}
         answeredCount={answeredCount}
         unansweredCount={Math.max(0, allQuestions.length - answeredCount)}
-        timeLeftFormatted={`${Math.floor(state.timeRemaining / 60)}:${(state.timeRemaining % 60).toString().padStart(2, '0')}`}
+        timeLeftFormatted={formatExamTimeLeft(safeRemainingSeconds)}
         isSaving={isSubmittingAttempt}
         onCancel={() => setShowSubmitConfirm(false)}
         onConfirmSubmit={async () => {
@@ -389,6 +685,31 @@ export default function ToeicExamAppPage() {
         }}
         onConfirmExit={handleConfirmExit}
       />
+
+      {isSubmittingAttempt && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 sm:p-7 text-center shadow-2xl space-y-4">
+            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Sparkles className="h-4 w-4 text-amber-500 absolute -top-1 -right-1 animate-pulse" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-black text-text-primary">
+                {isVietnamese ? 'Đang nộp bài và chấm điểm AI' : 'Submitting & Grading with AI'}
+              </h3>
+              <p className="text-xs leading-relaxed text-text-secondary">
+                {isVietnamese
+                  ? 'Đang nộp bài và chấm điểm AI (Speaking/Writing có thể mất 15–45 giây). Vui lòng giữ nguyên trang này trong giây lát...'
+                  : 'Submitting your exam and running AI evaluation (Speaking/Writing may take 15–45 seconds). Please keep this page open...'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

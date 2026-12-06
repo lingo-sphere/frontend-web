@@ -90,10 +90,6 @@ export function WritingWorkspace({
     catch { setSubmitFailed(true) }
     finally { submitLock.current = false; setIsSubmitted(false) }
   }, [content, onSubmit, reviewReady, reviewDraft.clear])
-  const handleTimeUp = useCallback(() => {
-    toast.warning(isVietnamese ? 'Đã hết giờ. Đang gửi chấm bài.' : 'Time is up. Submitting your writing.')
-    void submit()
-  }, [submit, isVietnamese])
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
   const maxWords = exercise.max_words || Infinity
@@ -172,9 +168,8 @@ export function WritingWorkspace({
         </div>
         <div className="flex items-center gap-4">
           <WritingTimer
-            totalSeconds={timeLimitSeconds}
+            totalSeconds={0}
             onElapsedChange={value => { elapsedSeconds.current = value }}
-            onTimeUp={handleTimeUp}
             isPaused={showExitConfirm || isSubmitted}
             mode="countup"
           />

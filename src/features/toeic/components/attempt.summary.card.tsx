@@ -9,6 +9,8 @@ import {
   Clock,
   Headphones,
   MessageSquareQuote,
+  Mic,
+  PenTool,
   Trophy,
 } from 'lucide-react'
 
@@ -23,6 +25,8 @@ interface AttemptSummaryCardProps {
   formatDateTime: (dateStr?: string) => string
   listeningScore?: number
   readingScore?: number
+  speakingScore?: number
+  writingScore?: number
   teacherFeedback?: string
   isScoreManuallyEdited?: boolean
 }
@@ -38,6 +42,8 @@ export function AttemptSummaryCard({
   formatDateTime,
   listeningScore,
   readingScore,
+  speakingScore,
+  writingScore,
   teacherFeedback,
   isScoreManuallyEdited,
 }: AttemptSummaryCardProps) {
@@ -46,6 +52,13 @@ export function AttemptSummaryCard({
   const readingVal = readingScore ?? 0
   const listeningPct = Math.min(100, Math.round((listeningVal / 495) * 100))
   const readingPct = Math.min(100, Math.round((readingVal / 495) * 100))
+  const speakingPct = speakingScore !== undefined ? Math.min(100, Math.round((speakingScore / 200) * 100)) : 0
+  const writingPct = writingScore !== undefined ? Math.min(100, Math.round((writingScore / 200) * 100)) : 0
+  const hasSwScores = speakingScore !== undefined || writingScore !== undefined
+  const swTotal = (speakingScore ?? 0) + (writingScore ?? 0)
+  const scoreParts = scoreDisplay.includes('•')
+    ? scoreDisplay.split('•').map((part) => part.trim()).filter(Boolean)
+    : null
 
   return (
     <div className="space-y-4">
@@ -57,9 +70,20 @@ export function AttemptSummaryCard({
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary">
                 Điểm số đạt được
               </p>
-              <div className="text-2xl font-black tracking-tight text-indigo-700 tabular-nums dark:text-indigo-300">
-                {scoreDisplay}
-              </div>
+              {scoreParts && scoreParts.length >= 2 ? (
+                <div className="space-y-0.5 tabular-nums">
+                  <div className="text-xl font-black tracking-tight text-indigo-700 dark:text-indigo-300 leading-tight">
+                    {scoreParts[0]}
+                  </div>
+                  <div className="text-sm font-black tracking-tight text-amber-700 dark:text-amber-300 leading-tight">
+                    {scoreParts[1]}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-2xl font-black tracking-tight text-indigo-700 tabular-nums dark:text-indigo-300">
+                  {scoreDisplay}
+                </div>
+              )}
               <div>
                 {isPassed ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -238,6 +262,108 @@ export function AttemptSummaryCard({
                 style={{ width: `${Math.max(readingVal > 0 ? 3 : 0, readingPct)}%` }}
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {hasSwScores && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/45 px-4 py-2.5 dark:border-amber-800/50 dark:bg-amber-950/25">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              TOEIC Speaking &amp; Writing (Thang chuẩn ETS 0 - 400)
+            </span>
+            <span className="text-sm font-black text-amber-700 dark:text-amber-300 tabular-nums">
+              S&amp;W {swTotal} / 400 điểm
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {speakingScore !== undefined && (
+            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/65 via-card to-card p-5 shadow-2xs transition hover:border-amber-300 dark:border-amber-800/50 dark:from-amber-950/30">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/70 bg-amber-50 text-amber-600 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-400">
+                    <Mic size={18} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-text-primary">
+                      Điểm phần Nói (Speaking)
+                    </p>
+                    <p className="text-[11px] font-medium text-text-tertiary">
+                      Thang điểm chuẩn TOEIC Speaking 200
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/70 dark:text-amber-300">
+                  AI + ETS Scaled
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-3xl font-black tracking-tight text-amber-700 dark:text-amber-300">
+                    {speakingScore}
+                  </span>
+                  <span className="text-xs font-bold text-text-tertiary">
+                    / 200 điểm
+                  </span>
+                </div>
+                <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700 tabular-nums dark:bg-amber-950/70 dark:text-amber-300">
+                  {speakingPct}%
+                </span>
+              </div>
+
+              <div className="relative mt-3 h-2.5 w-full overflow-hidden rounded-full bg-amber-100/90 dark:bg-amber-950/70">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500"
+                  style={{ width: `${Math.max(speakingScore > 0 ? 3 : 0, speakingPct)}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {writingScore !== undefined && (
+            <div className="rounded-2xl border border-purple-200/80 bg-gradient-to-br from-purple-50/65 via-card to-card p-5 shadow-2xs transition hover:border-purple-300 dark:border-purple-800/50 dark:from-purple-950/30">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-200/70 bg-purple-50 text-purple-600 dark:border-purple-800/60 dark:bg-purple-950/60 dark:text-purple-400">
+                    <PenTool size={18} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-text-primary">
+                      Điểm phần Viết (Writing)
+                    </p>
+                    <p className="text-[11px] font-medium text-text-tertiary">
+                      Thang điểm chuẩn TOEIC Writing 200
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-purple-200/90 bg-purple-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-purple-700 dark:border-purple-800/60 dark:bg-purple-950/70 dark:text-purple-300">
+                  AI + ETS Scaled
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-3xl font-black tracking-tight text-purple-700 dark:text-purple-300">
+                    {writingScore}
+                  </span>
+                  <span className="text-xs font-bold text-text-tertiary">
+                    / 200 điểm
+                  </span>
+                </div>
+                <span className="rounded-lg bg-purple-50 px-2 py-0.5 text-xs font-extrabold text-purple-700 tabular-nums dark:bg-purple-950/70 dark:text-purple-300">
+                  {writingPct}%
+                </span>
+              </div>
+
+              <div className="relative mt-3 h-2.5 w-full overflow-hidden rounded-full bg-purple-100/90 dark:bg-purple-950/70">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-600 transition-all duration-500"
+                  style={{ width: `${Math.max(writingScore > 0 ? 3 : 0, writingPct)}%` }}
+                />
+              </div>
+            </div>
+          )}
           </div>
         </div>
       )}

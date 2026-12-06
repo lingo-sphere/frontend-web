@@ -20,12 +20,13 @@ import { useMounted } from '@/hooks/use.mounted'
 import { useActivePlacementExamsQuery } from '@/features/toeic/hooks/use.toeic.query'
 
 interface PlacementData {
-  score: number
+  lrScore: number
+  swScore?: number
   listening?: number
   reading?: number
   speaking?: number
   writing?: number
-  skillsType?: string
+  skillsType?: '2SKILLS' | '4SKILLS'
   testedAt?: string
 }
 
@@ -52,13 +53,28 @@ function resolvePlacementData(
       ? (user.placement_4skills_writing_score ?? user.placement_writing_score)
       : undefined
 
-    const scoreNum = is4
-      ? (user.placement_4skills_test_score ?? (user.placement_skills_type === '4SKILLS' ? user.placement_test_score : undefined) ?? Number(user.placement_test_score) ?? 0)
-      : (user.placement_2skills_test_score ?? (user.placement_skills_type !== '4SKILLS' ? user.placement_test_score : undefined) ?? ((typeof listening === 'number' && typeof reading === 'number') ? listening + reading : Number(user.placement_test_score)) ?? 0)
+    const listeningNum = typeof listening === 'number' ? listening : 0
+    const readingNum = typeof reading === 'number' ? reading : 0
+    const speakingNum = typeof speaking === 'number' ? speaking : 0
+    const writingNum = typeof writing === 'number' ? writing : 0
 
-    if (scoreNum > 0 || (typeof listening === 'number' && typeof reading === 'number' && (listening > 0 || reading > 0))) {
+    const explicitRawScore = is4
+      ? (user.placement_4skills_test_score ?? (user.placement_skills_type === '4SKILLS' ? user.placement_test_score : undefined) ?? 0)
+      : (user.placement_2skills_test_score ?? (user.placement_skills_type !== '4SKILLS' ? user.placement_test_score : undefined) ?? 0)
+
+    const explicitScoreNum = Number(explicitRawScore) || 0
+
+    const lrScore =
+      listeningNum + readingNum > 0
+        ? Math.min(990, listeningNum + readingNum)
+        : Math.min(990, Math.max(0, explicitScoreNum))
+
+    const swScore = is4 ? Math.min(400, Math.max(0, speakingNum + writingNum)) : 0
+
+    if (lrScore > 0 || swScore > 0) {
       return {
-        score: scoreNum,
+        lrScore,
+        swScore: is4 ? swScore : undefined,
         listening: typeof listening === 'number' ? listening : undefined,
         reading: typeof reading === 'number' ? reading : undefined,
         speaking: typeof speaking === 'number' ? speaking : undefined,
@@ -134,8 +150,16 @@ export function CoursePlacementBanner() {
     return <CoursePlacementBannerSkeleton />
   }
 
-  if (placementData && placementData.score > 0) {
+  if (placementData && (placementData.lrScore > 0 || (placementData.swScore ?? 0) > 0)) {
     const is4Skills = placementData.skillsType === '4SKILLS'
+    const currentTarget = Math.min(
+      990,
+      Number(
+        is4Skills
+          ? (user?.target_toeic_4skills_score ?? user?.target_toeic_score)
+          : (user?.target_toeic_2skills_score ?? user?.target_toeic_score)
+      ) || 0
+    )
 
     return (
       <>
@@ -149,7 +173,10 @@ export function CoursePlacementBanner() {
               <div className="inline-flex p-0.5 bg-black/40 rounded-xl border border-white/10 text-[11px]">
                 <button
                   type="button"
-                  onClick={() => setSelectedSkillsType('2SKILLS')}
+                  onClick={() => {
+                    setCustomPlacementData(null)
+                    setSelectedSkillsType('2SKILLS')
+                  }}
                   className={`px-2.5 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '2SKILLS'
                       ? 'bg-indigo-500 text-white shadow-xs'
@@ -160,7 +187,10 @@ export function CoursePlacementBanner() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSelectedSkillsType('4SKILLS')}
+                  onClick={() => {
+                    setCustomPlacementData(null)
+                    setSelectedSkillsType('4SKILLS')
+                  }}
                   className={`px-2.5 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
                     selectedSkillsType === '4SKILLS'
                       ? 'bg-indigo-500 text-white shadow-xs'
@@ -171,19 +201,44 @@ export function CoursePlacementBanner() {
                 </button>
               </div>
               <span className="text-xs sm:text-sm font-bold text-white">
-                Trình độ: <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-blue-300 font-extrabold">{placementData.score} / {is4Skills ? '1390' : '990'} TOEIC</span>
+                Trình độ:{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-blue-300 font-extrabold">
+                  {is4Skills
+                    ? `L&R ${placementData.lrScore}/990 • S&W ${placementData.swScore ?? 0}/400`
+                    : `L&R ${placementData.lrScore} / 990 TOEIC`}
+                </span>
               </span>
               <span className="text-slate-400 text-xs hidden md:inline">•</span>
               <div className="hidden md:flex items-center gap-2 text-xs text-slate-300">
-                <span>🎧 Nghe: <strong className="text-slate-100">{placementData.listening ?? '--'}đ</strong></span>
+                <span>
+                  🎧 Nghe:{' '}
+                  <strong className="text-slate-100">
+                    {placementData.listening != null ? `${placementData.listening}/495` : '--'}
+                  </strong>
+                </span>
                 <span>•</span>
-                <span>📖 Đọc: <strong className="text-slate-100">{placementData.reading ?? '--'}đ</strong></span>
+                <span>
+                  📖 Đọc:{' '}
+                  <strong className="text-slate-100">
+                    {placementData.reading != null ? `${placementData.reading}/495` : '--'}
+                  </strong>
+                </span>
                 {is4Skills && (
                   <>
                     <span>•</span>
-                    <span className="text-blue-300">🗣️ Nói: <strong>{placementData.speaking ?? '--'}đ</strong></span>
+                    <span className="text-blue-300">
+                      🗣️ Nói:{' '}
+                      <strong>
+                        {placementData.speaking != null ? `${placementData.speaking}/200` : '--'}
+                      </strong>
+                    </span>
                     <span>•</span>
-                    <span className="text-blue-300">✍️ Viết: <strong>{placementData.writing ?? '--'}đ</strong></span>
+                    <span className="text-blue-300">
+                      ✍️ Viết:{' '}
+                      <strong>
+                        {placementData.writing != null ? `${placementData.writing}/200` : '--'}
+                      </strong>
+                    </span>
                   </>
                 )}
               </div>
@@ -224,24 +279,50 @@ export function CoursePlacementBanner() {
             open={showEditScoreModal}
             onOpenChange={setShowEditScoreModal}
             currentScores={{
-              totalScore: placementData.score,
+              totalScore: placementData.lrScore,
               listeningScore: placementData.listening,
               readingScore: placementData.reading,
               speakingScore: placementData.speaking,
               writingScore: placementData.writing,
               skillsType: selectedSkillsType,
-              targetScore: Number(user?.target_toeic_score) || 450,
+              targetScore: currentTarget,
+              placement_2skills_test_score: user?.placement_2skills_test_score ?? undefined,
+              placement_2skills_listening_score: user?.placement_2skills_listening_score ?? undefined,
+              placement_2skills_reading_score: user?.placement_2skills_reading_score ?? undefined,
+              target_toeic_2skills_score: user?.target_toeic_2skills_score ?? undefined,
+              placement_4skills_test_score: user?.placement_4skills_test_score ?? undefined,
+              placement_4skills_listening_score: user?.placement_4skills_listening_score ?? undefined,
+              placement_4skills_reading_score: user?.placement_4skills_reading_score ?? undefined,
+              placement_4skills_speaking_score: user?.placement_4skills_speaking_score ?? undefined,
+              placement_4skills_writing_score: user?.placement_4skills_writing_score ?? undefined,
+              target_toeic_4skills_score: user?.target_toeic_4skills_score ?? undefined,
             }}
             onSuccess={(updated) => {
               if (updated) {
-                const newScore = Number(updated.placement_test_score) || placementData.score
+                const nextType: '2SKILLS' | '4SKILLS' =
+                  updated.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS'
+                const nextListening = updated.placement_listening_score ?? 0
+                const nextReading = updated.placement_reading_score ?? 0
+                const nextSpeaking = updated.placement_speaking_score ?? 0
+                const nextWriting = updated.placement_writing_score ?? 0
+                const nextLr =
+                  nextListening + nextReading > 0
+                    ? Math.min(990, nextListening + nextReading)
+                    : Math.min(990, Number(updated.placement_test_score) || placementData.lrScore)
+                const nextSw =
+                  nextType === '4SKILLS'
+                    ? Math.min(400, Math.max(0, nextSpeaking + nextWriting))
+                    : undefined
+
+                setSelectedSkillsType(nextType)
                 setCustomPlacementData({
-                  score: newScore,
+                  lrScore: nextLr,
+                  swScore: nextSw,
                   listening: updated.placement_listening_score,
                   reading: updated.placement_reading_score,
                   speaking: updated.placement_speaking_score,
                   writing: updated.placement_writing_score,
-                  skillsType: updated.placement_skills_type || selectedSkillsType,
+                  skillsType: nextType,
                   testedAt: updated.placement_tested_at || new Date().toISOString(),
                 })
               }
@@ -325,24 +406,50 @@ export function CoursePlacementBanner() {
           open={showEditScoreModal}
           onOpenChange={setShowEditScoreModal}
           currentScores={{
-            totalScore: 500,
-            listeningScore: 250,
-            readingScore: 250,
-            speakingScore: 110,
-            writingScore: 110,
-            skillsType: '2SKILLS',
-            targetScore: Number(user?.target_toeic_score) || 600,
+            totalScore: 0,
+            listeningScore: 0,
+            readingScore: 0,
+            speakingScore: 0,
+            writingScore: 0,
+            skillsType: selectedSkillsType,
+            targetScore: Math.min(990, Number(user?.target_toeic_score) || 0),
+            placement_2skills_test_score: user?.placement_2skills_test_score ?? undefined,
+            placement_2skills_listening_score: user?.placement_2skills_listening_score ?? undefined,
+            placement_2skills_reading_score: user?.placement_2skills_reading_score ?? undefined,
+            target_toeic_2skills_score: user?.target_toeic_2skills_score ?? undefined,
+            placement_4skills_test_score: user?.placement_4skills_test_score ?? undefined,
+            placement_4skills_listening_score: user?.placement_4skills_listening_score ?? undefined,
+            placement_4skills_reading_score: user?.placement_4skills_reading_score ?? undefined,
+            placement_4skills_speaking_score: user?.placement_4skills_speaking_score ?? undefined,
+            placement_4skills_writing_score: user?.placement_4skills_writing_score ?? undefined,
+            target_toeic_4skills_score: user?.target_toeic_4skills_score ?? undefined,
           }}
           onSuccess={(updated) => {
             if (updated) {
-              const newScore = Number(updated.placement_test_score) || 0
+              const nextType: '2SKILLS' | '4SKILLS' =
+                updated.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS'
+              const nextListening = updated.placement_listening_score ?? 0
+              const nextReading = updated.placement_reading_score ?? 0
+              const nextSpeaking = updated.placement_speaking_score ?? 0
+              const nextWriting = updated.placement_writing_score ?? 0
+              const nextLr =
+                nextListening + nextReading > 0
+                  ? Math.min(990, nextListening + nextReading)
+                  : Math.min(990, Number(updated.placement_test_score) || 0)
+              const nextSw =
+                nextType === '4SKILLS'
+                  ? Math.min(400, Math.max(0, nextSpeaking + nextWriting))
+                  : undefined
+
+              setSelectedSkillsType(nextType)
               setCustomPlacementData({
-                score: newScore,
+                lrScore: nextLr,
+                swScore: nextSw,
                 listening: updated.placement_listening_score,
                 reading: updated.placement_reading_score,
                 speaking: updated.placement_speaking_score,
                 writing: updated.placement_writing_score,
-                skillsType: updated.placement_skills_type || '2SKILLS',
+                skillsType: nextType,
                 testedAt: updated.placement_tested_at || '',
               })
             }

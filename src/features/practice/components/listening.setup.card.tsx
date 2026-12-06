@@ -44,6 +44,8 @@ interface ListeningSetupCardProps {
   difficulty: string
   preview?: ListeningSetupPreview
   onDifficultyChange: (val: string) => void
+  preset: string
+  onPresetChange: (value: string) => void
   onStart: () => void
 }
 
@@ -73,8 +75,10 @@ const PART_META: Record<
     answerFormatEn: '4 multiple-choice options (A–D)',
     subtitleVi: 'Nghe 4 câu mô tả bức ảnh và chọn câu diễn đạt sát thực tế nhất.',
     subtitleEn: 'Listen to 4 statements about a photograph and pick the best match.',
-    tipVi: 'Quan sát kỹ nhân vật, hành động đang diễn ra và vị trí đồ vật trong ảnh để loại nhanh đáp án bẫy đồng âm.',
-    tipEn: 'Scan the people, main action, and background objects to quickly rule out similar-sounding distractors.',
+    tipVi:
+      'Quan sát kỹ nhân vật, hành động đang diễn ra và vị trí đồ vật trong ảnh để loại nhanh đáp án bẫy đồng âm.',
+    tipEn:
+      'Scan the people, main action, and background objects to quickly rule out similar-sounding distractors.',
     icon: Camera,
     gradient: 'from-[#141B69] via-[#222CC2] to-[#3B4AE8]',
   },
@@ -87,8 +91,10 @@ const PART_META: Record<
     answerFormatEn: '3 multiple-choice options (A–C)',
     subtitleVi: 'Nghe 1 câu hỏi hoặc phát biểu ngắn và chọn phản hồi tự nhiên nhất (A, B, C).',
     subtitleEn: 'Listen to a short question or statement and select the most natural response.',
-    tipVi: 'Tập trung 3 từ đầu tiên (Wh-question, trợ động từ) và chú ý các câu trả lời gián tiếp thường gặp trong TOEIC.',
-    tipEn: 'Catch the opening question word or auxiliary verb, and watch out for indirect responses.',
+    tipVi:
+      'Tập trung 3 từ đầu tiên (Wh-question, trợ động từ) và chú ý các câu trả lời gián tiếp thường gặp trong TOEIC.',
+    tipEn:
+      'Catch the opening question word or auxiliary verb, and watch out for indirect responses.',
     icon: MessageSquare,
     gradient: 'from-[#14206A] via-[#1D4ED8] to-[#2563EB]',
   },
@@ -101,8 +107,10 @@ const PART_META: Record<
     answerFormatEn: 'Grouped comprehension questions (A–D)',
     subtitleVi: 'Nghe hội thoại giữa 2–3 người và trả lời chùm câu hỏi đọc hiểu ngữ cảnh.',
     subtitleEn: 'Listen to a short conversation and answer the comprehension question set.',
-    tipVi: 'Đọc lướt câu hỏi trước khi bật audio để định vị từ khóa người nói, mục đích và hành động tiếp theo.',
-    tipEn: 'Skim the questions before pressing play so you know which speaker details and actions to track.',
+    tipVi:
+      'Đọc lướt câu hỏi trước khi bật audio để định vị từ khóa người nói, mục đích và hành động tiếp theo.',
+    tipEn:
+      'Skim the questions before pressing play so you know which speaker details and actions to track.',
     icon: Users,
     gradient: 'from-[#1E1B5E] via-[#4338CA] to-[#6366F1]',
   },
@@ -114,9 +122,12 @@ const PART_META: Record<
     answerFormatVi: 'Chùm câu hỏi trắc nghiệm (A–D)',
     answerFormatEn: 'Grouped comprehension questions (A–D)',
     subtitleVi: 'Nghe bài thông báo, bản tin hoặc hướng dẫn đơn và trả lời câu hỏi trọng tâm.',
-    subtitleEn: 'Listen to an announcement, report, or speech and answer key comprehension questions.',
-    tipVi: 'Câu hỏi thường bám sát trình tự bài nói: mở đầu là bối cảnh, phần giữa là chi tiết chính, phần cuối là yêu cầu hành động.',
-    tipEn: 'Questions follow the talk order: context at the start, core details in the middle, next steps at the end.',
+    subtitleEn:
+      'Listen to an announcement, report, or speech and answer key comprehension questions.',
+    tipVi:
+      'Câu hỏi thường bám sát trình tự bài nói: mở đầu là bối cảnh, phần giữa là chi tiết chính, phần cuối là yêu cầu hành động.',
+    tipEn:
+      'Questions follow the talk order: context at the start, core details in the middle, next steps at the end.',
     icon: Mic,
     gradient: 'from-[#23195C] via-[#5B21B6] to-[#7C3AED]',
   },
@@ -129,7 +140,8 @@ const PART_META: Record<
     answerFormatEn: 'Fill in missing words per segment',
     subtitleVi: 'Nghe từng phân đoạn âm thanh và điền chính xác từ/cụm từ còn thiếu.',
     subtitleEn: 'Listen segment by segment and type the missing words accurately.',
-    tipVi: 'Chỉnh tốc độ 0.75× nếu cần nghe rõ âm nối (linking sounds) và đuôi số nhiều/quá khứ (-s, -ed).',
+    tipVi:
+      'Chỉnh tốc độ 0.75× nếu cần nghe rõ âm nối (linking sounds) và đuôi số nhiều/quá khứ (-s, -ed).',
     tipEn: 'Slow playback to 0.75× when catching connected speech and word endings (-s, -ed).',
     icon: PenTool,
     gradient: 'from-[#0F2C59] via-[#0F4C81] to-[#0284C7]',
@@ -164,6 +176,8 @@ export function ListeningSetupCard({
   preview,
   onDifficultyChange,
   onStart,
+  preset,
+  onPresetChange,
 }: ListeningSetupCardProps) {
   const meta = PART_META[kind]
   const PartIcon = meta.icon
@@ -227,20 +241,45 @@ export function ListeningSetupCard({
       : []),
     {
       label: vi ? 'Chế độ luyện' : 'Session mode',
-      value: vi ? 'Không giới hạn · Tự động lưu' : 'Untimed · Auto-saved',
+      value:
+        kind === 'dictation' && difficulty === 'EASY'
+          ? vi
+            ? 'Không giới hạn · Tự động lưu'
+            : 'Untimed · Auto-saved'
+          : vi
+            ? 'Giới hạn theo phần · Tự động lưu'
+            : 'Timed groups · Auto-saved',
     },
   ]
 
   const practiceSteps = vi
     ? [
-        { title: 'Quan sát & định vị', desc: 'Xem kỹ nội dung hiển thị trước khi nhấn phát audio.' },
-        { title: 'Nghe chủ động & chọn nhanh', desc: 'Chỉnh tốc độ 0.5×–1.5×, chọn bằng chuột hoặc phím số 1–4.' },
-        { title: 'Đối chiếu Transcript & giải thích', desc: 'Nộp bài để xem lời thoại song ngữ và phân tích bẫy câu hỏi.' },
+        {
+          title: 'Quan sát & định vị',
+          desc: 'Xem kỹ nội dung hiển thị trước khi nhấn phát audio.',
+        },
+        {
+          title: 'Nghe chủ động & chọn nhanh',
+          desc: 'Chỉnh tốc độ 0.5×–1.5×, chọn bằng chuột hoặc phím số 1–4.',
+        },
+        {
+          title: 'Đối chiếu Transcript & giải thích',
+          desc: 'Nộp bài để xem lời thoại song ngữ và phân tích bẫy câu hỏi.',
+        },
       ]
     : [
-        { title: 'Preview & focus', desc: 'Review the prompt or visual context before playing the audio.' },
-        { title: 'Listen & answer quickly', desc: 'Adjust speed 0.5×–1.5× and answer via click or number keys 1–4.' },
-        { title: 'Review Transcript & notes', desc: 'Submit to unlock full transcript and detailed answer explanations.' },
+        {
+          title: 'Preview & focus',
+          desc: 'Review the prompt or visual context before playing the audio.',
+        },
+        {
+          title: 'Listen & answer quickly',
+          desc: 'Adjust speed 0.5×–1.5× and answer via click or number keys 1–4.',
+        },
+        {
+          title: 'Review Transcript & notes',
+          desc: 'Submit to unlock full transcript and detailed answer explanations.',
+        },
       ]
 
   return (
@@ -340,8 +379,8 @@ export function ListeningSetupCard({
               </p>
               <p className="text-[11px] leading-relaxed text-text-secondary">
                 {vi
-                  ? 'Tập trung nghe sâu theo nhịp cá nhân, không áp lực đếm ngược.'
-                  : 'Focus on deep listening at your own pace with no countdown pressure.'}
+                  ? 'Đồng hồ tự động đếm thời gian làm bài và không khóa đáp án khi làm lâu.'
+                  : 'The elapsed timer tracks your practice time without locking answers.'}
               </p>
             </div>
 
@@ -360,15 +399,13 @@ export function ListeningSetupCard({
             </div>
 
             <div className="rounded-2xl border border-border/80 bg-surface-subtle/50 p-4 space-y-2">
-              <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${thirdFeature.tint}`}>
+              <div
+                className={`flex h-9 w-9 items-center justify-center rounded-xl ${thirdFeature.tint}`}
+              >
                 <ThirdIcon className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
-              <p className="text-xs font-extrabold text-text-primary">
-                {thirdFeature.title}
-              </p>
-              <p className="text-[11px] leading-relaxed text-text-secondary">
-                {thirdFeature.desc}
-              </p>
+              <p className="text-xs font-extrabold text-text-primary">{thirdFeature.title}</p>
+              <p className="text-[11px] leading-relaxed text-text-secondary">{thirdFeature.desc}</p>
             </div>
           </div>
 
@@ -419,8 +456,8 @@ export function ListeningSetupCard({
           <div className="flex flex-col gap-3 border-t border-border/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-text-secondary">
               {vi
-                ? 'Phiên luyện không giới hạn thời gian và tự động lưu tiến độ. Bạn có thể tiếp tục sau khi tải lại trang hoặc quay lại danh sách.'
-                : 'Untimed practice with saved progress. Resume after reloading or returning to the catalog.'}
+                ? 'Thời gian tuân theo từng phần; riêng Dictation EASY không giới hạn. Tiến độ được tự động lưu để tiếp tục sau.'
+                : 'Practice follows each group’s time limit. Progress is saved so you can resume later.'}
             </p>
 
             <Button
@@ -434,8 +471,8 @@ export function ListeningSetupCard({
                   ? 'Đang tạo phiên…'
                   : 'Starting…'
                 : vi
-                ? 'Bắt đầu luyện'
-                : 'Start practice'}
+                  ? 'Bắt đầu luyện'
+                  : 'Start practice'}
             </Button>
           </div>
         </div>
@@ -459,7 +496,10 @@ export function ListeningSetupCard({
 
           <dl className="divide-y divide-border/60 text-xs">
             {specRows.map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+              >
                 <dt className="text-text-secondary font-medium">{row.label}</dt>
                 <dd className="text-right font-bold text-text-primary">{row.value}</dd>
               </div>

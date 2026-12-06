@@ -41,6 +41,7 @@ import {
   MAX_DECK_WORDS,
   type SavedWordItem,
 } from "@/features/vocabulary/components/add.saved.words.to.deck.modal";
+import { normalizeIpaPronunciation } from "@/features/vocabulary/utils/deck.filter.utils";
 
 export interface SavedMeaningItem {
   speaking_sources?: SpeakingVocabularySource[];
@@ -525,7 +526,9 @@ export default function NotebookAppPage() {
         isOpen={isAddToDeckModalOpen}
         onClose={() => setIsAddToDeckModalOpen(false)}
         selectedWords={selectedWords}
-        existingDecks={myDecks}
+        existingDecks={myDecks.filter(
+          (d) => (d.creator_type || "USER").toUpperCase() !== "SYSTEM"
+        )}
         userId={userId}
         onSuccess={handleAddToDeckSuccess}
       />
@@ -594,7 +597,7 @@ function SavedMeaningCard({
               isSelected
                 ? "Bỏ chọn"
                 : isMaxReached
-                ? "Đã đạt giới hạn 30 từ"
+                ? `Đã đạt giới hạn ${MAX_DECK_WORDS} từ`
                 : "Chọn từ này"
             }
           >
@@ -644,8 +647,10 @@ function SavedMeaningCard({
       </div>
 
       {/* IPA */}
-      {item.ipa && (
-        <p className="mt-2 font-mono text-[13px] text-primary">/{item.ipa}/</p>
+      {normalizeIpaPronunciation(item.ipa, item.word) && (
+        <p className="mt-2 font-mono text-[13px] text-primary">
+          /{normalizeIpaPronunciation(item.ipa, item.word)}/
+        </p>
       )}
 
       {/* Meaning */}

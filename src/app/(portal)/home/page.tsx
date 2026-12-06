@@ -115,7 +115,6 @@ export default function HomeAppPage() {
         user={activeUser}
         targetScore={metrics.targetScore}
         currentStreak={metrics.streak}
-        xp={metrics.xp}
         selectedPeriod={selectedPeriod}
         onPeriodChange={(p) => setSelectedPeriod(p as TimePeriod)}
         onPractice={() => navigate('/toeic')}

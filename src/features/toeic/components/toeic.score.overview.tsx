@@ -30,12 +30,31 @@ export function ToeicScoreOverview({
     results.listeningTotal > 0 ? Math.round((results.listeningCorrect / results.listeningTotal) * 100) : 0
   const readingPercentage =
     results.readingTotal > 0 ? Math.round((results.readingCorrect / results.readingTotal) * 100) : 0
+  const is4SkillsResult = Boolean(
+    results.estimatedSpeaking !== undefined ||
+      results.estimatedWriting !== undefined ||
+      results.swTotalScaled !== undefined ||
+      (results.speakingTotal ?? 0) > 0 ||
+      (results.writingTotal ?? 0) > 0,
+  )
+  const swTotal =
+    results.swTotalScaled !== undefined
+      ? results.swTotalScaled
+      : (results.estimatedSpeaking ?? 0) + (results.estimatedWriting ?? 0)
 
   return (
     <div className="bg-gradient-to-b from-primary/10 via-primary/5 to-transparent p-6 sm:p-10 text-center border-b border-border/80">
       <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-bold mb-4">
         <Sparkles className="w-3.5 h-3.5" />
-        <span>{isVietnamese ? 'KẾT QUẢ ĐÁNH GIÁ NĂNG LỰC TOEIC' : 'TOEIC PLACEMENT RESULT'}</span>
+        <span>
+          {is4SkillsResult
+            ? isVietnamese
+              ? 'KẾT QUẢ ĐÁNH GIÁ TOEIC 4 KỸ NĂNG (L&R + S&W)'
+              : 'TOEIC 4-SKILLS ASSESSMENT RESULT (L&R + S&W)'
+            : isVietnamese
+              ? 'KẾT QUẢ ĐÁNH GIÁ NĂNG LỰC TOEIC'
+              : 'TOEIC PLACEMENT RESULT'}
+        </span>
       </div>
 
       <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-text-primary tracking-tight">
@@ -49,9 +68,13 @@ export function ToeicScoreOverview({
       </h1>
 
       <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-text-secondary leading-relaxed">
-        {isVietnamese
-          ? 'Hệ thống LingoSphere đã phân tích kết quả bài làm và quy đổi sang thang điểm TOEIC chuẩn ETS (10 - 990 điểm) để định vị lộ trình học tập phù hợp nhất.'
-          : 'LingoSphere system analyzed your submission and calculated your official ETS TOEIC scaled score (10 - 990) to match suitable learning pathways.'}
+        {is4SkillsResult
+          ? isVietnamese
+            ? 'Hệ thống LingoSphere đã phân tích bài làm và quy đổi chuẩn ETS tách biệt cho Listening & Reading (10 - 990) và Speaking & Writing (0 - 400).'
+            : 'LingoSphere analyzed your submission into separated official ETS scales: Listening & Reading (10 - 990) and Speaking & Writing (0 - 400).'
+          : isVietnamese
+            ? 'Hệ thống LingoSphere đã phân tích kết quả bài làm và quy đổi sang thang điểm TOEIC chuẩn ETS (10 - 990 điểm) để định vị lộ trình học tập phù hợp nhất.'
+            : 'LingoSphere system analyzed your submission and calculated your official ETS TOEIC scaled score (10 - 990) to match suitable learning pathways.'}
       </p>
 
       <div className="mt-8 w-full">
@@ -104,21 +127,38 @@ export function ToeicScoreOverview({
 
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-text-tertiary block">
-                {isVietnamese ? 'TỔNG ĐIỂM TOEIC QUY ĐỔI' : 'TOTAL ESTIMATED TOEIC'}
+                {is4SkillsResult
+                  ? isVietnamese
+                    ? 'TỔNG ĐIỂM L&R QUY ĐỔI'
+                    : 'L&R SCALED SCORE'
+                  : isVietnamese
+                    ? 'TỔNG ĐIỂM TOEIC QUY ĐỔI'
+                    : 'TOTAL ESTIMATED TOEIC'}
               </span>
 
               <div className="my-2 flex items-baseline justify-center gap-1.5">
+                {is4SkillsResult && (
+                  <span className="text-base sm:text-lg font-black text-primary/80">L&amp;R</span>
+                )}
                 <span className="text-5xl sm:text-6xl font-black text-primary tracking-tight">
                   {results.estimatedTotal}
                 </span>
                 <span className="text-sm sm:text-base font-bold text-text-tertiary">/ 990</span>
               </div>
 
+              {is4SkillsResult && (
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50/90 px-3.5 py-1 text-xs font-black text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300 tabular-nums">
+                  <span>S&amp;W {swTotal}/400</span>
+                </div>
+              )}
+
               {targetBand && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                  <Award className="w-3.5 h-3.5" />
-                  <span>Mục tiêu: {targetBand}</span>
-                </span>
+                <div className="mt-1">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Mục tiêu: {targetBand}</span>
+                  </span>
+                </div>
               )}
             </div>
 
@@ -172,7 +212,16 @@ export function ToeicScoreOverview({
         </div>
 
         {(results.estimatedSpeaking !== undefined || results.estimatedWriting !== undefined) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-left">
+          <div className="mt-4 space-y-3 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/70 bg-amber-50/40 px-4 py-2.5 dark:border-amber-900/50 dark:bg-amber-950/20">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                {isVietnamese ? 'TOEIC Speaking & Writing (Thang ETS 0 - 400)' : 'TOEIC Speaking & Writing (ETS 0 - 400)'}
+              </span>
+              <span className="text-sm font-black text-amber-700 dark:text-amber-300 tabular-nums">
+                S&amp;W {swTotal} / 400
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {results.estimatedSpeaking !== undefined && (
               <div className="p-4 rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -220,6 +269,7 @@ export function ToeicScoreOverview({
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
       </div>

@@ -7,6 +7,7 @@ import { FileText } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Card, CardContent } from '@/components/card'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
+import type { AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
 import { ToeicReviewQuestionCard } from '@/features/toeic/components/toeic.review.question.card'
 
 interface ToeicQuestionsReviewProps {
@@ -15,14 +16,7 @@ interface ToeicQuestionsReviewProps {
   evaluatedAnswers?: Record<number, {
     whisper_transcript?: string
     ai_score?: number
-    ai_feedback?: {
-      pronunciation_score?: number
-      fluency_score?: number
-      grammar_score?: number
-      vocabulary_score?: number
-      detailed_comment?: string
-      improvement_tips?: string[]
-    }
+    ai_feedback?: AttemptAiFeedback
     is_correct?: boolean
   }>
   isEvaluatingAI?: boolean

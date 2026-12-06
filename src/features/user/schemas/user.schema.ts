@@ -71,7 +71,10 @@ export const LeaderboardEntrySchema = z.object({
   xp: z.number().default(0),
   level: z.number().optional(),
   current_streak: z.number().optional(),
+  longest_streak: z.number().optional(),
   streak_days: z.number().optional(),
+  study_minutes: z.number().optional().default(0),
+  month_key: z.string().optional(),
   league: z.string().optional(),
   is_current_user: z.boolean().optional(),
 }).passthrough()

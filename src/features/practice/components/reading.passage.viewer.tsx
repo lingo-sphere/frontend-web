@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { ReadingMedia } from '@/features/practice/components/reading.media'
 import { parseMultiDocumentSections } from '@/features/practice/lib/reading-display'
+import { useLanguage } from '@/hooks/use.language'
 import type {
   ReadingPassage,
   ReadingQuestion,
@@ -92,6 +93,7 @@ function renderPart6InteractiveContent(
   answers: Record<string, string>,
   onSelectBlank: (questionIndex: number) => void,
   renderText: (text: string) => ReactNode,
+  isVi: boolean,
 ) {
   if (!text) return null
   const regex = /\[(\d+)\]/g
@@ -140,7 +142,7 @@ function renderPart6InteractiveContent(
         {selectedOptionText ? (
           <span>{selectedOptionText}</span>
         ) : (
-          <span className="font-medium opacity-85">Chọn đáp án</span>
+          <span className="font-medium opacity-85">{isVi ? 'Chọn đáp án' : 'Select answer'}</span>
         )}
       </button>,
     )
@@ -169,6 +171,7 @@ export function ReadingPassageViewer({
   renderText,
   onSelectQuestion,
 }: ReadingPassageViewerProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const [fontScale, setFontScale] = useState<FontScale>('md')
   const fontClass = FONT_SCALE_CLASS[fontScale]
   const currentQuestion = questions[activeQuestionIndex]
@@ -177,7 +180,7 @@ export function ReadingPassageViewer({
 
   return (
     <section
-      aria-label="Nội dung bài đọc và thông tin dữ liệu"
+      aria-label={isVi ? 'Nội dung bài đọc và thông tin dữ liệu' : 'Reading passage and data content'}
       className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/85 bg-card shadow-xs lg:col-span-7"
     >
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/75 bg-surface-subtle/60 px-4 py-2.5 sm:px-5">
@@ -186,14 +189,14 @@ export function ReadingPassageViewer({
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-            Nội dung bài đọc & Dữ liệu
+            {isVi ? 'Nội dung bài đọc & Dữ liệu' : 'Passage & Data'}
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
           <div
             role="group"
-            aria-label="Cỡ chữ bài đọc"
+            aria-label={isVi ? 'Cỡ chữ bài đọc' : 'Passage font size'}
             className="inline-flex items-center rounded-lg border border-border/80 bg-card p-0.5 shadow-2xs"
           >
             {(
@@ -220,7 +223,7 @@ export function ReadingPassageViewer({
 
           <span className="hidden items-center gap-1.5 rounded-lg border border-indigo-200/70 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300 sm:inline-flex">
             <Search size={11} />
-            <span>Chạm từ để tra nghĩa</span>
+            <span>{isVi ? 'Chạm từ để tra nghĩa' : 'Tap any word to look up'}</span>
           </span>
         </div>
       </div>
@@ -242,7 +245,7 @@ export function ReadingPassageViewer({
               </h3>
               {passage.source && (
                 <p className="mt-1 text-[11.5px] leading-relaxed text-text-tertiary">
-                  Nguồn: {passage.source}
+                  {isVi ? 'Nguồn:' : 'Source:'} {passage.source}
                 </p>
               )}
             </div>
@@ -254,6 +257,7 @@ export function ReadingPassageViewer({
                 userAnswers,
                 onSelectQuestion,
                 renderText,
+                isVi,
               )}
             </div>
           </article>
@@ -268,12 +272,12 @@ export function ReadingPassageViewer({
                     {passage.title}
                   </h3>
                   <span className="rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
-                    {multiDocs.sections.length} tài liệu liên kết
+                    {multiDocs.sections.length} {isVi ? 'tài liệu liên kết' : 'linked documents'}
                   </span>
                 </div>
                 {passage.source && (
                   <p className="mt-1.5 text-[11.5px] leading-relaxed text-text-tertiary">
-                    Nguồn: {passage.source}
+                    {isVi ? 'Nguồn:' : 'Source:'} {passage.source}
                   </p>
                 )}
               </div>
@@ -326,7 +330,7 @@ export function ReadingPassageViewer({
                 </h3>
                 {passage.source && (
                   <p className="mt-1 text-[11.5px] leading-relaxed text-text-tertiary">
-                    Nguồn: {passage.source}
+                    {isVi ? 'Nguồn:' : 'Source:'} {passage.source}
                   </p>
                 )}
               </div>
@@ -342,7 +346,7 @@ export function ReadingPassageViewer({
               <div className="absolute bottom-0 left-0 top-0 w-1 bg-indigo-500" />
               <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                 <Target size={15} />
-                <span>Nhiệm vụ của bạn (Mission Brief)</span>
+                <span>{isVi ? 'Nhiệm vụ của bạn (Mission Brief)' : 'Your Mission Brief'}</span>
               </div>
               <p className={`font-medium text-text-primary ${fontClass}`}>
                 {renderText(
@@ -427,7 +431,7 @@ export function ReadingPassageViewer({
                   >
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#232DC4] to-[#4F46E5] px-2.5 py-0.5 text-xs font-extrabold text-white">
-                        Đoạn [{paragraph.key}]
+                        {isVi ? 'Đoạn' : 'Text'} [{paragraph.key}]
                       </span>
                       <h4 className="text-sm font-bold text-text-primary">
                         {paragraph.title}
@@ -453,7 +457,9 @@ export function ReadingPassageViewer({
           <div className="flex items-center gap-1.5">
             <Info size={13} className="shrink-0 text-indigo-500" />
             <span>
-              Đáp án được lưu tự động. Đồng hồ vẫn tiếp tục khi rời trang.
+              {isVi
+                ? 'Đáp án được lưu tự động. Bài đọc không giới hạn thời gian.'
+                : 'Answers are saved automatically. Reading sessions have no time limit.'}
             </span>
           </div>
         </div>

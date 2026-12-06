@@ -9,17 +9,19 @@ import type {
   ReadingPassage,
   ReadingQuestion,
   SubmitReadingAttemptPayload,
+  ReadingAttemptHistoryPage,
   ReadingAttemptResult,
   ReadingAttemptResultEnhanced,
+  ReadingHistoryQueryParams,
   AIReadingExplanation,
   ReadingSession,
   TimerPresetMode,
 } from '@/features/practice/types/reading'
 
 export const readingPracticeService = {
-  startSession(payload: { passage_id: string; session_key: string; time_mode: TimerPresetMode }): Promise<ReadingSession> { return api.post('/practice/reading/sessions', payload) },
+  startSession(payload: { passage_id: string; session_key: string; time_mode: TimerPresetMode | 'UNTIMED' }): Promise<ReadingSession> { return api.post('/practice/reading/sessions', payload) },
   getSession(id: string): Promise<ReadingSession> { return api.get(`/practice/reading/sessions/${id}`) },
-  activeSessions(): Promise<Array<{ session_id: string; passage_title: string; deadline_at: string; reading_type: string }>> { return api.get('/practice/reading/sessions') },
+  activeSessions(): Promise<Array<{ session_id: string; passage_title: string; deadline_at: string | null; reading_type: string }>> { return api.get('/practice/reading/sessions') },
   saveDraft(id: string, payload: { expected_revision: number; answers: Record<string, string> }): Promise<{ revision: number }> { return api.put(`/practice/reading/sessions/${id}`, payload) },
   reviewAttempt(id: string): Promise<{ passage: ReadingPassage; result: ReadingAttemptResultEnhanced }> { return api.get(`/practice/reading/attempts/${id}`) },
   retryAIExplanation(id: string): Promise<unknown> { return api.post(`/practice/reading/ai-explanation/${id}/retry`, {}) },
@@ -29,6 +31,7 @@ export const readingPracticeService = {
   async getPassages(params?: {
     context_id?: string
     reading_type?: string
+    difficulty_level?: string
     cefr_level?: string
     limit?: number
     page?: number
@@ -71,11 +74,32 @@ export const readingPracticeService = {
   /**
    * Lấy lịch sử bài đọc đã làm
    */
-  async getAttemptHistory(_userId?: string, params?: { passage_id?: string; limit?: number; page?: number }): Promise<ReadingAttemptResult[]> {
-    return api.get<ReadingAttemptResult[]>(
-      '/practice/reading/attempts',
-      params as Record<string, unknown>
-    )
+  async getAttemptHistory(
+    _userId?: string,
+    params?: { passage_id?: string; reading_type?: string; sort?: 'recent' | 'highest' | 'lowest'; limit?: number; page?: number },
+  ): Promise<ReadingAttemptResult[]> {
+    const query: Record<string, unknown> = {}
+    if (params?.passage_id) query.passage_id = params.passage_id
+    if (params?.reading_type && params.reading_type !== 'all') query.reading_type = params.reading_type
+    if (params?.sort) query.sort = params.sort
+    if (params?.limit !== undefined) query.limit = params.limit
+    if (params?.page !== undefined) query.page = params.page
+    return api.get<ReadingAttemptResult[]>('/practice/reading/attempts', query)
+  },
+
+  /**
+   * Lấy lịch sử bài đọc có phân trang, lọc dạng bài và sắp xếp từ backend
+   */
+  async getAttemptHistoryPage(
+    params?: ReadingHistoryQueryParams,
+  ): Promise<ReadingAttemptHistoryPage> {
+    const query: Record<string, unknown> = { paginated: 'true' }
+    if (params?.passage_id) query.passage_id = params.passage_id
+    if (params?.reading_type && params.reading_type !== 'all') query.reading_type = params.reading_type
+    if (params?.sort) query.sort = params.sort
+    if (params?.limit !== undefined) query.limit = params.limit
+    if (params?.page !== undefined) query.page = params.page
+    return api.get<ReadingAttemptHistoryPage>('/practice/reading/attempts', query)
   },
 
   /**

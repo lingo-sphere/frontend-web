@@ -22,6 +22,7 @@ import type {
 import { progressService } from "@/features/progress/services/progress.service";
 import { formatTrendName, formatDimensionName } from "@/features/progress/components/progress.helpers";
 import { EvidenceBadge } from "@/features/progress/components/shared";
+import { buildGrammarPracticeUrl } from "@/features/practice/lib/grammar.helpers";
 
 export interface GrammarDetailTabProps {
   period?: TimePeriod;
@@ -288,9 +289,12 @@ export function GrammarDetailTab({
                         size="sm"
                         onClick={() =>
                           onNavigate(
-                            `/practice?domain=grammar&topic=${encodeURIComponent(
-                              w.grammar_knowledge?.code || displayName
-                            )}`
+                            buildGrammarPracticeUrl({
+                              grammarKnowledgeId: w.dimension_id,
+                              topicCode: w.grammar_knowledge?.code,
+                              cefrLevel: w.grammar_knowledge?.cefr_level,
+                              topicName: displayName,
+                            })
                           )
                         }
                         className="text-[10px] h-6 px-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold"
@@ -323,7 +327,31 @@ export function GrammarDetailTab({
       </Card>
 
       {/* 5. PHÂN TÍCH ỨNG DỤNG THEO NGỮ CẢNH (GRAMMAR IN CONTEXT) */}
-      {(contextBreakdown?.by_context || stats?.by_context) && (
+      {(() => {
+        const rawByContext = (contextBreakdown?.by_context || stats?.by_context || {}) as Record<
+          string,
+          {
+            context_name?: string;
+            accuracy?: number;
+            total?: number;
+            correct?: number;
+            grammar_topics?: string[];
+          }
+        >;
+        const classifiedContexts = Object.entries(rawByContext).filter(([ctxKey, ctxVal]) => {
+          const k = String(ctxKey || "").trim().toLowerCase();
+          const n = String(ctxVal?.context_name || "").trim().toLowerCase();
+          return (
+            Boolean(k) &&
+            k !== "general" &&
+            k !== "unknown" &&
+            k !== "unclassified" &&
+            !n.includes("chưa phân loại") &&
+            n !== "unclassified"
+          );
+        });
+        if (classifiedContexts.length === 0) return null;
+        return (
         <Card className="dashboard-card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles size={16} className="text-amber-500" />
@@ -336,18 +364,7 @@ export function GrammarDetailTab({
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            {Object.entries(
-              (contextBreakdown?.by_context || stats?.by_context || {}) as Record<
-                string,
-                {
-                  context_name?: string;
-                  accuracy?: number;
-                  total?: number;
-                  correct?: number;
-                  grammar_topics?: string[];
-                }
-              >
-            ).map(([ctxKey, ctxVal]) => (
+            {classifiedContexts.map(([ctxKey, ctxVal]) => (
               <div
                 key={ctxKey}
                 className="p-3 rounded-xl border border-border bg-surface-subtle/30 space-y-1.5"
@@ -389,7 +406,8 @@ export function GrammarDetailTab({
             ))}
           </div>
         </Card>
-      )}
+        );
+      })()}
 
       {/* 6. CHUYÊN ĐỀ NGỮ PHÁP (TOPICS BREAKDOWN) */}
       {stats?.by_dimension && Object.keys(stats.by_dimension).length > 0 && (
@@ -451,52 +469,58 @@ export function GrammarDetailTab({
           </div>
 
           <div className="space-y-2 pt-1">
-            {sessions.map((s) => (
-              <div
-                key={s.session_id}
-                className="p-3 rounded-xl border border-border bg-surface-subtle/30 flex items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-text-primary">
-                      {s.topic_name_vi || "Luyện tập Ngữ pháp"}
-                    </span>
-                    {s.cefr_level && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-surface-subtle text-text-tertiary">
-                        {s.cefr_level}
+            {sessions.map((s) => {
+              const correctCount = s.correct_count ?? s.correct_answers ?? 0;
+              const timeSeconds = s.total_time_seconds ?? s.time_spent_seconds ?? 0;
+              return (
+                <button
+                  type="button"
+                  key={s.session_id}
+                  onClick={() => onNavigate(`/grammar?session=${encodeURIComponent(s.session_id)}`)}
+                  className="w-full text-left p-3 rounded-xl border border-border bg-surface-subtle/30 hover:border-amber-500/40 hover:bg-surface-subtle/60 transition flex items-center justify-between gap-3 text-xs cursor-pointer"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-text-primary">
+                        {s.topic_name_vi || "Luyện tập Ngữ pháp"}
                       </span>
-                    )}
+                      {s.cefr_level && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-surface-subtle text-text-tertiary">
+                          {s.cefr_level}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-text-tertiary mt-0.5">
+                      {s.completed_at
+                        ? new Date(s.completed_at).toLocaleDateString("vi-VN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            day: "2-digit",
+                            month: "2-digit",
+                          })
+                        : "Vừa xong"}{" "}
+                      • {timeSeconds > 0 ? `${timeSeconds}s` : "--"}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-text-tertiary mt-0.5">
-                    {s.completed_at
-                      ? new Date(s.completed_at).toLocaleDateString("vi-VN", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          day: "2-digit",
-                          month: "2-digit",
-                        })
-                      : "Vừa xong"}{" "}
-                    • {s.time_spent_seconds ? `${s.time_spent_seconds}s` : "--"}
+                  <div className="text-right">
+                    <span
+                      className={`font-black text-sm ${
+                        s.score_percent >= 80
+                          ? "text-indigo-600"
+                          : s.score_percent >= 60
+                          ? "text-amber-600"
+                          : "text-rose-600"
+                      }`}
+                    >
+                      {s.score_percent}%
+                    </span>
+                    <span className="text-[10px] text-text-tertiary block">
+                      {correctCount}/{s.total_questions} đúng
+                    </span>
                   </div>
-                </div>
-                <div className="text-right">
-                  <span
-                    className={`font-black text-sm ${
-                      s.score_percent >= 80
-                        ? "text-indigo-600"
-                        : s.score_percent >= 60
-                        ? "text-amber-600"
-                        : "text-rose-600"
-                    }`}
-                  >
-                    {s.score_percent}%
-                  </span>
-                  <span className="text-[10px] text-text-tertiary block">
-                    {s.correct_answers}/{s.total_questions} đúng
-                  </span>
-                </div>
-              </div>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </Card>
       )}

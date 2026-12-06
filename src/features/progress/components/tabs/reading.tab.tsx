@@ -1,19 +1,20 @@
 "use client";
 
-import {
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
-import type {
-  SkillStats,
-  PracticeDashboardData,
+import {
+  progressService,
+  type SkillStats,
+  type PracticeDashboardData,
+  type TimePeriod,
 } from "@/features/progress/services/progress.service";
 import { formatTrendName, formatDimensionName } from "@/features/progress/components/progress.helpers";
 
 export interface ReadingDetailTabProps {
   stats?: SkillStats;
+  period?: TimePeriod;
   userId?: string;
   dashboardData?: PracticeDashboardData | null;
   onNavigate: (path: string) => void;
@@ -21,15 +22,18 @@ export interface ReadingDetailTabProps {
 
 export function ReadingDetailTab({
   stats,
+  period = "7d",
   userId,
   dashboardData,
   onNavigate,
-}: {
-  stats?: SkillStats;
-  userId?: string;
-  dashboardData?: PracticeDashboardData | null;
-  onNavigate: (path: string) => void;
-}) {
+}: ReadingDetailTabProps) {
+  const { data: cefrData, isLoading: loading } = useQuery({
+    queryKey: ["reading-skill-cefr", userId, period],
+    queryFn: () => progressService.getSkillCEFR(userId!, "reading", period),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+
   const readingBehavior = dashboardData?.growth_analytics?.advanced_insights?.behavioral_metrics?.reading;
   const overallReading = Math.round(stats?.accuracy ?? 0);
   const totalPassages = stats?.total_attempts ?? 0;
@@ -38,8 +42,10 @@ export function ReadingDetailTab({
   const avgTimePerQuestion = Math.round(readingBehavior?.avg_time_per_question_seconds ?? 0);
   const totalReadingSeconds = readingBehavior?.total_reading_time_seconds ?? 0;
   const totalReadingMinutes = Math.round(totalReadingSeconds / 60);
-  const estimatedCefr = "Chưa đủ dữ liệu";
-  const loading = false;
+  const estimatedCefr =
+    cefrData?.confidence && cefrData.confidence !== "LOW"
+      ? cefrData.estimated_level
+      : "Chưa đủ dữ liệu";
 
   // Sub-skills breakdown
   const dimensionsMap: Record<
@@ -124,7 +130,9 @@ export function ReadingDetailTab({
               {estimatedCefr}
             </span>
             <span className="text-[10px] text-text-tertiary block">
-              {formatTrendName(stats?.trend)}
+              {cefrData?.confidence
+                ? `Độ tin cậy: ${cefrData.confidence}`
+                : formatTrendName(stats?.trend)}
             </span>
           </div>
         </div>

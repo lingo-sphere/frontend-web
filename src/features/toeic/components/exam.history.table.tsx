@@ -140,6 +140,30 @@ export function ExamHistoryTable({
                       Tổng số câu: <strong>{item.totalQuestions}</strong>
                     </span>
                   </div>
+
+                  {isToeic &&
+                    (item.listeningScore !== undefined ||
+                      item.readingScore !== undefined ||
+                      item.is4Skills) && (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[10.5px] font-bold">
+                        <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-indigo-700 dark:text-indigo-300 tabular-nums">
+                          LC {item.listeningScore ?? 0}
+                        </span>
+                        <span className="rounded-md bg-sky-500/10 px-2 py-0.5 text-sky-700 dark:text-sky-300 tabular-nums">
+                          RC {item.readingScore ?? 0}
+                        </span>
+                        {item.is4Skills && (
+                          <>
+                            <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-amber-700 dark:text-amber-300 tabular-nums">
+                              SP {item.speakingScore ?? 0}
+                            </span>
+                            <span className="rounded-md bg-purple-500/10 px-2 py-0.5 text-purple-700 dark:text-purple-300 tabular-nums">
+                              WR {item.writingScore ?? 0}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    )}
                 </div>
               </div>
 
@@ -149,9 +173,20 @@ export function ExamHistoryTable({
                     <span className="text-[11px] font-semibold text-text-tertiary block">
                       Điểm số
                     </span>
-                    <div className="text-base sm:text-lg font-black text-primary">
-                      {item.scoreDisplay}
-                    </div>
+                    {item.is4Skills ? (
+                      <div className="space-y-0.5 tabular-nums">
+                        <div className="text-sm sm:text-base font-black text-primary leading-tight">
+                          L&amp;R {item.scoreValue}/990
+                        </div>
+                        <div className="text-xs font-extrabold text-amber-700 dark:text-amber-300 leading-tight">
+                          S&amp;W {item.swTotalScore ?? 0}/400
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-base sm:text-lg font-black text-primary tabular-nums">
+                        {item.scoreDisplay}
+                      </div>
+                    )}
                   </div>
 
                   <div className="h-8 w-px bg-border/80" />

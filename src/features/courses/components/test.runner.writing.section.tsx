@@ -15,6 +15,7 @@ import {
 } from "@/features/practice/lib/skill-draft";
 import { SkillEvaluationFeedback } from "@/features/practice/components/skill.evaluation.feedback";
 import { AiGradingModal } from "@/features/practice/components/ai.grading.modal";
+import { resolveMediaUrl } from "@/utils/media.utils";
 import { toast } from "@/store/toast.store";
 
 interface Props {
@@ -90,17 +91,36 @@ export function TestRunnerWritingSection({
     );
   };
 
+  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+  const minWords =
+    typeof profile?.min_words === "number" && profile.min_words > 0
+      ? profile.min_words
+      : undefined;
+  const maxWords =
+    typeof profile?.max_words === "number" && profile.max_words > 0
+      ? profile.max_words
+      : undefined;
+  const isBelowMinWords =
+    minWords !== undefined && wordCount > 0 && wordCount < minWords;
+  const isAboveMaxWords = maxWords !== undefined && wordCount > maxWords;
+
   const submit = async () => {
     if (!sessionId || busy || processing || submitting.current) return;
+    if (isAboveMaxWords) {
+      toast.error(
+        `Bài viết vượt quá giới hạn tối đa (${wordCount}/${maxWords} từ). Vui lòng rút gọn trước khi nộp.`,
+      );
+      return;
+    }
     submitting.current = true;
     setBusy(true);
     try {
-      setSent(true);
-      await writeSkillDraft(key, { text, sent: true }).catch(() => {});
+      const essayText = text || result?.essay_text || "";
       const response = await courseService.submitWritingSubmission(courseId, {
         session_id: sessionId,
-        essay_text: text || result?.essay_text || "",
+        essay_text: essayText,
       });
+      setSent(true);
       publishResult(response);
       if (
         response.status === "AI_GRADED" ||
@@ -108,14 +128,23 @@ export function TestRunnerWritingSection({
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
         toast.success("Đã chấm bài viết thành công.");
-      } else
+      } else {
+        await writeSkillDraft(key, {
+          text: response.essay_text || essayText,
+          sent: true,
+        }).catch(() => {});
         toast.info(
           ["PENDING", "PROCESSING"].includes(response.status)
             ? "Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác."
             : response.grading_error ||
                 "Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.",
         );
+      }
     } catch (error) {
+      if (!result) {
+        setSent(false);
+        await writeSkillDraft(key, { text, sent: false }).catch(() => {});
+      }
       toast.error(
         error instanceof Error
           ? error.message
@@ -127,21 +156,37 @@ export function TestRunnerWritingSection({
     }
   };
 
+  const resolvedFileUrl = fileUrl ? resolveMediaUrl(fileUrl) : "";
+  const isImageAttachment =
+    Boolean(resolvedFileUrl) &&
+    /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(resolvedFileUrl);
+
   return (
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
         <p className="font-semibold">Đề bài Writing</p>
         <p className="whitespace-pre-wrap text-sm">{prompt}</p>
         <CourseSkillPromptContext profile={profile} />
-        {fileUrl && (
-          <a
-            className="text-primary underline"
-            href={fileUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Xem tài liệu đính kèm
-          </a>
+        {resolvedFileUrl && (
+          <div className="mt-3 space-y-2">
+            {isImageAttachment && (
+              <div className="overflow-hidden rounded-xl border border-border bg-surface-subtle">
+                <img
+                  src={resolvedFileUrl}
+                  alt="Hình minh họa đề bài Writing"
+                  className="max-h-80 w-full object-contain"
+                />
+              </div>
+            )}
+            <a
+              className="inline-block text-sm font-medium text-primary underline"
+              href={resolvedFileUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Xem tài liệu đính kèm
+            </a>
+          </div>
         )}
       </div>
       {!graded && (
@@ -189,11 +234,32 @@ export function TestRunnerWritingSection({
             className="w-full rounded-2xl border border-border bg-surface p-4 text-sm"
             placeholder="Nhập bài viết tiếng Anh…"
           />
-          <p className="text-sm">
-            {text.trim().split(/\s+/).filter(Boolean).length} từ
-          </p>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-text-primary tabular-nums">
+              {wordCount} từ
+              {minWords !== undefined || maxWords !== undefined ? (
+                <span className="ml-2 text-xs text-text-secondary">
+                  (
+                  {minWords !== undefined ? `Tối thiểu ${minWords} từ` : ""}
+                  {minWords !== undefined && maxWords !== undefined ? " • " : ""}
+                  {maxWords !== undefined ? `Tối đa ${maxWords} từ` : ""}
+                  )
+                </span>
+              ) : null}
+            </p>
+            {isBelowMinWords && (
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                Bài viết đang ngắn hơn mức tối thiểu ({wordCount}/{minWords} từ). Bạn nên viết thêm ít nhất {(minWords || 0) - wordCount} từ.
+              </p>
+            )}
+            {isAboveMaxWords && (
+              <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                Bài viết vượt quá giới hạn tối đa ({wordCount}/{maxWords} từ). Vui lòng rút gọn trước khi nộp.
+              </p>
+            )}
+          </div>
           {result?.grading_error && !processing && (
-            <p role="status" className="text-sm text-amber-700">
+            <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
               {result.grading_error}
             </p>
           )}
@@ -204,6 +270,7 @@ export function TestRunnerWritingSection({
               !sessionId ||
               !ready ||
               !text.trim() ||
+              isAboveMaxWords ||
               (!!inputLocked && !sent && !result)
             }
             onClick={submit}
@@ -254,13 +321,7 @@ export function TestRunnerWritingSection({
         </div>
       )}
       <AiGradingModal
-        isOpen={
-          busy ||
-          (processing &&
-            !["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(
-              result?.status || "",
-            ))
-        }
+        isOpen={busy}
         isVietnamese
         skill="WRITING"
       />

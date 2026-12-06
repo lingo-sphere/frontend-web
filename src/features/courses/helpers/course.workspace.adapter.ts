@@ -67,6 +67,12 @@ interface RawModuleInput {
   post_mini_questions?: Array<Record<string, unknown>>
   challenge_duration_minutes?: number
   challenge_passing_score?: number
+  post_mini_passing_score?: number
+  assessment_config?: {
+    duration_minutes?: number
+    weights?: Record<string, number>
+    minimum_scores?: Record<string, number>
+  }
   test_audio_url?: string
   challenge_audio_url?: string
   audio_url?: string
@@ -113,6 +119,12 @@ export interface RawCourseInput {
   instructor_stats?: RawInstructorStatsInput
   final_test_questions?: Array<Record<string, unknown>>
   final_test_duration_minutes?: number
+  final_test_passing_score?: number
+  assessment_config?: {
+    duration_minutes?: number
+    weights?: Record<string, number>
+    minimum_scores?: Record<string, number>
+  }
   final_test_audio_url?: string
   final_test_speaking_prompt?: string
   final_test_speaking_file_url?: string
@@ -335,7 +347,9 @@ export function mapCourseDataToWorkspace(
         : [],
       test_questions: Array.isArray(mod.test_questions) ? mod.test_questions : [],
       challenge_duration_minutes: mod.challenge_duration_minutes || 15,
-      challenge_passing_score: mod.challenge_passing_score || 80,
+      challenge_passing_score: mod.challenge_passing_score ?? 80,
+      post_mini_passing_score: mod.post_mini_passing_score ?? 60,
+      assessment_config: mod.assessment_config,
       challenge_audio_url: chAudio ? resolveMediaUrl(chAudio) : '',
       test_audio_url: chAudio ? resolveMediaUrl(chAudio) : '',
       audio_url: chAudio ? resolveMediaUrl(chAudio) : '',
@@ -521,6 +535,11 @@ export function mapCourseDataToWorkspace(
         })
       : [],
     final_test_duration_minutes: Number(courseObj.final_test_duration_minutes || 60),
+    final_test_passing_score:
+      typeof courseObj.final_test_passing_score === 'number'
+        ? courseObj.final_test_passing_score
+        : 70,
+    assessment_config: courseObj.assessment_config,
     final_test_audio_url: courseObj.final_test_audio_url ? resolveMediaUrl(courseObj.final_test_audio_url) : '',
     final_test_speaking_prompt: String(courseObj.final_test_speaking_prompt || ''),
     final_test_speaking_file_url: courseObj.final_test_speaking_file_url ? resolveMediaUrl(courseObj.final_test_speaking_file_url) : '',

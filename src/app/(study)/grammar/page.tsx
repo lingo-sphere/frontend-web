@@ -1,12 +1,12 @@
 // Trang Luyện tập Ngữ Pháp theo cấp độ CEFR (A1 - C1) & Tra cứu lý thuyết ngữ pháp
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { GrammarTopicCard } from "@/features/practice/components/grammar.topic.card";
 import { GrammarLevelCards } from "@/features/practice/components/grammar.level.cards";
+import { PracticeFilterBar } from "@/features/practice/components/practice.filter.bar";
 import { Button } from "@/components/button";
-import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { Icon } from "@/components/icon.map";
 import { toast } from "@/store/toast.store";
 import { useAuthStore } from "@/features/auth/store/auth.store";
@@ -16,8 +16,13 @@ import { GrammarWorkspace } from "@/features/practice/components/grammar.workspa
 import { useSearchParams, useNavigate } from "@/lib/navigation";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
+import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import type { GrammarTopicItem } from "@/features/practice/types/grammar-practice";
+import {
+  getGrammarTopicAvailability,
+  resolveTargetGrammarTopic,
+} from "@/features/practice/lib/grammar.helpers";
 
 import { GrammarHandbook } from "@/features/vocabulary/components/grammar.handbook";
 import { handbookReturnUrl } from "@/features/vocabulary/lib/grammar-handbook";
@@ -46,14 +51,18 @@ export default function GrammarAppPage() {
   });
   const urlSearch = searchParams.get("search");
   const targetGrammarId = searchParams.get("grammar_knowledge_id");
+  const targetTopicCode = searchParams.get("topic") || searchParams.get("topic_code");
+  const targetTopicName = searchParams.get("topic_name");
   const targetContextId = searchParams.get("context_id");
+  const hasTargetedLookup = Boolean(
+    targetGrammarId || targetTopicCode || targetTopicName
+  );
   const urlLevel = searchParams.get("level") as
     | "A1"
     | "A2"
     | "B1"
     | "B2"
     | "C1"
-    | "C2"
     | null;
 
   const view = searchParams.get("view");
@@ -67,11 +76,12 @@ export default function GrammarAppPage() {
     }
     navigate("/grammar?" + next.toString());
   }, [searchParams, navigate]);
-  const selectedLevel = urlLevel && ["A1", "A2", "B1", "B2", "C1", "C2"].includes(urlLevel) ? urlLevel : "A1";
+  const selectedLevel = urlLevel && ["A1", "A2", "B1", "B2", "C1"].includes(urlLevel) ? urlLevel : "A1";
   const setSelectedLevel = (level: string) => navigateView({ level });
   const [startingSessionTopicId, setStartingSessionTopicId] = useState<
     string | null
   >(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const startingRef = useRef(false);
   const startKey = useRef<{ topic: string; value: string } | null>(null);
   const levelsQuery = useQuery({
@@ -87,9 +97,9 @@ export default function GrammarAppPage() {
     placeholderData: keepPreviousData,
   });
   const targetedTopicsQuery = useQuery({
-    queryKey: ["grammar-topics-all", userId, targetGrammarId],
+    queryKey: ["grammar-topics-all", userId, "authenticated-progress"],
     queryFn: () => grammarPracticeService.getTopics(undefined, userId),
-    enabled: activeTab === "practice" && !sessionId && Boolean(targetGrammarId),
+    enabled: activeTab === "practice" && !sessionId && (hasTargetedLookup || Boolean(searchQuery.trim())),
     staleTime: 60_000,
   });
   const sessionQuery = useQuery({
@@ -103,14 +113,48 @@ export default function GrammarAppPage() {
   const levels = levelsQuery.data || [],
     topics = topicsQuery.data || [],
     isLoadingTopics = topicsQuery.isPending;
-  const recommendedGrammarTopic =
-    (targetGrammarId
-      ? topics.find((t) => t._id === targetGrammarId) ||
-        targetedTopicsQuery.data?.find((t) => t._id === targetGrammarId)
-      : undefined) ||
-    (targetContextId
-      ? topics.find((t) => t.context_id === targetContextId)
-      : undefined);
+  const recommendedGrammarTopic = hasTargetedLookup
+    ? resolveTargetGrammarTopic(topics, {
+        grammarKnowledgeId: targetGrammarId,
+        topicCode: targetTopicCode,
+        topicName: targetTopicName,
+      }) ||
+      resolveTargetGrammarTopic(targetedTopicsQuery.data || [], {
+        grammarKnowledgeId: targetGrammarId,
+        topicCode: targetTopicCode,
+        topicName: targetTopicName,
+      })
+    : undefined;
+  const recommendedAvailability = recommendedGrammarTopic
+    ? getGrammarTopicAvailability(recommendedGrammarTopic, isVietnamese)
+    : null;
+  const syncedTargetRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hasTargetedLookup) {
+      syncedTargetRef.current = null;
+      return;
+    }
+    const targetKey = `${targetGrammarId || ""}|${targetTopicCode || ""}|${targetTopicName || ""}`;
+    const targetLevel = recommendedGrammarTopic?.cefr_level;
+    if (
+      targetLevel &&
+      ["A1", "A2", "B1", "B2", "C1"].includes(targetLevel) &&
+      syncedTargetRef.current !== targetKey
+    ) {
+      syncedTargetRef.current = targetKey;
+      if (selectedLevel !== targetLevel) {
+        navigateView({ level: targetLevel });
+      }
+    }
+  }, [
+    hasTargetedLookup,
+    targetGrammarId,
+    targetTopicCode,
+    targetTopicName,
+    recommendedGrammarTopic?.cefr_level,
+    selectedLevel,
+    navigateView,
+  ]);
   const activeSession = sessionQuery.data;
   const matchingTheory = theorySlug && activeSession && theoryTargets.data?.links.some(link => link.topic?._id === activeSession.grammar_knowledge_id);
   const theoryReturnUrl = matchingTheory
@@ -136,6 +180,18 @@ export default function GrammarAppPage() {
     if (!userId) {
       login();
       return;
+    }
+    if (typeof topic.total_questions === "number") {
+      const availability = getGrammarTopicAvailability(topic, isVietnamese);
+      if (!availability.canStart) {
+        toast.error(
+          availability.reason ||
+            (isVietnamese
+              ? "Chủ điểm này hiện chưa thể luyện tập."
+              : "This topic is currently unavailable.")
+        );
+        return;
+      }
     }
     if (startingRef.current) return;
     startingRef.current = true;
@@ -283,7 +339,7 @@ export default function GrammarAppPage() {
 
       {activeTab === "practice" && (
         <div className="mt-8 space-y-6">
-          {(targetGrammarId || targetContextId) && (
+          {(hasTargetedLookup || targetContextId) && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">
@@ -292,25 +348,55 @@ export default function GrammarAppPage() {
                 <p className="mt-1 text-sm font-semibold text-text-primary">
                   {recommendedGrammarTopic
                     ? `${isVietnamese ? recommendedGrammarTopic.name_vi : recommendedGrammarTopic.name_en || recommendedGrammarTopic.name_vi} (${recommendedGrammarTopic.cefr_level})`
-                    : isVietnamese
-                      ? "Chọn chủ điểm ngữ pháp bên dưới để củng cố kiến thức vừa sai."
-                      : "Select a grammar topic below to reinforce this skill."}
+                    : targetTopicName
+                      ? targetTopicName
+                      : isVietnamese
+                        ? "Chọn chủ điểm ngữ pháp bên dưới để củng cố kiến thức vừa sai."
+                        : "Select a grammar topic below to reinforce this skill."}
                 </p>
+                {recommendedAvailability && !recommendedAvailability.canStart && recommendedAvailability.reason && (
+                  <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    {recommendedAvailability.reason}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 {recommendedGrammarTopic && (
                   <Button
                     size="sm"
-                    disabled={startingSessionTopicId === recommendedGrammarTopic._id}
+                    disabled={
+                      startingSessionTopicId === recommendedGrammarTopic._id ||
+                      Boolean(recommendedAvailability && !recommendedAvailability.canStart)
+                    }
+                    title={recommendedAvailability?.reason || undefined}
                     onClick={() => void handleStartPractice(recommendedGrammarTopic)}
                   >
-                    {isVietnamese ? "Luyện chủ điểm này ngay" : "Practice this topic now"}
+                    {recommendedAvailability && !recommendedAvailability.isUnlocked
+                      ? isVietnamese
+                        ? "Chưa mở khóa"
+                        : "Locked"
+                      : recommendedAvailability && !recommendedAvailability.hasEnoughQuestions
+                        ? isVietnamese
+                          ? "Chưa đủ câu hỏi"
+                          : "Not enough questions"
+                        : isVietnamese
+                          ? "Luyện chủ điểm này ngay"
+                          : "Practice this topic now"}
                   </Button>
                 )}
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => navigateView({ grammar_knowledge_id: null, context_id: null, topic_name: null, exercise_type: null })}
+                  onClick={() =>
+                    navigateView({
+                      grammar_knowledge_id: null,
+                      topic: null,
+                      topic_code: null,
+                      context_id: null,
+                      topic_name: null,
+                      exercise_type: null,
+                    })
+                  }
                 >
                   {isVietnamese ? "Bỏ lọc" : "Clear"}
                 </Button>
@@ -362,43 +448,134 @@ export default function GrammarAppPage() {
             </div>
           )}
 
-          {topicsQuery.error ? (
-            <div role="alert">
-              Không tải được chủ điểm.{" "}
-              <Button onClick={() => void topicsQuery.refetch()}>
-                Thử lại
-              </Button>
-            </div>
-          ) : isLoadingTopics ? (
-            <CardsGridSkeleton count={6} />
-          ) : topics.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-12 text-center">
-              <Icon
-                name="bookOpen"
-                size={36}
-                className="mx-auto mb-2 text-text-tertiary opacity-40"
-              />
-              <p className="text-sm text-text-secondary">
-                Chưa có bài tập cho cấp độ này.
-              </p>
-            </div>
-          ) : (
-            <TabPanelContent
-              activeKey={selectedLevel}
-              className={`grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${
-                topicsQuery.isPlaceholderData ? "opacity-65" : "opacity-100"
-              }`}
-            >
-              {topics.map((topic) => (
-                <GrammarTopicCard
-                  key={topic._id}
-                  topic={topic}
-                  isStarting={startingSessionTopicId === topic._id}
-                  onStartPractice={handleStartPractice}
-                />
-              ))}
-            </TabPanelContent>
-          )}
+          <PracticeFilterBar
+            isVietnamese={isVietnamese}
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder={isVietnamese ? "Tìm kiếm chủ điểm ngữ pháp..." : "Search grammar topics..."}
+          />
+
+          {(() => {
+            const normalize = (v: string) =>
+              v
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d");
+            const q = normalize(searchQuery.trim());
+            const isSearching = Boolean(q);
+            const sourceTopics =
+              isSearching && targetedTopicsQuery.data?.length
+                ? targetedTopicsQuery.data
+                : topics;
+
+            const matchedTopics = sourceTopics.filter((topic) => {
+              if (q) {
+                const hay = normalize(
+                  `${topic.name_vi || ""} ${topic.name_en || ""} ${topic.code || ""} ${topic.description_vi || ""}`,
+                );
+                if (!hay.includes(q)) return false;
+              }
+              return true;
+            });
+
+            const unlockedTopics = isSearching
+              ? matchedTopics.filter((topic) => getGrammarTopicAvailability(topic, isVietnamese).isUnlocked)
+              : matchedTopics;
+            const lockedMatches = isSearching
+              ? matchedTopics.filter((topic) => !getGrammarTopicAvailability(topic, isVietnamese).isUnlocked)
+              : [];
+
+            return topicsQuery.error ? (
+              <div role="alert">
+                Không tải được chủ điểm.{" "}
+                <Button onClick={() => void topicsQuery.refetch()}>
+                  Thử lại
+                </Button>
+              </div>
+            ) : isLoadingTopics || (isSearching && targetedTopicsQuery.isPending) ? (
+              <CardsGridSkeleton count={6} />
+            ) : (
+              <>
+                {lockedMatches.length > 0 && (
+                  <div
+                    role="status"
+                    className="rounded-2xl border border-amber-300/80 bg-amber-50/90 p-4 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon name="lock" size={18} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <div className="space-y-1">
+                        <p className="font-bold">
+                          {isVietnamese
+                            ? lockedMatches.length === 1
+                              ? `Chủ điểm "${lockedMatches[0].name_vi || lockedMatches[0].name_en}" (${lockedMatches[0].cefr_level}) chưa được mở khóa.`
+                              : `Có ${lockedMatches.length} chủ điểm khớp tìm kiếm nhưng chưa được mở khóa: ${lockedMatches
+                                  .slice(0, 3)
+                                  .map((t) => `"${t.name_vi || t.name_en}" (${t.cefr_level})`)
+                                  .join(", ")}${lockedMatches.length > 3 ? "…" : ""}.`
+                            : lockedMatches.length === 1
+                              ? `Topic "${lockedMatches[0].name_en || lockedMatches[0].name_vi}" (${lockedMatches[0].cefr_level}) is currently locked.`
+                              : `${lockedMatches.length} matching topics are currently locked: ${lockedMatches
+                                  .slice(0, 3)
+                                  .map((t) => `"${t.name_en || t.name_vi}" (${t.cefr_level})`)
+                                  .join(", ")}${lockedMatches.length > 3 ? "…" : ""}.`}
+                        </p>
+                        <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-200/90">
+                          {isVietnamese
+                            ? "Cách mở khóa: Hoàn thành ít nhất 80% bài tập và đạt tối thiểu 80% độ chính xác tổng ở cấp độ trước đó để tự động mở khóa."
+                            : "How to unlock: Complete at least 80% of exercises and achieve at least 80% overall accuracy in the previous level to unlock automatically."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {unlockedTopics.length === 0 ? (
+                  lockedMatches.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border p-12 text-center">
+                      <Icon
+                        name="bookOpen"
+                        size={36}
+                        className="mx-auto mb-2 text-text-tertiary opacity-40"
+                      />
+                      <p className="text-sm text-text-secondary">
+                        {isSearching
+                          ? isVietnamese
+                            ? "Không tìm thấy chủ điểm ngữ pháp phù hợp."
+                            : "No matching grammar topics found."
+                          : isVietnamese
+                            ? "Chưa có bài tập cho cấp độ này."
+                            : "No exercises available for this level."}
+                      </p>
+                    </div>
+                  ) : null
+                ) : (
+                  <>
+                    <p className="text-[13px] font-medium text-text-secondary">
+                      {isVietnamese
+                        ? `Tổng cộng: ${unlockedTopics.length} bài tập`
+                        : `Total: ${unlockedTopics.length} exercises`}
+                    </p>
+                    <TabPanelContent
+                      activeKey={selectedLevel}
+                      className={`grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${
+                        topicsQuery.isPlaceholderData ? "opacity-65" : "opacity-100"
+                      }`}
+                    >
+                      {unlockedTopics.map((topic) => (
+                        <GrammarTopicCard
+                          key={topic._id}
+                          topic={topic}
+                          isStarting={startingSessionTopicId === topic._id}
+                          onStartPractice={handleStartPractice}
+                        />
+                      ))}
+                    </TabPanelContent>
+                  </>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 

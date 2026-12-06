@@ -94,12 +94,12 @@ export function SpeakingVocabularySavedActions({
             >
               <option value="">{vi ? 'Chọn bộ thẻ' : 'Choose a deck'}</option>
               {ownedDecks.map((deck) => (
-                <option key={deck._id} value={deck._id} disabled={deck.card_count >= 30}>
+                <option key={deck._id} value={deck._id} disabled={deck.card_count >= 100}>
                   {deck.name}
-                  {deck.card_count >= 30
+                  {deck.card_count >= 100
                     ? vi
-                      ? ' — đã đủ 30 thẻ'
-                      : ' — 30-card limit reached'
+                      ? ' — đã đủ 100 thẻ'
+                      : ' — 100-card limit reached'
                     : ''}
                 </option>
               ))}

@@ -1,7 +1,8 @@
 // Thẻ hiển thị chủ đề luyện ngữ pháp theo phong cách thiết kế card hình học dải sóng xanh cao cấp.
 'use client'
 
-import { BookOpen, Target, Compass, Play, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { BookOpen, Target, Compass, Play, ArrowRight, CheckCircle2, Lock } from 'lucide-react'
+import { getGrammarTopicAvailability } from '@/features/practice/lib/grammar.helpers'
 import type { GrammarTopicItem } from '@/features/practice/types/grammar-practice'
 
 interface GrammarTopicCardProps {
@@ -19,20 +20,33 @@ export function GrammarTopicCard({
   const title = topic.name_vi || topic.name_en
   const subtitle = topic.name_en
   const cefr = topic.cefr_level || 'A1'
-  const questionCount = topic.total_questions || 6
+  const availability = getGrammarTopicAvailability(topic)
+  const { questionCount, isUnlocked, canStart, reason } = availability
+
+  const handleTriggerStart = () => {
+    if (!canStart || isStarting) return
+    onStartPractice(topic)
+  }
 
   return (
     <div
       role="button"
-      tabIndex={0}
-      onClick={() => onStartPractice(topic)}
+      tabIndex={canStart ? 0 : -1}
+      aria-disabled={!canStart || isStarting}
+      title={reason || undefined}
+      onClick={handleTriggerStart}
       onKeyDown={(e) => {
+        if (!canStart) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          onStartPractice(topic)
+          handleTriggerStart()
         }
       }}
-      className="group relative min-h-[255px] w-full cursor-pointer select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex flex-col justify-between"
+      className={`group relative min-h-[255px] w-full select-none overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card shadow-xs transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex flex-col justify-between ${
+        canStart
+          ? 'cursor-pointer hover:-translate-y-1.5 hover:border-indigo-500/50 hover:shadow-xl'
+          : 'cursor-not-allowed opacity-75'
+      }`}
     >
       <svg
         className="pointer-events-none absolute top-0 left-0 z-10 h-[62px] w-[72%] min-w-[205px] max-w-[265px]"
@@ -121,7 +135,16 @@ export function GrammarTopicCard({
           </div>
         </div>
 
-        {topic.is_completed ? (
+        {!isUnlocked ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[9.5px] font-extrabold text-amber-700 dark:text-amber-400 border border-amber-500/30 backdrop-blur-xs flex-shrink-0 whitespace-nowrap shadow-2xs">
+            <Lock size={10} />
+            <span>Chưa mở khóa</span>
+          </span>
+        ) : !availability.hasEnoughQuestions ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-[9.5px] font-bold text-text-tertiary border border-border/60 flex-shrink-0 whitespace-nowrap shadow-2xs">
+            <span>{questionCount}/6 câu</span>
+          </span>
+        ) : topic.is_completed ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[9.5px] font-extrabold text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 backdrop-blur-xs flex-shrink-0 whitespace-nowrap shadow-2xs">
             <CheckCircle2 size={11} />
             <span>Đã hoàn thành</span>
@@ -184,16 +207,32 @@ export function GrammarTopicCard({
 
         <button
           type="button"
-          disabled={isStarting}
+          disabled={isStarting || !canStart}
+          title={reason || undefined}
           onClick={(e) => {
             e.stopPropagation()
-            onStartPractice(topic)
+            handleTriggerStart()
           }}
-          className="inline-flex items-center gap-1 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3 py-1.5 text-xs font-extrabold shadow-md hover:shadow-indigo-500/25 transition-all whitespace-nowrap flex-shrink-0"
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold transition-all whitespace-nowrap flex-shrink-0 ${
+            canStart
+              ? 'bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-md hover:shadow-indigo-500/25 cursor-pointer'
+              : 'bg-surface-subtle text-text-tertiary border border-border cursor-not-allowed'
+          }`}
         >
-          <Play size={10} className="fill-current flex-shrink-0" />
-          <span className="whitespace-nowrap flex-shrink-0">{isStarting ? 'Đang vào...' : 'Luyện tập'}</span>
-          <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0" />
+          {!isUnlocked ? (
+            <>
+              <Lock size={10} className="flex-shrink-0" />
+              <span className="whitespace-nowrap flex-shrink-0">Đã khóa</span>
+            </>
+          ) : !availability.hasEnoughQuestions ? (
+            <span className="whitespace-nowrap flex-shrink-0">Chưa đủ bài</span>
+          ) : (
+            <>
+              <Play size={10} className="fill-current flex-shrink-0" />
+              <span className="whitespace-nowrap flex-shrink-0">{isStarting ? 'Đang vào...' : 'Luyện tập'}</span>
+              <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0" />
+            </>
+          )}
         </button>
       </div>
     </div>

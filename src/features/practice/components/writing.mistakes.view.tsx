@@ -518,54 +518,57 @@ export function WritingMistakesView() {
           />
         </>
       )}
-      {!!query.data?.contexts.length && (
-        <details className="rounded-xl border border-border p-4">
-          <summary className="cursor-pointer font-semibold">
-            {vi ? "Bằng chứng theo ngữ cảnh" : "Evidence by context"}
-          </summary>
-          <p className="my-2 text-xs text-text-secondary">
-            {vi
-              ? "Đây là số lượt quan sát, không phải phần trăm thành thạo. Một bài có thể có nhiều mục tiêu."
-              : "These are observation counts, not mastery percentages. One response may contain several targets."}
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  {[
-                    vi ? "Ngữ cảnh" : "Context",
-                    vi ? "Lỗi" : "Errors",
-                    vi ? "Dùng đúng được quan sát" : "Observed correct use",
-                    vi ? "Độc lập đủ điều kiện" : "Eligible independent use",
-                  ].map((text) => (
-                    <th key={text} className="p-2">
-                      {text}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.contexts.map((ctx) => (
-                  <tr key={ctx._id} className="border-t border-border">
-                    <td className="p-2">
-                      {ctx._id === "GENERAL"
-                        ? vi
-                          ? "Chưa phân loại"
-                          : "Unclassified"
-                        : (vi ? ctx.name : ctx.name_en) ||
+      {(() => {
+        const classifiedContexts = (query.data?.contexts || []).filter((ctx) => {
+          const k = String(ctx._id || "").trim().toLowerCase();
+          return Boolean(k) && k !== "general" && k !== "unknown" && k !== "unclassified";
+        });
+        if (!classifiedContexts.length) return null;
+        return (
+          <details className="rounded-xl border border-border p-4">
+            <summary className="cursor-pointer font-semibold">
+              {vi ? "Bằng chứng theo ngữ cảnh" : "Evidence by context"}
+            </summary>
+            <p className="my-2 text-xs text-text-secondary">
+              {vi
+                ? "Đây là số lượt quan sát, không phải phần trăm thành thạo. Một bài có thể có nhiều mục tiêu."
+                : "These are observation counts, not mastery percentages. One response may contain several targets."}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    {[
+                      vi ? "Ngữ cảnh" : "Context",
+                      vi ? "Lỗi" : "Errors",
+                      vi ? "Dùng đúng được quan sát" : "Observed correct use",
+                      vi ? "Độc lập đủ điều kiện" : "Eligible independent use",
+                    ].map((text) => (
+                      <th key={text} className="p-2">
+                        {text}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {classifiedContexts.map((ctx) => (
+                    <tr key={ctx._id} className="border-t border-border">
+                      <td className="p-2">
+                        {(vi ? ctx.name : ctx.name_en) ||
                           ctx.name ||
                           (vi ? "Ngữ cảnh đã lưu" : "Saved context")}
-                    </td>
-                    <td className="p-2">{ctx.errors}</td>
-                    <td className="p-2">{ctx.applications}</td>
-                    <td className="p-2">{ctx.independent_successes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      )}
+                      </td>
+                      <td className="p-2">{ctx.errors}</td>
+                      <td className="p-2">{ctx.applications}</td>
+                      <td className="p-2">{ctx.independent_successes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        );
+      })()}
       <Dialog
         open={!!detailId}
         onOpenChange={(open) => {

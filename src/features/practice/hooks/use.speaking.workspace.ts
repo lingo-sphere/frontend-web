@@ -16,7 +16,7 @@ import {
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useAuthStore } from '@/features/auth/store/auth.store'
-import { useNavigate, useParams } from '@/lib/navigation'
+import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
 import { toast } from '@/store/toast.store'
 import type {
   SpeakingExercise,
@@ -66,6 +66,12 @@ export function useSpeakingWorkspace() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const params = useParams<{ slug?: string[] }>()
+  const searchParams = useSearchParams()
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const requestedContextId = searchParams?.get('context_id') || ''
+  const pageParam = Number(searchParams?.get('page') || 1)
+  const historyPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
+  const [historySort, setHistorySort] = useState<'recent' | 'highest' | 'lowest'>('recent')
   const resultId = params.slug?.[0] === 'result' ? params.slug[1] : undefined
   const resultQuery = useQuery({
     queryKey: ['speaking-result', resultId], enabled: !!resultId && /^[a-f\d]{24}$/i.test(resultId),
@@ -99,15 +105,40 @@ export function useSpeakingWorkspace() {
     playbackPosition: 0,
   })
 
-  const { data: rawSpeakingExercises = [], isLoading: isLoadingExercises, error: exercisesError, refetch: refetchExercises } = useSpeakingExercisesQuery()
+  const { data: rawSpeakingExercises = [], isLoading: isLoadingExercises, error: exercisesError, refetch: refetchExercises } = useSpeakingExercisesQuery(
+    requestedContextId ? { context_id: requestedContextId } : undefined
+  )
   const { data: userSpeakingProfile } = useSpeakingProfileQuery()
-  const { data: remoteAttempts = [], isLoading: isLoadingHistory, error: historyError, refetch: refetchHistory } = useSpeakingAttemptsQuery(50)
+  const { data: remoteAttempts = [], isLoading: isLoadingStatsAttempts, error: statsAttemptsError, refetch: refetchStatsAttempts } = useSpeakingAttemptsQuery(50)
+  const paginatedHistoryQuery = useQuery({
+    queryKey: ['speaking', 'history', historyPage, historySort],
+    queryFn: () => practiceService.getMySpeakingAttemptsPaginated({ page: historyPage, limit: 10, sort_by: historySort }),
+    enabled: isAuthenticated && view === 'history',
+  })
 
   useEffect(() => {
-    if (!isLoadingHistory && !historyError) {
+    if (!isLoadingStatsAttempts && !statsAttemptsError) {
       setHistoryAttempts(remoteAttempts)
     }
-  }, [remoteAttempts, isLoadingHistory, historyError])
+  }, [remoteAttempts, isLoadingStatsAttempts, statsAttemptsError])
+
+  useEffect(() => {
+    if (view !== 'history' || !paginatedHistoryQuery.data || paginatedHistoryQuery.isFetching) return
+    const lastPage = Math.max(1, Number(paginatedHistoryQuery.data.total_pages || 1))
+    if (historyPage > lastPage) {
+      navigate(`/speaking/history${lastPage > 1 ? `?page=${lastPage}` : ''}`, { replace: true })
+    }
+  }, [view, paginatedHistoryQuery.data, paginatedHistoryQuery.isFetching, historyPage, navigate])
+
+  const paginatedHistoryAttempts: SpeakingAttempt[] = useMemo(
+    () => (paginatedHistoryQuery.data?.items || []) as SpeakingAttempt[],
+    [paginatedHistoryQuery.data]
+  )
+  const historyTotal = Number(paginatedHistoryQuery.data?.total || 0)
+  const historyTotalPages = Number(paginatedHistoryQuery.data?.total_pages || 1)
+  const isLoadingHistory = view === 'history' ? paginatedHistoryQuery.isPending : isLoadingStatsAttempts
+  const historyError = view === 'history' ? paginatedHistoryQuery.error : statsAttemptsError
+  const refetchHistory = view === 'history' ? paginatedHistoryQuery.refetch : refetchStatsAttempts
 
   const exerciseList: SpeakingExercise[] = useMemo(() => {
     return rawSpeakingExercises.map((item: BackendSpeakingExercise) => ({
@@ -282,13 +313,20 @@ export function useSpeakingWorkspace() {
   }, [])
 
   const handleGoList = useCallback(() => {
-    if (catalogRoute) navigate('/speaking')
+    if (catalogRoute || requestedContextId) navigate('/speaking')
     else setView('list')
-  }, [catalogRoute, navigate])
+  }, [catalogRoute, requestedContextId, navigate])
   const handleGoHistory = useCallback(() => {
     if (catalogRoute === 'history') setView('history')
     else navigate('/speaking/history')
   }, [catalogRoute, navigate])
+  const handleHistoryPage = useCallback((page: number) => {
+    navigate(`/speaking/history${page > 1 ? `?page=${page}` : ''}`)
+  }, [navigate])
+  const handleHistorySort = useCallback((sort: 'recent' | 'highest' | 'lowest') => {
+    setHistorySort(sort)
+    if (historyPage > 1) navigate('/speaking/history')
+  }, [historyPage, navigate])
 
   const handleSelectExercise = useCallback((exercise: SpeakingExercise, chosenTier?: DifficultyLevel) => {
     const { isAuthenticated } = useAuthStore.getState()
@@ -401,6 +439,7 @@ export function useSpeakingWorkspace() {
         queryClient.invalidateQueries({ queryKey: practiceKeys.speaking() })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'profile', 'my'] })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'attempts', 'my'] })
+        queryClient.invalidateQueries({ queryKey: ['speaking', 'history'] })
         queryClient.invalidateQueries({ queryKey: ['practice-dashboard'] })
         queryClient.invalidateQueries({ queryKey: ['practice-calendar'] })
         queryClient.invalidateQueries({ queryKey: ['practice-analytics'] })
@@ -473,7 +512,7 @@ export function useSpeakingWorkspace() {
         is_best_attempt: typeof attempt.is_best_attempt === 'boolean' ? attempt.is_best_attempt : true,
         recording_duration_seconds: attempt.recording_duration_seconds ?? duration,
         speaking_time_seconds: attempt.recording_duration_seconds ?? duration,
-        audio_url: attempt.audio_url || recordingState.audioUrl || (audioBlob ? URL.createObjectURL(audioBlob) : undefined),
+        audio_url: attempt.audio_url || (audioBlob ? URL.createObjectURL(audioBlob) : undefined),
         transcription: finalTranscript,
         difficulty_chosen: difficultyChosen || selectedExercise.difficulty_level || 'MEDIUM',
         dialogue_turns_results: Array.isArray(attempt.dialogue_turns_results) ? attempt.dialogue_turns_results : [],
@@ -564,17 +603,18 @@ export function useSpeakingWorkspace() {
 
   const handlePracticeAgain = useCallback(() => {
     if (!selectedExercise) return
+    const policy = resolveSpeakingPolicy(selectedExercise, selectedTier)
     setRecordingState({
       phase: 'idle',
-      preparationTimeLeft: selectedExercise.preparation_time_seconds ?? 30,
-      speakingTimeLeft: selectedExercise.response_time_seconds ?? 45,
+      preparationTimeLeft: policy.preparation_time_seconds,
+      speakingTimeLeft: policy.response_time_seconds,
       duration: 0,
       audioUrl: null,
       isPlaying: false,
       playbackPosition: 0,
     })
     setView('workspace')
-  }, [selectedExercise])
+  }, [selectedExercise, selectedTier])
 
   const handleNextExercise = useCallback(() => {
     if (!selectedExercise || exerciseList.length === 0) return
@@ -594,6 +634,13 @@ export function useSpeakingWorkspace() {
     setSelectedTier,
     currentSubmission,
     historyAttempts,
+    paginatedHistoryAttempts,
+    historyPage,
+    historyTotal,
+    historyTotalPages,
+    historySort,
+    handleHistoryPage,
+    handleHistorySort,
     recordingState,
     setRecordingState,
     stats,

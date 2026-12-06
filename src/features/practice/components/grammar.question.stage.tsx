@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { PracticeOptionKey } from '@/features/practice/components/practice.keyboard'
 import { GrammarMedia } from '@/features/practice/components/grammar.media'
+import { isGrammarOptionCorrect } from '@/features/practice/lib/grammar.helpers'
 import type {
   GrammarFeedback,
   GrammarQuestionItem,
@@ -172,9 +173,8 @@ export function GrammarQuestionStage({
                   currentAnswer.toUpperCase() === opt.key.toUpperCase()
                 const isOptionCorrect =
                   isChecked &&
-                  checked &&
-                  checked.correct_answer.trim().toUpperCase() ===
-                    opt.key.trim().toUpperCase()
+                  Boolean(checked) &&
+                  isGrammarOptionCorrect(checked?.correct_answer, opt)
                 const isWrongSelection =
                   isChecked && isSelected && !isCorrect
 

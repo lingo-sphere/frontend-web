@@ -96,7 +96,21 @@ export function OverviewTab({
     dashboardData?.top_weaknesses && dashboardData.top_weaknesses.length > 0
       ? dashboardData.top_weaknesses
       : [];
-  const contextPerf = dashboardData?.growth_analytics?.context_performance || [];
+  const isClassifiedContext = (id?: string | null, name?: string | null) => {
+    const k = String(id || "").trim().toLowerCase();
+    const n = String(name || "").trim().toLowerCase();
+    return (
+      Boolean(k) &&
+      k !== "general" &&
+      k !== "unknown" &&
+      k !== "unclassified" &&
+      !n.includes("chưa phân loại") &&
+      n !== "unclassified"
+    );
+  };
+  const contextPerf = (dashboardData?.growth_analytics?.context_performance || []).filter((c) =>
+    isClassifiedContext(c.context_id, c.context_name),
+  );
   const recentHistory = dashboardData?.recent_history || [];
 
   const [hoveredSparklineIndex, setHoveredSparklineIndex] = useState<number | null>(null);
@@ -592,6 +606,7 @@ export function OverviewTab({
       {/* 5. Chủ đề còn yếu (Tất cả kỹ năng) & điểm ngữ pháp hay sai trong từng chủ đề */}
       {(() => {
         const grammarByContextEntries = Object.entries(dashboardData?.analytics?.grammar_context?.by_context || {})
+          .filter(([id, val]) => isClassifiedContext(id, val?.context_name))
           .map(([id, val]) => ({ id, ...val, wrongCount: Math.max(0, val.total - val.correct) }))
           .filter((v) => v.total > 0)
           .sort((a, b) => (b.wrongCount !== a.wrongCount ? b.wrongCount - a.wrongCount : a.accuracy - b.accuracy));

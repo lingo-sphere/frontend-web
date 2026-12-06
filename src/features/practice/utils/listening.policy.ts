@@ -1,11 +1,8 @@
-/** The server supplies a separate answer budget for each listening group. */
+/** Listening practice uses untimed count-up elapsed tracking (no countdown expiration lock). */
 export function listeningTimeState(
-  group: { untimed?: boolean; timeSeconds?: number } | undefined,
-  spent: number,
-  totalSeconds: number,
+  _group: { untimed?: boolean; timeSeconds?: number } | undefined,
+  _spent: number,
+  _totalSeconds: number,
 ) {
-  const remaining = group?.untimed
-    ? 0
-    : Math.max(0, Math.ceil((group?.timeSeconds ?? totalSeconds) - Math.max(0, spent)))
-  return { remaining, expired: Boolean(group && !group.untimed && remaining <= 0) }
+  return { remaining: 0, expired: false }
 }

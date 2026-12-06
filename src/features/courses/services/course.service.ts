@@ -341,6 +341,7 @@ export const courseService = {
     module_id: string
     score: number
     highest_score?: number
+    passing_score?: number
     is_new_high_score?: boolean
     correct_count?: number
     total_questions?: number
@@ -417,6 +418,9 @@ export const courseService = {
     started_at: string
     expires_at: string
     duration_minutes: number
+    passing_score?: number
+    minimum_scores?: Record<string, number>
+    weights?: Record<string, number>
     interim_answers?: Array<{
       question_index: number
       question_id?: string
@@ -459,6 +463,9 @@ export const courseService = {
     started_at: string
     expires_at: string
     duration_minutes: number
+    passing_score?: number
+    minimum_scores?: Record<string, number>
+    weights?: Record<string, number>
     interim_answers?: Array<{
       question_index: number
       question_id?: string
@@ -672,7 +679,6 @@ export const courseService = {
     courseId: string,
     data: {
       session_id?: string
-      audio_mime_type?: string
       essay_text: string
       module_id?: string
       test_type?: string

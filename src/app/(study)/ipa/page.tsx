@@ -20,13 +20,17 @@ import {
 } from '@/features/practice/services/pronunciation.service'
 import { IpaPracticeModal } from '@/features/practice/components/ipa.practice.modal'
 import { PhonemeDetailDrawer } from '@/features/practice/components/phoneme.detail.drawer'
+import {
+  normalizePhonemeSymbol,
+  stripPhonemeSlashes,
+} from '@/features/practice/lib/pronunciation.helpers'
 
 function IpaPageContent() {
   const { t, i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
   const { showAction } = useApp()
   const { user } = useAuthStore()
-  const userId = user?.user_id || (user as any)?.id || (user as any)?._id || 'guest'
+  const userId = user?.user_id || ''
 
   const [selectedAccent, setSelectedAccent] = useState<'us' | 'uk'>('us')
   const [playingKey, setPlayingKey] = useState<string | null>(null)
@@ -42,21 +46,51 @@ function IpaPageContent() {
 
   const searchParams = useSearchParams()
 
+  const openAuthModal = () => {
+    window.dispatchEvent(new CustomEvent('lingosphere:open-auth-modal'))
+  }
+
+  const startPracticeSession = (
+    mode: 'TARGETED' | 'FREE_PRACTICE',
+    phoneme?: string
+  ) => {
+    if (!userId) {
+      openAuthModal()
+      showAction(
+        isVietnamese
+          ? 'Vui lòng đăng nhập để luyện tập và lưu tiến độ phát âm'
+          : 'Please sign in to practice and save your pronunciation progress'
+      )
+      return
+    }
+    const normalized = phoneme ? normalizePhonemeSymbol(phoneme) : undefined
+    setPracticePhoneme(normalized || undefined)
+    setPracticeMode(mode)
+    setPracticeModalOpen(true)
+  }
+
   // Tự động mở modal khi có query ?phoneme=...&action=practice
   useEffect(() => {
     const phonemeParam = searchParams.get('phoneme')
     const actionParam = searchParams.get('action')
     if (phonemeParam && actionParam === 'practice') {
-      const cleanP = phonemeParam.trim()
-      const formattedP = cleanP.startsWith('/') ? cleanP : `/${cleanP}/`
+      if (!userId) {
+        openAuthModal()
+        return
+      }
+      const formattedP = normalizePhonemeSymbol(phonemeParam)
+      if (!formattedP) return
       setPracticePhoneme(formattedP)
       setPracticeMode('TARGETED')
       setPracticeModalOpen(true)
     }
-  }, [searchParams])
+  }, [searchParams, userId])
 
   const fetchMastery = () => {
-    if (!userId || userId === 'guest') return
+    if (!userId) {
+      setMasteryData(null)
+      return
+    }
     pronunciationService
       .getPhonemeMastery(userId)
       .then((res) => {
@@ -132,8 +166,8 @@ function IpaPageContent() {
         speakWord(wordText, 0.9, selectedAccent === 'uk' ? 'en-GB' : 'en-US')
       }
 
-      // 2. Tự động sinh file bù vào kho vocabulary bằng Edge TTS
-      if (wordText && !dynamicAudioCache.current.has(cacheKey)) {
+      // 2. Tự động sinh file bù vào kho vocabulary bằng Edge TTS (chỉ khi đã đăng nhập)
+      if (userId && wordText && !dynamicAudioCache.current.has(cacheKey)) {
         const cefrLevel = symbol.cefr_min_level || 'A1'
         vocabularyService
           .autoGenerateAudio({
@@ -200,9 +234,7 @@ function IpaPageContent() {
   }
 
   const handlePractice = () => {
-    setPracticePhoneme(undefined)
-    setPracticeMode('FREE_PRACTICE')
-    setPracticeModalOpen(true)
+    startPracticeSession('FREE_PRACTICE')
   }
 
   const renderSymbolCard = (item: BackendIpaSymbol) => {
@@ -295,12 +327,10 @@ function IpaPageContent() {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    setPracticePhoneme(item.symbol)
-                    setPracticeMode('TARGETED')
-                    setPracticeModalOpen(true)
+                    startPracticeSession('TARGETED', item.symbol)
                   }}
                   className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary hover:bg-primary hover:text-white transition cursor-pointer"
-                  title={isVietnamese ? `Luyện tập riêng âm /${item.symbol}/` : `Practice /${item.symbol}/`}
+                  title={isVietnamese ? `Luyện tập riêng âm /${stripPhonemeSlashes(item.symbol)}/` : `Practice /${stripPhonemeSlashes(item.symbol)}/`}
                 >
                   <Target size={10} />
                   <span>{isVietnamese ? 'Luyện' : 'Practice'}</span>
@@ -426,11 +456,7 @@ function IpaPageContent() {
                   <button
                     key={`${p.expected_phoneme}-${p.actual_phoneme}`}
                     type="button"
-                    onClick={() => {
-                      setPracticePhoneme(p.expected_phoneme)
-                      setPracticeMode('TARGETED')
-                      setPracticeModalOpen(true)
-                    }}
+                    onClick={() => startPracticeSession('TARGETED', p.expected_phoneme)}
                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-0.5 font-mono text-xs font-bold text-text-primary hover:border-primary transition cursor-pointer"
                     title="Bấm để luyện cặp âm này"
                   >
@@ -444,11 +470,7 @@ function IpaPageContent() {
             <Button
               size="sm"
               className="bg-orange-600 hover:bg-orange-700 text-white gap-1.5 text-xs shadow-xs"
-              onClick={() => {
-                setPracticePhoneme(masteryData.top_chronic_phonemes[0]?.expected_phoneme)
-                setPracticeMode('TARGETED')
-                setPracticeModalOpen(true)
-              }}
+              onClick={() => startPracticeSession('TARGETED', masteryData.top_chronic_phonemes[0]?.expected_phoneme)}
             >
               <Target size={14} />
               {isVietnamese ? 'Khắc phục ngay' : 'Practice Weak Sounds'}
@@ -500,16 +522,18 @@ function IpaPageContent() {
       </main>
 
       {/* Interactive Practice Modal */}
-      <IpaPracticeModal
-        isOpen={practiceModalOpen}
-        onClose={() => setPracticeModalOpen(false)}
-        userId={userId}
-        targetPhoneme={practicePhoneme}
-        mode={practiceMode}
-        onPracticeComplete={() => {
-          fetchMastery()
-        }}
-      />
+      {userId && (
+        <IpaPracticeModal
+          isOpen={practiceModalOpen}
+          onClose={() => setPracticeModalOpen(false)}
+          userId={userId}
+          targetPhoneme={practicePhoneme}
+          mode={practiceMode}
+          onPracticeComplete={() => {
+            fetchMastery()
+          }}
+        />
+      )}
 
       {/* Phoneme Detail Drawer */}
       <PhonemeDetailDrawer
@@ -529,9 +553,7 @@ function IpaPageContent() {
           }
         }}
         onStartTargetedPractice={(sym) => {
-          setPracticePhoneme(sym)
-          setPracticeMode('TARGETED')
-          setPracticeModalOpen(true)
+          startPracticeSession('TARGETED', sym)
         }}
       />
     </>

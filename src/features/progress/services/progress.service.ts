@@ -321,9 +321,11 @@ export const progressService = {
           cefr_level?: string
           total_questions: number
           answered_questions: number
-          correct_answers: number
+          correct_count?: number
+          correct_answers?: number
           score_percent: number
-          time_spent_seconds: number
+          total_time_seconds?: number
+          time_spent_seconds?: number
           status: string
           started_at?: string
           completed_at?: string
@@ -349,9 +351,11 @@ export const progressService = {
           exercise_type?: string
           total_questions: number
           answered_questions: number
-          correct_answers: number
+          correct_count?: number
+          correct_answers?: number
           score_percent: number
-          time_spent_seconds: number
+          total_time_seconds?: number
+          time_spent_seconds?: number
           status: string
           started_at?: string
           completed_at?: string

@@ -16,7 +16,7 @@ import {
 } from '@/features/practice/components/practice.history.shared'
 
 const PAGE_SIZE = 10
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
 const STATUSES = ['COMPLETED', 'IN_PROGRESS', 'ABANDONED'] as const
 
 function parseCsvParam(raw: string | null, allowed: readonly string[]): string[] {

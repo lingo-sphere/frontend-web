@@ -1,15 +1,19 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
-import type {
-  SkillStats,
-  PracticeDashboardData,
+import {
+  progressService,
+  type SkillStats,
+  type PracticeDashboardData,
+  type TimePeriod,
 } from "@/features/progress/services/progress.service";
 import { formatTrendName } from "@/features/progress/components/progress.helpers";
 
 export interface WritingDetailTabProps {
   stats?: SkillStats;
+  period?: TimePeriod;
   userId?: string;
   dashboardData?: PracticeDashboardData | null;
   onNavigate: (path: string) => void;
@@ -17,10 +21,21 @@ export interface WritingDetailTabProps {
 
 export function WritingDetailTab({
   stats,
-  userId: _userId,
+  period = "7d",
+  userId,
   dashboardData,
   onNavigate,
 }: WritingDetailTabProps) {
+  const { data: cefrData } = useQuery({
+    queryKey: ["writing-skill-cefr", userId, period],
+    queryFn: () => progressService.getSkillCEFR(userId!, "writing", period),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+  const estimatedCefr =
+    cefrData?.confidence && cefrData.confidence !== "LOW"
+      ? cefrData.estimated_level
+      : "Chưa đủ dữ liệu";
   const writingBehavior =
     dashboardData?.growth_analytics?.advanced_insights?.behavioral_metrics
       ?.writing;
@@ -42,7 +57,7 @@ export function WritingDetailTab({
             </div>
           </div>
           <Button
-            onClick={() => onNavigate("/practice/writing")}
+            onClick={() => onNavigate("/writing")}
             className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
           >
             Vào Luyện Viết
@@ -81,7 +96,7 @@ export function WritingDetailTab({
               Ước tính CEFR
             </span>
             <span className="text-lg font-black text-primary">
-              Chưa đủ dữ liệu
+              {estimatedCefr}
             </span>
           </div>
         </div>

@@ -102,9 +102,10 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
       const response = await grammarPracticeService.submitSession(data.current.pending)
       complete.current = true; dirty.current = false; setResult(response); setPending(false)
       // Refresh progress as soon as submission is committed, including browser-back navigation.
-      for (const query of ['grammar-levels', 'grammar-topics', 'grammar-sessions']) {
+      for (const query of ['grammar-levels', 'grammar-topics', 'grammar-topics-all', 'grammar-sessions']) {
         void queryClient.invalidateQueries({ queryKey: [query, userId] })
       }
+      void queryClient.invalidateQueries({ queryKey: ['grammar-session', userId, session.session_id] })
       // Invalidate every filtered vault query, not just the unfiltered {} key.
       void queryClient.invalidateQueries({ queryKey: [...practiceKeys.all, 'mistakes'] })
       refreshGamificationAfterActivity(queryClient)

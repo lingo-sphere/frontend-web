@@ -302,8 +302,8 @@ export function WritingExerciseDetail({
           </Button>
           <Button
             type="button"
-            className="flex-1 rounded-xl bg-primary px-6 font-bold text-white shadow-md shadow-primary/20 hover:bg-primary-hover sm:flex-initial"
-            onClick={() => onStart(estimatedMinutes * 60)}
+            className="flex-1 rounded-xl bg-primary px-6 font-bold text-white shadow-md shadow-primary/20 hover:bg-primary-hover sm:flex-initial cursor-pointer"
+            onClick={() => onStart(0)}
           >
             <PenLine size={15} className="mr-1.5" />
             <span>{isVietnamese ? 'Bắt đầu viết' : 'Start Writing'}</span>

@@ -3,6 +3,7 @@
 
 import { Layers3, BookOpen, Play, ArrowRight, Sparkles, Check } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
+import { formatDeckTitleNoOrphan } from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface TopicInfo {
   _id?: string
@@ -32,7 +33,9 @@ export function VocabularyDeckCard({
   const cardCount = pack.card_count ?? 0
   const totalUsers = pack.total_users || 0
 
-  const title = isVietnamese && pack.name_vi ? pack.name_vi : pack.name || pack.title
+  const title = formatDeckTitleNoOrphan(
+    (isVietnamese && pack.name_vi ? pack.name_vi : pack.name || pack.title) || '',
+  )
   const description =
     isVietnamese && pack.description_vi
       ? pack.description_vi

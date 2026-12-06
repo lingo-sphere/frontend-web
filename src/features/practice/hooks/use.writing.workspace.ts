@@ -159,6 +159,10 @@ export function useWritingWorkspace() {
   const userId = useAuthStore((state) => state.user?.user_id)
   const pageParam = Number(searchParams.get('page') || 1)
   const historyPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
+  const requestedContextId = searchParams.get('context_id') || ''
+  const [historyStandard, setHistoryStandard] = useState<'all' | 'TOEIC' | 'PRACTICAL'>('all')
+  const [historyLevel, setHistoryLevel] = useState<'all' | WritingLevel>('all')
+  const [historySort, setHistorySort] = useState<'recent' | 'highest_score' | 'lowest_score'>('recent')
   const reviewSessionId = searchParams.get('review_session') || undefined
   const parentSubmissionId = searchParams.get('parent') || undefined
   const attemptId = searchParams.get('attempt') || undefined
@@ -179,9 +183,15 @@ export function useWritingWorkspace() {
   const [selectedExercise, setSelectedExercise] = useState<WritingExercise | null>(null)
   const [currentSubmission, setCurrentSubmission] = useState<WritingSubmission | null>(null)
   const historyQuery = useQuery({
-    queryKey: ['writing', 'history', userId, historyPage],
+    queryKey: ['writing', 'history', userId, historyPage, historyStandard, historyLevel, historySort],
     queryFn: async () => {
-      const response = await practiceService.getMyWritingSubmissions(undefined, { page: historyPage, limit: 10 })
+      const response = await practiceService.getMyWritingSubmissions(undefined, {
+        page: historyPage,
+        limit: 10,
+        grading_standard: historyStandard !== 'all' ? historyStandard : undefined,
+        writing_level: historyLevel !== 'all' ? historyLevel : undefined,
+        sort_by: historySort,
+      })
       return response?.data || response
     },
     enabled: Boolean(userId) && currentView === 'history',
@@ -217,7 +227,9 @@ export function useWritingWorkspace() {
   }, [path])
 
   // Fetch exercise list
-  const { data: rawWritingExercises = [], isLoading: isLoadingExercises } = useWritingExercisesQuery()
+  const { data: rawWritingExercises = [], isLoading: isLoadingExercises } = useWritingExercisesQuery(
+    requestedContextId ? { context_id: requestedContextId } : undefined
+  )
 
   // Exercise list mapped
   const exerciseList: WritingExercise[] = useMemo(() => {
@@ -472,6 +484,21 @@ export function useWritingWorkspace() {
     navigate(`/writing/history${page > 1 ? `?page=${page}` : ''}`)
   }, [navigate])
 
+  const handleHistoryStandardChange = useCallback((standard: 'all' | 'TOEIC' | 'PRACTICAL') => {
+    setHistoryStandard(standard)
+    if (historyPage > 1) navigate('/writing/history')
+  }, [historyPage, navigate])
+
+  const handleHistoryLevelChange = useCallback((level: 'all' | WritingLevel) => {
+    setHistoryLevel(level)
+    if (historyPage > 1) navigate('/writing/history')
+  }, [historyPage, navigate])
+
+  const handleHistorySortChange = useCallback((sort: 'recent' | 'highest_score' | 'lowest_score') => {
+    setHistorySort(sort)
+    if (historyPage > 1) navigate('/writing/history')
+  }, [historyPage, navigate])
+
   const handleBackFromResult = useCallback(() => {
     if (searchParams.get('from') === 'history') handleHistoryPage(historyPage)
     else handleGoExercises()
@@ -494,7 +521,8 @@ export function useWritingWorkspace() {
       }
       setDraftContent('')
       setDraftVersion(1)
-      const seconds = timeSecondsParam || getTimeSeconds(exercise.exercise_type, 'normal', exercise.estimated_minutes || 10)
+      const savedPref = getSavedTimeModePreference(exercise.exercise_type)
+      const seconds = timeSecondsParam || getTimeSeconds(exercise.exercise_type, savedPref?.mode || 'normal', exercise.estimated_minutes || 10)
       setTimeSeconds(seconds)
       if (typeof window !== 'undefined') {
         sessionStorage.setItem(`writing_time_${exercise.id}`, String(seconds))
@@ -583,7 +611,13 @@ export function useWritingWorkspace() {
     if (!selectedExercise) return
     setDraftContent('')
     setDraftVersion((currentSubmission?.version_number || 1) + 1)
-    navigate(`/writing/workspace/${selectedExercise.id}?attempt=${crypto.randomUUID()}${currentSubmission ? `&parent=${currentSubmission.id}` : ''}`)
+    const savedPref = getSavedTimeModePreference(selectedExercise.exercise_type)
+    const seconds = getTimeSeconds(selectedExercise.exercise_type, savedPref?.mode || 'normal', selectedExercise.estimated_minutes || 10)
+    setTimeSeconds(seconds)
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(`writing_time_${selectedExercise.id}`, String(seconds))
+    }
+    navigate(`/writing/workspace/${selectedExercise.id}?time=${seconds}&attempt=${crypto.randomUUID()}${currentSubmission ? `&parent=${currentSubmission.id}` : ''}`)
   }, [selectedExercise, currentSubmission, navigate, setDraftContent])
 
   const handleNextExercise = useCallback(() => {
@@ -593,7 +627,13 @@ export function useWritingWorkspace() {
     setSelectedExercise(nextExercise)
     setDraftContent('')
     setDraftVersion(1)
-    navigate(`/writing/workspace/${nextExercise.id}?attempt=${crypto.randomUUID()}`)
+    const savedPref = getSavedTimeModePreference(nextExercise.exercise_type)
+    const seconds = getTimeSeconds(nextExercise.exercise_type, savedPref?.mode || 'normal', nextExercise.estimated_minutes || 10)
+    setTimeSeconds(seconds)
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(`writing_time_${nextExercise.id}`, String(seconds))
+    }
+    navigate(`/writing/workspace/${nextExercise.id}?time=${seconds}&attempt=${crypto.randomUUID()}`)
   }, [selectedExercise, exerciseList, navigate, setDraftContent])
 
   return {
@@ -608,6 +648,12 @@ export function useWritingWorkspace() {
     historyPage,
     historyTotal: Number(historyQuery.data?.total || 0),
     historyTotalPages: Number(historyQuery.data?.total_pages || 0),
+    historyStandard,
+    historyLevel,
+    historySort,
+    handleHistoryStandardChange,
+    handleHistoryLevelChange,
+    handleHistorySortChange,
     isLoadingHistory: historyQuery.isPending,
     historyError: historyQuery.error?.message || null,
     refetchHistory: historyQuery.refetch,

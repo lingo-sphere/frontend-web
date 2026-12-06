@@ -13,7 +13,10 @@ import {
   Loader2,
 } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
-import { formatDeckCreatedDate } from '@/features/vocabulary/utils/deck.filter.utils'
+import {
+  formatDeckCreatedDate,
+  formatDeckTitleNoOrphan,
+} from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface VocabularyMyDeckCardProps {
   deck: Deck
@@ -43,11 +46,15 @@ export function VocabularyMyDeckCard({
     isUserDeck &&
     Boolean(currentUserId) &&
     (deck.creator_id === currentUserId || deck.user_id === currentUserId)
+  const isForkedDeck = Boolean(deck.forked_from_deck_id)
+  const canToggleVisibility = isOwnDeck && !isForkedDeck
   const progressPercent =
     typeof deck.progress_percent === 'number' ? Math.round(deck.progress_percent) : 0
   const cardCount = deck.card_count ?? 0
 
-  const title = isVietnamese && deck.name_vi ? deck.name_vi : deck.name || deck.title
+  const title = formatDeckTitleNoOrphan(
+    (isVietnamese && deck.name_vi ? deck.name_vi : deck.name || deck.title) || '',
+  )
   const description =
     isVietnamese && deck.description_vi
       ? deck.description_vi
@@ -80,7 +87,7 @@ export function VocabularyMyDeckCard({
 
       <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1">
         <div className="flex items-center gap-1">
-          {isOwnDeck && (
+          {canToggleVisibility ? (
             <button
               type="button"
               onClick={(e) => {
@@ -96,7 +103,18 @@ export function VocabularyMyDeckCard({
             >
               {isPublic ? <Globe size={13} /> : <Lock size={13} />}
             </button>
-          )}
+          ) : isOwnDeck && isForkedDeck ? (
+            <span
+              title={
+                isVietnamese
+                  ? 'Bản tùy biến riêng tư từ bộ thẻ cộng đồng (không thể công khai lại)'
+                  : 'Private customized copy of a community deck'
+              }
+              className="p-1.5 rounded-xl border border-border/60 bg-surface-subtle/80 text-text-tertiary backdrop-blur-xs"
+            >
+              <Lock size={13} />
+            </span>
+          ) : null}
 
           {onRequestDelete && (
             <button

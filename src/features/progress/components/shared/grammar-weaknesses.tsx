@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
 import type { WeaknessAnalysis } from "@/features/progress/services/progress.service";
+import { buildGrammarPracticeUrl } from "@/features/practice/lib/grammar.helpers";
 
 export interface GrammarWeaknessesCardProps {
   weaknesses?: WeaknessAnalysis[];
@@ -89,7 +90,16 @@ export function GrammarWeaknessesCard({
               </div>
 
               <Button
-                onClick={() => onNavigate(`/practice/grammar?topic=${w.dimension_id}`)}
+                onClick={() =>
+                  onNavigate(
+                    buildGrammarPracticeUrl({
+                      grammarKnowledgeId: w.dimension_id,
+                      topicCode: w.grammar_knowledge?.code,
+                      cefrLevel: w.grammar_knowledge?.cefr_level,
+                      topicName,
+                    })
+                  )
+                }
                 className="text-xs bg-primary hover:bg-primary/90 text-white shrink-0 self-start sm:self-center"
               >
                 Khắc phục ngay <ArrowRight size={13} className="ml-1" />

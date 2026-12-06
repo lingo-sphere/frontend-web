@@ -253,6 +253,8 @@ export default function ExamAttemptDetailPage() {
         formatDateTime={formatDateTime}
         listeningScore={detailData?.attempt?.listening_scaled_score}
         readingScore={detailData?.attempt?.reading_scaled_score}
+        speakingScore={detailData?.attempt?.speaking_scaled_score}
+        writingScore={detailData?.attempt?.writing_scaled_score}
         teacherFeedback={detailData?.attempt?.teacher_feedback}
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
@@ -295,10 +297,17 @@ export default function ExamAttemptDetailPage() {
                 >
                   <summary className="cursor-pointer text-xs font-extrabold text-text-primary sm:text-sm">
                     Phản hồi {submission.skill} —{' '}
-                    {submission.final_score ?? submission.ai_score}/100
+                    {submission.final_score ?? submission.ai_score ?? 0}/100
                   </summary>
                   <div className="mt-3">
-                    <SkillEvaluationFeedback evaluation={submission.ai_evaluation} />
+                    <SkillEvaluationFeedback
+                      skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
+                      evaluation={
+                        submission.teacher_grading
+                          ? { ...submission.ai_evaluation, ...submission.teacher_grading }
+                          : submission.ai_evaluation
+                      }
+                    />
                   </div>
                 </details>
               ))}
