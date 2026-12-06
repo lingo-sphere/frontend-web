@@ -1,0 +1,155 @@
+// Thanh tìm kiếm và bộ lọc đồng nhất dùng chung cho cả 5 trang luyện tập (Listening, Reading, Speaking, Writing, Grammar).
+'use client'
+
+import type { ReactNode } from 'react'
+import { Search, X } from 'lucide-react'
+import { Button } from '@/components/button'
+import { AppSelect } from '@/components/select'
+import {
+  PracticeContextSelect,
+  type PracticeContextDomain,
+} from '@/features/practice/components/practice.context.select'
+
+const CEFR_OPTIONS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
+
+export interface PracticeFilterBarProps {
+  isVietnamese: boolean
+  searchValue?: string
+  onSearchChange?: (value: string) => void
+  searchPlaceholder?: string
+  contextId?: string
+  onContextChange?: (contextId: string) => void
+  contextDomain?: PracticeContextDomain
+  readingType?: string
+  difficulty?: {
+    value: string
+    allValue?: string
+    onChange: (value: string) => void
+  }
+  cefr?: {
+    value: string
+    allValue?: string
+    onChange: (value: string) => void
+  }
+  extraFilters?: ReactNode
+  rightAction?: ReactNode
+  hasActiveFilters?: boolean
+  onClearFilters?: () => void
+}
+
+export function PracticeFilterBar({
+  isVietnamese: vi,
+  searchValue = '',
+  onSearchChange,
+  searchPlaceholder,
+  contextId,
+  onContextChange,
+  contextDomain,
+  readingType,
+  difficulty,
+  cefr,
+  extraFilters,
+  rightAction,
+  hasActiveFilters = false,
+  onClearFilters,
+}: PracticeFilterBarProps) {
+  const diffAll = difficulty?.allValue ?? 'ALL'
+  const cefrAll = cefr?.allValue ?? 'ALL'
+  const showFilterRow = Boolean(
+    onContextChange || difficulty || cefr || extraFilters || rightAction || (hasActiveFilters && onClearFilters),
+  )
+
+  return (
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
+      {onSearchChange && (
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+          <input
+            type="search"
+            aria-label={searchPlaceholder || (vi ? 'Tìm kiếm bài tập' : 'Search exercises')}
+            placeholder={searchPlaceholder || (vi ? 'Tìm kiếm bài tập...' : 'Search exercises...')}
+            value={searchValue}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="h-10 w-full rounded-xl border border-border bg-surface-subtle pl-9 pr-9 text-sm text-text-primary placeholder:text-text-tertiary transition-colors focus:border-primary focus:bg-surface focus:outline-none"
+          />
+          {searchValue ? (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label={vi ? 'Xóa từ khóa' : 'Clear search'}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-text-tertiary hover:text-text-primary cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </div>
+      )}
+
+      {showFilterRow && (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {onContextChange && (
+            <PracticeContextSelect
+              value={contextId || ''}
+              onChange={onContextChange}
+              isVietnamese={vi}
+              domain={contextDomain}
+              readingType={readingType}
+            />
+          )}
+
+          {difficulty && (
+            <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+              <span className="font-medium">{vi ? 'Độ khó:' : 'Difficulty:'}</span>
+              <AppSelect
+                value={difficulty.value}
+                onChange={difficulty.onChange}
+                options={[
+                  { value: diffAll, label: vi ? 'Tất cả độ khó' : 'All difficulties' },
+                  { value: 'EASY', label: vi ? 'Dễ' : 'Easy' },
+                  { value: 'MEDIUM', label: vi ? 'Trung bình' : 'Medium' },
+                  { value: 'HARD', label: vi ? 'Khó' : 'Hard' },
+                ]}
+                size="sm"
+                ariaLabel={vi ? 'Độ khó' : 'Difficulty'}
+              />
+            </div>
+          )}
+
+          {cefr && (
+            <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+              <span className="font-medium">CEFR:</span>
+              <AppSelect
+                value={cefr.value}
+                onChange={cefr.onChange}
+                options={[
+                  { value: cefrAll, label: vi ? 'Tất cả cấp độ' : 'All levels' },
+                  ...CEFR_OPTIONS.map((level) => ({ value: level, label: level })),
+                ]}
+                size="sm"
+                ariaLabel="CEFR"
+              />
+            </div>
+          )}
+
+          {extraFilters}
+
+          {hasActiveFilters && onClearFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClearFilters}
+              className="h-8 gap-1 px-2 text-xs text-rose-500 hover:text-rose-600"
+            >
+              <X className="h-3.5 w-3.5" />
+              {vi ? 'Xóa bộ lọc' : 'Clear filters'}
+            </Button>
+          )}
+        </div>
+
+        {rightAction ? <div className="shrink-0">{rightAction}</div> : null}
+      </div>
+      )}
+    </div>
+  )
+}
