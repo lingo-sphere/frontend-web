@@ -19,6 +19,7 @@ import {
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { userService } from '@/features/user/services/user.service'
 import { toast } from '@/store/toast.store'
+import { useLanguage } from '@/hooks/use.language'
 import type { User, EditProfileForm } from '@/features/user/types/user'
 
 interface EditProfileModalProps {
@@ -28,6 +29,7 @@ interface EditProfileModalProps {
 }
 
 export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -64,12 +66,20 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Vui lòng chỉ chọn tệp hình ảnh (PNG, JPG, WEBP, GIF)')
+      toast.error(
+        isVi
+          ? 'Vui lòng chỉ chọn tệp hình ảnh (PNG, JPG, WEBP, GIF)'
+          : 'Please select an image file only (PNG, JPG, WEBP, GIF)',
+      )
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Kích thước ảnh đại diện không được vượt quá 5MB')
+      toast.error(
+        isVi
+          ? 'Kích thước ảnh đại diện không được vượt quá 5MB'
+          : 'Avatar size must not exceed 5MB',
+      )
       return
     }
 
@@ -81,12 +91,25 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
       const uploadedUrl = await userService.uploadAvatar(file)
       if (uploadedUrl) {
         setForm((prev) => ({ ...prev, avatar_url: uploadedUrl }))
-        toast.success('Tải ảnh đại diện lên thành công!')
+        toast.success(
+          isVi
+            ? 'Tải ảnh đại diện lên thành công!'
+            : 'Avatar uploaded successfully!',
+        )
       } else {
-        toast.error('Máy chủ không trả về đường dẫn ảnh hợp lệ')
+        toast.error(
+          isVi
+            ? 'Máy chủ không trả về đường dẫn ảnh hợp lệ'
+            : 'Server did not return a valid image URL',
+        )
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Tải lên ảnh đại diện thất bại'
+      const msg =
+        err instanceof Error
+          ? err.message
+          : isVi
+            ? 'Tải lên ảnh đại diện thất bại'
+            : 'Failed to upload avatar'
       toast.error(msg)
       setPreviewUrl(null)
     } finally {
@@ -103,17 +126,29 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
-    toast.info('Đã xóa ảnh đại diện. Hãy bấm "Lưu thay đổi" để xác nhận.')
+    toast.info(
+      isVi
+        ? 'Đã xóa ảnh đại diện. Hãy bấm "Lưu thay đổi" để xác nhận.'
+        : 'Avatar removed. Click "Save Changes" to confirm.',
+    )
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.full_name.trim()) {
-      toast.error('Vui lòng nhập tên hiển thị của bạn')
+      toast.error(
+        isVi
+          ? 'Vui lòng nhập tên hiển thị của bạn'
+          : 'Please enter your display name',
+      )
       return
     }
     if (isUploading) {
-      toast.warning('Ảnh đại diện đang được tải lên, vui lòng chờ trong giây lát')
+      toast.warning(
+        isVi
+          ? 'Ảnh đại diện đang được tải lên, vui lòng chờ trong giây lát'
+          : 'Avatar is still uploading, please wait a moment',
+      )
       return
     }
 
@@ -141,10 +176,12 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-50 flex items-center gap-1.5 leading-tight">
-                Chỉnh sửa hồ sơ
+                {isVi ? 'Chỉnh sửa hồ sơ' : 'Edit Profile'}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Cập nhật ảnh đại diện và thông tin cá nhân của bạn
+                {isVi
+                  ? 'Cập nhật ảnh đại diện và thông tin cá nhân của bạn'
+                  : 'Update your avatar and personal information'}
               </p>
             </div>
           </div>
@@ -171,14 +208,14 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
               <div
                 onClick={() => !isUploading && fileInputRef.current?.click()}
                 className="relative group cursor-pointer shrink-0"
-                title="Bấm để tải ảnh đại diện mới"
+                title={isVi ? 'Bấm để tải ảnh đại diện mới' : 'Click to upload a new avatar'}
               >
                 <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full p-0.5 bg-gradient-to-tr from-indigo-500 via-blue-400 to-indigo-500 shadow-md shadow-indigo-500/15 transition-transform duration-150 group-hover:scale-105">
                   <div className="w-full h-full rounded-full overflow-hidden bg-slate-900 dark:bg-slate-800 flex items-center justify-center text-white relative">
                     {currentAvatarSrc ? (
                       <img
                         src={currentAvatarSrc}
-                        alt="Ảnh đại diện"
+                        alt={isVi ? 'Ảnh đại diện' : 'Avatar'}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -194,7 +231,9 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     {isUploading && (
                       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center text-white z-10">
                         <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
-                        <span className="text-[9px] font-medium text-indigo-200">Đang tải...</span>
+                        <span className="text-[9px] font-medium text-indigo-200">
+                          {isVi ? 'Đang tải...' : 'Uploading...'}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -216,9 +255,11 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
-                    Ảnh đại diện tài khoản
+                    {isVi ? 'Ảnh đại diện tài khoản' : 'Account Avatar'}
                   </h4>
-                  <span className="text-[10px] text-slate-400 font-medium">PNG, JPG, WEBP (Tối đa 5MB)</span>
+                  <span className="text-[10px] text-slate-400 font-medium">
+                    {isVi ? 'PNG, JPG, WEBP (Tối đa 5MB)' : 'PNG, JPG, WEBP (Max 5MB)'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -228,7 +269,13 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20 transition-all cursor-pointer"
                   >
                     <Upload className="w-3 h-3" />
-                    {currentAvatarSrc ? 'Thay ảnh khác' : 'Tải ảnh lên'}
+                    {currentAvatarSrc
+                      ? isVi
+                        ? 'Thay ảnh khác'
+                        : 'Change Photo'
+                      : isVi
+                        ? 'Tải ảnh lên'
+                        : 'Upload Photo'}
                   </button>
 
                   {Boolean(currentAvatarSrc) && (
@@ -239,7 +286,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-all cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
-                      Xóa
+                      {isVi ? 'Xóa' : 'Remove'}
                     </button>
                   )}
                 </div>
@@ -249,7 +296,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Tên hiển thị <span className="text-rose-500">*</span>
+                  {isVi ? 'Tên hiển thị' : 'Display Name'} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -259,7 +306,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     type="text"
                     value={form.full_name}
                     onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                    placeholder="Nhập họ và tên đầy đủ của bạn"
+                    placeholder={isVi ? 'Nhập họ và tên đầy đủ của bạn' : 'Enter your full name'}
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
@@ -268,11 +315,11 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                    Email tài khoản
+                    {isVi ? 'Email tài khoản' : 'Account Email'}
                   </label>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-500/20">
                     <ShieldCheck className="w-3 h-3" />
-                    Đã xác thực
+                    {isVi ? 'Đã xác thực' : 'Verified'}
                   </span>
                 </div>
                 <div className="relative">
@@ -293,7 +340,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Số điện thoại
+                  {isVi ? 'Số điện thoại' : 'Phone Number'}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -303,7 +350,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     type="tel"
                     value={form.phone_number}
                     onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
-                    placeholder="Ví dụ: 0912 345 678"
+                    placeholder={isVi ? 'Ví dụ: 0912 345 678' : 'e.g. 0912 345 678'}
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
@@ -311,7 +358,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Ngày sinh
+                  {isVi ? 'Ngày sinh' : 'Date of Birth'}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -330,7 +377,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Giới tính
+                  {isVi ? 'Giới tính' : 'Gender'}
                 </label>
                 <select
                   value={form.gender || ''}
@@ -342,16 +389,16 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                   }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
                 >
-                  <option value="">Chọn giới tính</option>
-                  <option value="MALE">Nam</option>
-                  <option value="FEMALE">Nữ</option>
-                  <option value="OTHER">Khác</option>
+                  <option value="">{isVi ? 'Chọn giới tính' : 'Select gender'}</option>
+                  <option value="MALE">{isVi ? 'Nam' : 'Male'}</option>
+                  <option value="FEMALE">{isVi ? 'Nữ' : 'Female'}</option>
+                  <option value="OTHER">{isVi ? 'Khác' : 'Other'}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                  Tỉnh / Thành phố
+                  {isVi ? 'Tỉnh / Thành phố' : 'City / Province'}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -361,7 +408,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                     type="text"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="Ví dụ: TP. Hồ Chí Minh"
+                    placeholder={isVi ? 'Ví dụ: TP. Hồ Chí Minh' : 'e.g. Ho Chi Minh City'}
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                   />
                 </div>
@@ -371,7 +418,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Giới thiệu bản thân
+                  {isVi ? 'Giới thiệu bản thân' : 'Bio'}
                 </label>
                 <span className="text-[10px] font-medium text-slate-400">
                   {form.bio.length}/200
@@ -381,7 +428,11 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
                 value={form.bio}
                 maxLength={200}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                placeholder="Chia sẻ vài dòng về bản thân, mục tiêu điểm số TOEIC hoặc châm ngôn học tập..."
+                placeholder={
+                  isVi
+                    ? 'Chia sẻ vài dòng về bản thân, mục tiêu điểm số TOEIC hoặc châm ngôn học tập...'
+                    : 'Share a few lines about yourself, your TOEIC goal, or your study motto...'
+                }
                 className="w-full h-16 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all leading-normal"
               />
             </div>
@@ -394,7 +445,7 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
               disabled={isSubmitting || isUploading}
               className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Hủy
+              {isVi ? 'Hủy' : 'Cancel'}
             </button>
             <button
               type="submit"
@@ -404,12 +455,12 @@ export function EditProfileModal({ user, onClose, onSave }: EditProfileModalProp
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Đang lưu...</span>
+                  <span>{isVi ? 'Đang lưu...' : 'Saving...'}</span>
                 </>
               ) : (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Lưu thay đổi</span>
+                  <span>{isVi ? 'Lưu thay đổi' : 'Save Changes'}</span>
                 </>
               )}
             </button>

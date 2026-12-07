@@ -6,8 +6,12 @@ import {
   pronunciationService,
   type PronunciationExerciseItem,
 } from "@/features/practice/services/pronunciation.service";
-import { resolveAudioUrl } from "@/utils/media.utils";
+import { resolveAudioUrl, resolveMediaUrlAsync } from "@/utils/media.utils";
 import { speakWord } from "@/features/practice/lib/audio.utils";
+import {
+  getPronunciationExerciseTypeLabel,
+  normalizePhonemeSymbol,
+} from "@/features/practice/lib/pronunciation.helpers";
 import {
   Volume2,
   CheckCircle2,
@@ -17,10 +21,13 @@ import {
   X,
   Sparkles,
   Award,
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { progressKeys } from "@/features/progress/keys/progress.keys";
+import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
 
 interface IpaPracticeModalProps {
@@ -45,9 +52,14 @@ export function IpaPracticeModal({
   const queryClient = useQueryClient();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [exercises, setExercises] = useState<PronunciationExerciseItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isSubmittingAnswer, setIsSubmittingAnswer] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [pendingRetryOption, setPendingRetryOption] = useState<string | null>(null);
+  const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState<string>("");
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
@@ -57,10 +69,26 @@ export function IpaPracticeModal({
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const questionStartTimeRef = useRef<number>(Date.now());
   const pauseStartRef = useRef<number | null>(null);
+  const hasSubmittedAnyRef = useRef<boolean>(false);
+  const mediaUrlCacheRef = useRef<Map<string, string>>(new Map());
+  const displayTargetPhoneme = targetPhoneme
+    ? normalizePhonemeSymbol(targetPhoneme)
+    : "";
+
+  const syncPracticeProgress = useCallback(() => {
+    if (!hasSubmittedAnyRef.current) return;
+    hasSubmittedAnyRef.current = false;
+    refreshGamificationAfterActivity(queryClient);
+    void queryClient.invalidateQueries({ queryKey: progressKeys.all });
+    if (onPracticeComplete) {
+      onPracticeComplete();
+    }
+  }, [queryClient, onPracticeComplete]);
 
   // Xử lý tạm ngưng thời gian và mở modal xác nhận thoát
   const handleInitiateExit = () => {
-    if (isCompleted) {
+    if (isCompleted || exercises.length === 0 || Boolean(loadError)) {
+      syncPracticeProgress();
       onClose();
       return;
     }
@@ -82,6 +110,7 @@ export function IpaPracticeModal({
   const handleConfirmExit = () => {
     setShowExitConfirm(false);
     pauseStartRef.current = null;
+    syncPracticeProgress();
     onClose();
   };
 
@@ -90,18 +119,24 @@ export function IpaPracticeModal({
     if (!userId) return;
 
     setLoading(true);
+    setLoadError(null);
     setIsCompleted(false);
     setCurrentIndex(0);
     setCorrectCount(0);
     setSelectedOption(null);
+    setIsSubmittingAnswer(false);
+    setSubmitError(null);
+    setPendingRetryOption(null);
+    setRevealedCorrectAnswer("");
     setIsAnswered(false);
     setAudioReplaysCount(1);
+    hasSubmittedAnyRef.current = false;
     questionStartTimeRef.current = Date.now();
 
     pronunciationService
       .getPracticeSession(userId, {
-        phoneme: targetPhoneme,
-        mode: mode === "FREE_PRACTICE" ? "FREE_PRACTICE" : undefined,
+        phoneme: displayTargetPhoneme || undefined,
+        mode: mode === "FREE_PRACTICE" ? "FREE_PRACTICE" : "TARGETED",
         size: 10,
       })
       .then((data) => {
@@ -111,11 +146,19 @@ export function IpaPracticeModal({
       })
       .catch((err) => {
         console.error("Failed to load pronunciation session:", err);
+        setExercises([]);
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : isVietnamese
+              ? "Không thể tải danh sách bài tập phát âm. Vui lòng thử lại."
+              : "Could not load pronunciation exercises. Please try again."
+        );
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [userId, targetPhoneme, mode]);
+  }, [userId, displayTargetPhoneme, mode, isVietnamese]);
 
   // Fetch bài tập khi mở modal
   useEffect(() => {
@@ -173,8 +216,8 @@ export function IpaPracticeModal({
     return { minimalPair: [], multipleChoice: [] };
   }, [currentEx, currentIndex]);
 
-  // Phát audio câu hỏi (phát chính xác từ mục tiêu cần kiểm tra)
-  const handlePlayPromptAudio = (
+  // Phát audio câu hỏi (ưu tiên prompt_audio_url / audio_id từ server, fallback Web Speech TTS)
+  const handlePlayPromptAudio = async (
     customWord?: string,
     customAudioUrl?: string,
     isUserClick: boolean = false
@@ -185,34 +228,49 @@ export function IpaPracticeModal({
 
     setIsPlayingAudio(true);
 
-    const isCorrectB =
-      (currentEx?.correct_answer || "").trim().toLowerCase() ===
-      (currentEx?.minimal_pair?.word_b || "").trim().toLowerCase();
-    const defaultAudio = isCorrectB
-      ? currentEx?.minimal_pair?.audio_b
-      : currentEx?.minimal_pair?.audio_a;
-    const defaultWord = isCorrectB
-      ? currentEx?.minimal_pair?.word_b
-      : currentEx?.target_words?.[0] || currentEx?.minimal_pair?.word_a;
+    const wordText =
+      customWord ||
+      currentEx?.prompt_tts_word ||
+      currentEx?.target_words?.[0] ||
+      currentEx?.minimal_pair?.word_a;
 
-    const audioUrl = customAudioUrl || defaultAudio;
-    const wordText = customWord || defaultWord;
+    let resolvedUrl = "";
+    const directAudio =
+      customAudioUrl ||
+      currentEx?.prompt_audio_url ||
+      (!currentEx?.audio_id ? currentEx?.minimal_pair?.audio_a : undefined);
 
-    if (audioUrl) {
-      const resolved = resolveAudioUrl(audioUrl);
-      if (resolved) {
-        const audio = new Audio(resolved);
-        audio.onended = () => setIsPlayingAudio(false);
-        audio.onerror = () => {
-          if (wordText) speakWord(wordText, 0.9, "en-US");
-          setIsPlayingAudio(false);
-        };
-        audio.play().catch(() => {
-          if (wordText) speakWord(wordText, 0.9, "en-US");
-          setIsPlayingAudio(false);
-        });
-        return;
+    if (directAudio) {
+      resolvedUrl = resolveAudioUrl(directAudio);
+    } else if (!customAudioUrl && currentEx?.audio_id) {
+      const cached = mediaUrlCacheRef.current.get(currentEx.audio_id);
+      if (cached) {
+        resolvedUrl = cached;
+      } else {
+        try {
+          const fetchedUrl = await resolveMediaUrlAsync(currentEx.audio_id);
+          if (fetchedUrl) {
+            mediaUrlCacheRef.current.set(currentEx.audio_id, fetchedUrl);
+            resolvedUrl = fetchedUrl;
+          }
+        } catch {
+          resolvedUrl = "";
+        }
       }
+    }
+
+    if (resolvedUrl) {
+      const audio = new Audio(resolvedUrl);
+      audio.onended = () => setIsPlayingAudio(false);
+      audio.onerror = () => {
+        if (wordText) speakWord(wordText, 0.9, "en-US");
+        setIsPlayingAudio(false);
+      };
+      audio.play().catch(() => {
+        if (wordText) speakWord(wordText, 0.9, "en-US");
+        setIsPlayingAudio(false);
+      });
+      return;
     }
 
     if (wordText) {
@@ -225,47 +283,60 @@ export function IpaPracticeModal({
   useEffect(() => {
     if (!isOpen || !currentEx || isCompleted) return;
     const timer = setTimeout(() => {
-      handlePlayPromptAudio();
+      void handlePlayPromptAudio();
     }, 300);
     return () => clearTimeout(timer);
   }, [isOpen, currentIndex, currentEx, isCompleted]);
 
-  // Xử lý chọn đáp án
-  const handleSelectOption = (option: string) => {
-    if (isAnswered) return;
+  // Xử lý chọn đáp án — chấm điểm tập trung tại Backend
+  const handleSelectOption = async (option: string) => {
+    if (isAnswered || isSubmittingAnswer || !currentEx) return;
     setSelectedOption(option);
-    setIsAnswered(true);
-
-    const cleanOpt = option.trim().toLowerCase();
-    const cleanCorrect = (currentEx.correct_answer || "").trim().toLowerCase();
-    const cleanIpa = (currentEx.target_ipa || "").trim().toLowerCase();
-    const correct = cleanOpt === cleanCorrect || cleanOpt === cleanIpa;
-    setIsCorrect(correct);
-
-    if (correct) {
-      setCorrectCount((prev) => prev + 1);
-    }
+    setIsSubmittingAnswer(true);
+    setSubmitError(null);
+    setPendingRetryOption(null);
 
     const timeSpent = Math.max(
       1,
       Math.round((Date.now() - questionStartTimeRef.current) / 1000)
     );
 
-    // Nộp kết quả ngay về backend kèm số lần nghe lại và thời gian
-    pronunciationService
-      .submitAttempt(userId, {
+    try {
+      const response = await pronunciationService.submitAttempt(userId, {
         exercise_id: currentEx._id || currentEx.id || "",
         user_selected_option: option,
         user_guess: option,
         audio_replays_count: audioReplaysCount,
         time_spent_seconds: timeSpent,
-        actual_phoneme: option,
         preparation_time_seconds: timeSpent,
         recording_time_seconds: 0,
-      })
-      .catch((err) => {
-        console.warn("Failed to record attempt:", err);
       });
+
+      const serverCorrect = Boolean(response?.is_correct);
+      const serverCorrectAnswer =
+        response?.correct_answer || currentEx.correct_answer || currentEx.target_ipa || "";
+
+      hasSubmittedAnyRef.current = true;
+      setIsCorrect(serverCorrect);
+      setRevealedCorrectAnswer(serverCorrectAnswer);
+      setIsAnswered(true);
+
+      if (serverCorrect) {
+        setCorrectCount((prev) => prev + 1);
+      }
+    } catch (err) {
+      console.warn("Failed to record attempt:", err);
+      setPendingRetryOption(option);
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : isVietnamese
+            ? "Không thể gửi đáp án lên máy chủ. Vui lòng thử nộp lại."
+            : "Could not submit your answer. Please retry."
+      );
+    } finally {
+      setIsSubmittingAnswer(false);
+    }
   };
 
   // Chuyển sang câu tiếp theo
@@ -273,18 +344,16 @@ export function IpaPracticeModal({
     if (currentIndex + 1 < exercises.length) {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
+      setRevealedCorrectAnswer("");
+      setSubmitError(null);
+      setPendingRetryOption(null);
       setIsAnswered(false);
       setIsCorrect(false);
       setAudioReplaysCount(1);
       questionStartTimeRef.current = Date.now();
     } else {
       setIsCompleted(true);
-      // Cập nhật ngay Gamification & Progress cache để Header, Dashboard và Progress page có Streak mới
-      queryClient.invalidateQueries({ queryKey: progressKeys.gamification() });
-      queryClient.invalidateQueries({ queryKey: progressKeys.all });
-      if (onPracticeComplete) {
-        onPracticeComplete();
-      }
+      syncPracticeProgress();
     }
   };
 
@@ -301,10 +370,10 @@ export function IpaPracticeModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-text-primary">
-                {targetPhoneme
+                {displayTargetPhoneme
                   ? isVietnamese
-                    ? `Luyện tập chuyên sâu âm ${targetPhoneme}`
-                    : `Targeted Practice: ${targetPhoneme}`
+                    ? `Luyện tập chuyên sâu âm ${displayTargetPhoneme}`
+                    : `Targeted Practice: ${displayTargetPhoneme}`
                   : isVietnamese
                   ? "Luyện phát âm thích ứng (Adaptive Practice)"
                   : "Adaptive Phoneme Practice"}
@@ -390,6 +459,22 @@ export function IpaPracticeModal({
                 </Button>
               </div>
             </div>
+          ) : loadError ? (
+            <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
+              <AlertTriangle size={28} className="text-rose-500" />
+              <p className="text-sm font-medium text-text-primary max-w-md">
+                {loadError}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <Button variant="outline" onClick={loadExercises}>
+                  <RotateCcw size={14} className="mr-1.5" />
+                  {isVietnamese ? "Thử lại" : "Retry"}
+                </Button>
+                <Button variant="ghost" onClick={onClose}>
+                  {isVietnamese ? "Đóng" : "Close"}
+                </Button>
+              </div>
+            </div>
           ) : exercises.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center text-center">
               <p className="text-sm text-text-secondary">
@@ -412,17 +497,10 @@ export function IpaPracticeModal({
                     : `Question ${currentIndex + 1} / ${exercises.length}`}
                 </span>
                 <span className="text-xs font-semibold text-text-tertiary">
-                  {currentEx.exercise_type === "MINIMAL_PAIR_LISTEN"
-                    ? isVietnamese
-                      ? "Cặp âm tối thiểu (Minimal Pair)"
-                      : "Minimal Pair"
-                    : currentEx.exercise_type === "WORD_TRANSCRIPTION"
-                    ? isVietnamese
-                      ? "Liên kết chữ & Âm vị"
-                      : "Word to Sound"
-                    : isVietnamese
-                    ? "Nhận diện âm IPA"
-                    : "Sound Perception"}
+                  {getPronunciationExerciseTypeLabel(
+                    currentEx.exercise_type,
+                    isVietnamese
+                  )}
                 </span>
               </div>
 
@@ -464,12 +542,16 @@ export function IpaPracticeModal({
                   {(randomizedOptions.minimalPair || []).map((pairItem) => {
                     const isSelected = selectedOption === pairItem.word;
                     const isTheCorrect =
+                      isAnswered &&
                       pairItem.word.toLowerCase() ===
-                      (currentEx.correct_answer || "").toLowerCase();
+                        (revealedCorrectAnswer || "").trim().toLowerCase();
 
                     let btnClass =
                       "border-border bg-surface hover:border-primary/60 hover:bg-surface-hover/80";
-                    if (isAnswered) {
+                    if (isSubmittingAnswer && isSelected) {
+                      btnClass =
+                        "border-primary bg-primary/10 ring-2 ring-primary/20";
+                    } else if (isAnswered) {
                       if (isTheCorrect) {
                         btnClass =
                           "border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/20";
@@ -485,25 +567,32 @@ export function IpaPracticeModal({
                       <div
                         key={pairItem.word}
                         role="button"
-                        tabIndex={isAnswered ? -1 : 0}
+                        tabIndex={isAnswered || isSubmittingAnswer ? -1 : 0}
+                        aria-disabled={isAnswered || isSubmittingAnswer}
                         onClick={() => {
-                          if (!isAnswered) handleSelectOption(pairItem.word);
+                          if (!isAnswered && !isSubmittingAnswer) {
+                            void handleSelectOption(pairItem.word);
+                          }
                         }}
                         onKeyDown={(e) => {
                           if (
                             !isAnswered &&
+                            !isSubmittingAnswer &&
                             (e.key === "Enter" || e.key === " ")
                           ) {
                             e.preventDefault();
-                            handleSelectOption(pairItem.word);
+                            void handleSelectOption(pairItem.word);
                           }
                         }}
                         className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition ${
-                          isAnswered ? "" : "cursor-pointer"
+                          isAnswered || isSubmittingAnswer ? "" : "cursor-pointer"
                         } ${btnClass}`}
                       >
-                        <span className="text-xl font-bold text-text-primary">
-                          {pairItem.word}
+                        <span className="text-xl font-bold text-text-primary flex items-center gap-1.5">
+                          {isSubmittingAnswer && isSelected && (
+                            <Loader2 size={16} className="animate-spin text-primary" />
+                          )}
+                          <span>{pairItem.word}</span>
                         </span>
                         <span className="mt-0.5 font-mono text-sm font-semibold text-primary">
                           {pairItem.ipa}
@@ -513,7 +602,7 @@ export function IpaPracticeModal({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handlePlayPromptAudio(
+                              void handlePlayPromptAudio(
                                 pairItem.word,
                                 pairItem.audio
                               );
@@ -536,18 +625,23 @@ export function IpaPracticeModal({
                   {(randomizedOptions.multipleChoice || []).map((opt) => {
                     const isSelected = selectedOption === opt;
                     const cleanOpt = opt.trim().toLowerCase();
-                    const cleanCorrect = (currentEx.correct_answer || "")
+                    const cleanCorrect = (revealedCorrectAnswer || "")
                       .trim()
                       .toLowerCase();
                     const cleanIpa = (currentEx.target_ipa || "")
                       .trim()
                       .toLowerCase();
                     const isTheCorrect =
-                      cleanOpt === cleanCorrect || cleanOpt === cleanIpa;
+                      isAnswered &&
+                      ((cleanCorrect !== "" && cleanOpt === cleanCorrect) ||
+                        (cleanIpa !== "" && cleanOpt === cleanIpa));
 
                     let btnClass =
                       "border-border bg-surface hover:border-primary/60 hover:bg-surface-hover";
-                    if (isAnswered) {
+                    if (isSubmittingAnswer && isSelected) {
+                      btnClass =
+                        "border-primary bg-primary/10 ring-2 ring-primary/20";
+                    } else if (isAnswered) {
                       if (isTheCorrect) {
                         btnClass =
                           "border-indigo-500 bg-indigo-500/10 ring-2 ring-indigo-500/20 font-bold";
@@ -563,14 +657,42 @@ export function IpaPracticeModal({
                       <button
                         key={opt}
                         type="button"
-                        disabled={isAnswered}
-                        onClick={() => handleSelectOption(opt)}
-                        className={`flex h-14 items-center justify-center rounded-xl border font-mono text-lg font-bold text-text-primary transition cursor-pointer ${btnClass}`}
+                        disabled={isAnswered || isSubmittingAnswer}
+                        onClick={() => void handleSelectOption(opt)}
+                        className={`flex h-14 items-center justify-center gap-1.5 rounded-xl border font-mono text-lg font-bold text-text-primary transition cursor-pointer disabled:cursor-default ${btnClass}`}
                       >
-                        {opt}
+                        {isSubmittingAnswer && isSelected && (
+                          <Loader2 size={15} className="animate-spin text-primary" />
+                        )}
+                        <span>{opt}</span>
                       </button>
                     );
                   })}
+                </div>
+              )}
+
+              {/* Submit Error Banner with Retry */}
+              {submitError && !isAnswered && (
+                <div
+                  role="alert"
+                  className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-rose-700 dark:text-rose-400"
+                >
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+                    <AlertTriangle size={16} className="shrink-0 text-rose-500" />
+                    <span>{submitError}</span>
+                  </div>
+                  {pendingRetryOption && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={isSubmittingAnswer}
+                      onClick={() => void handleSelectOption(pendingRetryOption)}
+                      className="border-rose-500/40 text-rose-700 dark:text-rose-300"
+                    >
+                      <RotateCcw size={13} className="mr-1.5" />
+                      {isVietnamese ? "Thử nộp lại" : "Retry"}
+                    </Button>
+                  )}
                 </div>
               )}
 
@@ -598,8 +720,8 @@ export function IpaPracticeModal({
                         <XCircle size={18} className="text-rose-500" />
                         <span>
                           {isVietnamese
-                            ? `Chưa đúng! Đáp án đúng là: ${currentEx.correct_answer}`
-                            : `Incorrect! The correct answer was: ${currentEx.correct_answer}`}
+                            ? `Chưa đúng! Đáp án đúng là: ${revealedCorrectAnswer}`
+                            : `Incorrect! The correct answer was: ${revealedCorrectAnswer}`}
                         </span>
                       </>
                     )}

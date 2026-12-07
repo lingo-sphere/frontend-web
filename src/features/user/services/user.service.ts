@@ -37,8 +37,15 @@ export const userService = {
     return api.get<GamificationProfile>(API_CONFIG.ENDPOINTS.USERS.GAMIFICATION, undefined, GamificationProfileSchema)
   },
 
-  async getLeaderboard(period: 'weekly' | 'all-time' | 'monthly' = 'weekly'): Promise<LeaderboardEntry[]> {
-    return api.get<LeaderboardEntry[]>(API_CONFIG.ENDPOINTS.USERS.LEADERBOARD, { period }, LeaderboardListSchema)
+  async getLeaderboard(
+    timeframe: 'all' | 'weekly' | 'monthly' | 'streak' | 'study_time' = 'streak',
+    limit: number = 20,
+  ): Promise<LeaderboardEntry[]> {
+    return api.get<LeaderboardEntry[]>(
+      API_CONFIG.ENDPOINTS.USERS.LEADERBOARD,
+      { timeframe, limit },
+      LeaderboardListSchema,
+    )
   },
 
   async getMyDailyActivities(): Promise<Array<Record<string, unknown>>> {

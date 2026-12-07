@@ -6,7 +6,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/use.language";
 import {
   Bookmark,
   Search,
@@ -41,6 +41,7 @@ import {
   MAX_DECK_WORDS,
   type SavedWordItem,
 } from "@/features/vocabulary/components/add.saved.words.to.deck.modal";
+import { normalizeIpaPronunciation } from "@/features/vocabulary/utils/deck.filter.utils";
 
 export interface SavedMeaningItem {
   speaking_sources?: SpeakingVocabularySource[];
@@ -62,8 +63,7 @@ const ITEMS_PER_PAGE = 20;
 
 export default function NotebookAppPage() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const isVietnamese = i18n.language === "vi";
+  const { isVietnamese } = useLanguage();
   const { showAction } = useApp();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.user_id);
@@ -525,7 +525,9 @@ export default function NotebookAppPage() {
         isOpen={isAddToDeckModalOpen}
         onClose={() => setIsAddToDeckModalOpen(false)}
         selectedWords={selectedWords}
-        existingDecks={myDecks}
+        existingDecks={myDecks.filter(
+          (d) => (d.creator_type || "USER").toUpperCase() !== "SYSTEM"
+        )}
         userId={userId}
         onSuccess={handleAddToDeckSuccess}
       />
@@ -592,10 +594,16 @@ function SavedMeaningCard({
             }`}
             title={
               isSelected
-                ? "Bỏ chọn"
+                ? isVietnamese
+                  ? "Bỏ chọn"
+                  : "Deselect"
                 : isMaxReached
-                ? "Đã đạt giới hạn 30 từ"
-                : "Chọn từ này"
+                ? isVietnamese
+                  ? `Đã đạt giới hạn ${MAX_DECK_WORDS} từ`
+                  : `Reached limit of ${MAX_DECK_WORDS} words`
+                : isVietnamese
+                ? "Chọn từ này"
+                : "Select this word"
             }
           >
             {isSelected && <Check size={13} strokeWidth={3} />}
@@ -644,8 +652,10 @@ function SavedMeaningCard({
       </div>
 
       {/* IPA */}
-      {item.ipa && (
-        <p className="mt-2 font-mono text-[13px] text-primary">/{item.ipa}/</p>
+      {normalizeIpaPronunciation(item.ipa, item.word) && (
+        <p className="mt-2 font-mono text-[13px] text-primary">
+          /{normalizeIpaPronunciation(item.ipa, item.word)}/
+        </p>
       )}
 
       {/* Meaning */}

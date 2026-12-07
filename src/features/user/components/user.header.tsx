@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { User } from '@/features/user/types/user'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { useLanguage } from '@/hooks/use.language'
 
 interface UserAvatarProps {
   src?: string | null
@@ -102,26 +103,27 @@ interface UserStatsHeaderProps {
 function formatSubscriptionRemaining(
   expiresAt?: string | null,
   plan?: string | null,
+  isVi = true,
 ): { text: string; detail: string; isExpired: boolean } {
   if (plan === 'LIFETIME') {
     return {
-      text: 'Gói Trọn Đời (Vĩnh Viễn)',
-      detail: 'Không giới hạn thời gian sử dụng',
+      text: isVi ? 'Gói Trọn Đời (Vĩnh Viễn)' : 'Lifetime Plan (Forever)',
+      detail: isVi ? 'Không giới hạn thời gian sử dụng' : 'Unlimited access',
       isExpired: false,
     }
   }
 
   if (!expiresAt) {
     return {
-      text: 'Gói Premium VIP',
-      detail: 'Tài khoản đặc quyền VIP',
+      text: isVi ? 'Gói Premium VIP' : 'Premium VIP Plan',
+      detail: isVi ? 'Tài khoản đặc quyền VIP' : 'Exclusive VIP account',
       isExpired: false,
     }
   }
 
   const expDate = new Date(expiresAt)
   const diffMs = expDate.getTime() - Date.now()
-  const formattedExpDate = expDate.toLocaleDateString('vi-VN', {
+  const formattedExpDate = expDate.toLocaleDateString(isVi ? 'vi-VN' : 'en-US', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -131,8 +133,10 @@ function formatSubscriptionRemaining(
 
   if (diffMs <= 0) {
     return {
-      text: 'Gói VIP đã hết hạn',
-      detail: `Đã hết hạn vào ngày ${formattedExpDate}`,
+      text: isVi ? 'Gói VIP đã hết hạn' : 'VIP Plan Expired',
+      detail: isVi
+        ? `Đã hết hạn vào ngày ${formattedExpDate}`
+        : `Expired on ${formattedExpDate}`,
       isExpired: true,
     }
   }
@@ -147,27 +151,37 @@ function formatSubscriptionRemaining(
   if (days > 30) {
     const months = Math.floor(days / 30)
     const remDays = days % 30
-    remainingText = `Còn ${months} tháng ${remDays > 0 ? `${remDays} ngày` : ''}`
+    remainingText = isVi
+      ? `Còn ${months} tháng ${remDays > 0 ? `${remDays} ngày` : ''}`
+      : `${months}mo ${remDays > 0 ? `${remDays}d ` : ''}left`
   } else if (days > 0) {
-    remainingText = `Còn ${days} ngày ${hours > 0 ? `${hours} giờ` : ''}`
+    remainingText = isVi
+      ? `Còn ${days} ngày ${hours > 0 ? `${hours} giờ` : ''}`
+      : `${days}d ${hours > 0 ? `${hours}h ` : ''}left`
   } else if (hours > 0) {
-    remainingText = `Còn ${hours} giờ ${mins} phút`
+    remainingText = isVi
+      ? `Còn ${hours} giờ ${mins} phút`
+      : `${hours}h ${mins}m left`
   } else {
-    remainingText = `Còn ${mins} phút`
+    remainingText = isVi ? `Còn ${mins} phút` : `${mins}m left`
   }
 
   return {
     text: remainingText,
-    detail: `Hết hạn vào: ${formattedExpDate}`,
+    detail: isVi
+      ? `Hết hạn vào: ${formattedExpDate}`
+      : `Expires on: ${formattedExpDate}`,
     isExpired: false,
   }
 }
 
 export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const isPremium = Boolean(user.is_premium || user.subscription_expires_at)
   const subInfo = formatSubscriptionRemaining(
     user.subscription_expires_at,
     user.subscription_plan,
+    isVi,
   )
 
   return (
@@ -178,7 +192,11 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
             type="button"
             className="group relative -mt-14 shrink-0 rounded-full cursor-pointer sm:-mt-16"
             onClick={onEditClick}
-            title="Bấm để chỉnh sửa hồ sơ và ảnh đại diện"
+            title={
+              isVi
+                ? 'Bấm để chỉnh sửa hồ sơ và ảnh đại diện'
+                : 'Click to edit profile and avatar'
+            }
           >
             <UserAvatar src={user.avatar_url} name={user.full_name} size="xl" />
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/45 opacity-0 transition-opacity group-hover:opacity-100">
@@ -215,7 +233,7 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
               {user.isVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                   <CheckCircle2 size={11} />
-                  <span>Đã xác thực</span>
+                  <span>{isVi ? 'Đã xác thực' : 'Verified'}</span>
                 </span>
               )}
             </div>
@@ -242,7 +260,7 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
           className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 cursor-pointer"
         >
           <Pencil size={14} className="text-indigo-600 dark:text-indigo-400" />
-          <span>Chỉnh sửa hồ sơ</span>
+          <span>{isVi ? 'Chỉnh sửa hồ sơ' : 'Edit Profile'}</span>
         </button>
       </div>
 
@@ -256,12 +274,19 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Gói{' '}
-                    {user.subscription_plan === 'YEARLY'
-                      ? '1 Năm'
-                      : user.subscription_plan === 'LIFETIME'
-                        ? 'Trọn Đời'
-                        : 'VIP Cao Cấp'}
+                    {isVi
+                      ? `Gói ${
+                          user.subscription_plan === 'YEARLY'
+                            ? '1 Năm'
+                            : user.subscription_plan === 'LIFETIME'
+                              ? 'Trọn Đời'
+                              : 'VIP Cao Cấp'
+                        }`
+                      : user.subscription_plan === 'YEARLY'
+                        ? '1-Year Plan'
+                        : user.subscription_plan === 'LIFETIME'
+                          ? 'Lifetime Plan'
+                          : 'Premium VIP Plan'}
                   </span>
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
@@ -270,11 +295,17 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
                         : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                     }`}
                   >
-                    {subInfo.isExpired ? 'Hết hạn' : 'Đang hoạt động'}
+                    {subInfo.isExpired
+                      ? isVi
+                        ? 'Hết hạn'
+                        : 'Expired'
+                      : isVi
+                        ? 'Đang hoạt động'
+                        : 'Active'}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs font-bold text-text-primary">
-                  Thời gian còn lại:{' '}
+                  {isVi ? 'Thời gian còn lại:' : 'Time remaining:'}{' '}
                   <span className="text-amber-700 dark:text-amber-300">
                     {subInfo.text}
                   </span>

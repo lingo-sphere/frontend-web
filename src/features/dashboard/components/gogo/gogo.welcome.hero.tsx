@@ -1,7 +1,6 @@
 // Component tiêu đề trang và bộ lọc thời gian theo phong cách thiết kế Cuba Dashboard hỗ trợ đa ngôn ngữ.
 'use client'
 
-import { ChevronRight } from 'lucide-react'
 import { AppSelect } from '@/components/select'
 import { useLanguage } from '@/hooks/use.language'
 import type { User } from '@/types/api.types'
@@ -10,7 +9,6 @@ interface GogoWelcomeHeroProps {
   user?: User | null
   targetScore?: number
   currentStreak?: number
-  xp?: number
   selectedPeriod?: string
   onPeriodChange?: (period: string) => void
   onPractice?: () => void
@@ -25,21 +23,12 @@ export function GogoWelcomeHero({
   const isVi = isVietnamese
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black tracking-tight text-text-primary">
-          {isVi ? 'Bảng Phân Tích Năng Lực Học Tập' : 'Learning Competency Analytics'}
-        </h1>
-        <p className="text-xs text-text-secondary mt-0.5 flex items-center gap-1.5">
-          <span>{isVi ? 'Trang chủ' : 'Home'}</span>
-          <ChevronRight className="w-3 h-3 text-text-tertiary" />
-          <span className="font-semibold text-primary">
-            {isVi ? 'Phân tích năng lực học tập' : 'Learning Competency Analytics'}
-          </span>
-        </p>
-      </div>
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        {isVi ? 'Bảng Phân Tích Năng Lực Học Tập' : 'Learning Competency Analytics'}
+      </h1>
 
-      <div className="flex items-center gap-2 self-start sm:self-auto">
+      <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
         <AppSelect
           value={selectedPeriod}
           onChange={(val) => onPeriodChange?.(val)}

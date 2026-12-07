@@ -158,7 +158,7 @@ apiClient.interceptors.response.use(
   (response) => {
     return response
   },
-  async (error: AxiosError<{ message?: string | string[]; error?: string; statusCode?: number }>) => {
+  async (error: AxiosError<{ message?: string | string[]; error?: string; statusCode?: number; code?: string }>) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
 
     if (error.response?.status === 401 && originalRequest) {
@@ -319,7 +319,8 @@ apiClient.interceptors.response.use(
       cleanMessage = i18n.t('errors.notFoundDesc')
     }
 
-    return Promise.reject(new ApiRequestError(cleanMessage, error.response?.status))
+    const rawCode = error.response?.data?.code
+    return Promise.reject(new ApiRequestError(cleanMessage, error.response?.status, rawCode))
   },
 )
 

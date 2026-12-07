@@ -1,7 +1,7 @@
 // Trang kết quả luyện đọc Reading bố cục toàn chiều rộng với thẻ điểm số, phân tích câu sai/AI và đối chiếu đoạn văn.
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
@@ -19,6 +19,7 @@ import {
   FileText,
   Folder,
   Lightbulb,
+  Loader2,
   RotateCcw,
   Sparkles,
   Tag,
@@ -29,10 +30,12 @@ import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
 import { DictionaryModal } from '@/features/vocabulary/components/dictionary.modal'
 import { toast } from '@/store/toast.store'
+import { useLanguage } from '@/hooks/use.language'
 import {
   formatReadingSkillLabel,
   formatReadingTypeLabel,
   parseMultiDocumentSections,
+  resolveReviewQuestionResolution,
 } from '@/features/practice/lib/reading-display'
 import type {
   AIReadingExplanation,
@@ -52,8 +55,10 @@ export interface ReadingResultViewProps {
   onRetryAi?: () => void
   onBack: () => void
   onComplete?: () => void
+  onRetry?: () => void
+  isRetrying?: boolean
   formatTime: (seconds: number) => string
-  renderText: (text: string) => ReactNode
+  renderText?: (text: string) => ReactNode
   userId?: string
 }
 
@@ -80,13 +85,13 @@ const DOCUMENT_ACCENTS = [
   },
 ]
 
-function resolveScorePalette(score: number) {
+function resolveScorePalette(score: number, isVi: boolean) {
   if (score >= 80) {
     return {
       stroke: '#4f46e5',
       text: 'text-indigo-600 dark:text-indigo-400',
       pill: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-300',
-      tierLabel: 'Xuất sắc • Nắm vững bài đọc',
+      tierLabel: isVi ? 'Xuất sắc • Nắm vững bài đọc' : 'Excellent • Strong Comprehension',
     }
   }
   if (score >= 50) {
@@ -94,23 +99,24 @@ function resolveScorePalette(score: number) {
       stroke: '#f59e0b',
       text: 'text-amber-600 dark:text-amber-400',
       pill: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
-      tierLabel: 'Khá tốt • Cần rà soát một số bẫy',
+      tierLabel: isVi ? 'Khá tốt • Cần rà soát một số bẫy' : 'Good • Review Key Traps',
     }
   }
   return {
     stroke: '#f43f5e',
     text: 'text-rose-600 dark:text-rose-400',
     pill: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300',
-    tierLabel: 'Cần nỗ lực • Đọc kỹ lại ngữ cảnh',
+    tierLabel: isVi ? 'Cần nỗ lực • Đọc kỹ lại ngữ cảnh' : 'Needs Focus • Re-read Context',
   }
 }
 
 function resolveOptionLabel(
   answerKey: string,
   question?: ReadingQuestion,
+  isVi = true,
 ): string {
   const trimmed = (answerKey || '').trim()
-  if (!trimmed) return '(Chưa chọn)'
+  if (!trimmed) return isVi ? '(Chưa chọn)' : '(Not answered)'
   const options = question?.options || question?.question_data?.options || []
   const matched = options.find(
     (opt) => opt.key.trim().toUpperCase() === trimmed.toUpperCase(),
@@ -118,7 +124,7 @@ function resolveOptionLabel(
   return matched ? `${matched.key}. ${matched.text}` : trimmed
 }
 
-function SkillBreakdownBar({ skill }: { skill: SkillBreakdownItem }) {
+function SkillBreakdownBar({ skill, isVi }: { skill: SkillBreakdownItem; isVi: boolean }) {
   const barColor =
     skill.status === 'excellent'
       ? 'bg-emerald-500'
@@ -133,20 +139,22 @@ function SkillBreakdownBar({ skill }: { skill: SkillBreakdownItem }) {
         : 'text-rose-600 dark:text-rose-400'
   const statusLabel =
     skill.status === 'excellent'
-      ? 'Xuất sắc'
+      ? (isVi ? 'Xuất sắc' : 'Excellent')
       : skill.status === 'good'
-        ? 'Khá tốt'
-        : 'Cần cải thiện'
+        ? (isVi ? 'Khá tốt' : 'Good')
+        : (isVi ? 'Cần cải thiện' : 'Needs Work')
 
   return (
     <div className="space-y-1.5 rounded-2xl border border-border/75 bg-surface-subtle/45 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-bold text-text-primary">
-          {skill.label_vi || formatReadingSkillLabel(skill.exercise_type)}
+          {isVi
+            ? (skill.label_vi || formatReadingSkillLabel(skill.exercise_type, true))
+            : (skill.label_en || formatReadingSkillLabel(skill.exercise_type, false))}
         </span>
         <div className="flex items-center gap-2 tabular-nums">
           <span className="text-text-tertiary">
-            {skill.correct}/{skill.total} câu đúng
+            {skill.correct}/{skill.total} {isVi ? 'câu đúng' : 'correct'}
           </span>
           <span className={`font-extrabold ${textColor}`}>
             {skill.percent}%
@@ -171,11 +179,13 @@ function AIExplanationPanel({
   explanation,
   canRetryAi,
   onRetryAi,
+  isVi,
 }: {
   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | null
   explanation: AIReadingExplanation | null
   canRetryAi?: boolean
   onRetryAi?: () => void
+  isVi: boolean
 }) {
   if (status === null) return null
 
@@ -186,13 +196,14 @@ function AIExplanationPanel({
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <p className="text-sm font-extrabold text-primary">
             {status === 'PENDING'
-              ? 'Đang chuẩn bị phân tích AI...'
-              : 'AI đang phân tích câu sai...'}
+              ? (isVi ? 'Đang chuẩn bị phân tích AI...' : 'Preparing AI explanation...')
+              : (isVi ? 'AI đang phân tích câu sai...' : 'AI is analyzing mistakes...')}
           </p>
         </div>
         <p className="text-xs leading-relaxed text-text-secondary">
-          Phân tích chi tiết và gợi ý khắc phục bẫy đề thi sẽ tự động hiển thị
-          ngay khi hoàn tất.
+          {isVi
+            ? 'Phân tích chi tiết và gợi ý khắc phục bẫy đề thi sẽ tự động hiển thị ngay khi hoàn tất.'
+            : 'Detailed explanations and trap insights will appear automatically once ready.'}
         </p>
       </div>
     )
@@ -203,7 +214,7 @@ function AIExplanationPanel({
       <div className="rounded-3xl border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-800/60 dark:bg-rose-950/30 space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-rose-700 dark:text-rose-300">
           <AlertCircle size={16} />
-          <span>Không thể tải phân tích AI. Vui lòng thử lại sau.</span>
+          <span>{isVi ? 'Không thể tải phân tích AI. Vui lòng thử lại sau.' : 'Could not load AI analysis. Please try again.'}</span>
         </div>
         {canRetryAi && onRetryAi && (
           <Button
@@ -212,7 +223,7 @@ function AIExplanationPanel({
             onClick={onRetryAi}
             className="rounded-xl text-xs cursor-pointer"
           >
-            Thử phân tích AI lại
+            {isVi ? 'Thử phân tích AI lại' : 'Retry AI Analysis'}
           </Button>
         )}
       </div>
@@ -226,7 +237,7 @@ function AIExplanationPanel({
           <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 via-surface to-surface p-5 shadow-xs dark:border-indigo-800/50 dark:from-indigo-950/30 space-y-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
               <Sparkles size={14} />
-              <span>Tổng kết phân tích AI</span>
+              <span>{isVi ? 'Tổng kết phân tích AI' : 'AI Summary'}</span>
             </div>
             <p className="text-xs leading-relaxed text-text-secondary sm:text-[13px]">
               {explanation.summary}
@@ -238,7 +249,7 @@ function AIExplanationPanel({
           <div className="rounded-3xl border border-amber-200/80 bg-amber-50/55 p-5 shadow-xs dark:border-amber-800/50 dark:bg-amber-950/25 space-y-2">
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
               <Lightbulb size={14} />
-              <span>Gợi ý cải thiện</span>
+              <span>{isVi ? 'Gợi ý cải thiện' : 'Improvement Advice'}</span>
             </div>
             <p className="text-xs leading-relaxed text-text-secondary sm:text-[13px]">
               {explanation.overall_advice}
@@ -249,7 +260,7 @@ function AIExplanationPanel({
         {explanation.explanations && explanation.explanations.length > 0 && (
           <div className="rounded-3xl border border-border/80 bg-surface p-5 shadow-xs space-y-3">
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Phân tích chi tiết từ AI
+              {isVi ? 'Phân tích chi tiết từ AI' : 'Detailed AI Breakdown'}
             </h4>
             <div className="space-y-3">
               {explanation.explanations.map((exp, idx) => (
@@ -258,7 +269,7 @@ function AIExplanationPanel({
                   className="space-y-2 rounded-2xl border border-border/75 bg-surface-subtle/45 p-3.5 text-xs"
                 >
                   <div className="font-bold text-text-primary">
-                    Câu {exp.question_number}
+                    {isVi ? 'Câu' : 'Question'} {exp.question_number}
                     {exp.recommended_topic && (
                       <span className="ml-2 text-primary">
                         ({exp.recommended_topic})
@@ -267,20 +278,20 @@ function AIExplanationPanel({
                   </div>
                   {exp.why_wrong && (
                     <p className="text-text-secondary">
-                      <span className="font-bold text-rose-600">Sai: </span>
+                      <span className="font-bold text-rose-600">{isVi ? 'Sai: ' : 'Why wrong: '}</span>
                       {exp.why_wrong}
                     </p>
                   )}
                   {exp.why_correct && (
                     <p className="text-text-secondary">
-                      <span className="font-bold text-emerald-600">Đúng: </span>
+                      <span className="font-bold text-emerald-600">{isVi ? 'Đúng: ' : 'Why correct: '}</span>
                       {exp.why_correct}
                     </p>
                   )}
                   {exp.trap_identified && (
                     <p className="text-text-secondary">
                       <span className="font-bold text-amber-700 dark:text-amber-300">
-                        Bẫy:{' '}
+                        {isVi ? 'Bẫy: ' : 'Trap: '}
                       </span>
                       {exp.trap_identified}
                     </p>
@@ -288,7 +299,7 @@ function AIExplanationPanel({
                   {exp.study_focus && (
                     <p className="text-text-secondary">
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">
-                        Trọng tâm:{' '}
+                        {isVi ? 'Trọng tâm: ' : 'Focus: '}
                       </span>
                       {exp.study_focus}
                     </p>
@@ -315,16 +326,19 @@ export function ReadingResultView({
   onRetryAi,
   onBack,
   onComplete,
+  onRetry,
+  isRetrying = false,
   formatTime,
   renderText,
   userId,
 }: ReadingResultViewProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const wrongAnswers = result.wrong_answers || []
   const wrongCount = result.wrong_count ?? wrongAnswers.length
   const questions = passage.questions || []
   const score = Math.min(100, Math.max(0, Math.round(result.score_percent ?? 0)))
   const isPassed = score >= 80
-  const palette = resolveScorePalette(score)
+  const palette = resolveScorePalette(score, isVi)
   const radius = 46
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (score / 100) * circumference
@@ -343,6 +357,39 @@ export function ReadingResultView({
       return initial
     },
   )
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
+  const renderInteractiveText = (text: string) => {
+    if (renderText) return renderText(text)
+    return text.split(/([A-Za-z][A-Za-z'-]+)/g).map((part, index) =>
+      index % 2 ? (
+        <button
+          key={index}
+          type="button"
+          aria-label={(isVi ? 'Tra từ ' : 'Look up ') + part}
+          onClick={() => {
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+              window.speechSynthesis.cancel()
+              setPlayingKey(null)
+            }
+            setLookupWord(part)
+          }}
+          className="inline cursor-help rounded hover:bg-primary/10 hover:text-primary"
+        >
+          {part}
+        </button>
+      ) : (
+        part
+      ),
+    )
+  }
 
   const speakText = (text?: string, key?: string) => {
     if (
@@ -376,14 +423,22 @@ export function ReadingResultView({
     else onBack()
   }
 
+  const handleRetryAction = () => {
+    if (isRetrying) return
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+      setPlayingKey(null)
+    }
+    if (onRetry) onRetry()
+    else onBack()
+  }
+
   const currentReviewQuestion = questions[selectedReviewQuestionIndex]
-  const currentReviewAnswer = currentReviewQuestion
-    ? result.answers?.find(
-        (ans) =>
-          ans.question_id ===
-          (currentReviewQuestion._id || currentReviewQuestion.id),
-      )
-    : undefined
+  const currentReviewResolution = resolveReviewQuestionResolution(
+    currentReviewQuestion,
+    selectedReviewQuestionIndex,
+    result,
+  )
   const multiDocs =
     passage.reading_type === 'PART_7' || !passage.reading_type
       ? parseMultiDocumentSections(passage.content)
@@ -405,19 +460,19 @@ export function ReadingResultView({
               className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary shadow-2xs transition hover:border-primary/40 hover:text-primary cursor-pointer"
             >
               <ArrowLeft size={14} />
-              <span>Về danh sách bài đọc</span>
+              <span>{isVi ? 'Về danh sách bài đọc' : 'Back to Passages'}</span>
             </button>
 
             <span className="hidden h-4 w-px bg-border sm:inline-block" />
 
             <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-              {formatReadingTypeLabel(passage.reading_type)}
+              {formatReadingTypeLabel(passage.reading_type, isVi)}
             </span>
 
             {result.context && (
               <span className="inline-flex items-center gap-1 rounded-lg border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300">
                 <Folder size={11} />
-                <span>{result.context.name_vi || result.context.name_en}</span>
+                <span>{isVi ? (result.context.name_vi || result.context.name_en) : (result.context.name_en || result.context.name_vi)}</span>
               </span>
             )}
 
@@ -429,7 +484,7 @@ export function ReadingResultView({
 
             {passage.word_count > 0 && (
               <span className="text-xs font-medium text-text-tertiary">
-                · {passage.word_count} từ
+                · {passage.word_count} {isVi ? 'từ' : 'words'}
               </span>
             )}
           </div>
@@ -438,18 +493,23 @@ export function ReadingResultView({
             <Button
               variant="outline"
               size="sm"
-              onClick={onBack}
+              onClick={handleRetryAction}
+              disabled={isRetrying}
               className="flex items-center gap-1.5 rounded-xl text-xs font-semibold cursor-pointer"
             >
-              <RotateCcw size={14} />
-              <span>Làm lại bài này</span>
+              {isRetrying ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+              <span>
+                {isRetrying
+                  ? (isVi ? 'Đang tạo bài...' : 'Starting...')
+                  : (isVi ? 'Làm lại bài này' : 'Retry Passage')}
+              </span>
             </Button>
             <Button
               size="sm"
               onClick={handleFinish}
               className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-xs font-extrabold text-white shadow-sm hover:brightness-105 cursor-pointer"
             >
-              <span>Hoàn tất & Quay về</span>
+              <span>{isVi ? 'Hoàn tất & Quay về' : 'Done & Return'}</span>
               <ChevronRight size={15} />
             </Button>
           </div>
@@ -492,7 +552,7 @@ export function ReadingResultView({
                   {score}%
                 </span>
                 <span className="mt-1 text-[9.5px] font-extrabold uppercase tracking-wider text-text-tertiary">
-                  Chính xác
+                  {isVi ? 'Chính xác' : 'Accuracy'}
                 </span>
               </div>
             </div>
@@ -508,18 +568,18 @@ export function ReadingResultView({
                 {isPassed && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
                     <CheckCircle2 size={11} />
-                    <span>Đạt yêu cầu</span>
+                    <span>{isVi ? 'Đạt yêu cầu' : 'Passed'}</span>
                   </span>
                 )}
               </div>
 
               <div>
                 <h1 className="text-xl font-black leading-snug tracking-tight text-text-primary sm:text-2xl">
-                  {passage.title_vi || passage.title}
+                  {isVi ? (passage.title_vi || passage.title) : (passage.title || passage.title_vi)}
                 </h1>
                 {passage.title_vi && passage.title && (
                   <p className="mt-0.5 text-xs font-medium text-text-secondary sm:text-sm">
-                    {passage.title}
+                    {isVi ? passage.title : passage.title_vi}
                   </p>
                 )}
               </div>
@@ -530,7 +590,7 @@ export function ReadingResultView({
             <div className="rounded-2xl border border-border/75 bg-surface-subtle/55 p-3.5 shadow-2xs">
               <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-text-secondary">
                 <CheckCircle2 size={14} className="text-indigo-500" />
-                <span>Số câu đúng</span>
+                <span>{isVi ? 'Số câu đúng' : 'Correct'}</span>
               </div>
               <div className="mt-2 flex items-baseline gap-1 tabular-nums">
                 <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
@@ -545,14 +605,14 @@ export function ReadingResultView({
             <div className="rounded-2xl border border-border/75 bg-surface-subtle/55 p-3.5 shadow-2xs">
               <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-text-secondary">
                 <XCircle size={14} className="text-rose-500" />
-                <span>Chưa đúng</span>
+                <span>{isVi ? 'Chưa đúng' : 'Incorrect'}</span>
               </div>
               <div className="mt-2 flex items-baseline gap-1 tabular-nums">
                 <span className="text-2xl font-black text-rose-600 dark:text-rose-400">
                   {wrongCount}
                 </span>
                 <span className="text-xs font-semibold text-text-tertiary">
-                  câu
+                  {isVi ? 'câu' : 'items'}
                 </span>
               </div>
             </div>
@@ -560,7 +620,7 @@ export function ReadingResultView({
             <div className="rounded-2xl border border-border/75 bg-surface-subtle/55 p-3.5 shadow-2xs">
               <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-text-secondary">
                 <Clock size={14} className="text-primary" />
-                <span>Thời gian</span>
+                <span>{isVi ? 'Thời gian' : 'Time Spent'}</span>
               </div>
               <div className="mt-2 font-mono text-2xl font-black text-text-primary tabular-nums">
                 {formatTime(result.time_spent_seconds ?? elapsedTime)}
@@ -570,7 +630,7 @@ export function ReadingResultView({
             <div className="rounded-2xl border border-border/75 bg-surface-subtle/55 p-3.5 shadow-2xs">
               <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-text-secondary">
                 <Award size={14} className="text-amber-500" />
-                <span>Độ chính xác</span>
+                <span>{isVi ? 'Độ chính xác' : 'Score'}</span>
               </div>
               <div
                 className={`mt-2 text-2xl font-black tabular-nums ${palette.text}`}
@@ -589,13 +649,21 @@ export function ReadingResultView({
             />
             <p className="leading-relaxed">
               <strong className="mr-1.5 text-text-primary">
-                {isPassed ? 'Đánh giá:' : 'Nhận xét:'}
+                {isPassed
+                  ? (isVi ? 'Đánh giá:' : 'Assessment:')
+                  : (isVi ? 'Nhận xét:' : 'Feedback:')}
               </strong>
               {isPassed
-                ? 'Kỹ năng đọc hiểu bài này của bạn rất xuất sắc! Tốc độ đọc và khả năng xác định thông tin then chốt rất chính xác.'
+                ? (isVi
+                    ? 'Kỹ năng đọc hiểu bài này của bạn rất xuất sắc! Tốc độ đọc và khả năng xác định thông tin then chốt rất chính xác.'
+                    : 'Excellent reading comprehension! Your reading accuracy and key-detail scanning were very strong.')
                 : score >= 60
-                  ? 'Bạn đã nắm được nội dung chính của bài đọc, chỉ nhầm lẫn ở một số câu bẫy chi tiết hoặc từ vựng ngữ cảnh. Hãy xem giải thích bên dưới.'
-                  : 'Bài đọc có nhiều cấu trúc hoặc từ vựng mới khiến bạn gặp trở ngại. Hãy mở tab Đoạn văn & Toàn bộ câu hỏi để đọc kỹ lại ngữ cảnh.'}
+                  ? (isVi
+                      ? 'Bạn đã nắm được nội dung chính của bài đọc, chỉ nhầm lẫn ở một số câu bẫy chi tiết hoặc từ vựng ngữ cảnh. Hãy xem giải thích bên dưới.'
+                      : 'You grasped the main ideas well, with a few slips on detail traps or contextual vocabulary. Review the explanations below.')
+                  : (isVi
+                      ? 'Bài đọc có nhiều cấu trúc hoặc từ vựng mới khiến bạn gặp trở ngại. Hãy mở tab Đoạn văn & Toàn bộ câu hỏi để đọc kỹ lại ngữ cảnh.'
+                      : 'This passage had challenging structures or vocabulary. Open Passage & All Questions to inspect the full context and tap unfamiliar words.')}
             </p>
           </div>
 
@@ -606,8 +674,9 @@ export function ReadingResultView({
             >
               <AlertTriangle size={14} className="shrink-0" />
               <span>
-                Phiên đã hết hạn thời gian quy định. Điểm số được tính dựa trên
-                đáp án đã gửi lên máy chủ.
+                {isVi
+                  ? 'Phiên đã hết hạn thời gian quy định. Điểm số được tính dựa trên đáp án đã gửi lên máy chủ.'
+                  : 'Session passed the time limit. Score reflects the answers submitted to the server.'}
               </span>
             </p>
           )}
@@ -617,7 +686,7 @@ export function ReadingResultView({
       <div className="space-y-5">
         <div
           role="tablist"
-          aria-label="Các mục xem kết quả bài đọc"
+          aria-label={isVi ? 'Các mục xem kết quả bài đọc' : 'Reading result tabs'}
           className="inline-flex w-full flex-wrap items-center gap-1.5 rounded-2xl border border-border/80 bg-surface p-1.5 shadow-2xs sm:w-auto"
         >
           <button
@@ -632,7 +701,7 @@ export function ReadingResultView({
             }`}
           >
             <AlertTriangle size={15} />
-            <span>Câu sai & Phân tích AI</span>
+            <span>{isVi ? 'Câu sai & Phân tích AI' : 'Mistakes & AI Review'}</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
                 activeTab === 'wrong_answers'
@@ -658,7 +727,7 @@ export function ReadingResultView({
             }`}
           >
             <BookOpen size={15} />
-            <span>Đoạn văn & Toàn bộ câu hỏi</span>
+            <span>{isVi ? 'Đoạn văn & Toàn bộ câu hỏi' : 'Passage & All Questions'}</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
                 activeTab === 'passage_review'
@@ -683,7 +752,7 @@ export function ReadingResultView({
               }`}
             >
               <BarChart2 size={15} />
-              <span>Kỹ năng đọc</span>
+              <span>{isVi ? 'Kỹ năng đọc' : 'Reading Skills'}</span>
             </button>
           )}
         </div>
@@ -696,12 +765,12 @@ export function ReadingResultView({
                   <CheckCircle2 size={28} />
                 </span>
                 <h3 className="text-base font-extrabold text-emerald-800 dark:text-emerald-300">
-                  Xuất sắc! Bạn không làm sai câu nào
+                  {isVi ? 'Xuất sắc! Bạn không làm sai câu nào' : 'Perfect! Zero mistakes'}
                 </h3>
                 <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-text-secondary sm:text-sm">
-                  Tất cả câu trả lời của bạn đều chuẩn xác. Bạn có thể chuyển
-                  sang tab Đoạn văn & Toàn bộ câu hỏi để đọc lại bài đọc và tra
-                  cứu từ vựng mới.
+                  {isVi
+                    ? 'Tất cả câu trả lời của bạn đều chuẩn xác. Bạn có thể chuyển sang tab Đoạn văn & Toàn bộ câu hỏi để đọc lại bài đọc và tra cứu từ vựng mới.'
+                    : 'Every answer is correct. Switch to Passage & All Questions to re-read the text and look up vocabulary.'}
                 </p>
               </div>
             ) : (
@@ -716,7 +785,11 @@ export function ReadingResultView({
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-bold text-text-secondary">
-                    <span>Chi tiết các câu cần lưu ý ({wrongAnswers.length} câu)</span>
+                    <span>
+                      {isVi
+                        ? `Chi tiết các câu cần lưu ý (${wrongAnswers.length} câu)`
+                        : `Questions to review (${wrongAnswers.length})`}
+                    </span>
                   </div>
 
                   {wrongAnswers.map((wrong, idx) => {
@@ -730,10 +803,12 @@ export function ReadingResultView({
                     const userAnswerText = resolveOptionLabel(
                       wrong.user_answer,
                       matchedQuestion,
+                      isVi,
                     )
                     const correctAnswerText = resolveOptionLabel(
                       wrong.correct_answer,
                       matchedQuestion,
+                      isVi,
                     )
 
                     return (
@@ -748,12 +823,12 @@ export function ReadingResultView({
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-lg bg-rose-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
-                              Câu {wrong.question_number}
+                              {isVi ? 'Câu' : 'Q'} {wrong.question_number}
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-lg border border-border/80 bg-card px-2.5 py-0.5 text-[11px] font-bold text-text-secondary">
                               <Tag size={11} />
                               <span>
-                                {formatReadingSkillLabel(wrong.exercise_type)}
+                                {formatReadingSkillLabel(wrong.exercise_type, isVi)}
                               </span>
                             </span>
                           </div>
@@ -761,7 +836,7 @@ export function ReadingResultView({
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:bg-rose-900/50 dark:text-rose-200">
                               <XCircle size={13} strokeWidth={2.5} />
-                              <span>Chưa đúng</span>
+                              <span>{isVi ? 'Chưa đúng' : 'Incorrect'}</span>
                             </span>
                             <span className="text-text-secondary">
                               {isExpanded ? (
@@ -784,7 +859,7 @@ export function ReadingResultView({
                                 speakText(wrong.question_text, qKey)
                               }
                               className="shrink-0 rounded-xl border border-border/80 bg-surface-subtle/60 p-2 text-text-secondary transition hover:border-primary/40 hover:text-primary cursor-pointer"
-                              title="Nghe phát âm câu hỏi"
+                              title={isVi ? 'Nghe phát âm câu hỏi' : 'Listen to question pronunciation'}
                             >
                               <Volume2
                                 size={16}
@@ -800,7 +875,7 @@ export function ReadingResultView({
                           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             <div className="rounded-2xl border border-rose-200/80 bg-rose-50/55 px-4 py-3 dark:border-rose-900/50 dark:bg-rose-950/25">
                               <span className="block text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                                Đáp án của bạn
+                                {isVi ? 'Đáp án của bạn' : 'Your Answer'}
                               </span>
                               <p className="mt-1 text-xs font-semibold text-rose-800 line-through decoration-rose-400 sm:text-sm dark:text-rose-200">
                                 {userAnswerText}
@@ -809,7 +884,7 @@ export function ReadingResultView({
 
                             <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/55 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/25">
                               <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                                Đáp án đúng
+                                {isVi ? 'Đáp án đúng' : 'Correct Answer'}
                               </span>
                               <p className="mt-1 text-xs font-extrabold text-emerald-800 sm:text-sm dark:text-emerald-200">
                                 {correctAnswerText}
@@ -825,12 +900,12 @@ export function ReadingResultView({
                                 <div className="space-y-1.5 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/25">
                                   <span className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
                                     <BookOpen size={14} />
-                                    <span>Giải thích chi tiết</span>
+                                    <span>{isVi ? 'Giải thích chi tiết' : 'Detailed Explanation'}</span>
                                   </span>
                                   <p className="text-xs leading-relaxed text-text-secondary sm:text-[13.5px]">
-                                    {wrong.why_correct ||
-                                      wrong.explanation_vi ||
-                                      wrong.explanation}
+                                    {isVi
+                                      ? (wrong.why_correct || wrong.explanation_vi || wrong.explanation)
+                                      : (wrong.explanation || wrong.why_correct || wrong.explanation_vi)}
                                   </p>
                                 </div>
                               )}
@@ -839,7 +914,7 @@ export function ReadingResultView({
                                 <div className="space-y-1.5 rounded-2xl border border-amber-200/80 bg-amber-50/55 p-4 dark:border-amber-900/50 dark:bg-amber-950/25">
                                   <span className="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
                                     <AlertTriangle size={14} />
-                                    <span>Bẫy đề thi & Lỗi thường gặp</span>
+                                    <span>{isVi ? 'Bẫy đề thi & Lỗi thường gặp' : 'Exam Trap & Common Pitfall'}</span>
                                   </span>
                                   <p className="text-xs leading-relaxed text-text-secondary sm:text-[13.5px]">
                                     {wrong.trap_identified || wrong.why_wrong}
@@ -852,7 +927,7 @@ export function ReadingResultView({
                                 <div className="space-y-1.5 rounded-2xl border border-sky-200/80 bg-sky-50/55 p-4 dark:border-sky-900/50 dark:bg-sky-950/25">
                                   <span className="flex items-center gap-1.5 text-xs font-extrabold text-sky-800 dark:text-sky-300">
                                     <Sparkles size={14} />
-                                    <span>Trọng tâm ôn luyện</span>
+                                    <span>{isVi ? 'Trọng tâm ôn luyện' : 'Study Focus'}</span>
                                   </span>
                                   <p className="text-xs leading-relaxed text-text-secondary sm:text-[13.5px]">
                                     {wrong.study_focus ||
@@ -875,6 +950,7 @@ export function ReadingResultView({
                       explanation={aiExplanation}
                       canRetryAi={canRetryAi}
                       onRetryAi={onRetryAi}
+                      isVi={isVi}
                     />
 
                     {result.skill_breakdown &&
@@ -886,7 +962,7 @@ export function ReadingResultView({
                                 <BarChart2 size={14} />
                               </span>
                               <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-                                Tóm tắt kỹ năng đọc
+                                {isVi ? 'Tóm tắt kỹ năng đọc' : 'Reading Skill Summary'}
                               </h3>
                             </div>
                             <button
@@ -894,7 +970,7 @@ export function ReadingResultView({
                               onClick={() => setActiveTab('skill_breakdown')}
                               className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
                             >
-                              <span>Chi tiết</span>
+                              <span>{isVi ? 'Chi tiết' : 'Details'}</span>
                               <ArrowRight size={12} />
                             </button>
                           </div>
@@ -904,6 +980,7 @@ export function ReadingResultView({
                               <SkillBreakdownBar
                                 key={skill.exercise_type}
                                 skill={skill}
+                                isVi={isVi}
                               />
                             ))}
                           </div>
@@ -920,13 +997,12 @@ export function ReadingResultView({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-surface px-4 py-3 shadow-2xs">
               <span className="text-xs font-bold text-text-secondary">
-                Chọn câu hỏi để đối chiếu với bài đọc:
+                {isVi ? 'Chọn câu hỏi để đối chiếu với bài đọc:' : 'Select a question to inspect against the passage:'}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {questions.map((question, idx) => {
-                  const isWrong = wrongAnswers.some(
-                    (w) => w.question_number === (question.question_number || idx + 1),
-                  )
+                  const resolution = resolveReviewQuestionResolution(question, idx, result)
+                  const isWrong = !resolution.isCorrect
                   const isCurrent = idx === selectedReviewQuestionIndex
                   return (
                     <button
@@ -956,11 +1032,11 @@ export function ReadingResultView({
                       <BookText size={15} />
                     </span>
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
-                      Đoạn văn bài đọc
+                      {isVi ? 'Đoạn văn bài đọc' : 'Reading Passage'}
                     </h3>
                   </div>
                   <span className="text-xs text-text-tertiary">
-                    Chạm vào từ tiếng Anh để tra nghĩa
+                    {isVi ? 'Chạm vào từ tiếng Anh để tra nghĩa' : 'Tap any English word to look it up'}
                   </span>
                 </div>
 
@@ -970,7 +1046,7 @@ export function ReadingResultView({
                       <div className="space-y-4">
                         {multiDocs.intro && (
                           <p className="whitespace-pre-line text-sm leading-[1.8] text-text-primary">
-                            {renderText(multiDocs.intro)}
+                            {renderInteractiveText(multiDocs.intro)}
                           </p>
                         )}
                         {multiDocs.sections.map((section, index) => {
@@ -995,12 +1071,12 @@ export function ReadingResultView({
                                 </span>
                                 {section.title && (
                                   <h4 className="text-xs font-bold text-text-primary sm:text-[13px]">
-                                    {renderText(section.title)}
+                                    {renderInteractiveText(section.title)}
                                   </h4>
                                 )}
                               </div>
                               <div className="p-4 pl-5 text-sm leading-[1.8] whitespace-pre-line text-text-primary">
-                                {renderText(section.body)}
+                                {renderInteractiveText(section.body)}
                               </div>
                             </article>
                           )
@@ -1008,12 +1084,12 @@ export function ReadingResultView({
                       </div>
                     ) : (
                       <div className="whitespace-pre-wrap text-sm leading-[1.85] text-text-primary">
-                        {renderText(passage.content)}
+                        {renderInteractiveText(passage.content)}
                       </div>
                     )
                   ) : (
                     <span className="italic text-text-tertiary">
-                      Không có nội dung bài đọc.
+                      {isVi ? 'Không có nội dung bài đọc.' : 'No passage content available.'}
                     </span>
                   )}
                 </div>
@@ -1022,13 +1098,14 @@ export function ReadingResultView({
               <div className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs lg:col-span-5 lg:sticky lg:top-20">
                 <div className="flex items-center justify-between border-b border-border/70 bg-surface-subtle/40 px-5 py-3.5">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                    Câu hỏi {selectedReviewQuestionIndex + 1} /{' '}
+                    {isVi ? 'Câu hỏi' : 'Question'} {selectedReviewQuestionIndex + 1} /{' '}
                     {questions.length}
                   </span>
                   {currentReviewQuestion?.exercise_type && (
                     <span className="rounded-lg border border-border bg-card px-2 py-0.5 text-[11px] font-bold text-text-secondary">
                       {formatReadingSkillLabel(
                         currentReviewQuestion.exercise_type,
+                        isVi,
                       )}
                     </span>
                   )}
@@ -1051,7 +1128,7 @@ export function ReadingResultView({
                           )
                         }
                         className="shrink-0 rounded-xl border border-border/80 bg-surface-subtle/60 p-2 text-text-secondary transition hover:border-primary/40 hover:text-primary cursor-pointer"
-                        title="Nghe phát âm câu hỏi"
+                        title={isVi ? 'Nghe phát âm câu hỏi' : 'Listen to question pronunciation'}
                       >
                         <Volume2
                           size={16}
@@ -1070,12 +1147,8 @@ export function ReadingResultView({
                         currentReviewQuestion.question_data?.options ||
                         []
                       ).map((opt) => {
-                        const correctKey =
-                          currentReviewQuestion.correct_answer ||
-                          currentReviewQuestion.question_data?.correct_answer
-                        const isCorrect = opt.key === correctKey
-                        const isUserChoice =
-                          currentReviewAnswer?.user_answer === opt.key
+                        const isCorrect = opt.key === currentReviewResolution.correctAnswer
+                        const isUserChoice = currentReviewResolution.userAnswer === opt.key
 
                         return (
                           <div
@@ -1096,12 +1169,12 @@ export function ReadingResultView({
                             </span>
                             {isCorrect && (
                               <span className="shrink-0 rounded-md bg-emerald-600 px-2 py-0.5 text-[10.5px] font-bold text-white">
-                                Đáp án đúng
+                                {isVi ? 'Đáp án đúng' : 'Correct'}
                               </span>
                             )}
                             {!isCorrect && isUserChoice && (
                               <span className="shrink-0 rounded-md bg-rose-600 px-2 py-0.5 text-[10.5px] font-bold text-white">
-                                Bạn chọn
+                                {isVi ? 'Bạn chọn' : 'Your pick'}
                               </span>
                             )}
                           </div>
@@ -1109,18 +1182,17 @@ export function ReadingResultView({
                       })}
                     </div>
 
-                    {(currentReviewQuestion.explanation_vi ||
-                      currentReviewQuestion.explanation ||
-                      currentReviewQuestion.question_data?.explanation) && (
+                    {(currentReviewResolution.explanationVi ||
+                      currentReviewResolution.explanationEn) && (
                       <div className="space-y-1 rounded-2xl border border-indigo-200/75 bg-indigo-50/45 p-4 text-xs text-text-secondary dark:border-indigo-800/50 dark:bg-indigo-950/25">
                         <strong className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300">
                           <BookOpen size={13} />
-                          <span>Giải thích</span>
+                          <span>{isVi ? 'Giải thích' : 'Explanation'}</span>
                         </strong>
                         <p className="leading-relaxed">
-                          {currentReviewQuestion.explanation_vi ||
-                            currentReviewQuestion.explanation ||
-                            currentReviewQuestion.question_data?.explanation}
+                          {isVi
+                            ? (currentReviewResolution.explanationVi || currentReviewResolution.explanationEn)
+                            : (currentReviewResolution.explanationEn || currentReviewResolution.explanationVi)}
                         </p>
                       </div>
                     )}
@@ -1138,17 +1210,18 @@ export function ReadingResultView({
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-text-primary">
                   <BarChart2 size={16} className="text-primary" />
-                  <span>Phân tích kỹ năng đọc hiểu bài này</span>
+                  <span>{isVi ? 'Phân tích kỹ năng đọc hiểu bài này' : 'Reading Skill Breakdown'}</span>
                 </h3>
                 <p className="mt-1 text-xs text-text-secondary">
-                  Đo lường mức độ thành thạo theo từng dạng câu hỏi (Ý chính,
-                  Chi tiết, Từ vựng, Suy luận).
+                  {isVi
+                    ? 'Đo lường mức độ thành thạo theo từng dạng câu hỏi (Ý chính, Chi tiết, Từ vựng, Suy luận).'
+                    : 'Measures mastery across question types (Main Idea, Details, Vocabulary, Inference).'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {result.skill_breakdown.map((skill) => (
-                  <SkillBreakdownBar key={skill.exercise_type} skill={skill} />
+                  <SkillBreakdownBar key={skill.exercise_type} skill={skill} isVi={isVi} />
                 ))}
               </div>
 
@@ -1159,10 +1232,11 @@ export function ReadingResultView({
                     className="shrink-0 text-amber-600"
                   />
                   <span>
-                    Kỹ năng cần cải thiện thêm:{' '}
+                    {isVi ? 'Kỹ năng cần cải thiện thêm:' : 'Skill to focus on next:'}{' '}
                     <strong>
-                      {result.weakest_skill_vi ||
-                        formatReadingSkillLabel(result.weakest_skill)}
+                      {isVi
+                        ? (result.weakest_skill_vi || formatReadingSkillLabel(result.weakest_skill, true))
+                        : formatReadingSkillLabel(result.weakest_skill, false)}
                     </strong>
                   </span>
                 </div>
@@ -1178,25 +1252,30 @@ export function ReadingResultView({
           onClick={handleFinish}
           className="rounded-xl cursor-pointer"
         >
-          Về danh sách bài đọc
+          {isVi ? 'Về danh sách bài đọc' : 'Back to Passages'}
         </Button>
 
         <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
             size="sm"
-            onClick={onBack}
+            onClick={handleRetryAction}
+            disabled={isRetrying}
             className="flex items-center gap-1.5 rounded-xl cursor-pointer"
           >
-            <RotateCcw size={14} />
-            <span>Luyện tập lại</span>
+            {isRetrying ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+            <span>
+              {isRetrying
+                ? (isVi ? 'Đang tạo bài...' : 'Starting...')
+                : (isVi ? 'Luyện tập lại' : 'Practice Again')}
+            </span>
           </Button>
           <Button
             size="sm"
             onClick={handleFinish}
             className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm hover:brightness-105 cursor-pointer"
           >
-            <span>Hoàn tất bài làm</span>
+            <span>{isVi ? 'Hoàn tất bài làm' : 'Finish'}</span>
             <ChevronRight size={15} />
           </Button>
         </div>

@@ -121,10 +121,12 @@ export interface PracticeContextSelectProps {
 }
 
 interface PopoverCoords {
-  top: number
+  top?: number
+  bottom?: number
   left: number
   width: number
   placement: 'bottom' | 'top'
+  align: 'left' | 'right'
 }
 
 export function PracticeContextSelect({
@@ -138,13 +140,10 @@ export function PracticeContextSelect({
   readingType,
 }: PracticeContextSelectProps) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [visible, setVisible] = useState(false)
   const [query, setQuery] = useState('')
-  const [coords, setCoords] = useState<PopoverCoords>({
-    top: 0,
-    left: 0,
-    width: 300,
-    placement: 'bottom',
-  })
+  const [coords, setCoords] = useState<PopoverCoords | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -154,8 +153,8 @@ export function PracticeContextSelect({
     readingType,
   })
 
-  const updatePosition = useCallback(() => {
-    if (!triggerRef.current) return
+  const computePosition = useCallback((): PopoverCoords | null => {
+    if (!triggerRef.current || typeof window === 'undefined') return null
     const rect = triggerRef.current.getBoundingClientRect()
     const viewportWidth = window.innerWidth
     const viewportHeight = window.innerHeight
@@ -165,21 +164,104 @@ export function PracticeContextSelect({
     const placement: 'bottom' | 'top' =
       spaceBelow < 340 && spaceAbove > spaceBelow ? 'top' : 'bottom'
     let left = rect.left
+    let align: 'left' | 'right' = 'left'
     if (left + width > viewportWidth - 12) {
       left = Math.max(12, rect.right - width)
+      align = 'right'
     }
     left = Math.max(12, left)
-    const top =
-      placement === 'bottom'
-        ? Math.min(viewportHeight - 12, rect.bottom + 8)
-        : Math.max(12, rect.top - 8)
-    setCoords({ top, left, width, placement })
+    if (placement === 'top') {
+      return {
+        bottom: Math.max(12, viewportHeight - rect.top + 8),
+        left,
+        width,
+        placement,
+        align,
+      }
+    }
+    return {
+      top: Math.min(viewportHeight - 12, rect.bottom + 8),
+      left,
+      width,
+      placement,
+      align,
+    }
   }, [])
+
+  const updatePosition = useCallback(() => {
+    const next = computePosition()
+    if (!next) return
+    setCoords((prev) => {
+      if (
+        prev &&
+        prev.top === next.top &&
+        prev.bottom === next.bottom &&
+        prev.left === next.left &&
+        prev.width === next.width &&
+        prev.placement === next.placement &&
+        prev.align === next.align
+      ) {
+        return prev
+      }
+      return next
+    })
+  }, [computePosition])
+
+  const closeDropdown = useCallback(() => {
+    setVisible(false)
+    setOpen(false)
+  }, [])
+
+  const handleToggle = useCallback(() => {
+    if (!open) {
+      setQuery('')
+      const next = computePosition()
+      if (next) setCoords(next)
+      setMounted(true)
+      setOpen(true)
+    } else {
+      closeDropdown()
+    }
+  }, [open, computePosition, closeDropdown])
+
+  useEffect(() => {
+    if (open) {
+      let innerFrameId = 0
+      const frameId = requestAnimationFrame(() => {
+        innerFrameId = requestAnimationFrame(() => {
+          setVisible(true)
+          inputRef.current?.focus({ preventScroll: true })
+        })
+      })
+      return () => {
+        cancelAnimationFrame(frameId)
+        if (innerFrameId) cancelAnimationFrame(innerFrameId)
+      }
+    }
+    if (!mounted) return
+    const timer = setTimeout(() => {
+      setMounted(false)
+    }, 170)
+    return () => clearTimeout(timer)
+  }, [open, mounted])
 
   useEffect(() => {
     if (!open) return
-    updatePosition()
-    const timer = setTimeout(() => inputRef.current?.focus(), 30)
+    let rafId = 0
+    const scheduleReposition = () => {
+      if (rafId) return
+      rafId = requestAnimationFrame(() => {
+        rafId = 0
+        updatePosition()
+      })
+    }
+    const handleScroll = (event: Event) => {
+      const target = event.target
+      if (target instanceof Node && dropdownRef.current?.contains(target)) {
+        return
+      }
+      scheduleReposition()
+    }
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node
       if (
@@ -188,23 +270,23 @@ export function PracticeContextSelect({
       ) {
         return
       }
-      setOpen(false)
+      closeDropdown()
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeDropdown()
     }
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
+    window.addEventListener('resize', scheduleReposition)
+    window.addEventListener('scroll', handleScroll, true)
     return () => {
-      clearTimeout(timer)
+      if (rafId) cancelAnimationFrame(rafId)
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
+      window.removeEventListener('resize', scheduleReposition)
+      window.removeEventListener('scroll', handleScroll, true)
     }
-  }, [open, updatePosition])
+  }, [open, updatePosition, closeDropdown])
 
   const options = useMemo(() => {
     const active = data.filter((row) => row.status === 'ACTIVE')
@@ -316,7 +398,7 @@ export function PracticeContextSelect({
   }
 
   const popoverNode =
-    open && typeof document !== 'undefined'
+    mounted && coords && typeof document !== 'undefined'
       ? createPortal(
           <div
             ref={dropdownRef}
@@ -325,12 +407,20 @@ export function PracticeContextSelect({
             style={{
               position: 'fixed',
               top: coords.top,
+              bottom: coords.bottom,
               left: coords.left,
               width: coords.width,
-              transform:
-                coords.placement === 'top' ? 'translateY(-100%)' : undefined,
+              transformOrigin: `${coords.placement === 'top' ? 'bottom' : 'top'} ${coords.align}`,
+              transform: visible
+                ? 'translate3d(0, 0, 0) scale(1)'
+                : coords.placement === 'top'
+                  ? 'translate3d(0, 6px, 0) scale(0.96)'
+                  : 'translate3d(0, -6px, 0) scale(0.96)',
+              willChange: 'transform, opacity',
             }}
-            className="z-[9999] overflow-hidden rounded-[20px] border border-slate-200/90 bg-white p-2.5 shadow-[0_16px_42px_-10px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.72)] dark:ring-white/10"
+            className={`z-[9999] overflow-hidden rounded-[20px] border border-slate-200/90 bg-white p-2.5 shadow-[0_16px_42px_-10px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 transition-[opacity,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.72)] dark:ring-white/10 ${
+              visible ? 'opacity-100' : 'pointer-events-none opacity-0'
+            }`}
           >
             <div className="relative mb-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600 dark:text-indigo-400" />
@@ -344,14 +434,17 @@ export function PracticeContextSelect({
                     ? 'Tìm ngữ cảnh (VD: sân bay, văn phòng)...'
                     : 'Search contexts...'
                 }
-                className="h-9 w-full rounded-[12px] border border-slate-200 bg-slate-50/75 pl-9 pr-8 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/75 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
+                className="h-9 w-full rounded-[12px] border border-slate-200 bg-slate-50/75 pl-9 pr-8 text-[13px] text-slate-800 placeholder:text-slate-400 transition-colors duration-150 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/75 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-900"
               />
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery('')}
+                  onClick={() => {
+                    setQuery('')
+                    inputRef.current?.focus({ preventScroll: true })
+                  }}
                   aria-label={vi ? 'Xóa tìm kiếm ngữ cảnh' : 'Clear context search'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-slate-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 transition-colors duration-150 hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-slate-700 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -416,16 +509,16 @@ export function PracticeContextSelect({
                       onClick={() => {
                         onChange?.('')
                         setQuery('')
-                        setOpen(false)
+                        closeDropdown()
                       }}
-                      className={`group flex w-full items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2.5 text-left text-[13px] transition-all cursor-pointer ${
+                      className={`group flex w-full items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2.5 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
                         !value
                           ? 'border-blue-200/80 bg-blue-50/90 font-semibold text-blue-700 hover:border-slate-300 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300'
                           : 'border-transparent font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800/75'
                       }`}
                     >
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all ${
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
                           !value
                             ? 'bg-blue-600 text-white dark:bg-indigo-500'
                             : 'border-[1.5px] border-slate-300 bg-white group-hover:border-blue-400 dark:border-slate-600 dark:bg-slate-900'
@@ -469,17 +562,17 @@ export function PracticeContextSelect({
                             } else {
                               onChange?.(opt.id)
                               setQuery('')
-                              setOpen(false)
+                              closeDropdown()
                             }
                           }}
-                          className={`group flex w-full items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2.5 text-left text-[13px] transition-all cursor-pointer ${
+                          className={`group flex w-full items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2.5 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
                             isSelected
                               ? 'border-blue-200/80 bg-blue-50/90 font-semibold text-blue-700 hover:border-slate-300 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300'
                               : 'border-transparent font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800/75'
                           }`}
                         >
                           <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all ${
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
                               isSelected
                                 ? 'bg-blue-600 text-white dark:bg-indigo-500'
                                 : 'border-[1.5px] border-slate-300 bg-white group-hover:border-blue-400 dark:border-slate-600 dark:bg-slate-900'
@@ -520,11 +613,11 @@ export function PracticeContextSelect({
         <button
           ref={triggerRef}
           type="button"
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={handleToggle}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={vi ? 'Lọc theo ngữ cảnh' : 'Filter by context'}
-          className={`inline-flex h-9 max-w-[240px] sm:max-w-[260px] items-center justify-between gap-2 rounded-full border px-3.5 text-xs font-semibold shadow-2xs transition-all cursor-pointer ${
+          className={`inline-flex h-9 max-w-[240px] sm:max-w-[260px] items-center justify-between gap-2 rounded-full border px-3.5 text-xs font-semibold shadow-2xs transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
             open
               ? 'border-blue-500 bg-white text-text-primary ring-2 ring-blue-500/20 dark:border-indigo-400 dark:bg-slate-900 dark:ring-indigo-400/20'
               : hasSelection

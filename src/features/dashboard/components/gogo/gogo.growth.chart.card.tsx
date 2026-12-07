@@ -21,6 +21,7 @@ interface GogoGrowthChartCardProps {
   toeicData?: GrowthChartDataPoint[]
   toeicStats?: GrowthCardStats
   toeicSeries?: GrowthChartSeries[]
+  targetScore?: number
 }
 
 export function GogoGrowthChartCard({
@@ -31,6 +32,7 @@ export function GogoGrowthChartCard({
   toeicData = [],
   toeicStats,
   toeicSeries = [],
+  targetScore = 0,
 }: GogoGrowthChartCardProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
@@ -38,6 +40,7 @@ export function GogoGrowthChartCard({
 
   const currentStats = activeTab === '2KN' ? stats2K : activeTab === '4KN' ? stats4K : (toeicStats || stats2K)
   const isToeic = activeTab === 'TOEIC'
+  const toeicTargetValue = targetScore > 0 ? targetScore : 450
 
   return (
     <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between">
@@ -119,7 +122,7 @@ export function GogoGrowthChartCard({
             {isVi ? 'Chuẩn đạt' : 'Benchmark'}
           </span>
           <div className="text-base font-extrabold text-text-primary">
-            {isToeic ? '450+ TOEIC' : (isVi ? '70% Bài thi' : '70% Chapter Exam')}
+            {isToeic ? (targetScore > 0 ? `${targetScore} TOEIC` : '450+ TOEIC') : (isVi ? '70% Bài thi' : '70% Chapter Exam')}
           </div>
         </div>
 
@@ -181,8 +184,12 @@ export function GogoGrowthChartCard({
             height={260}
             minVal={0}
             maxVal={990}
-            targetValue={650}
-            targetLabel={isVi ? 'Mục tiêu (650)' : 'Target (650)'}
+            targetValue={toeicTargetValue}
+            targetLabel={
+              targetScore > 0
+                ? (isVi ? `Mục tiêu (${toeicTargetValue})` : `Target (${toeicTargetValue})`)
+                : (isVi ? `Chuẩn đạt (${toeicTargetValue})` : `Benchmark (${toeicTargetValue})`)
+            }
             colorTheme="purple"
             valueSuffix="đ"
             emptyMessage={isVi ? 'Chưa có dữ liệu làm bài thi thử TOEIC' : 'No TOEIC practice exam data yet'}

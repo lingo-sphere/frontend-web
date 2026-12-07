@@ -8,7 +8,7 @@
 
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useState, useCallback } from "react";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/use.language";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -38,8 +38,7 @@ import { speakWord } from "@/features/practice/lib/audio.utils";
 
 export default function WrongWordsPage() {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const isVietnamese = i18n.language === "vi";
+  const { isVietnamese } = useLanguage();
   const { showAction } = useApp();
 
   const [activeTab, setActiveTab] = useState<"ACTIVE" | "RECOVERED" | "ALL">(

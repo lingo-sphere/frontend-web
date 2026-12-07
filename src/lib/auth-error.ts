@@ -3,11 +3,13 @@ import axios from 'axios'
 
 export class ApiRequestError extends Error {
   public readonly status?: number
+  public readonly code?: string
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, code?: string) {
     super(message)
     this.name = 'ApiRequestError'
     this.status = status
+    this.code = code
   }
 }
 

@@ -4,7 +4,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { BookOpen, ListFilter, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/button'
-import { SectionHeading } from '@/features/dashboard/components/section.heading'
 import { useNavigate } from '@/lib/navigation'
 import { useExamHistory, UnifiedTestAttempt } from '@/features/toeic/hooks/use.exam.history'
 import { ExamHistoryKpi } from '@/features/toeic/components/exam.history.kpi'
@@ -161,16 +160,10 @@ export default function ExamHistoryPage() {
 
   return (
     <main className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
-        <SectionHeading
-          eyebrow={isVi ? 'Đánh Giá Năng Lực' : 'Competency Evaluation'}
-          title={isVi ? 'Lịch Sử Bài Kiểm Tra' : 'Test & Assessment History'}
-          description={
-            isVi
-              ? 'Tổng hợp toàn diện kết quả các bài test đầu vào, kiểm tra khóa học và biểu đồ miền tăng trưởng năng lực.'
-              : 'Comprehensive summary of placement tests, course assessments, and score growth charts.'
-          }
-        />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+          {isVi ? 'Lịch sử làm bài' : 'Test History'}
+        </h1>
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <Button
             variant="outline"

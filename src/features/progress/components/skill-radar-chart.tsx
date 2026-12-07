@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface RadarDataPoint {
   axis: string
@@ -70,12 +71,15 @@ export function SkillRadarChart({
   overallScore,
   className = '',
 }: SkillRadarChartProps) {
+  const { isVietnamese } = useLanguage()
   const [hoveredPoint, setHoveredPoint] = useState<RadarDataPoint | null>(null)
+  const hasValidScore = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isFinite(value)
 
   if (!data || data.length === 0) {
     return (
       <div className="p-6 text-center text-xs text-text-tertiary">
-        Chưa có dữ liệu đánh giá chi tiết
+        {isVietnamese ? 'Chưa có dữ liệu đánh giá chi tiết' : 'No detailed evaluation data yet'}
       </div>
     )
   }
@@ -103,7 +107,8 @@ export function SkillRadarChart({
   // Path string for data polygon
   const dataPoints = data.map((d, i) => {
     const fullMark = d.fullMark || 100
-    const ratio = Math.min(Math.max((d.value || 0) / fullMark, 0.05), 1.0)
+    const numericVal = hasValidScore(d.value) ? d.value : 0
+    const ratio = Math.min(Math.max(numericVal / fullMark, 0.05), 1.0)
     return {
       ...getCoordinates(i, ratio),
       data: d,
@@ -124,7 +129,7 @@ export function SkillRadarChart({
           </div>
           {overallScore !== undefined && (
             <div className={`px-2.5 py-1 rounded-lg border text-xs font-black ${theme.badgeBg}`}>
-              Tổng thể: {overallScore}/100
+              {isVietnamese ? 'Tổng thể:' : 'Overall:'} {overallScore}/100
             </div>
           )}
         </div>
@@ -259,9 +264,9 @@ export function SkillRadarChart({
                   textAnchor={textAnchor}
                   fontSize="9.5"
                   fontWeight="700"
-                  className={item.value > 0 ? theme.accentText : 'fill-text-tertiary'}
+                  className={hasValidScore(item.value) ? theme.accentText : 'fill-text-tertiary'}
                 >
-                  {item.value > 0 ? `${item.value}/100` : '--'}
+                  {hasValidScore(item.value) ? `${item.value}/100` : '--'}
                 </text>
               </g>
             )
@@ -275,7 +280,11 @@ export function SkillRadarChart({
               {hoveredPoint.axis}
             </span>
             <span className={`text-xs font-black ${theme.accentText}`}>
-              {hoveredPoint.value > 0 ? `${hoveredPoint.value} / 100 điểm` : 'Chưa có điểm'}
+              {hasValidScore(hoveredPoint.value)
+                ? `${hoveredPoint.value} ${isVietnamese ? '/ 100 điểm' : '/ 100 pts'}`
+                : isVietnamese
+                ? 'Chưa có điểm'
+                : 'No score yet'}
             </span>
           </div>
         )}
@@ -283,34 +292,37 @@ export function SkillRadarChart({
 
       {/* Rubric Breakdown List (Below radar for easy reading) */}
       <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
-        {data.map((item, idx) => (
-          <div
-            key={idx}
-            className={`p-2 rounded-xl border transition-all ${
-              hoveredPoint?.axis === item.axis
-                ? 'bg-surface border-primary/40 shadow-xs'
-                : 'bg-surface-subtle/30 border-border/40 hover:bg-surface-subtle/60'
-            }`}
-            onMouseEnter={() => setHoveredPoint(item)}
-            onMouseLeave={() => setHoveredPoint(null)}
-          >
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-text-secondary truncate">{item.axis}</span>
-              <span className={`font-black ${item.value > 0 ? theme.accentText : 'text-text-tertiary'}`}>
-                {item.value > 0 ? `${item.value}` : '--'}
-              </span>
+        {data.map((item, idx) => {
+          const hasScore = hasValidScore(item.value)
+          return (
+            <div
+              key={idx}
+              className={`p-2 rounded-xl border transition-all ${
+                hoveredPoint?.axis === item.axis
+                  ? 'bg-surface border-primary/40 shadow-xs'
+                  : 'bg-surface-subtle/30 border-border/40 hover:bg-surface-subtle/60'
+              }`}
+              onMouseEnter={() => setHoveredPoint(item)}
+              onMouseLeave={() => setHoveredPoint(null)}
+            >
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-text-secondary truncate">{item.axis}</span>
+                <span className={`font-black ${hasScore ? theme.accentText : 'text-text-tertiary'}`}>
+                  {hasScore ? `${item.value}` : '--'}
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1.5">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${hasScore ? Math.max(0, Math.min(100, item.value)) : 0}%`,
+                    backgroundColor: theme.pointFill,
+                  }}
+                />
+              </div>
             </div>
-            <div className="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden mt-1.5">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${item.value}%`,
-                  backgroundColor: theme.pointFill,
-                }}
-              />
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

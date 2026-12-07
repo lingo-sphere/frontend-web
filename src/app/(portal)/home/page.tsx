@@ -6,12 +6,8 @@ import { useNavigate } from '@/lib/navigation'
 import { DashboardSkeleton } from '@/components/skeletons/page.skeleton'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
 import { useProgressGrowthAnalytics } from '@/features/progress/hooks/use.progress.growth.analytics'
-import type { TimePeriod } from '@/features/progress/services/progress.service'
-import {
-  useSkillsSummaryQuery,
-  useWeaknessesQuery,
-  usePracticeDashboardQuery,
-} from '@/features/progress/hooks/use.progress.query'
+import type { SkillsSummary, TimePeriod } from '@/features/progress/services/progress.service'
+import { usePracticeDashboardQuery } from '@/features/progress/hooks/use.progress.query'
 import { useVocabularyDashboard } from '@/features/vocabulary/hooks/use.vocabulary.dashboard'
 import { GogoWelcomeHero } from '@/features/dashboard/components/gogo/gogo.welcome.hero'
 import { GogoStatsGrid } from '@/features/dashboard/components/gogo/gogo.stats.grid'
@@ -28,7 +24,7 @@ import { GogoRecentAssessmentsCard } from '@/features/dashboard/components/gogo/
 
 export default function HomeAppPage() {
   const navigate = useNavigate()
-  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('today')
+  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('7d')
 
   const {
     isLoading,
@@ -48,20 +44,28 @@ export default function HomeAppPage() {
   } = useProgressData(navigate)
 
   const userId = activeUser?.user_id
-  const { data: skillsSummaryRes } = useSkillsSummaryQuery(userId, selectedPeriod, Boolean(userId))
-  const { data: allWeaknessesRes } = useWeaknessesQuery(userId, 10, Boolean(userId))
   const { data: practiceDashboardRes } = usePracticeDashboardQuery(userId, selectedPeriod, Boolean(userId))
   const { data: vocabDashboardData } = useVocabularyDashboard(selectedPeriod)
 
-  const skillsSummary = skillsSummaryRes || null
   const practiceDashboard = practiceDashboardRes || null
+  const dashboardSkills = practiceDashboard?.analytics?.skills || practiceDashboard?.skills
+  const skillsSummary: SkillsSummary | null = dashboardSkills
+    ? {
+        period: selectedPeriod,
+        skills: dashboardSkills,
+      }
+    : null
   const allWeaknesses: HomeWeaknessItem[] = [
-    ...(practiceDashboard?.top_weaknesses || []),
     ...(practiceDashboard?.analytics?.weaknesses || []),
-    ...(allWeaknessesRes || []),
+    ...(practiceDashboard?.top_weaknesses || []),
   ]
 
-  const baselineScore = Number(activeUser?.placement_test_score) || (listeningScore + readingScore)
+  const baselineScore =
+    Number(
+      activeUser?.placement_test_score ||
+        activeUser?.placement_2skills_test_score ||
+        activeUser?.placement_4skills_test_score,
+    ) || 0
 
   const growthAnalytics = useProgressGrowthAnalytics({
     enrolledCourseCards,
@@ -84,16 +88,46 @@ export default function HomeAppPage() {
   const activityOverview = practiceDashboard?.growth_analytics?.activity_overview
   const dailyBreakdown = timeGrowth?.daily_breakdown_30d || timeGrowth?.daily_breakdown_7d || []
 
+  type RadarSkillKey =
+    | 'listening'
+    | 'reading'
+    | 'speaking'
+    | 'writing'
+    | 'grammar'
+    | 'pronunciation'
+
+  const hasRadarSkillPracticeData = (skillKey: RadarSkillKey): boolean => {
+    const stat = skillsSummary?.skills?.[skillKey]
+    if (skillKey === 'speaking' || skillKey === 'writing') {
+      return Boolean(stat?.has_data || (stat?.graded_attempts ?? 0) > 0)
+    }
+    return Boolean(
+      stat?.has_data ||
+        (stat?.total_questions ?? 0) > 0 ||
+        (skillKey === 'listening' && (stat?.dictation_words ?? 0) > 0),
+    )
+  }
+
+  const hasAnyPeriodPracticeData = (
+    ['listening', 'reading', 'speaking', 'writing', 'grammar', 'pronunciation'] as const
+  ).some((skillKey) => hasRadarSkillPracticeData(skillKey))
+
+  const hasAnyPlacementFallback =
+    !hasAnyPeriodPracticeData &&
+    (listeningScore > 0 || readingScore > 0 || speakingScore > 0 || writingScore > 0)
+
+  const hasAnyPracticeOrPlacementData = hasAnyPeriodPracticeData || hasAnyPlacementFallback
+
   const resolveRadarSkillScore = (
-    skillKey: 'listening' | 'reading' | 'speaking' | 'writing' | 'grammar' | 'pronunciation',
+    skillKey: RadarSkillKey,
     placementFallback = 0,
     placementMax = 100,
   ) => {
     const stat = skillsSummary?.skills?.[skillKey]
-    if (stat && (stat.has_data || (stat.total_attempts ?? 0) > 0 || (stat.accuracy ?? 0) > 0)) {
+    if (hasRadarSkillPracticeData(skillKey) && stat) {
       return Math.max(0, Math.min(100, Math.round(stat.accuracy ?? 0)))
     }
-    if (placementFallback > 0 && placementMax > 0) {
+    if (!hasAnyPeriodPracticeData && placementFallback > 0 && placementMax > 0) {
       return Math.max(0, Math.min(100, Math.round((placementFallback / placementMax) * 100)))
     }
     return 0
@@ -115,7 +149,6 @@ export default function HomeAppPage() {
         user={activeUser}
         targetScore={metrics.targetScore}
         currentStreak={metrics.streak}
-        xp={metrics.xp}
         selectedPeriod={selectedPeriod}
         onPeriodChange={(p) => setSelectedPeriod(p as TimePeriod)}
         onPractice={() => navigate('/toeic')}
@@ -150,10 +183,11 @@ export default function HomeAppPage() {
             toeicData={growthAnalytics.toeicTimelinePoints}
             toeicStats={{
               latestScore: growthAnalytics.toeicTimelinePoints.length > 0 ? growthAnalytics.latestToeicScore : null,
-              avgScore: growthAnalytics.toeicTimelinePoints.length > 0 ? growthAnalytics.peakToeicScore : null,
+              avgScore: growthAnalytics.toeicTimelinePoints.length > 0 ? growthAnalytics.avgToeicScore : null,
               passed: growthAnalytics.toeicTimelinePoints.length > 0 ? (growthAnalytics.latestToeicScore ?? 0) >= 450 : null,
             }}
             toeicSeries={growthAnalytics.toeicChartSeries}
+            targetScore={metrics.targetScore}
           />
         </div>
 
@@ -214,6 +248,7 @@ export default function HomeAppPage() {
           vocabStats={vocabStats}
           courses={enrolledCourseCards}
           toeicAttemptsCount={toeicAttempts.length}
+          courseTestsCount={testAttempts.length}
         />
       </div>
 
@@ -225,6 +260,7 @@ export default function HomeAppPage() {
           writingScore={radarWritingScore}
           grammarScore={radarGrammarScore}
           pronunciationScore={radarPronunciationScore}
+          hasData={hasAnyPracticeOrPlacementData}
         />
 
         <GogoWeaknessStatusCard

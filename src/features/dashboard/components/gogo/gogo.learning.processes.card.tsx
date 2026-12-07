@@ -9,6 +9,8 @@ interface GogoProcessesCardProps {
   vocabStats?: VocabStatsSummary | null
   courses?: UnifiedCourseCardItem[]
   toeicAttemptsCount?: number
+  courseTestsCount?: number
+  courseAttemptsCount?: number
 }
 
 interface ProcessItem {
@@ -64,21 +66,26 @@ export function GogoLearningProcessesCard({
   metrics,
   vocabStats,
   toeicAttemptsCount = 0,
+  courseTestsCount,
+  courseAttemptsCount,
 }: GogoProcessesCardProps) {
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
 
-  const masteredVocab = vocabStats?.learned_words ?? 0
-  const totalVocab = vocabStats?.total_cards ?? 0
+  const masteredVocab = vocabStats?.mastered_words ?? 0
+  const totalVocab = vocabStats?.total_cards ?? vocabStats?.learned_words ?? 0
   const vocabPct = totalVocab > 0 ? Math.round((masteredVocab / totalVocab) * 100) : 0
 
   const totalCourses = metrics.totalCourses ?? 0
   const completedCourses = metrics.completedCourses ?? 0
-  const coursePct = totalCourses > 0 ? Math.round((completedCourses / totalCourses) * 100) : 0
+  const coursePct = Math.min(100, Math.max(0, Math.round(metrics.avgProgress ?? 0)))
 
   const toeicDone = toeicAttemptsCount
   const passRate = metrics.passRate !== undefined ? Math.round(metrics.passRate) : 0
-  const totalTests = metrics.totalAttemptsCount ?? 0
+  const courseTests =
+    courseTestsCount ??
+    courseAttemptsCount ??
+    Math.max(0, (metrics.totalAttemptsCount ?? 0) - toeicAttemptsCount)
 
   const items: ProcessItem[] = [
     {
@@ -86,7 +93,7 @@ export function GogoLearningProcessesCard({
       title: isVi ? 'Khóa học chính khóa' : 'Main Curriculum Courses',
       subText: isVi ? 'Tiến độ hoàn thành bài học' : 'Lesson completion progress',
       countText: `${completedCourses} / ${totalCourses} ${isVi ? 'khóa' : 'courses'}`,
-      percentage: Math.min(100, coursePct),
+      percentage: coursePct,
     },
     {
       id: 'vocab',
@@ -105,7 +112,7 @@ export function GogoLearningProcessesCard({
     {
       id: 'tests',
       title: isVi ? 'Tỷ lệ đạt bài kiểm tra' : 'Test Passing Rate',
-      subText: `${totalTests} ${isVi ? 'lượt thi chương & tốt nghiệp' : 'chapter & final test attempts'}`,
+      subText: `${courseTests} ${isVi ? 'lượt thi chương & tốt nghiệp' : 'chapter & final test attempts'}`,
       countText: `${passRate}% ${isVi ? 'tỷ lệ đỗ' : 'pass rate'}`,
       percentage: Math.min(100, passRate),
     },

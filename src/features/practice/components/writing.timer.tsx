@@ -8,7 +8,7 @@ import { AnimatedTimer } from '@/components/animated.timer'
 
 interface WritingTimerProps {
   totalSeconds: number
-  onTimeUp: () => void
+  onTimeUp?: () => void
   onElapsedChange?: (seconds: number) => void
   isPaused?: boolean
   mode?: 'countdown' | 'countup'
@@ -42,7 +42,7 @@ export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused
   useEffect(() => {
     if (!isCountUp && remaining === 0 && !hasTriggeredTimeUp) {
       setHasTriggeredTimeUp(true)
-      onTimeUp()
+      onTimeUp?.()
     }
   }, [isCountUp, remaining, hasTriggeredTimeUp, onTimeUp])
 

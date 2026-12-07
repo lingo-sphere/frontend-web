@@ -155,6 +155,13 @@ export interface ToeicAttempt {
   listeningScaledScore?: number
   readingScaledScore?: number
   totalScaledScore?: number
+  speakingRawScore?: number
+  writingRawScore?: number
+  speakingScaledScore?: number
+  writingScaledScore?: number
+  swTotalScaledScore?: number
+  skillsEnabled?: string
+  placementType?: string
 
   status: 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED' | 'CANCELLED'
   isBestAttempt?: boolean
@@ -185,10 +192,19 @@ export interface ToeicAnswer {
   ai_feedback?: {
     pronunciation_score?: number
     fluency_score?: number
+    task_achievement_score?: number
+    coherence_score?: number
     grammar_score?: number
     vocabulary_score?: number
     detailed_comment?: string
     improvement_tips?: string[]
+    strengths?: string[]
+    weaknesses?: string[]
+    grammar_errors?: unknown[]
+    vocabulary_errors?: unknown[]
+    mispronounced_words?: unknown[]
+    improved_version?: string
+    evaluation_failed?: boolean
   }
   createdAt?: string
 }

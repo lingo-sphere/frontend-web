@@ -1,6 +1,11 @@
 // Tiện ích định dạng nhãn kỹ năng đọc hiểu, nhãn dạng bài và tách khối đa tài liệu Part 7.
 
-import type { ReadingType } from '@/features/practice/types/reading'
+import type {
+  ReadingAttemptResultEnhanced,
+  ReadingPassage,
+  ReadingQuestion,
+  ReadingType,
+} from '@/features/practice/types/reading'
 
 export interface ParsedDocumentSection {
   label: string
@@ -44,6 +49,37 @@ export const READING_SKILL_LABELS: Record<string, string> = {
   INFO_MATCHING: 'Nối thông tin',
 }
 
+export const READING_SKILL_LABELS_EN: Record<string, string> = {
+  MAIN_IDEA: 'Main Idea',
+  PURPOSE: 'Author Purpose',
+  DETAIL_INFORMATION: 'Detail Information',
+  SPECIFIC_INFORMATION: 'Specific Information',
+  SPECIFIC_DETAIL: 'Specific Detail',
+  SUMMARY: 'Summary',
+  TITLE_SELECTION: 'Title Selection',
+  INFERENCE: 'Inference',
+  IMPLIED_INFORMATION: 'Implied Information',
+  REFERENCE: 'Reference',
+  VOCABULARY_IN_CONTEXT: 'Vocabulary in Context',
+  PARAPHRASE: 'Paraphrase',
+  AUTHOR_ATTITUDE: 'Author Attitude',
+  CAUSE_AND_EFFECT: 'Cause & Effect',
+  SENTENCE_INSERTION: 'Sentence Insertion',
+  SENTENCE_COMPLETION: 'Sentence Completion',
+  SENTENCE_ORDERING: 'Sentence Ordering',
+  PARAGRAPH_ORDERING: 'Paragraph Ordering',
+  TEXT_COMPLETION: 'Text Completion',
+  TRUE_FALSE_NOT_GIVEN: 'True / False / Not Given',
+  MATCHING_INFORMATION: 'Matching Information',
+  MATCHING_HEADINGS: 'Matching Headings',
+  MATCHING_PEOPLE: 'Matching People',
+  PARTS_OF_SPEECH: 'Parts of Speech',
+  VERB_TENSE: 'Verb Tense',
+  TASK_CONSTRAINTS: 'Task Constraints',
+  READING_COMPREHENSION: 'Reading Comprehension',
+  INFO_MATCHING: 'Information Matching',
+}
+
 export const READING_TYPE_LABELS: Record<ReadingType, string> = {
   PART_6: 'TOEIC Part 6',
   PART_7: 'TOEIC Part 7',
@@ -51,10 +87,18 @@ export const READING_TYPE_LABELS: Record<ReadingType, string> = {
   INFO_MATCHING: 'Nối thông tin',
 }
 
-export function formatReadingSkillLabel(exerciseType?: string): string {
-  if (!exerciseType) return 'Câu hỏi đọc hiểu'
-  if (READING_SKILL_LABELS[exerciseType]) {
-    return READING_SKILL_LABELS[exerciseType]
+export const READING_TYPE_LABELS_EN: Record<ReadingType, string> = {
+  PART_6: 'TOEIC Part 6',
+  PART_7: 'TOEIC Part 7',
+  REAL_WORLD_TASK: 'Real-World Task',
+  INFO_MATCHING: 'Information Matching',
+}
+
+export function formatReadingSkillLabel(exerciseType?: string, isVi = true): string {
+  if (!exerciseType) return isVi ? 'Câu hỏi đọc hiểu' : 'Reading Question'
+  const dict = isVi ? READING_SKILL_LABELS : READING_SKILL_LABELS_EN
+  if (dict[exerciseType]) {
+    return dict[exerciseType]
   }
   return exerciseType
     .toLowerCase()
@@ -62,12 +106,109 @@ export function formatReadingSkillLabel(exerciseType?: string): string {
     .replace(/^\w/, (char) => char.toUpperCase())
 }
 
-export function formatReadingTypeLabel(readingType?: string): string {
+export function formatReadingTypeLabel(readingType?: string, isVi = true): string {
   if (!readingType) return 'Reading'
-  if (readingType in READING_TYPE_LABELS) {
-    return READING_TYPE_LABELS[readingType as ReadingType]
+  const dict = isVi ? READING_TYPE_LABELS : READING_TYPE_LABELS_EN
+  if (readingType in dict) {
+    return dict[readingType as ReadingType]
   }
   return readingType.replace(/_/g, ' ')
+}
+
+export function resolveReadingPassageQuestionCount(
+  passage?: Pick<ReadingPassage, 'question_count' | 'questions'> | null,
+): number {
+  if (typeof passage?.question_count === 'number') {
+    return passage.question_count
+  }
+  if (Array.isArray(passage?.questions)) {
+    return passage.questions.length
+  }
+  return 4
+}
+
+export const READING_TYPE_VALUES: readonly ReadingType[] = [
+  'PART_6',
+  'PART_7',
+  'REAL_WORLD_TASK',
+  'INFO_MATCHING',
+]
+
+export function isValidReadingType(value: string | null | undefined): value is ReadingType {
+  return Boolean(value && READING_TYPE_VALUES.includes(value as ReadingType))
+}
+
+export function resolveReadingTabFromSearch(search: {
+  get: (key: string) => string | null
+}): ReadingType {
+  const candidates = [
+    search.get('tab'),
+    search.get('reading_type'),
+    search.get('exercise_type'),
+  ]
+  for (const candidate of candidates) {
+    if (isValidReadingType(candidate)) return candidate
+  }
+  return 'PART_7'
+}
+
+export function resolveReviewQuestionResolution(
+  question: ReadingQuestion | undefined,
+  questionIndex: number,
+  result: Pick<ReadingAttemptResultEnhanced, 'answers' | 'wrong_answers'>,
+) {
+  if (!question) {
+    return {
+      userAnswer: '',
+      correctAnswer: '',
+      isCorrect: true,
+      explanationVi: undefined as string | undefined,
+      explanationEn: undefined as string | undefined,
+    }
+  }
+  const qId = String(question._id || question.id || '')
+  const qNumber = question.question_number || questionIndex + 1
+  const matchedAnswer = result.answers?.find(
+    (ans) => qId && String(ans.question_id) === qId,
+  )
+  const matchedWrong = result.wrong_answers?.find(
+    (w) => w.question_number === qNumber,
+  )
+
+  const userAnswer =
+    matchedAnswer?.user_answer ?? matchedWrong?.user_answer ?? ''
+  const correctAnswer =
+    matchedAnswer?.correct_answer ||
+    matchedWrong?.correct_answer ||
+    question.correct_answer ||
+    question.question_data?.correct_answer ||
+    ''
+  const isCorrect =
+    matchedAnswer?.is_correct !== undefined
+      ? matchedAnswer.is_correct
+      : !matchedWrong && (Boolean(correctAnswer) ? userAnswer === correctAnswer : true)
+  const explanationVi =
+    question.explanation_vi ||
+    matchedWrong?.explanation_vi ||
+    matchedWrong?.why_correct ||
+    question.explanation ||
+    matchedWrong?.explanation ||
+    question.question_data?.explanation
+  const explanationEn =
+    question.explanation ||
+    matchedWrong?.explanation ||
+    matchedWrong?.why_correct ||
+    question.question_data?.explanation ||
+    question.explanation_vi ||
+    matchedWrong?.explanation_vi
+
+  return {
+    userAnswer,
+    correctAnswer,
+    isCorrect,
+    explanationVi,
+    explanationEn,
+  }
 }
 
 export function parseMultiDocumentSections(

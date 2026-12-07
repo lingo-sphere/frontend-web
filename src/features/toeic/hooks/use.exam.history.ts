@@ -23,6 +23,15 @@ export interface ToeicHistoryItem {
   total_scaled_score: number
   listening_score?: number
   reading_score?: number
+  listening_scaled_score?: number
+  reading_scaled_score?: number
+  speaking_raw_score?: number
+  speaking_scaled_score?: number
+  writing_raw_score?: number
+  writing_scaled_score?: number
+  sw_total_scaled_score?: number
+  skills_enabled?: string
+  placement_type?: string
   total_time_seconds?: number
   is_best_attempt?: boolean
   status?: string
@@ -62,6 +71,11 @@ export interface UnifiedTestAttempt {
   durationSeconds?: number
   listeningScore?: number
   readingScore?: number
+  speakingScore?: number
+  writingScore?: number
+  swTotalScore?: number
+  swScoreDisplay?: string
+  is4Skills?: boolean
   isBestAttempt?: boolean
   status?: string
 }
@@ -125,6 +139,22 @@ export function useExamHistory() {
         (t.exam_title && t.exam_title.toLowerCase().includes('placement'))
       )
 
+      const is4Skills = Boolean(
+        t.speaking_scaled_score != null ||
+        t.writing_scaled_score != null ||
+        t.sw_total_scaled_score != null ||
+        t.skills_enabled === 'ALL' ||
+        t.skills_enabled === 'LRSW' ||
+        t.skills_enabled === '4SKILLS' ||
+        t.placement_type === '4SKILLS' ||
+        (t.exam_code && t.exam_code.toLowerCase().includes('4skills'))
+      )
+      const lrTotal = t.total_scaled_score || 0
+      const swTotal =
+        t.sw_total_scaled_score != null
+          ? t.sw_total_scaled_score
+          : (t.speaking_scaled_score ?? 0) + (t.writing_scaled_score ?? 0)
+
       list.push({
         id: t._id,
         sourceType: 'TOEIC',
@@ -139,13 +169,20 @@ export function useExamHistory() {
         totalQuestions: t.total_questions || 200,
         correctCount: t.correct_questions || 0,
         incorrectCount: (t.total_questions || 200) - (t.correct_questions || 0),
-        scoreDisplay: `${t.total_scaled_score || 0}/990`,
-        scoreValue: t.total_scaled_score || 0,
-        isPassed: (t.total_scaled_score || 0) >= 450,
+        scoreDisplay: is4Skills
+          ? `L&R ${lrTotal}/990 • S&W ${swTotal}/400`
+          : `${lrTotal}/990`,
+        scoreValue: lrTotal,
+        isPassed: lrTotal >= 450,
         submittedAt: t.submitted_at || new Date().toISOString(),
         durationSeconds: t.total_time_seconds || 0,
         listeningScore: t.listening_scaled_score,
         readingScore: t.reading_scaled_score,
+        speakingScore: t.speaking_scaled_score,
+        writingScore: t.writing_scaled_score,
+        swTotalScore: is4Skills ? swTotal : undefined,
+        swScoreDisplay: is4Skills ? `S&W ${swTotal}/400` : undefined,
+        is4Skills,
         isBestAttempt: t.is_best_attempt,
         status: t.status,
       })

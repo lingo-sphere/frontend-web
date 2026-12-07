@@ -18,6 +18,13 @@ export interface AttemptResultDetail {
     total_scaled_score?: number
     listening_scaled_score?: number
     reading_scaled_score?: number
+    speaking_raw_score?: number
+    speaking_scaled_score?: number
+    writing_raw_score?: number
+    writing_scaled_score?: number
+    sw_total_scaled_score?: number
+    skills_enabled?: string
+    placement_type?: string
     correct_questions?: number
     total_questions?: number
     total_time_seconds?: number
@@ -206,11 +213,31 @@ export function useExamAttemptDetail() {
   }, [isCourseTest, courseAttemptDetailQuery.data, courseDetailQuery.data, effectiveTestType, effectiveModuleId])
 
   const cAttempt = courseAttemptDetailQuery.data
+  const attempt = detailData?.attempt
+  const is4SkillsAttempt = Boolean(
+    attempt &&
+      (attempt.speaking_scaled_score != null ||
+        attempt.writing_scaled_score != null ||
+        attempt.sw_total_scaled_score != null ||
+        attempt.skills_enabled === 'ALL' ||
+        attempt.skills_enabled === 'LRSW' ||
+        attempt.skills_enabled === '4SKILLS' ||
+        attempt.placement_type === '4SKILLS' ||
+        attempt.exam_code?.toLowerCase().includes('4skills')),
+  )
+  const lrTotalScore = attempt?.total_scaled_score ?? 0
+  const swTotalScore =
+    attempt?.sw_total_scaled_score != null
+      ? attempt.sw_total_scaled_score
+      : (attempt?.speaking_scaled_score ?? 0) + (attempt?.writing_scaled_score ?? 0)
+
   const title =
-    detailData?.attempt?.exam_title ||
+    attempt?.exam_title ||
     (isCourseTest && courseTitle ? courseTitle : initialTitle)
-  const scoreDisplay = detailData?.attempt
-    ? `${detailData.attempt.total_scaled_score ?? 0} / 990 điểm`
+  const scoreDisplay = attempt
+    ? is4SkillsAttempt
+      ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore}/400`
+      : `${lrTotalScore} / 990 điểm`
     : cAttempt?.score !== undefined
     ? `${cAttempt.score} / 100 điểm`
     : initialScore || 'Hoàn thành'

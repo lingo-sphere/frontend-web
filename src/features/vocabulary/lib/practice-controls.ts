@@ -42,10 +42,12 @@ export function getPracticeAction(
   if (event.editing) return null;
   if (state.mode === "FLASHCARD") {
     if (confirm) return { type: "flip" };
-    if (state.flipped && /^[1-4]$/.test(event.key)) {
+    if (/^[1-5]$/.test(event.key)) {
       return {
         type: "answer",
-        answer: ["again", "hard", "good", "easy"][Number(event.key) - 1],
+        answer: ["again", "hard", "good", "easy", "master"][
+          Number(event.key) - 1
+        ],
       };
     }
   }
@@ -65,6 +67,6 @@ export function getAutoAdvanceDelay(
   enabled: boolean,
 ) {
   if (!enabled) return null;
-  if (mode === "FLASHCARD") return 450;
-  return result === "CORRECT" ? 750 : null;
+  if (mode === "FLASHCARD") return 300;
+  return result === "CORRECT" ? 650 : null;
 }

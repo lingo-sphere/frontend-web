@@ -141,6 +141,13 @@ export const examService = {
     total_scaled_score: number
     listening_scaled_score: number
     reading_scaled_score: number
+    speaking_raw_score?: number
+    speaking_scaled_score?: number
+    writing_raw_score?: number
+    writing_scaled_score?: number
+    sw_total_scaled_score?: number
+    skills_enabled?: string
+    placement_type?: string
     total_time_seconds: number
     is_best_attempt: boolean
     status: string

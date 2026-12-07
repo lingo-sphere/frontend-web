@@ -9,6 +9,10 @@ interface ToeicExamHeaderProps {
   title: string
   currentQuestionIndex: number
   totalQuestions: number
+  stageLabel?: string
+  stagePosition?: number
+  stageTotal?: number
+  submitLabel?: string
   timedMode: boolean
   timeRemaining: number
   isVietnamese: boolean
@@ -20,33 +24,53 @@ export function ToeicExamHeader({
   title,
   currentQuestionIndex,
   totalQuestions,
+  stageLabel,
+  stagePosition,
+  stageTotal,
+  submitLabel,
   timedMode,
   timeRemaining,
   isVietnamese,
   onBackToModeSelect,
   onSubmit,
 }: ToeicExamHeaderProps) {
+  const safeTimeRemaining = Math.max(0, timeRemaining)
+  const hasStageProgress =
+    Boolean(stageLabel) &&
+    typeof stagePosition === 'number' &&
+    typeof stageTotal === 'number' &&
+    stageTotal > 0
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md shadow-xs">
-      <div className="w-full flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onBackToModeSelect} className="cursor-pointer">
+      <div className="w-full flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <Button variant="ghost" size="icon" onClick={onBackToModeSelect} className="cursor-pointer shrink-0">
             <ArrowLeft size={20} />
           </Button>
-          <div>
-            <h1 className="text-[14px] font-semibold text-text-primary">{title}</h1>
-            <p className="text-[11px] text-text-tertiary">
-              {isVietnamese ? 'Câu' : 'Question'} {currentQuestionIndex + 1} / {totalQuestions}
+          <div className="min-w-0">
+            <h1 className="text-[14px] font-semibold text-text-primary truncate">{title}</h1>
+            <p className="text-[11px] text-text-tertiary tabular-nums truncate">
+              {hasStageProgress
+                ? `${stageLabel} · ${isVietnamese ? 'Câu' : 'Question'} ${stagePosition}/${stageTotal}`
+                : stageLabel
+                  ? `${stageLabel} · ${totalQuestions} ${isVietnamese ? 'câu' : 'questions'}`
+                  : `${isVietnamese ? 'Câu' : 'Question'} ${currentQuestionIndex + 1} / ${totalQuestions}`}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          {timedMode && timeRemaining > 0 && (
-            <AnimatedTimer seconds={timeRemaining} size="md" isWarningThreshold={300} />
+        <div className="flex items-center gap-3 shrink-0">
+          {timedMode && (
+            <AnimatedTimer
+              seconds={safeTimeRemaining}
+              size="md"
+              isWarningThreshold={300}
+              criticalThreshold={60}
+            />
           )}
           <Button size="sm" className="gap-1 bg-primary hover:bg-primary-hover cursor-pointer" onClick={onSubmit}>
-            {isVietnamese ? 'Nộp bài' : 'Submit'}
+            {submitLabel ?? (isVietnamese ? 'Nộp bài' : 'Submit')}
           </Button>
         </div>
       </div>

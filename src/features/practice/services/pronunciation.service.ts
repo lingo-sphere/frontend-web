@@ -77,8 +77,19 @@ export interface PronunciationExerciseItem {
   options?: string[]
   correct_answer?: string
   audio_id?: string
+  prompt_audio_url?: string
+  prompt_tts_word?: string
   difficulty_level: string
   cefr_level: string
+}
+
+export interface PronunciationSubmitResponse {
+  _id?: string
+  is_correct: boolean
+  correct_answer: string
+  overall_score?: number
+  expected_phoneme?: string
+  actual_phoneme?: string
 }
 
 export interface ChronicPhonemeWeakness {
@@ -173,8 +184,8 @@ export const pronunciationService = {
     )
   },
 
-  async submitAttempt(userId: string, dto: SubmitPronunciationDto): Promise<any> {
-    return api.post<any>(
+  async submitAttempt(userId: string, dto: SubmitPronunciationDto): Promise<PronunciationSubmitResponse> {
+    return api.post<PronunciationSubmitResponse>(
       API_CONFIG.ENDPOINTS.PRACTICE.PRONUNCIATION_SUBMIT(userId),
       dto
     )

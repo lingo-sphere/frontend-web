@@ -3,12 +3,15 @@
 
 import Image from 'next/image'
 import { ArrowLeft, Star, Share2, PanelRightClose, Play, FileText, Lock, Trophy } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
 
 interface CourseLoadingStateProps {
   onBack?: () => void
 }
 
 export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
+  const { isVietnamese: isVi } = useLanguage()
+
   return (
     <div className="min-h-[calc(100vh-72px)] bg-background text-text-primary flex flex-col antialiased select-none">
       <header className="sticky top-[72px] z-30 flex h-12 w-full items-center justify-between bg-[#1c1d1f] px-4 sm:px-6 text-white border-b border-white/10 shadow-sm">
@@ -16,7 +19,7 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
           <button
             onClick={onBack}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-white cursor-pointer"
-            title="Quay lại danh sách khóa học"
+            title={isVi ? 'Quay lại danh sách khóa học' : 'Back to courses'}
           >
             <ArrowLeft size={16} />
           </button>
@@ -29,17 +32,17 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-white/90">
             <Star size={14} className="text-amber-400 fill-amber-400" />
-            <span className="text-xs font-semibold">Đánh giá</span>
+            <span className="text-xs font-semibold">{isVi ? 'Đánh giá' : 'Rate'}</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-white/90">
             <Share2 size={13} />
-            <span className="text-xs font-semibold">Chia sẻ</span>
+            <span className="text-xs font-semibold">{isVi ? 'Chia sẻ' : 'Share'}</span>
           </div>
 
           <div className="flex items-center gap-1.5 rounded-lg border border-primary bg-primary/20 px-3 py-1.5 text-white text-xs font-semibold">
             <PanelRightClose size={15} />
-            <span className="hidden sm:inline">Đóng mục lục</span>
+            <span className="hidden sm:inline">{isVi ? 'Đóng mục lục' : 'Hide curriculum'}</span>
           </div>
         </div>
       </header>
@@ -89,11 +92,11 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-500/30">
                   <FileText size={13} className="text-blue-600 dark:text-blue-400" />
-                  <span>Đề lý thuyết (PDF)</span>
+                  <span>{isVi ? 'Đề lý thuyết (PDF)' : 'Theory sheet (PDF)'}</span>
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-subtle text-text-secondary text-xs font-bold border border-border">
                   <FileText size={13} />
-                  <span>Tài liệu khóa học</span>
+                  <span>{isVi ? 'Tài liệu khóa học' : 'Course materials'}</span>
                 </div>
               </div>
             </div>
@@ -105,11 +108,11 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80 shadow-xs">
                 <div className="rounded-lg px-3 py-1.5 text-xs bg-indigo-600 text-white font-bold shadow-xs">
-                  Nội dung khóa học
+                  {isVi ? 'Nội dung khóa học' : 'Course content'}
                 </div>
                 <div className="rounded-lg px-3 py-1.5 text-xs flex items-center gap-1.5 text-text-secondary font-medium">
                   <FileText size={13} />
-                  <span>Tài liệu khóa học</span>
+                  <span>{isVi ? 'Tài liệu khóa học' : 'Course materials'}</span>
                 </div>
               </div>
 
@@ -119,7 +122,9 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
             </div>
 
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="text-[11px] font-bold text-text-secondary">Tiến độ bài học</span>
+              <span className="text-[11px] font-bold text-text-secondary">
+                {isVi ? 'Tiến độ bài học' : 'Lesson progress'}
+              </span>
               <div className="h-4 w-20 rounded-full bg-indigo-500/15 border border-indigo-500/30 animate-pulse" />
             </div>
           </div>
@@ -129,10 +134,10 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
-                    CHƯƠNG 1
+                    {isVi ? 'CHƯƠNG 1' : 'CHAPTER 1'}
                   </span>
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600">
-                    Đang học
+                    {isVi ? 'Đang học' : 'In progress'}
                   </span>
                 </div>
               </div>
@@ -166,11 +171,11 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-surface-subtle text-text-secondary">
-                    CHƯƠNG 2
+                    {isVi ? 'CHƯƠNG 2' : 'CHAPTER 2'}
                   </span>
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 flex items-center gap-1">
                     <Lock size={10} />
-                    <span>Đang khóa</span>
+                    <span>{isVi ? 'Đang khóa' : 'Locked'}</span>
                   </span>
                 </div>
               </div>
@@ -191,11 +196,11 @@ export function CourseLoadingState({ onBack }: CourseLoadingStateProps) {
             <div className="rounded-2xl border border-border/80 bg-surface/80 p-3 space-y-2 opacity-60">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-surface-subtle text-text-secondary">
-                  CHƯƠNG 3
+                  {isVi ? 'CHƯƠNG 3' : 'CHAPTER 3'}
                 </span>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 flex items-center gap-1">
                   <Lock size={10} />
-                  <span>Đang khóa</span>
+                  <span>{isVi ? 'Đang khóa' : 'Locked'}</span>
                 </span>
               </div>
               <div className="h-4 w-2/3 rounded bg-surface-subtle animate-pulse" />

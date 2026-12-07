@@ -141,6 +141,20 @@ export const vocabularyService = {
     return api.get(API_CONFIG.ENDPOINTS.VOCABULARY.DAILY_PROGRESS)
   },
 
+  async getFreeDeckLimits(): Promise<{ free_owned_decks_limit: number; free_saved_decks_limit: number }> {
+    try {
+      const data = await api.get<{ free_owned_decks_limit?: number; free_saved_decks_limit?: number }>(
+        '/vocabulary/flashcards/decks/free-limits',
+      )
+      return {
+        free_owned_decks_limit: Math.max(1, Number(data?.free_owned_decks_limit) || 2),
+        free_saved_decks_limit: Math.max(1, Number(data?.free_saved_decks_limit) || 3),
+      }
+    } catch {
+      return { free_owned_decks_limit: 2, free_saved_decks_limit: 3 }
+    }
+  },
+
   async getMyEnrollments(): Promise<Deck[]> {
       const raw = await api.get<any[]>(
         API_CONFIG.ENDPOINTS.VOCABULARY.MY_ENROLLMENTS
@@ -279,7 +293,7 @@ export const vocabularyService = {
 
   async autoGenerateAudio(data: {
     lexical_item_id?: string
-    word: string
+    word?: string
     accent?: 'us' | 'uk'
     cefr_level?: string
   }): Promise<{ success: boolean; audio_url_us?: string; audio_url_uk?: string }> {

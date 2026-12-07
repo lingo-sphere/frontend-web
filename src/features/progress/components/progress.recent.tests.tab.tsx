@@ -20,6 +20,7 @@ import {
 import { Card } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
+import { useLanguage } from '@/hooks/use.language'
 import type { ProgressRecentActivity } from '@/features/progress/hooks/use.progress.data'
 
 interface ProgressRecentTestsTabProps {
@@ -35,11 +36,11 @@ function formatDuration(seconds?: number): string {
   return `${m}m ${s > 0 ? `${s}s` : ''}`
 }
 
-function formatSubmittedDate(dateStr?: string): string {
-  if (!dateStr) return 'Gần đây'
+function formatSubmittedDate(dateStr?: string, isVi = true): string {
+  if (!dateStr) return isVi ? 'Gần đây' : 'Recently'
   try {
     const d = new Date(dateStr)
-    return new Intl.DateTimeFormat('vi-VN', {
+    return new Intl.DateTimeFormat(isVi ? 'vi-VN' : 'en-US', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -55,6 +56,7 @@ export function ProgressRecentTestsTab({
   recentActivities,
   onNavigate,
 }: ProgressRecentTestsTabProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const totalTests = recentActivities.length
   const maxScore = totalTests > 0 ? Math.max(...recentActivities.map((a) => a.scoreValue)) : 0
   const avgScore = totalTests > 0 ? Math.round(recentActivities.reduce((acc, a) => acc + a.scoreValue, 0) / totalTests) : 0
@@ -73,7 +75,7 @@ export function ProgressRecentTestsTab({
               {totalTests}
             </div>
             <div className="text-[11px] font-semibold text-text-secondary truncate">
-              Bài thi gần đây
+              {isVi ? 'Bài thi gần đây' : 'Recent Tests'}
             </div>
           </div>
         </div>
@@ -84,10 +86,10 @@ export function ProgressRecentTestsTab({
           </div>
           <div className="min-w-0">
             <div className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 tracking-tight">
-              {maxScore}đ
+              {maxScore}{isVi ? 'đ' : ' pts'}
             </div>
             <div className="text-[11px] font-semibold text-text-secondary truncate">
-              Kỷ lục điểm số
+              {isVi ? 'Kỷ lục điểm số' : 'Highest Score'}
             </div>
           </div>
         </div>
@@ -98,10 +100,10 @@ export function ProgressRecentTestsTab({
           </div>
           <div className="min-w-0">
             <div className="text-xl sm:text-2xl font-black text-text-primary tracking-tight">
-              {avgScore}đ
+              {avgScore}{isVi ? 'đ' : ' pts'}
             </div>
             <div className="text-[11px] font-semibold text-text-secondary truncate">
-              Điểm trung bình
+              {isVi ? 'Điểm trung bình' : 'Average Score'}
             </div>
           </div>
         </div>
@@ -115,7 +117,7 @@ export function ProgressRecentTestsTab({
               {passRate}%
             </div>
             <div className="text-[11px] font-semibold text-text-secondary truncate">
-              Tỷ lệ đạt chuẩn
+              {isVi ? 'Tỷ lệ đạt chuẩn' : 'Pass Rate'}
             </div>
           </div>
         </div>
@@ -124,13 +126,15 @@ export function ProgressRecentTestsTab({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
           <h4 className="text-base font-extrabold text-text-primary tracking-tight flex items-center gap-2">
-            <span>Danh sách bài kiểm tra đã hoàn thành</span>
+            <span>{isVi ? 'Danh sách bài kiểm tra đã hoàn thành' : 'Completed Tests'}</span>
             <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">
               {totalTests}
             </span>
           </h4>
           <p className="text-xs text-text-secondary mt-0.5">
-            Xem lại chi tiết kết quả, đáp án đúng sai và phân tích năng lực từng đề thi.
+            {isVi
+              ? 'Xem lại chi tiết kết quả, đáp án đúng sai và phân tích năng lực từng đề thi.'
+              : 'Review detailed results, answer keys, and performance breakdown for each test.'}
           </p>
         </div>
 
@@ -140,7 +144,7 @@ export function ProgressRecentTestsTab({
           size="sm"
           className="rounded-xl border-border/80 hover:bg-surface-subtle text-text-primary text-xs font-bold gap-1.5 cursor-pointer shadow-xs self-start sm:self-auto shrink-0"
         >
-          <span>Xem toàn bộ lịch sử thi</span>
+          <span>{isVi ? 'Xem toàn bộ lịch sử thi' : 'View Full Exam History'}</span>
           <ArrowRight size={14} />
         </Button>
       </div>
@@ -152,10 +156,12 @@ export function ProgressRecentTestsTab({
           </div>
           <div className="max-w-md mx-auto space-y-1">
             <h5 className="text-base font-extrabold text-text-primary">
-              Chưa có bài kiểm tra nào được hoàn thành
+              {isVi ? 'Chưa có bài kiểm tra nào được hoàn thành' : 'No completed tests yet'}
             </h5>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Làm bài kiểm tra đánh giá năng lực đầu vào hoặc thi thử TOEIC để hệ thống ghi nhận tiến độ và định vị lộ trình cá nhân hóa cho bạn.
+              {isVi
+                ? 'Làm bài kiểm tra đánh giá năng lực đầu vào hoặc thi thử TOEIC để hệ thống ghi nhận tiến độ và định vị lộ trình cá nhân hóa cho bạn.'
+                : 'Take a placement test or TOEIC mock exam so we can track your progress and personalize your learning path.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -163,14 +169,14 @@ export function ProgressRecentTestsTab({
               onClick={() => onNavigate('/toeic/exam/placement_2skills')}
               className="bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl px-4 py-2 cursor-pointer shadow-md shadow-primary/20"
             >
-              Test Đầu Vào 2 Kỹ Năng
+              {isVi ? 'Test Đầu Vào 2 Kỹ Năng' : '2-Skill Placement Test'}
             </Button>
             <Button
               onClick={() => onNavigate('/toeic')}
               variant="outline"
               className="rounded-xl text-xs font-bold px-4 py-2 cursor-pointer"
             >
-              Xem danh sách đề thi
+              {isVi ? 'Xem danh sách đề thi' : 'Browse Practice Exams'}
             </Button>
           </div>
         </Card>
@@ -234,10 +240,10 @@ export function ProgressRecentTestsTab({
                         }`}
                       >
                         {isPlacement
-                          ? 'Đánh giá đầu vào'
+                          ? (isVi ? 'Đánh giá đầu vào' : 'Placement Test')
                           : isCourse
-                          ? 'Khóa học'
-                          : 'Đề thi TOEIC'}
+                          ? (isVi ? 'Khóa học' : 'Course')
+                          : (isVi ? 'Đề thi TOEIC' : 'TOEIC Exam')}
                       </Badge>
 
                       <Badge
@@ -250,12 +256,12 @@ export function ProgressRecentTestsTab({
                         {item.isPassed ? (
                           <>
                             <CheckCircle2 size={11} />
-                            <span>Đạt chuẩn</span>
+                            <span>{isVi ? 'Đạt chuẩn' : 'Passed'}</span>
                           </>
                         ) : (
                           <>
                             <XCircle size={11} />
-                            <span>Chưa đạt</span>
+                            <span>{isVi ? 'Chưa đạt' : 'Not Passed'}</span>
                           </>
                         )}
                       </Badge>
@@ -263,7 +269,7 @@ export function ProgressRecentTestsTab({
                       {item.isBestAttempt && (
                         <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg border-none flex items-center gap-1">
                           <Trophy size={11} />
-                          <span>Kỷ lục cao nhất</span>
+                          <span>{isVi ? 'Kỷ lục cao nhất' : 'Personal Best'}</span>
                         </Badge>
                       )}
                     </div>
@@ -275,21 +281,25 @@ export function ProgressRecentTestsTab({
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
                       <span className="flex items-center gap-1">
                         <Clock size={12} className="text-text-tertiary" />
-                        <span>{formatSubmittedDate(item.submittedAt)}</span>
+                        <span>{formatSubmittedDate(item.submittedAt, isVi)}</span>
                       </span>
 
                       {durationText && (
                         <>
                           <span>•</span>
                           <span className="flex items-center gap-1 font-medium">
-                            <span>⏱️ Thời gian: {durationText}</span>
+                            <span>
+                              {isVi ? `⏱️ Thời gian: ${durationText}` : `⏱️ Duration: ${durationText}`}
+                            </span>
                           </span>
                         </>
                       )}
 
                       <span>•</span>
                       <span className="font-semibold text-text-primary">
-                        🎯 {item.correctCount}/{item.totalQuestions} câu đúng ({item.scorePercentage}%)
+                        {isVi
+                          ? `🎯 ${item.correctCount}/${item.totalQuestions} câu đúng (${item.scorePercentage}%)`
+                          : `🎯 ${item.correctCount}/${item.totalQuestions} correct (${item.scorePercentage}%)`}
                       </span>
                     </div>
 
@@ -298,13 +308,13 @@ export function ProgressRecentTestsTab({
                         {typeof item.listeningScore === 'number' && (
                           <span className="px-2 py-0.5 rounded-md bg-surface-subtle border border-border/50 text-[11px] font-bold text-text-secondary flex items-center gap-1">
                             <Headphones size={11} />
-                            <span>Listening: {item.listeningScore}đ</span>
+                            <span>Listening: {item.listeningScore}{isVi ? 'đ' : ' pts'}</span>
                           </span>
                         )}
                         {typeof item.readingScore === 'number' && (
                           <span className="px-2 py-0.5 rounded-md bg-surface-subtle border border-border/50 text-[11px] font-bold text-text-secondary flex items-center gap-1">
                             <BookOpen size={11} />
-                            <span>Reading: {item.readingScore}đ</span>
+                            <span>Reading: {item.readingScore}{isVi ? 'đ' : ' pts'}</span>
                           </span>
                         )}
                       </div>
@@ -318,7 +328,7 @@ export function ProgressRecentTestsTab({
                       {item.scoreValue}
                     </div>
                     <div className="text-[10px] font-extrabold text-text-tertiary uppercase tracking-wider mt-1">
-                      {isCourse ? 'Điểm số (%)' : `/ ${item.maxScore} TOEIC`}
+                      {isCourse ? (isVi ? 'Điểm số (%)' : 'Score (%)') : `/ ${item.maxScore} TOEIC`}
                     </div>
                     <div className="w-full bg-border/40 h-1.5 rounded-full overflow-hidden mt-1.5">
                       <div

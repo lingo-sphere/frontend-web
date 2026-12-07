@@ -1,7 +1,15 @@
 // Component giao diện React ToeicQuestionCard hiển thị câu hỏi trắc nghiệm, bài viết và phần nói cho học viên.
 
 import { useTranslation } from 'react-i18next'
-import { Flag, ChevronLeft, ChevronRight, Lightbulb, Headphones } from 'lucide-react'
+import {
+  Flag,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  Send,
+  Lightbulb,
+  Headphones,
+} from 'lucide-react'
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
@@ -23,10 +31,17 @@ interface ToeicQuestionCardProps {
   isSubmitted: boolean
   currentIndex: number
   totalQuestions: number
+  canPrev?: boolean
+  isLastInStage?: boolean
+  isFinalStage?: boolean
+  currentStageLabel?: string
+  nextStageLabel?: string
   onSelectAnswer: (key: string) => void
   onToggleFlag: () => void
   onPrev: () => void
   onNext: () => void
+  onAdvanceStage?: () => void
+  onSubmitExam?: () => void
 }
 
 export function ToeicQuestionCard({
@@ -40,25 +55,36 @@ export function ToeicQuestionCard({
   isSubmitted,
   currentIndex,
   totalQuestions,
+  canPrev,
+  isLastInStage,
+  isFinalStage,
+  currentStageLabel,
+  nextStageLabel,
   onSelectAnswer,
   onToggleFlag,
   onPrev,
   onNext,
+  onAdvanceStage,
+  onSubmitExam,
 }: ToeicQuestionCardProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
 
-  const isWriting =
-    question.questionType === 'WRITING' ||
-    question.questionType === 'ESSAY' ||
-    question.skillType === 'WRITING' ||
-    String(question.partNumber).toLowerCase().includes('writ')
-
   const isSpeaking =
-    !isWriting &&
-    (question.questionType === 'SPEAKING' ||
-      question.skillType === 'SPEAKING' ||
-      String(question.partNumber).toLowerCase().includes('speak'))
+    question.questionType === 'SPEAKING' ||
+    question.skillType === 'SPEAKING' ||
+    Number(question.partNumber) === 8 ||
+    String(question.partNumber ?? '').toLowerCase().includes('speak')
+
+  const isWriting =
+    !isSpeaking &&
+    (question.questionType === 'WRITING' ||
+      question.questionType === 'ESSAY' ||
+      question.skillType === 'WRITING' ||
+      Number(question.partNumber) === 9 ||
+      String(question.partNumber ?? '').toLowerCase().includes('writ'))
+
+  const resolvedCanPrev = canPrev !== undefined ? canPrev : currentIndex > 0
 
   const hasExplicitPart =
     typeof currentPart === 'number' &&
@@ -200,6 +226,8 @@ export function ToeicQuestionCard({
             />
           ) : isSpeaking ? (
             <ToeicSpeakingRecorderInput
+              key={question.id}
+              questionId={question.id}
               prepTimeSeconds={question.prepTimeSeconds}
               responseTimeSeconds={question.responseTimeSeconds}
               selectedOption={selectedOption}
@@ -236,15 +264,52 @@ export function ToeicQuestionCard({
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between">
-        <Button variant="outline" onClick={onPrev} disabled={currentIndex === 0}>
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onPrev}
+          disabled={!resolvedCanPrev}
+          className="cursor-pointer disabled:cursor-not-allowed"
+        >
           <ChevronLeft size={16} className="mr-1" />
           {isVietnamese ? 'Câu trước' : 'Previous'}
         </Button>
-        <Button variant="outline" onClick={onNext} disabled={currentIndex === totalQuestions - 1}>
-          {isVietnamese ? 'Câu sau' : 'Next'}
-          <ChevronRight size={16} className="ml-1" />
-        </Button>
+
+        {isLastInStage && !isFinalStage && onAdvanceStage ? (
+          <Button
+            type="button"
+            onClick={onAdvanceStage}
+            className="gap-1.5 bg-primary hover:bg-primary-hover text-white font-bold shadow-xs cursor-pointer"
+          >
+            <span>
+              {isVietnamese
+                ? `Hoàn thành ${currentStageLabel || ''} & sang ${nextStageLabel || ''}`
+                : `Finish ${currentStageLabel || ''} & Next: ${nextStageLabel || ''}`}
+            </span>
+            <ArrowRight size={16} />
+          </Button>
+        ) : isLastInStage && isFinalStage && onSubmitExam ? (
+          <Button
+            type="button"
+            onClick={onSubmitExam}
+            className="gap-1.5 bg-primary hover:bg-primary-hover text-white font-bold shadow-xs cursor-pointer"
+          >
+            <Send size={15} />
+            <span>{isVietnamese ? 'Nộp bài thi' : 'Submit Exam'}</span>
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onNext}
+            disabled={currentIndex >= totalQuestions - 1}
+            className="cursor-pointer disabled:cursor-not-allowed"
+          >
+            {isVietnamese ? 'Câu sau' : 'Next'}
+            <ChevronRight size={16} className="ml-1" />
+          </Button>
+        )}
       </div>
     </div>
   )

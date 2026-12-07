@@ -61,7 +61,6 @@ export function TestRunnerSidebar({
         />
       </div>
 
-      
       <div className="flex-1 overflow-y-auto p-4">
         <div className="grid grid-cols-5 gap-2">
           {questions.map((q, idx) => {
@@ -129,7 +128,7 @@ export function TestRunnerSidebar({
       </div>
 
       
-      <div className="p-4 border-t border-border bg-surface-subtle/40">
+      <div className="p-4 border-t border-border bg-surface-subtle/40 space-y-2">
         {!isSubmitted ? (
           <Button
             type="button"

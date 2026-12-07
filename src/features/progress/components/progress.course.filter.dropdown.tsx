@@ -3,6 +3,7 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { BookOpen, Check, ChevronDown, GraduationCap, Layers, Sparkles } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
 import type { UnifiedCourseCardItem } from '@/features/progress/hooks/use.progress.data'
 import type { Course } from '@/types/api.types'
 
@@ -28,8 +29,10 @@ export function ProgressCourseFilterDropdown({
   enrolledCourseCards,
   selectedCourseId,
   onSelectCourse,
-  allLabel = 'Tất cả khóa học',
+  allLabel,
 }: ProgressCourseFilterDropdownProps) {
+  const { isVietnamese: isVi } = useLanguage()
+  const resolvedAllLabel = allLabel ?? (isVi ? 'Tất cả khóa học' : 'All Courses')
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -58,12 +61,12 @@ export function ProgressCourseFilterDropdown({
   const selectedCourse = enrolledCourseCards.find((c) => c.course_id === selectedCourseId)
 
   const displayLabel = useMemo(() => {
-    if (selectedCourseId === 'all') return allLabel
-    if (selectedCourseId === 'group-2skills') return 'Nhóm 2 Kỹ Năng'
-    if (selectedCourseId === 'group-4skills') return 'Nhóm 4 Kỹ Năng'
+    if (selectedCourseId === 'all') return resolvedAllLabel
+    if (selectedCourseId === 'group-2skills') return isVi ? 'Nhóm 2 Kỹ Năng' : '2-Skill Group'
+    if (selectedCourseId === 'group-4skills') return isVi ? 'Nhóm 4 Kỹ Năng' : '4-Skill Group'
     if (selectedCourse) return selectedCourse.title
-    return allLabel
-  }, [selectedCourseId, selectedCourse, allLabel])
+    return resolvedAllLabel
+  }, [selectedCourseId, selectedCourse, resolvedAllLabel, isVi])
 
   const has2SkillsCourses = useMemo(() => {
     return enrolledCourseCards.some((c) => !isCourse4Skills(c))
@@ -114,9 +117,11 @@ export function ProgressCourseFilterDropdown({
                   <Layers size={14} />
                 </div>
                 <div className="min-w-0 text-left">
-                  <span className="font-bold block truncate">{allLabel}</span>
+                  <span className="font-bold block truncate">{resolvedAllLabel}</span>
                   <span className="text-[10px] text-text-tertiary block truncate">
-                    Xem toàn bộ các bài kiểm tra chương đã làm
+                    {isVi
+                      ? 'Xem toàn bộ các bài kiểm tra chương đã làm'
+                      : 'View all completed chapter tests'}
                   </span>
                 </div>
               </div>
@@ -144,9 +149,13 @@ export function ProgressCourseFilterDropdown({
                       <Sparkles size={14} />
                     </div>
                     <div className="min-w-0 text-left">
-                      <span className="font-bold block truncate">Nhóm khóa 2 Kỹ Năng</span>
+                      <span className="font-bold block truncate">
+                        {isVi ? 'Nhóm khóa 2 Kỹ Năng' : '2-Skill Courses Group'}
+                      </span>
                       <span className="text-[10px] text-text-tertiary block truncate">
-                        Chỉ lọc các bài kiểm tra của khóa Listening & Reading
+                        {isVi
+                          ? 'Chỉ lọc các bài kiểm tra của khóa Listening & Reading'
+                          : 'Filter only Listening & Reading course tests'}
                       </span>
                     </div>
                   </div>
@@ -172,9 +181,13 @@ export function ProgressCourseFilterDropdown({
                       <Sparkles size={14} />
                     </div>
                     <div className="min-w-0 text-left">
-                      <span className="font-bold block truncate">Nhóm khóa 4 Kỹ Năng</span>
+                      <span className="font-bold block truncate">
+                        {isVi ? 'Nhóm khóa 4 Kỹ Năng' : '4-Skill Courses Group'}
+                      </span>
                       <span className="text-[10px] text-text-tertiary block truncate">
-                        Chỉ lọc các bài kiểm tra của khóa 4 Kỹ Năng
+                        {isVi
+                          ? 'Chỉ lọc các bài kiểm tra của khóa 4 Kỹ Năng'
+                          : 'Filter only 4-Skill course tests'}
                       </span>
                     </div>
                   </div>
@@ -188,7 +201,9 @@ export function ProgressCourseFilterDropdown({
 
           <div className="p-1 space-y-0.5">
             <span className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-2 py-1 block">
-              Từng khóa học ({enrolledCourseCards.length})
+              {isVi
+                ? `Từng khóa học (${enrolledCourseCards.length})`
+                : `Individual Courses (${enrolledCourseCards.length})`}
             </span>
             {enrolledCourseCards.map((c) => {
               const isSelected = selectedCourseId === c.course_id
@@ -214,7 +229,13 @@ export function ProgressCourseFilterDropdown({
                     <div className="min-w-0 text-left">
                       <span className="font-bold block truncate">{c.title}</span>
                       <span className="text-[10px] text-text-tertiary block truncate">
-                        {is4K ? 'Hệ 4 Kỹ Năng' : 'Hệ 2 Kỹ Năng'} • {c.target_score ? `Mục tiêu ${c.target_score}+` : 'Khóa học'}
+                        {is4K
+                          ? (isVi ? 'Hệ 4 Kỹ Năng' : '4-Skill Track')
+                          : (isVi ? 'Hệ 2 Kỹ Năng' : '2-Skill Track')}{' '}
+                        •{' '}
+                        {c.target_score
+                          ? (isVi ? `Mục tiêu ${c.target_score}+` : `Target ${c.target_score}+`)
+                          : (isVi ? 'Khóa học' : 'Course')}
                       </span>
                     </div>
                   </div>

@@ -2,7 +2,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { ShoppingBag, ArrowLeft, Trash2, BookmarkCheck, Tag, ShieldCheck, Zap } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useCart } from '@/features/cart/hooks/use.cart.query'
@@ -10,6 +9,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { CourseCheckoutModal, type CheckoutCourseItem } from '@/features/courses/components/course.checkout.modal'
 import { CoursePlacementPromptModal } from '@/features/courses/components/course.placement.prompt.modal'
 import { useMounted } from '@/hooks/use.mounted'
+import { useLanguage } from '@/hooks/use.language'
 import { useNavigate } from '@/lib/navigation'
 import { CartItemCard } from '@/features/cart/components/cart.item.card'
 import { CartTrustBanner } from '@/features/cart/components/cart.trust.banner'
@@ -18,8 +18,7 @@ import { CartRecommendedSection } from '@/features/cart/components/cart.recommen
 import { resolveMediaUrl } from '@/utils/media.utils'
 
 export default function CartPage() {
-  const { i18n } = useTranslation()
-  const isVi = i18n.language === 'vi'
+  const { isVietnamese: isVi } = useLanguage()
   const navigate = useNavigate()
   const { isAuthenticated, user } = useAuthStore()
   const { cart, removeFromCart, clearCart } = useCart(isAuthenticated)

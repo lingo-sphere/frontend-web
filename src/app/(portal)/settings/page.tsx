@@ -9,7 +9,6 @@ import {
   Loader2,
   RotateCcw,
   Save,
-  SlidersHorizontal,
   User,
 } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
@@ -306,42 +305,21 @@ export default function SettingsAppPage() {
   return (
     <>
       <main className="min-h-screen w-full space-y-6 bg-background px-4 py-5 text-text-primary sm:px-6 sm:py-7 lg:px-8">
-        <section className="relative overflow-hidden rounded-[28px] border border-border/85 bg-card shadow-sm">
-          <div className="h-1 w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#0ea5e9]" />
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+            {isVi ? 'Cài đặt tài khoản' : 'Account Settings'}
+          </h1>
 
-          <div className="relative flex flex-col justify-between gap-4 bg-gradient-to-r from-indigo-50/75 via-card to-sky-50/55 px-5 py-5 sm:flex-row sm:items-center sm:px-7 sm:py-6 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/25">
-            <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-indigo-400/15 blur-3xl" />
-
-            <div className="relative flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#232DC4] via-[#4f46e5] to-[#6366f1] text-white shadow-md shadow-indigo-600/20">
-                <SlidersHorizontal size={22} />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
-                  {isVi ? 'Trung tâm cài đặt' : 'Control Center'}
-                </p>
-                <h1 className="text-xl font-black tracking-tight text-text-primary sm:text-2xl">
-                  {isVi ? 'Cài đặt hệ thống' : 'Account & App Settings'}
-                </h1>
-                <p className="text-xs text-text-secondary sm:text-[13px]">
-                  {isVi
-                    ? 'Tùy chỉnh thông tin tài khoản, bảo mật, thông báo và trải nghiệm học tập của bạn.'
-                    : 'Personalize your account credentials, security, notifications, and study experience.'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => navigate('/profile')}
-              className="relative inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 sm:self-auto cursor-pointer"
-            >
-              <User size={15} className="text-indigo-600 dark:text-indigo-400" />
-              <span>{isVi ? 'Xem trang hồ sơ' : 'View Profile'}</span>
-              <ExternalLink size={13} className="text-text-tertiary" />
-            </button>
-          </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => navigate('/profile')}
+            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 sm:self-auto cursor-pointer"
+          >
+            <User size={15} className="text-indigo-600 dark:text-indigo-400" />
+            <span>{isVi ? 'Xem trang hồ sơ' : 'View Profile'}</span>
+            <ExternalLink size={13} className="text-text-tertiary" />
+          </button>
+        </header>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <SettingsSidebar

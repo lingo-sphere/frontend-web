@@ -6,10 +6,11 @@ export const practiceKeys = {
   listening: (params?: { part?: number; level?: string }) =>
     [...practiceKeys.all, 'listening', params ?? {}] as const,
   listeningDetail: (id: string) => [...practiceKeys.all, 'listening', id] as const,
-  speaking: (params?: { part?: number }) =>
+  speaking: (params?: { part?: number; exercise_type?: string; context_id?: string; cefr_level?: string; difficulty_level?: string }) =>
     [...practiceKeys.all, 'speaking', params ?? {}] as const,
   speakingDetail: (id: string) => [...practiceKeys.all, 'speaking', id] as const,
-  writing: () => [...practiceKeys.all, 'writing'] as const,
+  writing: (params?: { writing_level?: string; exercise_type?: string; context_id?: string }) =>
+    [...practiceKeys.all, 'writing', params ?? {}] as const,
   writingDetail: (id: string) => [...practiceKeys.all, 'writing', id] as const,
   mistakes: (params?: unknown) => [...practiceKeys.all, 'mistakes', params ?? {}] as const,
   mistakesDue: () => [...practiceKeys.all, 'mistakes', 'due'] as const,

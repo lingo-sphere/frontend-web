@@ -62,6 +62,9 @@ export interface ListeningPracticeSession {
   totalSeconds: number
   groups: ListeningGroup[]
   status: string
+  exerciseId?: string
+  difficulty?: string
+  preset?: string
   settings?: {
     untimed?: boolean
     unlimited_replay?: boolean

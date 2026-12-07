@@ -12,10 +12,18 @@ import {
   usePublicDecksQuery,
   useMyVocabularyEnrollmentsQuery,
   useTopicsQuery,
+  useFreeDeckLimitsQuery,
 } from '@/features/vocabulary/hooks/use.vocabulary.query'
 import { vocabularyService } from '@/features/vocabulary/services/vocabulary.service'
 import { vocabularyKeys } from '@/features/vocabulary/keys/vocabulary.keys'
 import type { Deck, BackendTopic } from '@/features/vocabulary/schemas/vocabulary.schema'
+import {
+  extractDeckQuotaError,
+  FREE_MAX_OWNED_DECKS,
+  FREE_MAX_SAVED_DECKS,
+  isDeckOwnedByUser,
+  isVocabularyVipUser,
+} from '@/features/vocabulary/utils/deck.filter.utils'
 
 export const TARGET_BANDS = [
   { value: 'all', label: 'Tất cả Band', labelEn: 'All Bands' },
@@ -291,6 +299,21 @@ export function useVocabularyPage() {
 
   const queryClient = useQueryClient()
 
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false)
+  const currentUserId = currentUser?.user_id
+  const { data: freeDeckLimits } = useFreeDeckLimitsQuery()
+  const ownedDecksLimit = freeDeckLimits?.free_owned_decks_limit ?? FREE_MAX_OWNED_DECKS
+  const savedDecksLimit = freeDeckLimits?.free_saved_decks_limit ?? FREE_MAX_SAVED_DECKS
+  const isVipUser = isVocabularyVipUser(currentUser)
+  const ownedDecksCount = useMemo(
+    () => myDecks.filter((d: Deck) => isDeckOwnedByUser(d, currentUserId)).length,
+    [myDecks, currentUserId],
+  )
+  const savedDecksCount = useMemo(
+    () => Math.max(0, myDecks.length - ownedDecksCount),
+    [myDecks.length, ownedDecksCount],
+  )
+
   const enrolledDeckIdSet = useMemo(() => {
     return new Set(myDecks.map((d: Deck) => String(d._id || d.id || (d as any).deck_id?._id || (d as any).deck_id)))
   }, [myDecks])
@@ -301,10 +324,31 @@ export function useVocabularyPage() {
     if (!deckId) return
 
     const deckIdStr = String(deckId)
-    if (!enrolledDeckIdSet.has(deckIdStr)) {
+    const isOwned = isDeckOwnedByUser(deck, currentUserId)
+    if (!enrolledDeckIdSet.has(deckIdStr) && !isOwned) {
+      if (currentUserId && !isVipUser && savedDecksCount >= savedDecksLimit) {
+        showAction(
+          isVietnamese
+            ? `Gói Miễn phí chỉ lưu/học song song tối đa ${savedDecksLimit} bộ thẻ có sẵn (Hệ thống & Cộng đồng). Gỡ bớt bộ đã học xong hoặc nâng cấp VIP để mở khóa không giới hạn!`
+            : `Free plan allows up to ${savedDecksLimit} saved decks (System & Community). Remove a completed deck or upgrade to VIP!`
+        )
+        setUpgradeModalOpen(true)
+        return
+      }
       vocabularyService.enrollDeck(deckIdStr).then(() => {
         queryClient.invalidateQueries({ queryKey: vocabularyKeys.all })
-      }).catch(() => {})
+      }).catch((err) => {
+        const quotaErr = extractDeckQuotaError(err)
+        if (quotaErr) {
+          showAction(
+            quotaErr.message ||
+              (isVietnamese
+                ? `Gói Miễn phí chỉ lưu/học tối đa ${savedDecksLimit} bộ thẻ có sẵn.`
+                : `Free plan allows up to ${savedDecksLimit} saved decks.`)
+          )
+          setUpgradeModalOpen(true)
+        }
+      })
     }
 
     navigate(`/vocabulary/learn/${deckId}`)
@@ -337,6 +381,17 @@ export function useVocabularyPage() {
           : `🎉 Saved deck "${deck.name || rawDeck.title}" to My Decks!`
       )
     } catch (err) {
+      const quotaErr = extractDeckQuotaError(err)
+      if (quotaErr) {
+        showAction(
+          quotaErr.message ||
+            (isVietnamese
+              ? `Gói Miễn phí chỉ lưu/học tối đa ${savedDecksLimit} bộ thẻ có sẵn (Hệ thống & Cộng đồng). Hãy nâng cấp VIP!`
+              : `Free plan allows up to ${savedDecksLimit} saved decks (System & Community). Upgrade to VIP!`)
+        )
+        setUpgradeModalOpen(true)
+        return
+      }
       console.error('Lỗi lưu bộ thẻ cộng đồng:', err)
       showAction(
         isVietnamese
@@ -376,6 +431,14 @@ export function useVocabularyPage() {
     const rawDeck = deck as any
     const deckId = deck._id || deck.id || rawDeck.deck_id?._id || rawDeck.deck_id
     if (!deckId) return
+    if (deck.forked_from_deck_id) {
+      showAction(
+        isVietnamese
+          ? 'Bộ thẻ tùy biến từ cộng đồng chỉ dùng riêng tư để bảo vệ quyền tác giả gốc.'
+          : 'Decks customized from community decks stay private to protect the original author.',
+      )
+      return
+    }
 
     const currentVis = (deck.visibility || 'PRIVATE').toUpperCase()
 
@@ -457,5 +520,12 @@ export function useVocabularyPage() {
     dailyGoal,
     setDailyGoal: handleUpdateDailyGoal,
     dailyProgress: serverDailyProgress,
+    isVipUser,
+    ownedDecksCount,
+    savedDecksCount,
+    ownedDecksLimit,
+    savedDecksLimit,
+    upgradeModalOpen,
+    setUpgradeModalOpen,
   }
 }

@@ -3,6 +3,7 @@
 
 import { Layers3, BookOpen, Play, ArrowRight, Sparkles, Check } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
+import { formatDeckTitleNoOrphan } from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface TopicInfo {
   _id?: string
@@ -32,7 +33,9 @@ export function VocabularyDeckCard({
   const cardCount = pack.card_count ?? 0
   const totalUsers = pack.total_users || 0
 
-  const title = isVietnamese && pack.name_vi ? pack.name_vi : pack.name || pack.title
+  const title = formatDeckTitleNoOrphan(
+    (isVietnamese && pack.name_vi ? pack.name_vi : pack.name || pack.title) || '',
+  )
   const description =
     isVietnamese && pack.description_vi
       ? pack.description_vi
@@ -109,16 +112,16 @@ export function VocabularyDeckCard({
       <div className="absolute right-3.5 bottom-9 z-20 flex max-w-[70%] items-center justify-end gap-2.5">
         <div className="space-y-0.5 text-right text-[10px] font-semibold leading-tight text-slate-200/95 sm:text-[11px]">
           <div className="flex items-center justify-end gap-1.5">
-            <span>{cardCount} từ vựng</span>
+            <span>{cardCount} {isVietnamese ? 'từ vựng' : 'words'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>{totalUsers.toLocaleString()} học viên</span>
+            <span>{totalUsers.toLocaleString()} {isVietnamese ? 'học viên' : 'learners'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>Chuẩn Spaced SRS</span>
+            <span>{isVietnamese ? 'Chuẩn Spaced SRS' : 'Spaced Repetition SRS'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
-            <span>Mục tiêu {targetBand ? `Band ${targetBand}` : 'TOEIC 650+'}</span>
+            <span>{isVietnamese ? 'Mục tiêu' : 'Target'} {targetBand ? `Band ${targetBand}` : 'TOEIC 650+'}</span>
           </div>
         </div>
 
