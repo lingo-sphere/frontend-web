@@ -8,7 +8,6 @@ import {
   Crown,
   Mail,
   Pencil,
-  Sparkles,
   User as UserIcon,
 } from 'lucide-react'
 import type { User } from '@/features/user/types/user'
@@ -217,11 +216,6 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
               >
                 {user.full_name}
               </h2>
-
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
-                <Sparkles size={11} />
-                <span>Level {user.stats?.level || 1}</span>
-              </span>
 
               {isPremium && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:border-amber-700/60 dark:from-amber-950/60 dark:to-orange-950/50 dark:text-amber-300">

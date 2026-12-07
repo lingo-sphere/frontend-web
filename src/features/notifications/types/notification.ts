@@ -37,7 +37,6 @@ export type NotificationType =
   | 'STREAK_30_DAYS'
   | 'DAILY_GOAL_REMINDER'
   | 'DAILY_GOAL_COMPLETED'
-  | 'LEVEL_UP'
   | 'XP_MILESTONE'
   | 'ACHIEVEMENT_UNLOCKED'
   | 'SRS_DUE'

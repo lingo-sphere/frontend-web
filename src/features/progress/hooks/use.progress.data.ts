@@ -54,7 +54,6 @@ export interface ProgressMetrics {
   targetScore: number
   scoreProgressPercent: number
   streak: number
-  level: string
 }
 
 export interface ProgressRecentActivity {
@@ -254,7 +253,6 @@ export function useProgressData(navigate: (path: string) => void) {
       : 0
 
     const streak = Number(gamification?.current_streak ?? (gamification as any)?.streak ?? activeUser?.streak_count ?? 0)
-    const level = String(gamification?.level ?? activeUser?.level ?? 1)
 
     return {
       totalCourses,
@@ -267,7 +265,6 @@ export function useProgressData(navigate: (path: string) => void) {
       targetScore,
       scoreProgressPercent,
       streak,
-      level,
     }
   }, [enrolledCourseCards, testAttempts, toeicAttempts, activeUser, examProfile, gamification])
 

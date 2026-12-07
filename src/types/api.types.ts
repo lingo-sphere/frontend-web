@@ -429,7 +429,6 @@ export interface ExamResult {
 }
 
 export interface GamificationProfile {
-  level: number
   current_streak: number
   longest_streak: number
   streak_freezes_left?: number
@@ -443,7 +442,6 @@ export interface LeaderboardEntry {
   user_name?: string
   avatar_url?: string
   user_avatar?: string
-  level?: number
   current_streak?: number
   streak_days?: number
   league?: string

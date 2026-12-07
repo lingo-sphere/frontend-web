@@ -60,7 +60,7 @@ function getNotificationMeta(notif: Notification, isVi: boolean) {
       tagLabel: isVi ? 'Nhắc nhở' : 'Reminder',
     }
   }
-  if (type.includes('ACHIEVEMENT') || type.includes('LEVEL_UP') || type.includes('MILESTONE') || cat === 'GAMIFICATION') {
+  if (type.includes('ACHIEVEMENT') || type.includes('MILESTONE') || cat === 'GAMIFICATION') {
     return {
       icon: Trophy,
       colorClass: 'text-yellow-600 dark:text-yellow-400 bg-yellow-500/10 border-yellow-500/25',

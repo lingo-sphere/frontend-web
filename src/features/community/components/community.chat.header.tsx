@@ -125,7 +125,7 @@ export function CommunityChatHeader({
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <Pin className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-600 dark:text-amber-400" />
             <div className="min-w-0 flex-1 truncate">
-              <span className="font-bold mr-1">@{activePinnedMsg.sender_name}:</span>
+              <span className="font-bold mr-1">{activePinnedMsg.sender_name}:</span>
               <span className="text-text-secondary truncate">{activePinnedMsg.content}</span>
             </div>
           </div>
