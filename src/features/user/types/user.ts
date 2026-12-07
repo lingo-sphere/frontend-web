@@ -58,7 +58,6 @@ export interface UserStats {
   totalSpeakingTime: number 
   currentStreak: number 
   longestStreak: number 
-  totalXP: number
   level: number
   badges: Badge[]
 
@@ -140,7 +139,6 @@ export interface Activity {
   type: 'vocabulary' | 'listening' | 'speaking' | 'exercise' | 'streak' | 'achievement'
   title: string
   description: string
-  xpEarned: number
   timestamp: string
   metadata?: Record<string, unknown>
 }

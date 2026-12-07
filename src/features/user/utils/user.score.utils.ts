@@ -44,8 +44,6 @@ export interface LeaderboardEntry {
   username?: string
   user_name?: string
   full_name?: string
-  xp_total?: number
-  xp?: number
   avatar_url?: string
   rank?: number
 }

@@ -127,8 +127,7 @@ export function resolveNotificationUrl(notif: Notification): string | null {
     category === 'GAMIFICATION' ||
     type.includes('STREAK') ||
     type.includes('ACHIEVEMENT') ||
-    type.includes('LEVEL_UP') ||
-    type.includes('XP')
+    type.includes('LEVEL_UP')
   ) {
     return '/progress'
   }

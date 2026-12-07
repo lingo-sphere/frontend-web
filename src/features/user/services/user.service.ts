@@ -52,10 +52,6 @@ export const userService = {
     return api.get<Array<Record<string, unknown>>>(API_CONFIG.ENDPOINTS.USERS.DAILY_ACTIVITIES)
   },
 
-  async getMyXpLogs(): Promise<Array<Record<string, unknown>>> {
-    return api.get<Array<Record<string, unknown>>>(API_CONFIG.ENDPOINTS.USERS.XP_LOGS)
-  },
-
   async getMySettings(): Promise<Record<string, unknown>> {
     return api.get<Record<string, unknown>>(API_CONFIG.ENDPOINTS.USERS.SETTINGS)
   },

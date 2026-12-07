@@ -82,7 +82,6 @@ interface FeedbackState {
   message?: string;
   is_recovery?: boolean;
   is_recovered?: boolean;
-  bonus_xp?: number;
 }
 
 function updateUrlSessionId(id: string | null) {
@@ -652,7 +651,6 @@ export function VocabularyLearningSession({
         firstTryCorrectCount:
           summary.first_try_correct_count ?? summary.correct_count,
         recoveredCount: summary.recovered_count ?? 0,
-        recoveryBonusXp: summary.recovery_bonus_xp ?? 0,
         assessmentType: summary.assessment_type,
         accuracy: summary.accuracy_percent,
         skillBreakdown: summary.skill_breakdown,
@@ -2331,7 +2329,7 @@ export function VocabularyLearningSession({
                                   ? "Sẽ ôn lại thẻ này ở cuối phiên! 🔁"
                                   : "Will review this card again!"
                               : feedback.result === "CORRECT"
-                                ? feedback.bonus_xp || isRelearning
+                                ? feedback.is_recovered || isRelearning
                                   ? isVietnamese
                                     ? "Đã ôn lại chính xác"
                                     : "Reviewed correctly"

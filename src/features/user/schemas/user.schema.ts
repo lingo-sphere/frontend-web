@@ -41,7 +41,6 @@ export const UserSchema = z.object({
   target_toeic_4skills_score: z.number().nullable().optional(),
   placement_tested_at: z.string().nullable().optional(),
   is_score_manually_edited: z.boolean().optional(),
-  xp: z.number().optional(),
   streak_count: z.number().optional(),
   is_premium: z.boolean().optional(),
   subscription_expires_at: z.string().nullable().optional(),
@@ -51,9 +50,6 @@ export const UserSchema = z.object({
 }).passthrough()
 
 export const GamificationProfileSchema = z.object({
-  total_xp: z.number().nullish().transform((v) => v ?? 0),
-  weekly_xp: z.number().nullish().transform((v) => v ?? undefined),
-  monthly_xp: z.number().nullish().transform((v) => v ?? undefined),
   level: z.number().nullish().transform((v) => v ?? 1),
   current_streak: z.number().nullish().transform((v) => v ?? 0),
   longest_streak: z.number().nullish().transform((v) => v ?? 0),
@@ -68,7 +64,6 @@ export const LeaderboardEntrySchema = z.object({
   user_name: z.string().nullish().transform((v) => v ?? undefined),
   avatar_url: z.string().nullish().transform((v) => v ?? undefined),
   user_avatar: z.string().nullish().transform((v) => v ?? undefined),
-  xp: z.number().nullish().transform((v) => v ?? 0),
   level: z.number().nullish().transform((v) => v ?? undefined),
   current_streak: z.number().nullish().transform((v) => v ?? undefined),
   longest_streak: z.number().nullish().transform((v) => v ?? undefined),

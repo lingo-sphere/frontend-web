@@ -31,7 +31,6 @@ const defaultUserState: User = {
     totalSpeakingTime: 0,
     currentStreak: 0,
     longestStreak: 0,
-    totalXP: 0,
     level: 1,
     badges: [],
     averageAccuracy: 0,
@@ -88,7 +87,7 @@ export function useProfileData() {
   useEffect(() => {
     const auth = authUser || useAuthStore.getState().user
     if (auth) {
-      const cachedStats = storage.get<{ totalXP?: number; currentStreak?: number; longestStreak?: number }>(STORAGE_KEYS.PROFILE_STATS)
+      const cachedStats = storage.get<{ currentStreak?: number; longestStreak?: number }>(STORAGE_KEYS.PROFILE_STATS)
       setUser((prev) => ({
         ...prev,
         user_id: auth.user_id,
@@ -157,7 +156,6 @@ export function useProfileData() {
             setUser((prev) => {
               const updatedStats = {
                 ...prev.stats,
-                totalXP: gamify?.total_xp ?? prev.stats?.totalXP ?? 0,
                 currentStreak: gamify?.current_streak ?? prev.stats?.currentStreak ?? 0,
                 longestStreak: gamify?.longest_streak ?? prev.stats?.longestStreak ?? 0,
               }
