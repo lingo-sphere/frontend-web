@@ -87,11 +87,6 @@ export function HeaderUserHover({
                 <span>{initials}</span>
               )}
             </div>
-            {isPremium && (
-              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-xs">
-                <Icon name="crown" size={11} className="fill-white" />
-              </div>
-            )}
           </div>
 
           <div className="min-w-0 flex-1">
