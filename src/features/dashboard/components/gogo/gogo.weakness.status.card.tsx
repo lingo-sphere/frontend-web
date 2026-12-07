@@ -60,15 +60,42 @@ function resolveWeaknessSkill(item: HomeWeaknessItem): string {
   return skillCandidate || typeCandidate || 'general'
 }
 
-function resolveSkillPracticePath(skill: string): string {
+function resolveSkillPracticePath(skill: string, item?: HomeWeaknessItem): string {
+  const existingUrl = (item as (HomeWeaknessItem & { practice_action_url?: string }) | undefined)
+    ?.practice_action_url
+  if (existingUrl && existingUrl.startsWith('/') && existingUrl.includes('?')) {
+    return existingUrl
+  }
   const s = skill.toLowerCase()
-  if (s === 'grammar') return '/grammar'
-  if (s === 'reading') return '/reading'
-  if (s === 'listening') return '/listening'
+  const rawTarget = String(item?.target_id || item?.dimension_id || '').trim()
+  const topicLabel = String(item?.topic_name || item?.dimension_name || '').trim()
+
+  if (s === 'grammar') {
+    return rawTarget && rawTarget !== 'general'
+      ? `/grammar?grammar_knowledge_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ''}`
+      : '/grammar'
+  }
+  if (s === 'reading') {
+    return rawTarget && rawTarget !== 'general'
+      ? `/reading?exercise_type=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ''}`
+      : '/reading'
+  }
+  if (s === 'listening') {
+    const upper = rawTarget.toUpperCase().replace(/[\s-]+/g, '_')
+    if (upper.includes('DICTATION')) return '/listening?tab=DICTATION'
+    const partMatch = /^(?:LISTENING_)?PART_?([1-4])$/.exec(upper)
+    if (partMatch) return `/listening?tab=PART_${partMatch[1]}`
+    return '/listening'
+  }
   if (s === 'writing') return '/writing'
   if (s === 'speaking') return '/speaking'
-  if (s === 'pronunciation') return '/ipa'
-  if (s === 'vocabulary') return '/vocabulary/wrong-words'
+  if (s === 'pronunciation') {
+    const cleanSym = rawTarget.replace(/^\/+|\/+$/g, '').trim()
+    return cleanSym && cleanSym !== 'general' && cleanSym.length <= 12
+      ? `/ipa?phoneme=${encodeURIComponent(cleanSym)}&action=practice`
+      : '/ipa'
+  }
+  if (s === 'vocabulary') return '/vocabulary/learn/wrong-words'
   return '/practice/mistakes'
 }
 
@@ -295,7 +322,7 @@ export function GogoWeaknessStatusCard({
                   : w.topic_name || w.dimension_name || w.target_id || w.dimension_id || skillLabel
                 const title = formatDimensionName(rawTitle, isVi)
                 const attempts = w.total_attempts ?? w.questions ?? 0
-                const practicePath = resolveSkillPracticePath(rawSkill)
+                const practicePath = resolveSkillPracticePath(rawSkill, w)
                 const rootCause = resolveRootCause(w)
 
                 const itemKey = `${getWeaknessIdentityKey(w)}-${idx}`
@@ -378,7 +405,11 @@ export function GogoWeaknessStatusCard({
                       {onPractice && (
                         <button
                           type="button"
-                          onClick={() => onPractice('/practice/mistakes')}
+                          onClick={() =>
+                            onPractice(
+                              `/practice/mistakes?topic=${encodeURIComponent(topic.context_name)}`,
+                            )
+                          }
                           className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                         >
                           {isVi ? 'Ôn' : 'Review'}

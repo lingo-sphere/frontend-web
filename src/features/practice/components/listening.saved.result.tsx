@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   Volume2,
   AlertTriangle,
-  BookOpen,
   Award,
   Clock,
   Check,
@@ -44,7 +43,6 @@ export function ListeningSavedResult({
   kind,
   title,
 }: ListeningSavedResultProps) {
-  const [activeTab, setActiveTab] = useState<'all' | 'wrong'>('all')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [playingKey, setPlayingKey] = useState<string | null>(null)
 
@@ -56,11 +54,23 @@ export function ListeningSavedResult({
   const isExcellent = score >= 80
   const isGood = score >= 50 && score < 80
 
-  const heroGradient = isExcellent
-    ? 'from-[#232DC4] via-[#3542DC] to-[#4F46E5]'
+  const scorePalette = isExcellent
+    ? {
+        stroke: '#4f46e5',
+        text: 'text-indigo-600 dark:text-indigo-400',
+        pill: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-300',
+      }
     : isGood
-    ? 'from-amber-600 via-orange-500 to-amber-500'
-    : 'from-rose-600 via-pink-600 to-rose-500'
+    ? {
+        stroke: '#f59e0b',
+        text: 'text-amber-600 dark:text-amber-400',
+        pill: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
+      }
+    : {
+        stroke: '#f43f5e',
+        text: 'text-rose-600 dark:text-rose-400',
+        pill: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300',
+      }
 
   const statusLabel = isExcellent
     ? vi
@@ -127,24 +137,12 @@ export function ListeningSavedResult({
   }
 
   const details = result.details || []
-  const filteredDetails = activeTab === 'wrong'
-    ? details.filter((d) => !d.is_correct)
-    : details
-
   const segments = result.segment_results || []
-  const filteredSegments = activeTab === 'wrong'
-    ? segments.filter((s) => s.answers?.some((a) => !a.is_correct))
-    : segments
 
-  const activeItemsLength = details.length > 0 ? filteredDetails.length : filteredSegments.length
+  const activeItemsLength = details.length > 0 ? details.length : segments.length
   const safeIndex = activeItemsLength > 0 ? Math.min(selectedIndex, activeItemsLength - 1) : 0
-  const currentDetail = details.length > 0 ? filteredDetails[safeIndex] : undefined
-  const currentSegment = details.length === 0 && segments.length > 0 ? filteredSegments[safeIndex] : undefined
-
-  const handleTabSwitch = (nextTab: 'all' | 'wrong') => {
-    setActiveTab(nextTab)
-    setSelectedIndex(0)
-  }
+  const currentDetail = details.length > 0 ? details[safeIndex] : undefined
+  const currentSegment = details.length === 0 && segments.length > 0 ? segments[safeIndex] : undefined
 
   const radius = 23
   const circumference = 2 * Math.PI * radius
@@ -162,8 +160,8 @@ export function ListeningSavedResult({
           </p>
           <p className="mt-1 text-xs text-text-secondary">
             {vi
-              ? 'Chuyển sang tab "Tất cả câu hỏi" để xem lại toàn bộ bài làm.'
-              : 'Switch to "All items" to review the full questions.'}
+              ? 'Chuyển sang bộ lọc "Tất cả" để xem lại toàn bộ bài làm.'
+              : 'Switch to "All" filter to review every item.'}
           </p>
         </div>
       )
@@ -177,13 +175,7 @@ export function ListeningSavedResult({
     const questionType = currentDetail.question_type || ''
 
     const answerComparisonBlock = (
-      <div
-        className={`shrink-0 rounded-2xl border px-4 py-3 ${
-          isCorrect
-            ? 'border-emerald-200/80 bg-emerald-50/55 dark:border-emerald-500/25 dark:bg-emerald-950/20'
-            : 'border-rose-200/80 bg-rose-50/55 dark:border-rose-500/25 dark:bg-rose-950/20'
-        }`}
-      >
+      <div className="shrink-0 rounded-2xl border border-border/80 bg-surface-subtle/45 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-text-secondary">
@@ -204,12 +196,12 @@ export function ListeningSavedResult({
                 <span className="font-semibold text-text-secondary">
                   {vi ? 'Đáp án đúng:' : 'Correct:'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-100 px-2.5 py-0.5 font-extrabold text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-2.5 py-0.5 font-extrabold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
                   <span>{currentDetail.correct_answer}</span>
                   <button
                     type="button"
                     onClick={() => speakText(currentDetail.correct_answer, `ans_${qNum}`)}
-                    className="rounded p-0.5 text-indigo-700 hover:bg-indigo-200/60 dark:text-indigo-300 cursor-pointer"
+                    className="rounded p-0.5 text-emerald-700 hover:bg-emerald-200/60 dark:text-emerald-300 cursor-pointer"
                     title={vi ? 'Nghe phát âm đáp án' : 'Listen to answer'}
                   >
                     <Volume2
@@ -261,51 +253,44 @@ export function ListeningSavedResult({
       </div>
     ) : null
 
-    const explanationBlock =
-      currentDetail.explanation_vi || currentDetail.explanation ? (
-        <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/45 dark:border-indigo-500/25 dark:bg-indigo-950/20 p-3.5 space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-            <Sparkles size={14} />
-            <span>{vi ? 'Giải thích đáp án' : 'Explanation'}</span>
-          </span>
-          <p className="text-xs sm:text-[13px] leading-relaxed text-text-primary">
-            {vi
-              ? currentDetail.explanation_vi || currentDetail.explanation
-              : currentDetail.explanation}
-          </p>
-        </div>
-      ) : null
+    const hasExplanation = Boolean(currentDetail.explanation_vi || currentDetail.explanation)
+    const hasDistractor = Boolean(currentDetail.distractor_reason || currentDetail.distractor_reason_vi)
 
-    const distractorBlock =
-      currentDetail.distractor_reason || currentDetail.distractor_reason_vi ? (
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/45 dark:border-amber-500/25 dark:bg-amber-950/20 p-3.5 space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-            <AlertTriangle size={14} />
-            <span>{vi ? 'Bẫy đề thi cần lưu ý' : 'Common Trap / Distractor'}</span>
-          </span>
-          <p className="text-xs sm:text-[13px] leading-relaxed text-text-secondary">
-            {vi
-              ? currentDetail.distractor_reason_vi || currentDetail.distractor_reason
-              : currentDetail.distractor_reason}
-          </p>
+    const insightsBlock =
+      hasExplanation || hasDistractor ? (
+        <div className="overflow-hidden rounded-2xl border border-border/80 bg-surface-subtle/45 divide-y divide-border/70">
+          {hasExplanation && (
+            <div className="space-y-1.5 p-3.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                <Sparkles size={13} />
+                <span>{vi ? 'Giải thích đáp án' : 'Explanation'}</span>
+              </span>
+              <p className="text-xs sm:text-[13px] leading-relaxed text-text-secondary">
+                {vi
+                  ? currentDetail.explanation_vi || currentDetail.explanation
+                  : currentDetail.explanation}
+              </p>
+            </div>
+          )}
+          {hasDistractor && (
+            <div className="space-y-1.5 p-3.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-text-primary">
+                <AlertTriangle size={13} className="text-amber-600 dark:text-amber-400" />
+                <span>{vi ? 'Bẫy đề thi cần lưu ý' : 'Common Trap / Distractor'}</span>
+              </span>
+              <p className="text-xs sm:text-[13px] leading-relaxed text-text-secondary">
+                {vi
+                  ? currentDetail.distractor_reason_vi || currentDetail.distractor_reason
+                  : currentDetail.distractor_reason}
+              </p>
+            </div>
+          )}
         </div>
       ) : null
 
     return (
-      <article
-        className={`flex flex-1 min-h-0 flex-col overflow-hidden rounded-[22px] border bg-card shadow-sm ${
-          isCorrect
-            ? 'border-indigo-200/80 dark:border-indigo-500/25'
-            : 'border-rose-200/80 dark:border-rose-500/25'
-        }`}
-      >
-        <div
-          className={`flex shrink-0 items-center justify-between gap-3 border-b px-5 py-2.5 ${
-            isCorrect
-              ? 'border-indigo-100/90 bg-indigo-50/50 dark:border-indigo-500/20 dark:bg-indigo-950/20'
-              : 'border-rose-100/90 bg-rose-50/50 dark:border-rose-500/20 dark:bg-rose-950/20'
-          }`}
-        >
+      <article className="flex flex-1 min-h-0 flex-col overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-sm">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-surface-subtle/45 px-5 py-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex h-6 items-center rounded-lg border border-border/80 bg-card px-2.5 text-xs font-black text-text-primary">
               {vi ? 'Câu' : 'Question'} {qNum}
@@ -373,8 +358,7 @@ export function ListeningSavedResult({
                   </h4>
                 )}
                 {transcriptBlock}
-                {explanationBlock}
-                {distractorBlock}
+                {insightsBlock}
               </div>
             </div>
           ) : (
@@ -392,8 +376,7 @@ export function ListeningSavedResult({
 
               <div className="lg:col-span-6 flex min-h-0 flex-col gap-3 lg:overflow-y-auto pr-0.5">
                 {transcriptBlock && answerComparisonBlock}
-                {explanationBlock}
-                {distractorBlock}
+                {insightsBlock}
               </div>
             </div>
           )}
@@ -419,6 +402,7 @@ export function ListeningSavedResult({
     const segNum = currentSegment.segment_index + 1
     const segCorrect = currentSegment.answers.filter((a) => a.is_correct).length
     const segTotal = currentSegment.answers.length
+    const visibleAnswers = currentSegment.answers
 
     return (
       <article className="flex flex-1 min-h-0 flex-col overflow-hidden rounded-[22px] border border-border/90 bg-card shadow-sm">
@@ -457,9 +441,12 @@ export function ListeningSavedResult({
 
           <div className="lg:col-span-7 min-h-0 lg:overflow-y-auto pr-0.5">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {currentSegment.answers.map((blank) => {
+              {visibleAnswers.map((blank) => {
                 const isCorrect = blank.is_correct
                 const bNum = blank.blank_index + 1
+                const isMultiWordBlank =
+                  /\s/.test((blank.correct_answer || '').trim()) ||
+                  /\s/.test((blank.user_answer || '').trim())
 
                 return (
                   <div
@@ -485,7 +472,7 @@ export function ListeningSavedResult({
                         {!isCorrect && (
                           <>
                             <span className="text-text-tertiary">→</span>
-                            <span className="font-extrabold text-indigo-700 dark:text-indigo-300">
+                            <span className="font-extrabold text-emerald-700 dark:text-emerald-300">
                               {blank.correct_answer}
                             </span>
                           </>
@@ -504,7 +491,7 @@ export function ListeningSavedResult({
                       </button>
                     </div>
 
-                    {!isCorrect && (
+                    {!isCorrect && isMultiWordBlank && (
                       <DictationWordDiff
                         answer={blank.user_answer || ''}
                         expected={blank.correct_answer}
@@ -524,21 +511,21 @@ export function ListeningSavedResult({
   return (
     <div className="flex h-full w-full min-h-0 flex-col gap-3 animate-in fade-in duration-300">
       <section
-        className={`relative shrink-0 overflow-hidden rounded-[22px] bg-gradient-to-r ${heroGradient} px-5 py-3.5 text-white shadow-sm`}
+        className="relative shrink-0 overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-sm"
         aria-label={vi ? 'Tổng kết kết quả luyện nghe' : 'Listening Result Summary'}
       >
-        <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-14 left-1/3 h-32 w-48 rounded-full bg-sky-300/15 blur-2xl" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#7c3aed]" />
 
-        <div className="relative flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-3 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/12 ring-1 ring-white/20 backdrop-blur-xs">
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border/80 bg-gradient-to-br from-surface-subtle/85 to-surface shadow-2xs">
               <svg className="h-13 w-13 -rotate-90" viewBox="0 0 56 56">
                 <circle
                   cx="28"
                   cy="28"
                   r={radius}
-                  stroke="rgba(255,255,255,0.22)"
+                  stroke="currentColor"
+                  className="text-border/70"
                   strokeWidth="5"
                   fill="transparent"
                 />
@@ -546,7 +533,7 @@ export function ListeningSavedResult({
                   cx="28"
                   cy="28"
                   r={radius}
-                  stroke="#ffffff"
+                  stroke={scorePalette.stroke}
                   strokeWidth="5"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
@@ -555,66 +542,66 @@ export function ListeningSavedResult({
                   className="transition-all duration-700 ease-out"
                 />
               </svg>
-              <span className="absolute text-xs font-black tracking-tight text-white">
+              <span className={`absolute text-xs font-black tracking-tight tabular-nums ${scorePalette.text}`}>
                 {score}%
               </span>
             </div>
 
-            <div className="min-w-0 space-y-0.5">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${scorePalette.pill}`}>
                   <CheckCircle2 size={11} />
                   <span>{statusLabel}</span>
                 </span>
                 {kindLabel && (
-                  <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/95">
+                  <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-primary">
                     {kindLabel}
                   </span>
                 )}
               </div>
-              <h2 className="truncate text-base sm:text-lg font-black tracking-tight text-white">
+              <h2 className="truncate text-base sm:text-lg font-black tracking-tight text-text-primary">
                 {title || (vi ? 'Kết Quả Bài Luyện Nghe' : 'Listening Practice Result')}
               </h2>
-              <p className="truncate text-xs font-medium text-white/80">
+              <p className="truncate text-xs font-medium text-text-secondary">
                 {motivationMessage}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center">
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/12 px-3 py-1.5 backdrop-blur-xs">
-              <CheckCircle2 size={14} className="shrink-0 text-emerald-200" />
+            <div className="flex items-center gap-2 rounded-xl border border-border/75 bg-surface-subtle/55 px-3 py-1.5 shadow-2xs">
+              <CheckCircle2 size={14} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
               <div>
-                <p className="text-[10px] font-medium text-white/70">{vi ? 'Câu đúng' : 'Correct'}</p>
-                <p className="text-xs font-black text-white tabular-nums">
+                <p className="text-[10px] font-semibold text-text-secondary">{vi ? 'Câu đúng' : 'Correct'}</p>
+                <p className="text-xs font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
                   {correctCount}/{total}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/12 px-3 py-1.5 backdrop-blur-xs">
-              <XCircle size={14} className="shrink-0 text-rose-200" />
+            <div className="flex items-center gap-2 rounded-xl border border-border/75 bg-surface-subtle/55 px-3 py-1.5 shadow-2xs">
+              <XCircle size={14} className="shrink-0 text-rose-500" />
               <div>
-                <p className="text-[10px] font-medium text-white/70">{vi ? 'Chưa đúng' : 'Wrong'}</p>
-                <p className="text-xs font-black text-white tabular-nums">
+                <p className="text-[10px] font-semibold text-text-secondary">{vi ? 'Chưa đúng' : 'Wrong'}</p>
+                <p className="text-xs font-black text-rose-600 dark:text-rose-400 tabular-nums">
                   {wrongCount} {vi ? 'câu' : 'items'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/12 px-3 py-1.5 backdrop-blur-xs">
-              <Clock size={14} className="shrink-0 text-sky-200" />
+            <div className="flex items-center gap-2 rounded-xl border border-border/75 bg-surface-subtle/55 px-3 py-1.5 shadow-2xs">
+              <Clock size={14} className="shrink-0 text-primary" />
               <div>
-                <p className="text-[10px] font-medium text-white/70">{vi ? 'Thời gian' : 'Time'}</p>
-                <p className="text-xs font-black text-white tabular-nums">{formattedTime}</p>
+                <p className="text-[10px] font-semibold text-text-secondary">{vi ? 'Thời gian' : 'Time'}</p>
+                <p className="text-xs font-black text-text-primary tabular-nums">{formattedTime}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/12 px-3 py-1.5 backdrop-blur-xs">
-              <Award size={14} className="shrink-0 text-amber-200" />
+            <div className="flex items-center gap-2 rounded-xl border border-border/75 bg-surface-subtle/55 px-3 py-1.5 shadow-2xs">
+              <Award size={14} className="shrink-0 text-amber-500" />
               <div>
-                <p className="text-[10px] font-medium text-white/70">{vi ? 'Chính xác' : 'Accuracy'}</p>
-                <p className="text-xs font-black text-white tabular-nums">{score}%</p>
+                <p className="text-[10px] font-semibold text-text-secondary">{vi ? 'Chính xác' : 'Accuracy'}</p>
+                <p className={`text-xs font-black tabular-nums ${scorePalette.text}`}>{score}%</p>
               </div>
             </div>
           </div>
@@ -627,7 +614,7 @@ export function ListeningSavedResult({
                   onRetry()
                 }}
                 variant="default"
-                className="h-9 gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-indigo-700 shadow-xs hover:bg-white/90 cursor-pointer"
+                className="h-9 gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-4 text-xs font-bold text-white shadow-xs hover:brightness-105 cursor-pointer"
               >
                 <RotateCcw size={14} />
                 <span>{vi ? 'Luyện lại' : 'Retry'}</span>
@@ -639,7 +626,7 @@ export function ListeningSavedResult({
                 onBack()
               }}
               variant="outline"
-              className="h-9 gap-1.5 rounded-xl border-white/30 bg-white/14 px-3.5 text-xs font-semibold text-white hover:bg-white/22 hover:text-white cursor-pointer"
+              className="h-9 gap-1.5 rounded-xl border-border/80 bg-surface px-3.5 text-xs font-semibold text-text-secondary shadow-2xs hover:border-primary/40 hover:text-primary cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>{backLabel || (vi ? 'Về danh sách' : 'Back to exercises')}</span>
@@ -648,52 +635,15 @@ export function ListeningSavedResult({
         </div>
       </section>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5">
-        <div className="inline-flex rounded-xl border border-border bg-surface-subtle p-1">
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('all')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'all'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <BookOpen size={13} />
-            <span>{vi ? 'Tất cả câu hỏi' : 'All items'}</span>
-            <span
-              className={`rounded-full px-1.5 py-0.25 text-[10px] ${
-                activeTab === 'all' ? 'bg-white/20 text-white' : 'border border-border bg-card'
-              }`}
-            >
-              {total}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabSwitch('wrong')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'wrong'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <AlertTriangle size={13} />
-            <span>{vi ? 'Câu làm sai' : 'Mistakes'}</span>
-            <span
-              className={`rounded-full px-1.5 py-0.25 text-[10px] font-bold ${
-                activeTab === 'wrong'
-                  ? 'bg-white/20 text-white'
-                  : wrongCount > 0
-                  ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300'
-                  : 'border border-border bg-card'
-              }`}
-            >
-              {wrongCount}
-            </span>
-          </button>
-        </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border/80 bg-surface px-4 py-2.5 shadow-2xs">
+        <span className="inline-flex items-center gap-2 text-xs font-bold text-text-secondary">
+          <Headphones size={14} className="text-primary" />
+          <span>
+            {details.length > 0
+              ? (vi ? `Chi tiết câu hỏi (${details.length} câu)` : `Question breakdown (${details.length})`)
+              : (vi ? `Chi tiết chép chính tả (${segments.length} đoạn)` : `Dictation segments (${segments.length})`)}
+          </span>
+        </span>
 
         {activeItemsLength > 1 ? (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -709,7 +659,7 @@ export function ListeningSavedResult({
 
             <div className="flex flex-wrap items-center gap-1">
               {details.length > 0
-                ? filteredDetails.map((d, idx) => {
+                ? details.map((d, idx) => {
                     const num = d.question_index != null ? d.question_index + 1 : idx + 1
                     const isSelected = idx === safeIndex
                     return (
@@ -732,7 +682,7 @@ export function ListeningSavedResult({
                       </button>
                     )
                   })
-                : filteredSegments.map((s, idx) => {
+                : segments.map((s, idx) => {
                     const segAllCorrect = s.answers.every((a) => a.is_correct)
                     const isSelected = idx === safeIndex
                     return (

@@ -48,6 +48,7 @@ export interface PracticeGradingJob {
   completed_turns?: number[]; pending_turns?: number[];
   next_retry_at?: string; failure_category?: string; retryable?: boolean;
   id: string; request_id: string; exercise_id: string; status: string; error?: string;
+  error_code?: string; quota_resets_at?: string;
   submitted_at: string; result_id?: string; title: string; support_status?: string;
 }
 export const practiceService = {

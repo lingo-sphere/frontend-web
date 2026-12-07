@@ -20,7 +20,10 @@ import { CardsGridSkeleton } from "@/components/skeletons/page.skeleton";
 import { PronunciationDetailTab } from "@/features/progress/components/pronunciation.detail.tab";
 import type { VocabStatsSummary } from "@/features/progress/hooks/use.progress.data";
 import type { TimePeriod } from "@/features/progress/services/progress.service";
-import { usePracticeDashboardQuery } from "@/features/progress/hooks/use.progress.query";
+import {
+  useAnalyzePracticeDashboardMutation,
+  usePracticeDashboardQuery,
+} from "@/features/progress/hooks/use.progress.query";
 import {
   OverviewTab,
   ReadingDetailTab,
@@ -152,6 +155,10 @@ export function ProgressSkillsTab({
     isError: dashboardError,
     refetch: refetchDashboard,
   } = usePracticeDashboardQuery(userId, selectedPeriod, Boolean(userId));
+  const analyzeMutation = useAnalyzePracticeDashboardMutation(
+    userId,
+    selectedPeriod,
+  );
   const dashboardData = dashboardDataRes || null;
   const currentSummary = dashboardData?.analytics
     ? { skills: dashboardData.analytics.skills }
@@ -307,6 +314,8 @@ export function ProgressSkillsTab({
                   loadingWeaknesses={loadingWeaknesses}
                   dashboardData={dashboardData}
                   loadingDashboard={loadingDashboard}
+                  onAnalyzeAI={() => analyzeMutation.mutate()}
+                  isAnalyzingAI={analyzeMutation.isPending}
                   onNavigate={onNavigate}
                   onSelectSkillTab={(tab) => setActiveSkillTab(tab)}
                 />

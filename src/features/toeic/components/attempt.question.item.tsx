@@ -573,13 +573,7 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
               <div className="flex items-center gap-2 text-xs font-extrabold text-violet-700 dark:text-violet-300">
                 <Bot size={15} />
                 <span>
-                  {isWriting
-                    ? (isVi
-                        ? 'Đánh Giá & Chấm Điểm Từ AI (AI Writing Evaluator)'
-                        : 'AI Evaluation & Scoring (AI Writing Evaluator)')
-                    : (isVi
-                        ? 'Đánh Giá & Chấm Điểm Từ AI (Whisper STT + AI Evaluator)'
-                        : 'AI Evaluation & Scoring (Whisper STT + AI Evaluator)')}
+                  {isVi ? 'Đánh Giá & Chấm Điểm Từ AI' : 'AI Evaluation & Scoring'}
                 </span>
               </div>
               {answer.ai_score !== undefined && (
@@ -595,8 +589,8 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                   <Volume2 size={13} />
                   <span>
                     {isVi
-                      ? 'Nội dung bài nói đã nhận diện (Whisper STT)'
-                      : 'Recognized Speech Transcript (Whisper STT)'}
+                      ? 'Nội dung bài nói đã nhận diện'
+                      : 'Recognized Speech Transcript'}
                   </span>
                 </div>
                 <p className="pl-1 text-xs font-medium italic text-text-primary">

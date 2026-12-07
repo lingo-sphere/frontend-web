@@ -134,11 +134,9 @@ export function GrammarResultSidebar({
       </div>
 
       {typeStats.length > 0 && (
-        <div className="relative overflow-hidden rounded-[22px] border border-border/85 bg-card p-5 pl-6 shadow-xs space-y-3.5">
-          <div className="absolute bottom-0 left-0 top-0 w-1 bg-gradient-to-b from-[#232DC4] to-[#4F46E5]" />
-
+        <div className="rounded-3xl border border-border/80 bg-surface p-5 shadow-xs space-y-3.5">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-sky-200/70 bg-sky-50 text-sky-600 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-400">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
@@ -179,8 +177,8 @@ export function GrammarResultSidebar({
         </div>
       )}
 
-      <div className="rounded-[22px] border border-indigo-200/75 bg-gradient-to-br from-indigo-50/60 via-card to-card p-5 shadow-xs dark:border-indigo-900/50 dark:from-indigo-950/35 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+      <div className="rounded-3xl border border-border/80 bg-surface p-5 shadow-xs space-y-3">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
           <Sparkles size={14} />
           <span>Bước ôn tập tiếp theo</span>
         </div>

@@ -50,12 +50,11 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
 
   const accessToken =
-    request.cookies.get('lingosphere_user_access_token')?.value ||
-    request.cookies.get('access_token')?.value
+    request.cookies.get('lingosphere_user_access_token')?.value
 
   const refreshToken =
     request.cookies.get('lingosphere_user_refresh_token')?.value ||
-    request.cookies.get('refresh_token')?.value
+    request.cookies.get('web_refresh_token')?.value
 
   const hasValidAuth = isTokenValid(accessToken) || isTokenValid(refreshToken)
 

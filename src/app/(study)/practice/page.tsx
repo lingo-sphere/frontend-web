@@ -5,6 +5,8 @@
 
 'use client'
 
+import { Suspense, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@/lib/navigation'
 import { Card, CardContent } from '@/components/card'
@@ -12,11 +14,37 @@ import { Icon } from '@/components/icon.map'
 import { useApp } from '@/contexts/app.context'
 import { PRACTICE_CATEGORIES } from '@/features/practice/config/practice.config'
 
-export default function PracticeHubAppPage() {
+const DOMAIN_ROUTES: Record<string, string> = {
+  grammar: '/grammar',
+  reading: '/reading',
+  listening: '/listening',
+  speaking: '/speaking',
+  writing: '/writing',
+  pronunciation: '/ipa',
+  ipa: '/ipa',
+  vocabulary: '/vocabulary/learn/wrong-words',
+}
+
+function PracticeHubContent() {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
   const navigate = useNavigate()
+  const searchParams = useSearchParams()
   const { showAction } = useApp()
+
+  const domainParam = (searchParams?.get('domain') || '').trim().toLowerCase()
+  const topicParam = (searchParams?.get('topic') || '').trim()
+  const dateParam = (searchParams?.get('date') || '').trim()
+
+  useEffect(() => {
+    const target = DOMAIN_ROUTES[domainParam]
+    if (!target) return
+    const nextUrl =
+      topicParam && !target.startsWith('/vocabulary') && target !== '/ipa'
+        ? `${target}?topic_name=${encodeURIComponent(topicParam)}`
+        : target
+    navigate(nextUrl)
+  }, [domainParam, topicParam, navigate])
 
   const handleItemClick = (itemId: string, label: string) => {
     switch (itemId) {
@@ -39,7 +67,7 @@ export default function PracticeHubAppPage() {
         navigate('/toeic')
         break
       case 'mistakes':
-        navigate('/practice/mistakes')
+        navigate(topicParam ? `/practice/mistakes?topic=${encodeURIComponent(topicParam)}` : '/practice/mistakes')
         break
       default:
         showAction(`${isVietnamese ? 'Đã mở' : 'Opened'} ${label}`)
@@ -49,9 +77,33 @@ export default function PracticeHubAppPage() {
   return (
     <>
       <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
-          {isVietnamese ? 'Luyện tập' : 'Practice'}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+            {isVietnamese ? 'Luyện tập' : 'Practice'}
+          </h1>
+          {(dateParam || topicParam) && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs">
+              <span className="font-semibold text-text-primary">
+                {topicParam
+                  ? `${isVietnamese ? 'Mục tiêu ôn' : 'Focus'}: ${topicParam}`
+                  : `${isVietnamese ? 'Mục tiêu luyện tập ngày' : 'Daily practice'}: ${dateParam}`}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    topicParam
+                      ? `/practice/mistakes?topic=${encodeURIComponent(topicParam)}`
+                      : '/practice/mistakes'
+                  )
+                }
+                className="font-bold text-primary hover:underline cursor-pointer"
+              >
+                {isVietnamese ? 'Mở sổ tay lỗi sai →' : 'Open Mistake Vault →'}
+              </button>
+            </div>
+          )}
+        </div>
 
         <div className="space-y-8">
           {PRACTICE_CATEGORIES.map((category) => (
@@ -89,5 +141,13 @@ export default function PracticeHubAppPage() {
         </div>
       </main>
     </>
+  )
+}
+
+export default function PracticeHubAppPage() {
+  return (
+    <Suspense fallback={null}>
+      <PracticeHubContent />
+    </Suspense>
   )
 }

@@ -18,6 +18,10 @@ import { refreshGamificationAfterActivity } from '@/features/progress/utils/gami
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
 import { toast } from '@/store/toast.store'
+import {
+  buildFreeAiQuotaToastMessage,
+  isFreeAiQuotaError,
+} from '@/features/practice/lib/ai-quota-message'
 import type {
   SpeakingExercise,
   SpeakingAttempt,
@@ -425,8 +429,16 @@ export function useSpeakingWorkspace() {
           setPendingSpeaking(null);
           speakingRequestRef.current = null;
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
-          if (backendResponse.status === 'FAILED') toast.warning(backendResponse.error || 'Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.');
-          else toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          if (backendResponse.status === 'FAILED') {
+            const quotaDenied = isFreeAiQuotaError(backendResponse?.error_code, backendResponse?.error)
+            toast.warning(
+              quotaDenied
+                ? buildFreeAiQuotaToastMessage(backendResponse?.quota_resets_at, 'Bản ghi âm', 'Your recording')
+                : backendResponse.error || 'Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.'
+            )
+          } else {
+            toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          }
           setView('history');
           navigate('/speaking/history');
           return;
@@ -446,7 +458,13 @@ export function useSpeakingWorkspace() {
         refreshGamificationAfterActivity(queryClient)
       } catch (submitErr: any) {
         console.error('Submit speaking attempt error:', submitErr)
-        toast.error(submitErr?.message || 'Nộp bài luyện nói thất bại, vui lòng thử lại!')
+        const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
+        const errMsg = submitErr?.message || 'Nộp bài luyện nói thất bại, vui lòng thử lại!'
+        toast.error(
+          isFreeAiQuotaError(errCode, errMsg)
+            ? buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bản ghi âm', 'Your recording')
+            : errMsg
+        )
         setIsSubmitting(false)
         return
       }

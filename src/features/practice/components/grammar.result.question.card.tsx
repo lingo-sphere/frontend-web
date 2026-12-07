@@ -92,18 +92,6 @@ export function GrammarResultQuestionCard({
       ? detail.target_vocabularies
       : question?.target_vocabularies || []
 
-  const accentBorderClass = detail.is_correct
-    ? 'border-emerald-200/85 dark:border-emerald-900/45'
-    : isSkipped
-      ? 'border-border/90'
-      : 'border-rose-200/90 dark:border-rose-900/50'
-
-  const leftStripClass = detail.is_correct
-    ? 'bg-emerald-500'
-    : isSkipped
-      ? 'bg-slate-400'
-      : 'bg-rose-500'
-
   const numberBadgeClass = detail.is_correct
     ? 'bg-emerald-100 text-emerald-800 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60'
     : isSkipped
@@ -113,29 +101,18 @@ export function GrammarResultQuestionCard({
   return (
     <article
       id={`grammar-result-question-${detail.question_index}`}
-      className={`relative scroll-mt-24 overflow-hidden rounded-2xl border bg-card shadow-2xs transition-all duration-200 ${accentBorderClass} ${
+      className={`scroll-mt-24 overflow-hidden rounded-3xl border bg-card shadow-xs transition-all duration-200 ${
         isHighlighted
-          ? 'ring-2 ring-indigo-500/40 border-indigo-400 dark:border-indigo-500 shadow-md'
-          : 'hover:shadow-xs'
+          ? 'ring-2 ring-primary/25 border-primary/50 shadow-sm'
+          : 'border-border/80 hover:border-border'
       }`}
     >
-      <div
-        aria-hidden="true"
-        className={`absolute bottom-0 left-0 top-0 w-1 ${leftStripClass}`}
-      />
-
       <button
         type="button"
         aria-expanded={isExpanded}
         onClick={() => onToggleExpand(detail.question_index)}
-        className={`flex w-full items-center justify-between gap-3 py-3.5 pl-5 pr-4 text-left transition-colors cursor-pointer ${
-          isExpanded ? 'border-b border-border/65' : ''
-        } ${
-          detail.is_correct
-            ? 'bg-emerald-50/45 hover:bg-emerald-50/75 dark:bg-emerald-950/15 dark:hover:bg-emerald-950/25'
-            : isSkipped
-              ? 'bg-surface-subtle/50 hover:bg-surface-subtle/80'
-              : 'bg-rose-50/45 hover:bg-rose-50/75 dark:bg-rose-950/15 dark:hover:bg-rose-950/25'
+        className={`flex w-full items-center justify-between gap-3 bg-surface-subtle/45 px-5 py-3.5 text-left transition-colors hover:bg-surface-subtle/75 cursor-pointer ${
+          isExpanded ? 'border-b border-border/70' : ''
         }`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -187,8 +164,8 @@ export function GrammarResultQuestionCard({
       </button>
 
       {isExpanded && (
-        <div className="space-y-4 p-5 pl-6">
-          <div className="space-y-1.5 rounded-xl border border-border/75 bg-surface-subtle/40 p-4">
+        <div className="space-y-4 p-5">
+          <div className="space-y-1.5 rounded-2xl border border-border/75 bg-surface-subtle/40 p-4">
             <h4 className="text-[15px] font-bold leading-relaxed text-text-primary sm:text-base">
               {renderQuestionPrompt(qText, inlineFill, detail.is_correct)}
             </h4>
@@ -205,7 +182,7 @@ export function GrammarResultQuestionCard({
             </div>
           )}
 
-          {options.length > 0 && (
+          {options.length > 0 ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {options.map((opt) => {
                 const isOptCorrect = isGrammarOptionCorrect(
@@ -220,7 +197,7 @@ export function GrammarResultQuestionCard({
                 return (
                   <div
                     key={opt.key}
-                    className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs sm:text-[13px] transition ${
+                    className={`flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs sm:text-[13px] transition ${
                       isOptCorrect
                         ? 'border-emerald-300/90 bg-emerald-50/75 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
                         : isWrongPick
@@ -250,31 +227,22 @@ export function GrammarResultQuestionCard({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
-                      {isWrongPick && (
-                        <span className="rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-900/60 dark:text-rose-200">
-                          Bạn chọn
+                      {isOptCorrect && (
+                        <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                          Đáp án đúng
                         </span>
                       )}
-                      {isOptCorrect && (
-                        <CheckCircle2
-                          size={15}
-                          className="text-emerald-600 dark:text-emerald-400"
-                        />
-                      )}
                       {isWrongPick && (
-                        <XCircle
-                          size={15}
-                          className="text-rose-600 dark:text-rose-400"
-                        />
+                        <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                          Bạn chọn
+                        </span>
                       )}
                     </div>
                   </div>
                 )
               })}
             </div>
-          )}
-
-          {detail.is_correct ? (
+          ) : detail.is_correct ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-2.5 text-xs sm:text-sm dark:border-emerald-900/50 dark:bg-emerald-950/25">
               <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -315,15 +283,11 @@ export function GrammarResultQuestionCard({
           )}
 
           {explanation && (
-            <div className="relative overflow-hidden rounded-xl border border-indigo-200/75 bg-indigo-50/45 p-4 pl-5 dark:border-indigo-900/50 dark:bg-indigo-950/25 space-y-1.5">
-              <div
-                aria-hidden="true"
-                className="absolute bottom-0 left-0 top-0 w-1 bg-gradient-to-b from-[#232DC4] to-[#4f46e5]"
-              />
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-800 dark:text-indigo-300">
+            <div className="space-y-1.5 rounded-2xl border border-border/80 bg-surface-subtle/45 p-4">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
                 <BookOpen
                   size={14}
-                  className="shrink-0 text-indigo-600 dark:text-indigo-400"
+                  className="shrink-0"
                 />
                 <span>Quy tắc ngữ pháp & Giải thích</span>
               </div>
