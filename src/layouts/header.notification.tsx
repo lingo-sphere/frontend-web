@@ -32,7 +32,7 @@ interface HeaderNotificationDropdownProps {
   isOpen: boolean
   onMouseEnter?: () => void
   onMouseLeave?: () => void
-  onToggle: () => void
+  onNavigate: () => void
   onClose: () => void
   onMarkAsRead: (id: string) => void
   onMarkAllAsRead?: () => void
@@ -122,7 +122,7 @@ export function HeaderNotificationDropdown({
   isOpen,
   onMouseEnter,
   onMouseLeave,
-  onToggle,
+  onNavigate,
   onClose,
   onMarkAsRead,
   onMarkAllAsRead,
@@ -165,7 +165,7 @@ export function HeaderNotificationDropdown({
             ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-600 shadow-xs'
             : 'border-border hover:bg-surface-subtle text-text-primary'
         }`}
-        onClick={onToggle}
+        onClick={onNavigate}
         size="icon"
         variant="outline"
       >

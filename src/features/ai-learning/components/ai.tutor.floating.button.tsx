@@ -1,7 +1,8 @@
 // Nút tròn nổi ở góc dưới bên phải màn hình để đóng mở hộp thoại chat Gia sư AI.
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useFloatingChatPosition } from '@/hooks/use.floating.chat.position'
 import type React from 'react'
 import { Sparkles, X } from 'lucide-react'
 import { AiTutorWidget } from '@/features/ai-learning/components/ai.tutor.widget'
@@ -16,6 +17,8 @@ export function AiTutorFloatingButton({ embedded = false }: AiTutorFloatingButto
   const isMounted = useMounted()
   const [isOpen, setIsOpen] = useState(false)
   const [isDismissed, setIsDismissed] = useState(false)
+  const triggerRef = useRef<HTMLDivElement>(null)
+  const position = useFloatingChatPosition(triggerRef, isOpen && !isDismissed)
 
   useEffect(() => {
     const handleClose = () => setIsOpen(false)
@@ -42,7 +45,7 @@ export function AiTutorFloatingButton({ embedded = false }: AiTutorFloatingButto
   if (!isMounted || isDismissed) return null
 
   const buttonTrigger = (
-    <div className="relative group/btn">
+    <div ref={triggerRef} className="relative group/btn">
       {!isOpen && (
         <button
           type="button"
@@ -92,7 +95,7 @@ export function AiTutorFloatingButton({ embedded = false }: AiTutorFloatingButto
 
   return (
     <>
-      <AiTutorWidget isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <AiTutorWidget isOpen={isOpen} onClose={() => setIsOpen(false)} position={position} />
       {embedded ? buttonTrigger : <div className="fixed bottom-[88px] right-6 z-50">{buttonTrigger}</div>}
     </>
   )
