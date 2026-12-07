@@ -5,7 +5,7 @@ export type NavSectionId = 'home' | 'learning' | 'ai' | 'leaderboard' | 'progres
 export type LearningTaskKind = 'vocabulary' | 'listening' | 'writing' | 'speaking'
 export type MilestoneStatus = 'done' | 'current' | 'locked'
 export type LeaderboardPeriod = 'week' | 'month' | 'year'
-export type LeaderboardType = 'streak' | 'learning' | 'vocabulary' | 'xp' | 'level'
+export type LeaderboardType = 'streak' | 'learning' | 'vocabulary' | 'level'
 
 export interface NavItem {
   id: string
@@ -74,7 +74,6 @@ export interface MonthlyLeaderboardUser {
   freezes: number
   isCurrentUser?: boolean
   avatarUrl?: string
-  xp?: number
   level?: number
   league?: string
   userId?: string
@@ -82,7 +81,6 @@ export interface MonthlyLeaderboardUser {
 
 export interface MonthlyReward {
   rank: number
-  xp_reward: number
   specialBadge?: string
 }
 

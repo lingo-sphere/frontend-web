@@ -278,7 +278,6 @@ export interface LearningResult {
   totalItems?: number
   firstTryCorrectCount?: number
   recoveredCount?: number
-  recoveryBonusXp?: number
   assessmentType?: 'TESTED' | 'SELF_REPORTED' | 'LEGACY'
   accuracy: number | null
   skillBreakdown: {

@@ -376,7 +376,6 @@ export const vocabularyService = {
     message?: string
     is_recovery?: boolean
     is_recovered?: boolean
-    bonus_xp?: number
     progress: {
       resolved: number
       total: number
@@ -400,14 +399,12 @@ export const vocabularyService = {
     correct_count: number
     first_try_correct_count?: number
     recovered_count?: number
-    recovery_bonus_xp?: number
     near_correct_count: number
     accuracy_percent: number | null
     total_items: number
     assessment_type: 'TESTED' | 'SELF_REPORTED'
     skill_breakdown: { meaning: number | null; spelling: number | null; listening: number | null; context: number | null }
     weak_words: VocabularyItem[]
-    xp_earned: number
   }> {
     return api.post(`/vocabulary/learning-sessions/${sessionId}/complete`, {})
   },

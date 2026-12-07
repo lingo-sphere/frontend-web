@@ -22,8 +22,7 @@ export function useTopStreakLeaderboardQuery(limit = 50, enabled = true) {
         const streakDiff = getEffectiveStreak(b) - getEffectiveStreak(a)
         if (streakDiff !== 0) return streakDiff
         const longestDiff = (b.longest_streak ?? 0) - (a.longest_streak ?? 0)
-        if (longestDiff !== 0) return longestDiff
-        return (b.xp ?? 0) - (a.xp ?? 0)
+        return longestDiff
       })
       .map((entry, idx) => ({
         ...entry,
