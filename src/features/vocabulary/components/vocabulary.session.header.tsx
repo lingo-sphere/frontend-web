@@ -1,6 +1,7 @@
 // Thanh tiêu đề studio cho phiên học từ vựng gồm nút thoát, tiến độ, chọn chế độ học và đồng hồ.
 'use client'
 
+import { memo, useEffect, useState } from 'react'
 import {
   AlertCircle,
   Brain,
@@ -29,7 +30,9 @@ export interface VocabularySessionHeaderProps {
   resolvedCount: number
   progressPercent: number
   isRelearning: boolean
-  elapsedTimerText: string
+  elapsedTimerText?: string
+  initialElapsedSeconds?: number
+  isTimerRunning?: boolean
   autoAdvance: boolean
   isModeDisabled: boolean
   isVietnamese: boolean
@@ -90,6 +93,52 @@ const MODE_OPTIONS: readonly ModeOptionItem[] = [
   },
 ]
 
+function formatTimerText(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  }
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+const SessionTimerBadge = memo(function SessionTimerBadge({
+  initialElapsedSeconds = 0,
+  isRunning = false,
+  fallbackText,
+  isVietnamese,
+}: {
+  initialElapsedSeconds?: number
+  isRunning?: boolean
+  fallbackText?: string
+  isVietnamese: boolean
+}) {
+  const [seconds, setSeconds] = useState(initialElapsedSeconds)
+
+  useEffect(() => {
+    setSeconds(initialElapsedSeconds)
+  }, [initialElapsedSeconds])
+
+  useEffect(() => {
+    if (!isRunning) return
+    const timer = setInterval(() => {
+      if (!document.hidden) setSeconds((prev) => prev + 1)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [isRunning])
+
+  return (
+    <div
+      title={isVietnamese ? 'Thời gian học phiên này' : 'Session study timer'}
+      className="vocabulary-study-timer inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 font-mono text-xs font-extrabold text-indigo-700 shadow-2xs dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300 tabular-nums"
+    >
+      <Timer size={14} className="text-primary" />
+      <span>{fallbackText ?? formatTimerText(seconds)}</span>
+    </div>
+  )
+})
+
 export function VocabularySessionHeader({
   deckTitle,
   mode,
@@ -102,6 +151,8 @@ export function VocabularySessionHeader({
   progressPercent,
   isRelearning,
   elapsedTimerText,
+  initialElapsedSeconds = 0,
+  isTimerRunning = false,
   autoAdvance,
   isModeDisabled,
   isVietnamese,
@@ -188,18 +239,6 @@ export function VocabularySessionHeader({
                   : isVietnamese
                     ? `Câu ${displayCardNumber} / ${totalCount}`
                     : `Question ${displayCardNumber} / ${totalCount}`}
-              </span>
-
-              <span
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 tabular-nums"
-                title={
-                  isVietnamese
-                    ? 'Số từ đã thuộc trong phiên'
-                    : 'Mastered in session'
-                }
-              >
-                <Check size={11} className="stroke-[3]" />
-                <span>{resolvedCount}</span>
               </span>
 
               {isRelearning && (
@@ -304,15 +343,12 @@ export function VocabularySessionHeader({
             )}
           </div>
 
-          <div
-            title={
-              isVietnamese ? 'Thời gian học phiên này' : 'Session study timer'
-            }
-            className="vocabulary-study-timer inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 font-mono text-xs font-extrabold text-indigo-700 shadow-2xs dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300 tabular-nums"
-          >
-            <Timer size={14} className="text-primary" />
-            <span>{elapsedTimerText}</span>
-          </div>
+          <SessionTimerBadge
+            initialElapsedSeconds={initialElapsedSeconds}
+            isRunning={isTimerRunning}
+            fallbackText={elapsedTimerText}
+            isVietnamese={isVietnamese}
+          />
         </div>
       </header>
 

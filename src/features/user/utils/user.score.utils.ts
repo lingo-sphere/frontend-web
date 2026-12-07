@@ -55,7 +55,11 @@ export function getUserScoreLevelInfo(
   hasTested: boolean,
   maxScore: number = 990
 ): UserScoreLevelInfo {
-  if (!hasTested || score === 0) {
+  // Always evaluate proficiency level on the official ETS L&R 0-990 scale
+  const effectiveMax = maxScore > 0 ? Math.min(990, maxScore) : 990
+  const normalizedScore = Math.min(effectiveMax, Math.max(0, score))
+
+  if (!hasTested || normalizedScore === 0) {
     return {
       name: 'Chưa xác định cấp độ',
       desc: 'Hãy làm bài kiểm tra đầu vào hoặc tự điền điểm để nhận lộ trình phù hợp.',
@@ -63,26 +67,21 @@ export function getUserScoreLevelInfo(
     }
   }
 
-  const ratio = maxScore > 990 ? maxScore / 990 : 1
-  const t450 = Math.round(450 * ratio)
-  const t650 = Math.round(650 * ratio)
-  const t800 = Math.round(800 * ratio)
-
-  if (score < t450) {
+  if (normalizedScore < 450) {
     return {
       name: 'Mất Gốc / Nền Tảng (Beginner)',
       desc: 'Cần củng cố từ vựng cơ bản, phát âm và ngữ pháp thiết yếu.',
       badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
     }
   }
-  if (score < t650) {
+  if (normalizedScore < 650) {
     return {
       name: 'Trung Cấp (Intermediate)',
       desc: 'Đã nắm vững cấu trúc cơ bản, cần tăng tốc độ làm bài & kỹ thuật bẫy TOEIC.',
       badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800',
     }
   }
-  if (score < t800) {
+  if (normalizedScore < 800) {
     return {
       name: 'Nâng Cao (Upper-Intermediate)',
       desc: 'Khả năng giao tiếp và làm bài tốt, hướng tới band điểm cao và kỹ năng nâng cao.',

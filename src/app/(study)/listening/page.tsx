@@ -6,22 +6,21 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { Button } from "@/components/button";
 import { Card, CardContent } from "@/components/card";
 import { Icon } from "@/components/icon.map";
 import { Pagination } from "@/components/pagination";
 import { TabIndicator, TabPanelContent } from "@/components/motion/tab.transition";
+import { Camera, MessageSquare, Users, Mic, Pencil } from "lucide-react";
 import { AppSelect } from "@/components/select";
-import { ListeningContextFilter } from "@/features/practice/components/listening.context.filter";
+import { PracticeFilterBar } from "@/features/practice/components/practice.filter.bar";
+import { PracticeModeCards, type PracticeModeItem } from "@/features/practice/components/practice.mode.cards";
 import { LISTENING_SUBTYPES, readListeningCatalog, listeningCatalogParams, type ListeningCatalogState } from "@/features/practice/utils/listening.catalog";
 import { ListeningPracticeWorkspace } from "@/features/practice/components/listening.practice.workspace";
 import type { ListeningSetupPreview } from "@/features/practice/components/listening.setup.card";
 import { ListeningHistory } from "@/features/practice/components/listening.history";
 import { ListeningPart1Card } from "@/features/practice/components/listening.part1.card";
 import { ListeningPracticeCard } from "@/features/practice/components/listening.practice.card";
-import { ListeningPendingSessions } from "@/features/practice/components/listening.pending.sessions";
-import { listeningLifecycleService } from "@/features/practice/services/listening-lifecycle.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import type { ListeningKind } from "@/features/practice/types/listening-lifecycle";
 import { listeningPracticeService } from "@/features/practice/services/listening-practice.service";
@@ -114,13 +113,11 @@ export default function ListeningAppPage() {
   const catalog = readListeningCatalog(new URLSearchParams(searchParams.toString()));
   const { tab: activeTab, contexts: selectedContextIds, page, difficulties: difficultyFilters, cefrs: cefrFilters, subtypes: subTypeFilters } = catalog;
   const [activeWorkspace, setActiveWorkspace] = useState<ActiveWorkspace>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const userId = useAuthStore(state => state.user?.user_id);
-  const pending = useQuery({ queryKey: ['listening-pending', userId], queryFn: listeningLifecycleService.pending, enabled: Boolean(userId) && !historyView });
   const resumeId = searchParams.get('session_id') || undefined;
   const isSetup = searchParams.get('practice') === '1';
   const setupExerciseId = searchParams.get('exercise_id') || undefined;
-  const refetchPending = pending.refetch;
-  useEffect(() => { if (userId && !resumeId && !isSetup && !historyView) void refetchPending(); }, [userId, resumeId, isSetup, historyView, refetchPending]);
   const navigateHistory = (patch: Record<string, string | null>) => {
     const params = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(patch)) {
@@ -386,7 +383,6 @@ export default function ListeningAppPage() {
       setActiveWorkspace(null);
       const params = new URLSearchParams(window.location.search); params.delete('session_id'); params.delete('practice'); params.delete('exercise_id');
       window.history.replaceState(null, '', `${window.location.pathname}?${params}`);
-      void pending.refetch();
     };
     return <ListeningPracticeWorkspace
       key={`${userId || "guest"}:${kind}`}
@@ -406,7 +402,6 @@ export default function ListeningAppPage() {
     />;
   }
 
-  const currentTabInfo = TABS.find((t) => t.id === activeTab) || TABS[0];
   const isViewingHistoryResult = historyView && Boolean(searchParams.get('result_id'));
 
   return (
@@ -419,19 +414,9 @@ export default function ListeningAppPage() {
     >
       {!isViewingHistoryResult && (
         <>
-          <SectionHeading
-            eyebrow={isVietnamese ? "Luyện nghe" : "Listening practice"}
-            title={
-              isVietnamese
-                ? "Trung tâm luyện nghe tiếng Anh"
-                : "Listening Practice Hub"
-            }
-            description={
-              isVietnamese
-                ? "Luyện TOEIC Part 1–4 và nghe chép chính tả. Chọn chủ đề để luyện theo ngữ cảnh trong từng dạng bài."
-                : "Practice TOEIC Parts 1–4 and dictation. Filter by topic to practice real-life contexts in each section."
-            }
-          />
+          <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+            {isVietnamese ? "Luyện nghe" : "Listening"}
+          </h1>
 
           <nav role="tablist" aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
             <button
@@ -470,140 +455,91 @@ export default function ListeningAppPage() {
         </>
       )}
       {historyView ? <TabPanelContent activeKey="history"><ListeningHistory navigate={navigateHistory} /></TabPanelContent> : <>
-      {userId && (
-        <ListeningPendingSessions
-          sessions={Array.isArray(pending.data) ? pending.data : []}
-          isVietnamese={isVietnamese}
-          isError={pending.isError}
-          onRetry={() => void pending.refetch()}
-          onResume={(row) => {
-            const params = new URLSearchParams(window.location.search);
-            params.set(
-              "tab",
-              row.kind === "dictation"
-                ? "DICTATION"
-                : row.kind.replace("part", "PART_")
-            );
-            params.set("session_id", row.session_id);
-            params.delete("subtype");
-            params.delete("page");
-            params.delete("practice");
-            params.delete("exercise_id");
-            window.history.pushState(
-              null,
-              "",
-              `${window.location.pathname}?${params}`
-            );
-          }}
-        />
-      )}
+      <PracticeModeCards<TabId>
+        activeId={activeTab}
+        isVi={isVietnamese}
+        activeTotalCount={currentPagination?.total}
+        ariaLabel={isVietnamese ? "Chế độ luyện nghe Listening" : "Listening practice modes"}
+        onSelect={handleTabChange}
+        items={[
+          {
+            id: "PART_1",
+            label: "TOEIC Part 1",
+            eyebrow: isVietnamese ? "Mô tả hình ảnh" : "Photographs",
+            tag: "Part 1",
+            description: isVietnamese
+              ? "Nghe 4 câu mô tả bức tranh và chọn câu miêu tả chân thực, chính xác nhất."
+              : "Listen to 4 statements about a photograph and choose the best description.",
+            icon: Camera,
+            tone: "indigo",
+          },
+          {
+            id: "PART_2",
+            label: "TOEIC Part 2",
+            eyebrow: isVietnamese ? "Hỏi & Đáp" : "Q&A",
+            tag: "Part 2",
+            description: isVietnamese
+              ? "Nghe 1 câu hỏi hoặc phát biểu và chọn câu phản hồi hợp lý nhất trong 3 đáp án."
+              : "Listen to a question or statement and pick the most appropriate of 3 responses.",
+            icon: MessageSquare,
+            tone: "emerald",
+          },
+          {
+            id: "PART_3",
+            label: "TOEIC Part 3",
+            eyebrow: isVietnamese ? "Hội thoại ngắn" : "Conversations",
+            tag: "Part 3",
+            description: isVietnamese
+              ? "Nghe đoạn đối thoại giữa 2–3 người và trả lời chùm 3 câu hỏi trắc nghiệm."
+              : "Listen to a short dialogue between 2–3 speakers and answer 3 questions.",
+            icon: Users,
+            tone: "teal",
+          },
+          {
+            id: "PART_4",
+            label: "TOEIC Part 4",
+            eyebrow: isVietnamese ? "Bài nói ngắn" : "Short Talks",
+            tag: "Part 4",
+            description: isVietnamese
+              ? "Nghe bài nói đơn (thông báo, bản tin, diễn văn...) và trả lời 3 câu hỏi."
+              : "Listen to a short monologue and answer 3 comprehension questions.",
+            icon: Mic,
+            tone: "amber",
+          },
+          {
+            id: "DICTATION",
+            label: isVietnamese ? "Nghe chép chính tả" : "Dictation",
+            eyebrow: isVietnamese ? "Luyện kỹ năng" : "Skill Drill",
+            tag: "Skill",
+            description: isVietnamese
+              ? "Nghe chép chính tả từng đoạn, điền từ vào chỗ trống và tăng độ nhạy âm thanh."
+              : "Listen segment by segment, fill in blanks and train intensive listening.",
+            icon: Pencil,
+            tone: "violet",
+          },
+        ] satisfies PracticeModeItem<TabId>[]}
+      />
 
-      
-      <div className="border-b border-border">
-        <div role="tablist" aria-label={isVietnamese ? "Dạng bài nghe" : "Listening sections"} className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onMouseEnter={() => prefetchTab(tab.id)}
-                onFocus={() => prefetchTab(tab.id)}
-                onClick={() => handleTabChange(tab.id)}
-                className={`relative flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
-                  isActive
-                    ? "text-white"
-                    : "bg-surface-subtle text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-                }`}
-              >
-                {isActive && (
-                  <TabIndicator
-                    layoutId="listening-part-tab"
-                    className="bg-primary shadow-sm"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-2.5">
-                  <Icon name={tab.icon} size={16} />
-                  <span>{isVietnamese ? tab.labelVi : tab.labelEn}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-border text-text-tertiary"
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      
-      <div className="flex items-center gap-3 rounded-2xl bg-surface-subtle border border-border px-4 py-3 text-sm text-text-secondary">
-        <Icon name="lightbulb" size={18} className="text-primary shrink-0" />
-        <span className="leading-relaxed">
-          {isVietnamese ? currentTabInfo.descVi : currentTabInfo.descEn}
-        </span>
-      </div>
-
-        <div className="space-y-6">
-          
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-            <div className="flex flex-wrap items-center gap-3">
-              <ListeningContextFilter
-                values={selectedContextIds}
-                onChange={contexts => updateCatalog({ contexts, page: 1 })}
-                isVietnamese={isVietnamese}
-              />
-
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <span className="font-medium">
-                  {isVietnamese ? "Độ khó:" : "Difficulty:"}
-                </span>
-                <AppSelect
-                  multiple
-                  allowClear
-                  values={difficultyFilters}
-                  onValuesChange={setDifficultyFilters}
-                  placeholder={isVietnamese ? "Độ khó" : "Difficulty"}
-                  options={[
-                    { value: "EASY", label: isVietnamese ? "Dễ" : "Easy" },
-                    { value: "MEDIUM", label: isVietnamese ? "Trung bình" : "Medium" },
-                    { value: "HARD", label: isVietnamese ? "Khó" : "Hard" },
-                  ]}
-                  size="sm"
-                  ariaLabel={isVietnamese ? "Độ khó" : "Difficulty"}
-                />
-              </div>
-
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <span className="font-medium">CEFR:</span>
-                <AppSelect
-                  multiple
-                  allowClear
-                  values={cefrFilters}
-                  onValuesChange={setCefrFilters}
-                  placeholder={isVietnamese ? "Cấp độ CEFR" : "CEFR levels"}
-                  options={[
-                    { value: "A1", label: "A1" },
-                    { value: "A2", label: "A2" },
-                    { value: "B1", label: "B1" },
-                    { value: "B2", label: "B2" },
-                    { value: "C1", label: "C1" },
-                    { value: "C2", label: "C2" },
-                  ]}
-                  size="sm"
-                  ariaLabel="CEFR"
-                />
-              </div>
-
-              {LISTENING_SUBTYPES[activeTab].length > 0 && (
-                <div className="flex items-center gap-2 text-xs text-text-secondary">
+        <div className="space-y-4">
+          <PracticeFilterBar
+            isVietnamese={isVietnamese}
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder={isVietnamese ? "Tìm kiếm bài nghe..." : "Search listening exercises..."}
+            contextIds={selectedContextIds}
+            onContextIdsChange={(contexts) => updateCatalog({ contexts, page: 1 })}
+            contextDomain="LISTENING"
+            difficulty={{
+              values: difficultyFilters,
+              onValuesChange: setDifficultyFilters,
+            }}
+            cefr={{
+              values: cefrFilters,
+              onValuesChange: setCefrFilters,
+            }}
+            extraFilters={
+              LISTENING_SUBTYPES[activeTab].length > 0 ? (
+                <div className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <span className="font-medium">{isVietnamese ? "Phân loại:" : "Category:"}</span>
                   <AppSelect
                     multiple
@@ -619,207 +555,196 @@ export default function ListeningAppPage() {
                     ariaLabel={isVietnamese ? "Phân loại" : "Category"}
                   />
                 </div>
-              )}
-
-              {hasActiveFilters && (
+              ) : null
+            }
+            hasActiveFilters={Boolean(hasActiveFilters || searchQuery.trim())}
+            onClearFilters={() => {
+              setSearchQuery("");
+              handleClearFilters();
+            }}
+            rightAction={
+              activeTab !== "DICTATION" ? (
                 <Button
-                  variant="ghost"
                   size="sm"
-                  onClick={handleClearFilters}
-                  className="text-xs text-rose-500 hover:text-rose-600 gap-1 h-8 px-2"
+                  disabled={currentLoading || currentError || !currentPagination?.total}
+                  onClick={() => openWorkspace({ type: activeTab as "PART_1" | "PART_2" | "PART_3" | "PART_4" })}
                 >
-                  <Icon name="x" size={14} />
-                  {isVietnamese ? "Xóa bộ lọc" : "Clear filters"}
+                  {isVietnamese ? `Luyện ngẫu nhiên ${activeTab.replace("PART_", "Part ")}` : `Random ${activeTab.replace("PART_", "Part ")} practice`}
                 </Button>
-              )}
+              ) : null
+            }
+          />
+
+          {(() => {
+            const q = searchQuery.trim().toLowerCase();
+            const matchSearch = (item: Record<string, unknown>) =>
+              !q ||
+              `${item.title || ""} ${item.title_vi || ""} ${item.topic_name || ""} ${item.picture_type || ""} ${item.question_type || ""} ${item.conversation_type || ""} ${item.talk_type || ""}`
+                .toLowerCase()
+                .includes(q);
+            const p1Items = (part1Data?.items || []).filter((it) => matchSearch(it as unknown as Record<string, unknown>));
+            const p2Items = (part2Data?.items || []).filter((it) => matchSearch(it as unknown as Record<string, unknown>));
+            const p3Items = (part3Data?.items || []).filter((it) => matchSearch(it as unknown as Record<string, unknown>));
+            const p4Items = (part4Data?.items || []).filter((it) => matchSearch(it as unknown as Record<string, unknown>));
+            const dictItems = (dictationData?.items || []).filter((it) => matchSearch(it as unknown as Record<string, unknown>));
+            const resetAll = () => {
+              setSearchQuery("");
+              handleClearFilters();
+            };
+            const visibleCount =
+              activeTab === "PART_1" ? p1Items.length :
+              activeTab === "PART_2" ? p2Items.length :
+              activeTab === "PART_3" ? p3Items.length :
+              activeTab === "PART_4" ? p4Items.length :
+              dictItems.length;
+            const totalCount = q ? visibleCount : (currentPagination?.total ?? 0);
+
+            return (
+              <>
+                {currentPagination && (
+                  <p className="text-[13px] font-medium text-text-secondary">
+                    {isVietnamese
+                      ? `Tổng cộng: ${totalCount} bài tập`
+                      : `Total: ${totalCount} exercises`}
+                  </p>
+                )}
+
+                {currentError ? (
+                  <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center space-y-3">
+                    <p className="text-text-secondary">{isVietnamese ? "Không tải được bài tập. Bộ lọc của bạn vẫn được giữ." : "Could not load exercises. Your filters have been kept."}</p>
+                    <Button variant="outline" onClick={retryCurrent}>{isVietnamese ? "Thử lại" : "Retry"}</Button>
+                  </div>
+                ) : currentLoading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {Array.from({ length: 6 }).map((_, idx) => (
+                      <Card key={idx} className="dashboard-card animate-pulse">
+                        <div className="h-44 bg-surface-subtle rounded-t-xl" />
+                        <CardContent className="p-5 space-y-3">
+                          <div className="h-4 bg-surface-subtle rounded w-3/4" />
+                          <div className="h-3 bg-surface-subtle rounded w-1/2" />
+                          <div className="h-8 bg-surface-subtle rounded w-full mt-4" />
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <TabPanelContent activeKey={activeTab}>
+                    {activeTab === "PART_1" && (
+                      !p1Items.length ? (
+                        <EmptyState isVietnamese={isVietnamese} onReset={resetAll} />
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {p1Items.map((item) => (
+                            <ListeningPart1Card
+                              key={item._id}
+                              item={item}
+                              isVietnamese={isVietnamese}
+                              categoryName={categoryName("PART_1", item.picture_type)}
+                              onStartPractice={(selected) =>
+                                openWorkspace({ type: "PART_1", item: selected })
+                              }
+                            />
+                          ))}
+                        </div>
+                      )
+                    )}
+
+                    {activeTab === "PART_2" && (
+                      !p2Items.length ? (
+                        <EmptyState isVietnamese={isVietnamese} onReset={resetAll} />
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {p2Items.map((item) => (
+                            <ListeningPracticeCard
+                              key={item._id}
+                              type="PART_2"
+                              item={item}
+                              categoryName={categoryName("PART_2", item.question_type)}
+                              isVietnamese={isVietnamese}
+                              onStartPractice={() => openWorkspace({ type: "PART_2", item })}
+                            />
+                          ))}
+                        </div>
+                      )
+                    )}
+
+                    {activeTab === "PART_3" && (
+                      !p3Items.length ? (
+                        <EmptyState isVietnamese={isVietnamese} onReset={resetAll} />
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {p3Items.map((item) => (
+                            <ListeningPracticeCard
+                              key={item._id}
+                              type="PART_3"
+                              item={item}
+                              categoryName={categoryName("PART_3", item.conversation_type)}
+                              isVietnamese={isVietnamese}
+                              onStartPractice={() => openWorkspace({ type: "PART_3", item })}
+                            />
+                          ))}
+                        </div>
+                      )
+                    )}
+
+                    {activeTab === "PART_4" && (
+                      !p4Items.length ? (
+                        <EmptyState isVietnamese={isVietnamese} onReset={resetAll} />
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {p4Items.map((item) => (
+                            <ListeningPracticeCard
+                              key={item._id}
+                              type="PART_4"
+                              item={item}
+                              categoryName={categoryName("PART_4", item.talk_type)}
+                              isVietnamese={isVietnamese}
+                              onStartPractice={() => openWorkspace({ type: "PART_4", item })}
+                            />
+                          ))}
+                        </div>
+                      )
+                    )}
+
+                    {activeTab === "DICTATION" && (
+                      !dictItems.length ? (
+                        <EmptyState isVietnamese={isVietnamese} onReset={resetAll} />
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {dictItems.map((item) => (
+                            <ListeningPracticeCard
+                              key={item._id}
+                              type="DICTATION"
+                              item={item}
+                              categoryName={isVietnamese ? "Nghe chép chính tả" : "Dictation"}
+                              isVietnamese={isVietnamese}
+                              onStartPractice={() => openWorkspace({ type: "DICTATION", item })}
+                            />
+                          ))}
+                        </div>
+                      )
+                    )}
+                  </TabPanelContent>
+                )}
+              </>
+            );
+          })()}
+
+              
+          {!currentLoading && !currentError && currentPagination && currentPagination.totalPages > 1 && (
+            <div className="mt-8 flex justify-center">
+              <Pagination
+                currentPage={page}
+                totalPages={currentPagination.totalPages}
+                itemsPerPage={ITEMS_PER_PAGE}
+                totalItems={currentPagination.total}
+                itemLabel={isVietnamese ? "bài tập" : "exercises"}
+                onPageChange={(newPage) => {
+                  setPage(newPage);
+                  window.scrollTo({ top: 120, behavior: "smooth" });
+                }}
+              />
             </div>
-
-            {activeTab !== "DICTATION" && (
-              <Button size="sm" disabled={currentLoading || currentError || !currentPagination?.total} onClick={() => openWorkspace({ type: activeTab as "PART_1" | "PART_2" | "PART_3" | "PART_4" })}>
-                {isVietnamese ? `Luyện ngẫu nhiên ${activeTab.replace("PART_", "Part ")}` : `Random ${activeTab.replace("PART_", "Part ")} practice`}
-              </Button>
-            )}
-            
-            {currentPagination && (
-              <div className="text-xs font-medium text-text-tertiary">
-                {isVietnamese
-                  ? `Tổng cộng: ${currentPagination.total} bài tập`
-                  : `Total: ${currentPagination.total} exercises`}
-              </div>
-            )}
-          </div>
-
-          
-          {currentError ? (
-            <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center space-y-3">
-              <p className="text-text-secondary">{isVietnamese ? "Không tải được bài tập. Bộ lọc của bạn vẫn được giữ." : "Could not load exercises. Your filters have been kept."}</p>
-              <Button variant="outline" onClick={retryCurrent}>{isVietnamese ? "Thử lại" : "Retry"}</Button>
-            </div>
-          ) : currentLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <Card key={idx} className="dashboard-card animate-pulse">
-                  <div className="h-44 bg-surface-subtle rounded-t-xl" />
-                  <CardContent className="p-5 space-y-3">
-                    <div className="h-4 bg-surface-subtle rounded w-3/4" />
-                    <div className="h-3 bg-surface-subtle rounded w-1/2" />
-                    <div className="h-8 bg-surface-subtle rounded w-full mt-4" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            
-            <TabPanelContent activeKey={activeTab}>
-              {activeTab === "PART_1" && (
-                <>
-                  {!part1Data?.items?.length ? (
-                    <EmptyState
-                      isVietnamese={isVietnamese}
-                      onReset={handleClearFilters}
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {part1Data.items.map((item) => (
-                        <ListeningPart1Card
-                          key={item._id}
-                          item={item}
-                          isVietnamese={isVietnamese}
-                          categoryName={categoryName("PART_1", item.picture_type)}
-                          onStartPractice={(selected) =>
-                            openWorkspace({ type: "PART_1", item: selected })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              
-              {activeTab === "PART_2" && (
-                <>
-                  {!part2Data?.items?.length ? (
-                    <EmptyState
-                      isVietnamese={isVietnamese}
-                      onReset={handleClearFilters}
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {part2Data.items.map((item) => (
-                        <ListeningPracticeCard
-                          key={item._id}
-                          type="PART_2"
-                          item={item}
-                          categoryName={categoryName("PART_2", item.question_type)}
-                          isVietnamese={isVietnamese}
-                          onStartPractice={() =>
-                            openWorkspace({ type: "PART_2", item })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              
-              {activeTab === "PART_3" && (
-                <>
-                  {!part3Data?.items?.length ? (
-                    <EmptyState
-                      isVietnamese={isVietnamese}
-                      onReset={handleClearFilters}
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {part3Data.items.map((item) => (
-                        <ListeningPracticeCard
-                          key={item._id}
-                          type="PART_3"
-                          item={item}
-                          categoryName={categoryName("PART_3", item.conversation_type)}
-                          isVietnamese={isVietnamese}
-                          onStartPractice={() =>
-                            openWorkspace({ type: "PART_3", item })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              
-              {activeTab === "PART_4" && (
-                <>
-                  {!part4Data?.items?.length ? (
-                    <EmptyState
-                      isVietnamese={isVietnamese}
-                      onReset={handleClearFilters}
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {part4Data.items.map((item) => (
-                        <ListeningPracticeCard
-                          key={item._id}
-                          type="PART_4"
-                          item={item}
-                          categoryName={categoryName("PART_4", item.talk_type)}
-                          isVietnamese={isVietnamese}
-                          onStartPractice={() =>
-                            openWorkspace({ type: "PART_4", item })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              
-              {activeTab === "DICTATION" && (
-                <>
-                  {!dictationData?.items?.length ? (
-                    <EmptyState
-                      isVietnamese={isVietnamese}
-                      onReset={handleClearFilters}
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {dictationData.items.map((item) => (
-                        <ListeningPracticeCard
-                          key={item._id}
-                          type="DICTATION"
-                          item={item}
-                          categoryName={isVietnamese ? "Nghe chép chính tả" : "Dictation"}
-                          isVietnamese={isVietnamese}
-                          onStartPractice={() =>
-                            openWorkspace({ type: "DICTATION", item })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-
-              
-              {currentPagination && (
-                <Pagination
-                  currentPage={page}
-                  totalPages={currentPagination.totalPages}
-                  itemsPerPage={ITEMS_PER_PAGE}
-                  totalItems={currentPagination.total}
-                  itemLabel={isVietnamese ? "bài tập" : "exercises"}
-                  onPageChange={(newPage) => {
-                    setPage(newPage);
-                    window.scrollTo({ top: 120, behavior: "smooth" });
-                  }}
-                  className="mt-8"
-                />
-              )}
-            </TabPanelContent>
           )}
         </div>
       </>}

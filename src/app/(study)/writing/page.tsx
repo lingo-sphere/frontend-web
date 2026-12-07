@@ -63,6 +63,12 @@ export default function WritingAppPage() {
     historyPage,
     historyTotal,
     historyTotalPages,
+    historyStandard,
+    historyLevel,
+    historySort,
+    handleHistoryStandardChange,
+    handleHistoryLevelChange,
+    handleHistorySortChange,
     isLoadingHistory,
     historyError,
     refetchHistory,
@@ -92,9 +98,13 @@ export default function WritingAppPage() {
   const requestedContextId = searchParams?.get('context_id') || ''
   const requestedTopicName = searchParams?.get('topic_name') || ''
   const contextMatchedExercises = requestedContextId
-    ? exerciseList.filter((item) => (item as any).context_id === requestedContextId || (item as any).topic_id === requestedContextId)
+    ? exerciseList.filter((item) => {
+        const meta = item as typeof item & { context_id?: string; topic_id?: string }
+        const ctxId = meta.context_id || meta.topic_id
+        return !ctxId || ctxId === requestedContextId
+      })
     : []
-  const displayedExercises = requestedContextId && contextMatchedExercises.length > 0 ? contextMatchedExercises : exerciseList
+  const displayedExercises = requestedContextId ? contextMatchedExercises : exerciseList
   const [drafts, setDrafts] = useState<WritingDraftSummary[]>([])
   const draftScrollRef = useRef<HTMLDivElement | null>(null)
   const exerciseListRef = useRef(exerciseList)
@@ -146,12 +156,9 @@ export default function WritingAppPage() {
     const history = currentView === 'history'
     return (
       <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-        <header className="rounded-3xl bg-primary p-6 text-white">
-          <h1 className="text-2xl font-bold">{vi ? 'Luyện viết Writing' : 'Writing practice'}</h1>
-          <p className="mt-2 text-sm">
-            {vi ? 'Luyện viết theo chủ đề, nhận phản hồi AI và xem lại các bài đã làm.' : 'Practice writing, get AI feedback and review your submissions.'}
-          </p>
-        </header>
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+          {vi ? 'Luyện viết' : 'Writing'}
+        </h1>
         <nav role="tablist" aria-label={vi ? 'Điều hướng Writing' : 'Writing navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
           <button
             type="button"
@@ -204,6 +211,12 @@ export default function WritingAppPage() {
                 exercises={exerciseList}
                 onBack={handleGoExercises}
                 onViewSubmission={handleViewSubmission}
+                standardFilter={historyStandard}
+                onStandardFilterChange={handleHistoryStandardChange}
+                levelFilter={historyLevel}
+                onLevelFilterChange={handleHistoryLevelChange}
+                sortBy={historySort}
+                onSortChange={handleHistorySortChange}
                 serverPagination={{
                   currentPage: historyPage,
                   totalPages: historyTotalPages,
@@ -218,9 +231,9 @@ export default function WritingAppPage() {
             {requestedContextId && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
                 <span>
-                  {contextMatchedExercises.length > 0
-                    ? (vi ? `Đang lọc ${contextMatchedExercises.length} bài viết theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${contextMatchedExercises.length} writing exercises for this context.`)
-                    : (vi ? `Chưa có bài viết riêng cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}, đang hiển thị toàn bộ danh sách.` : 'No exact context match found; showing all writing exercises.')}
+                  {displayedExercises.length > 0
+                    ? (vi ? `Đang lọc ${displayedExercises.length} bài viết theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${displayedExercises.length} writing exercises for this context.`)
+                    : (vi ? `Chưa có bài viết nào cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : 'No writing exercises found for this context yet.')}
                 </span>
                 <Button size="sm" variant="outline" onClick={() => navigate('/writing')}>{vi ? 'Xem tất cả' : 'Show all'}</Button>
               </div>

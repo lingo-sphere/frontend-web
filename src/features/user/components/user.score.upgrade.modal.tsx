@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface UpgradeScoreBreakdown {
   total: number
@@ -43,6 +44,7 @@ export function UserScoreUpgradeModal({
   currentTargetScore,
   onConfirm,
 }: UserScoreUpgradeModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const [isUpdating, setIsUpdating] = useState(false)
 
   if (!open) return null
@@ -56,17 +58,43 @@ export function UserScoreUpgradeModal({
       (currentScores.writing && currentScores.writing > 0)
     )
 
-  const diff = newScores.total - currentScores.total
-  const maxScore = is4Skills ? 1390 : 990
+  const currentListening = currentScores.listening ?? 0
+  const currentReading = currentScores.reading ?? 0
+  const currentSpeaking = currentScores.speaking ?? 0
+  const currentWriting = currentScores.writing ?? 0
+  const currentLrTotal =
+    currentListening + currentReading > 0
+      ? Math.min(990, currentListening + currentReading)
+      : Math.min(990, Math.max(0, currentScores.total))
+  const currentSwTotal = Math.min(400, Math.max(0, currentSpeaking + currentWriting))
+
+  const newListening = newScores.listening ?? 0
+  const newReading = newScores.reading ?? 0
+  const newSpeaking = newScores.speaking ?? 0
+  const newWriting = newScores.writing ?? 0
+  const newLrTotal =
+    newListening + newReading > 0
+      ? Math.min(990, newListening + newReading)
+      : Math.min(990, Math.max(0, newScores.total))
+  const newSwTotal = Math.min(400, Math.max(0, newSpeaking + newWriting))
+
+  const lrDiff = newLrTotal - currentLrTotal
+  const swDiff = newSwTotal - currentSwTotal
+  const maxLrScore = 990
+
+  const normalizedTarget =
+    currentTargetScore && currentTargetScore > 0
+      ? Math.min(maxLrScore, currentTargetScore)
+      : undefined
+
   const willNeedTargetBump =
-    currentTargetScore &&
-    currentTargetScore > 0 &&
-    newScores.total >= currentTargetScore &&
-    newScores.total < maxScore
+    normalizedTarget !== undefined &&
+    newLrTotal >= normalizedTarget &&
+    newLrTotal < maxLrScore
 
   const suggestedTarget = willNeedTargetBump
-    ? Math.min(maxScore, Math.max(newScores.total + 25, Math.ceil((newScores.total + 50) / 10) * 10))
-    : currentTargetScore
+    ? Math.min(maxLrScore, Math.max(newLrTotal + 25, Math.ceil((newLrTotal + 50) / 10) * 10))
+    : normalizedTarget
 
   const handleConfirmUpdate = async () => {
     setIsUpdating(true)
@@ -96,14 +124,22 @@ export function UserScoreUpgradeModal({
           <div className="space-y-1 pr-6">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">
-                <Sparkles size={11} /> Kỷ lục mới
+                <Sparkles size={11} /> {isVi ? 'Kỷ lục mới' : 'New Record'}
               </span>
             </div>
             <h3 className="text-lg font-black text-text-primary tracking-tight">
-              Cập nhật điểm mới vào hồ sơ?
+              {isVi ? 'Cập nhật điểm mới vào hồ sơ?' : 'Update your profile with this score?'}
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Bạn vừa hoàn thành xuất sắc <strong className="text-text-primary">{examTitle}</strong> với điểm số vượt trội so với hồ sơ hiện tại.
+              {isVi ? (
+                <>
+                  Bạn vừa hoàn thành xuất sắc <strong className="text-text-primary">{examTitle}</strong> với điểm số vượt trội so với hồ sơ hiện tại.
+                </>
+              ) : (
+                <>
+                  You just excelled in <strong className="text-text-primary">{examTitle}</strong> with a higher score than your current profile record.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -111,44 +147,73 @@ export function UserScoreUpgradeModal({
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-border/60 space-y-2">
             <span className="text-[11px] font-bold text-text-tertiary block">
-              Điểm hồ sơ hiện tại
+              {isVi ? 'Điểm hồ sơ hiện tại' : 'Current Profile Score'}
             </span>
-            <div className="text-2xl font-black text-text-secondary">
-              {currentScores.total > 0 ? `${currentScores.total}đ` : '--'}
-            </div>
+            {is4Skills ? (
+              <div className="space-y-0.5 tabular-nums">
+                <div className="text-lg font-black text-text-secondary">
+                  <span className="text-[11px] font-extrabold uppercase text-text-tertiary mr-1">
+                    L&R
+                  </span>
+                  {currentLrTotal > 0 ? `${currentLrTotal}/990` : '--'}
+                </div>
+                <div className="text-sm font-extrabold text-text-secondary">
+                  <span className="text-[11px] font-bold uppercase text-text-tertiary mr-1">
+                    S&W
+                  </span>
+                  {currentSwTotal > 0 || currentLrTotal > 0 ? `${currentSwTotal}/400` : '--'}
+                </div>
+              </div>
+            ) : (
+              <div className="text-2xl font-black text-text-secondary tabular-nums">
+                {currentLrTotal > 0 ? (
+                  <>
+                    <span className="text-xs font-extrabold uppercase text-text-tertiary mr-1">
+                      L&R
+                    </span>
+                    {currentLrTotal}
+                    <span className="text-xs font-semibold text-text-tertiary ml-0.5">
+                      /990
+                    </span>
+                  </>
+                ) : (
+                  '--'
+                )}
+              </div>
+            )}
             <div className="space-y-1 pt-1 border-t border-border/40 text-[11px] text-text-tertiary">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1">
-                  <Headphones size={11} className="text-indigo-500" /> Nghe:
+                  <Headphones size={11} className="text-indigo-500" /> {isVi ? 'Nghe:' : 'Listening:'}
                 </span>
-                <span className="font-bold text-text-primary">
-                  {currentScores.listening ?? 0}đ
+                <span className="font-bold text-text-primary tabular-nums">
+                  {currentListening}/495
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1">
-                  <BookOpen size={11} className="text-rose-500" /> Đọc:
+                  <BookOpen size={11} className="text-rose-500" /> {isVi ? 'Đọc:' : 'Reading:'}
                 </span>
-                <span className="font-bold text-text-primary">
-                  {currentScores.reading ?? 0}đ
+                <span className="font-bold text-text-primary tabular-nums">
+                  {currentReading}/495
                 </span>
               </div>
               {is4Skills && (
                 <>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1">
-                      <Mic size={11} className="text-blue-500" /> Nói:
+                      <Mic size={11} className="text-blue-500" /> {isVi ? 'Nói:' : 'Speaking:'}
                     </span>
-                    <span className="font-bold text-text-primary">
-                      {currentScores.speaking ?? 0}đ
+                    <span className="font-bold text-text-primary tabular-nums">
+                      {currentSpeaking}/200
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1">
-                      <FileEdit size={11} className="text-amber-500" /> Viết:
+                      <FileEdit size={11} className="text-amber-500" /> {isVi ? 'Viết:' : 'Writing:'}
                     </span>
-                    <span className="font-bold text-text-primary">
-                      {currentScores.writing ?? 0}đ
+                    <span className="font-bold text-text-primary tabular-nums">
+                      {currentWriting}/200
                     </span>
                   </div>
                 </>
@@ -157,52 +222,84 @@ export function UserScoreUpgradeModal({
           </div>
 
           <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/20 space-y-2 relative overflow-hidden">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-1 flex-wrap">
               <span className="text-[11px] font-bold text-primary block">
-                Điểm bài thi mới
+                {isVi ? 'Điểm bài thi mới' : 'New Exam Score'}
               </span>
-              {diff > 0 && (
-                <span className="inline-flex items-center text-[10px] font-black text-indigo-600 bg-indigo-500/10 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded-md">
-                  <ArrowUpRight size={11} />+{diff}đ
+              <div className="flex items-center gap-1 flex-wrap">
+                {lrDiff > 0 && (
+                  <span className="inline-flex items-center text-[10px] font-black text-indigo-600 bg-indigo-500/10 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded-md tabular-nums">
+                    <ArrowUpRight size={11} />
+                    {is4Skills ? `L&R +${lrDiff}` : `+${lrDiff}${isVi ? 'đ' : ' pts'}`}
+                  </span>
+                )}
+                {is4Skills && swDiff > 0 && (
+                  <span className="inline-flex items-center text-[10px] font-black text-violet-600 dark:text-violet-400 bg-violet-500/10 dark:bg-violet-950/40 px-1.5 py-0.5 rounded-md tabular-nums">
+                    <ArrowUpRight size={11} />
+                    S&W +{swDiff}
+                  </span>
+                )}
+              </div>
+            </div>
+            {is4Skills ? (
+              <div className="space-y-0.5 tabular-nums">
+                <div className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600">
+                  <span className="text-[11px] font-extrabold uppercase text-primary/80 mr-1">
+                    L&R
+                  </span>
+                  {newLrTotal}/990
+                </div>
+                <div className="text-sm font-extrabold text-violet-600 dark:text-violet-400">
+                  <span className="text-[11px] font-bold uppercase text-violet-500/80 mr-1">
+                    S&W
+                  </span>
+                  {newSwTotal}/400
+                </div>
+              </div>
+            ) : (
+              <div className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600 tabular-nums">
+                <span className="text-xs font-extrabold uppercase text-primary/80 mr-1">
+                  L&R
                 </span>
-              )}
-            </div>
-            <div className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-600">
-              {newScores.total}đ
-            </div>
+                {newLrTotal}
+                <span className="text-xs font-semibold text-text-tertiary ml-0.5">
+                  /990
+                </span>
+              </div>
+            )}
             <div className="space-y-1 pt-1 border-t border-primary/10 text-[11px] text-text-tertiary">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1 text-text-secondary">
-                  <Headphones size={11} className="text-indigo-500" /> Nghe:
+                  <Headphones size={11} className="text-indigo-500" /> {isVi ? 'Nghe:' : 'Listening:'}
                 </span>
-                <span className="font-black text-indigo-600 dark:text-indigo-400">
-                  {newScores.listening ?? 0}đ
+                <span className="font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  {newListening}/495
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1 text-text-secondary">
-                  <BookOpen size={11} className="text-rose-500" /> Đọc:
+                  <BookOpen size={11} className="text-rose-500" /> {isVi ? 'Đọc:' : 'Reading:'}
                 </span>
-                <span className="font-black text-rose-600 dark:text-rose-400">
-                  {newScores.reading ?? 0}đ
+                <span className="font-black text-rose-600 dark:text-rose-400 tabular-nums">
+                  {newReading}/495
                 </span>
               </div>
               {is4Skills && (
                 <>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1 text-text-secondary">
-                      <Mic size={11} className="text-blue-500" /> Nói:
+                      <Mic size={11} className="text-blue-500" /> {isVi ? 'Nói:' : 'Speaking:'}
                     </span>
-                    <span className="font-black text-blue-600 dark:text-blue-400">
-                      {newScores.speaking ?? 0}đ
+                    <span className="font-black text-blue-600 dark:text-blue-400 tabular-nums">
+                      {newSpeaking}/200
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1 text-text-secondary">
-                      <FileEdit size={11} className="text-amber-500" /> Viết:
+                      <FileEdit size={11} className="text-amber-500" /> {isVi ? 'Viết:' : 'Writing:'}
                     </span>
-                    <span className="font-black text-amber-600 dark:text-amber-400">
-                      {newScores.writing ?? 0}đ
+                    <span className="font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                      {newWriting}/200
                     </span>
                   </div>
                 </>
@@ -215,7 +312,15 @@ export function UserScoreUpgradeModal({
           <div className="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-start gap-2.5 text-xs text-indigo-900 dark:text-indigo-200">
             <CheckCircle2 size={16} className="text-indigo-600 shrink-0 mt-0.5" />
             <span>
-              Điểm mới đã chạm mốc mục tiêu cũ ({currentTargetScore}đ). Khi cập nhật, mục tiêu sẽ tự động được nâng lên <strong>{suggestedTarget}đ</strong> để bạn tiếp tục bứt phá.
+              {isVi ? (
+                <>
+                  Điểm L&R mới đã chạm mốc mục tiêu L&R cũ ({normalizedTarget}/990). Khi cập nhật, mục tiêu L&R sẽ tự động được nâng lên <strong>{suggestedTarget}/990</strong> để bạn tiếp tục bứt phá.
+                </>
+              ) : (
+                <>
+                  Your new L&R score reached your previous target ({normalizedTarget}/990). Updating will automatically raise your L&R target to <strong>{suggestedTarget}/990</strong> to keep you progressing.
+                </>
+              )}
             </span>
           </div>
         )}
@@ -228,7 +333,7 @@ export function UserScoreUpgradeModal({
             disabled={isUpdating}
             className="rounded-xl text-xs font-bold cursor-pointer"
           >
-            Để sau (Giữ điểm cũ)
+            {isVi ? 'Để sau (Giữ điểm cũ)' : 'Later (Keep old score)'}
           </Button>
           <Button
             type="button"
@@ -236,7 +341,13 @@ export function UserScoreUpgradeModal({
             disabled={isUpdating}
             className="rounded-xl text-xs font-bold bg-gradient-to-r from-primary to-indigo-600 text-white cursor-pointer shadow-md hover:shadow-lg transition-all"
           >
-            {isUpdating ? 'Đang cập nhật...' : 'Xác nhận cập nhật hồ sơ'}
+            {isUpdating
+              ? isVi
+                ? 'Đang cập nhật...'
+                : 'Updating...'
+              : isVi
+                ? 'Xác nhận cập nhật hồ sơ'
+                : 'Confirm Profile Update'}
           </Button>
         </div>
       </div>

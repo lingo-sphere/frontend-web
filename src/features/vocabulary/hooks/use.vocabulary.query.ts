@@ -33,6 +33,15 @@ export function useMyVocabularyEnrollmentsQuery(enabled = true) {
   })
 }
 
+export function useFreeDeckLimitsQuery() {
+  return useQuery({
+    queryKey: ['vocabulary', 'free-deck-limits'],
+    queryFn: () => vocabularyService.getFreeDeckLimits(),
+    staleTime: 60 * 1000,
+    placeholderData: { free_owned_decks_limit: 2, free_saved_decks_limit: 3 },
+  })
+}
+
 export function useDeckDetailQuery(deckId: string, enabled = true) {
   const userId = useAuthStore(state => state.user?.user_id)
   return useQuery<Deck | null>({

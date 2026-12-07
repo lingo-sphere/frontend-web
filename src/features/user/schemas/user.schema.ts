@@ -51,29 +51,32 @@ export const UserSchema = z.object({
 }).passthrough()
 
 export const GamificationProfileSchema = z.object({
-  total_xp: z.number().default(0),
-  weekly_xp: z.number().optional(),
-  monthly_xp: z.number().optional(),
-  level: z.number().default(1),
-  current_streak: z.number().default(0),
-  longest_streak: z.number().default(0),
-  streak_freezes_left: z.number().optional(),
-  league: z.string().optional(),
+  total_xp: z.number().nullish().transform((v) => v ?? 0),
+  weekly_xp: z.number().nullish().transform((v) => v ?? undefined),
+  monthly_xp: z.number().nullish().transform((v) => v ?? undefined),
+  level: z.number().nullish().transform((v) => v ?? 1),
+  current_streak: z.number().nullish().transform((v) => v ?? 0),
+  longest_streak: z.number().nullish().transform((v) => v ?? 0),
+  streak_freezes_left: z.number().nullish().transform((v) => v ?? undefined),
+  league: z.string().nullish().transform((v) => v ?? undefined),
 }).passthrough()
 
 export const LeaderboardEntrySchema = z.object({
-  rank: z.number().default(0),
-  user_id: z.string().default(''),
-  full_name: z.string().default(''),
-  user_name: z.string().optional(),
-  avatar_url: z.string().optional(),
-  user_avatar: z.string().optional(),
-  xp: z.number().default(0),
-  level: z.number().optional(),
-  current_streak: z.number().optional(),
-  streak_days: z.number().optional(),
-  league: z.string().optional(),
-  is_current_user: z.boolean().optional(),
+  rank: z.number().nullish().transform((v) => v ?? 0),
+  user_id: z.string().nullish().transform((v) => v ?? ''),
+  full_name: z.string().nullish().transform((v) => v || 'User'),
+  user_name: z.string().nullish().transform((v) => v ?? undefined),
+  avatar_url: z.string().nullish().transform((v) => v ?? undefined),
+  user_avatar: z.string().nullish().transform((v) => v ?? undefined),
+  xp: z.number().nullish().transform((v) => v ?? 0),
+  level: z.number().nullish().transform((v) => v ?? undefined),
+  current_streak: z.number().nullish().transform((v) => v ?? undefined),
+  longest_streak: z.number().nullish().transform((v) => v ?? undefined),
+  streak_days: z.number().nullish().transform((v) => v ?? undefined),
+  study_minutes: z.number().nullish().transform((v) => v ?? 0),
+  month_key: z.string().nullish().transform((v) => v ?? undefined),
+  league: z.string().nullish().transform((v) => v ?? undefined),
+  is_current_user: z.boolean().nullish().transform((v) => v ?? undefined),
 }).passthrough()
 
 export const LeaderboardListSchema = z.union([

@@ -3,12 +3,16 @@
 
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Search, ArrowRight, Mic, Volume2, Play } from 'lucide-react'
-import { AppSelect } from '@/components/select'
+import { ArrowLeft, ArrowRight, Mic, Volume2, Play, Layers, MessageSquare, Image as ImageIcon, HelpCircle, Sparkles } from 'lucide-react'
 import { Pagination } from '@/components/pagination'
-import { PracticeDifficultyFilter } from '@/features/practice/components/practice.difficulty.filter'
+import { PracticeFilterBar } from '@/features/practice/components/practice.filter.bar'
+import { PracticeModeCards, type PracticeModeItem, type PracticeModeTone } from '@/features/practice/components/practice.mode.cards'
+import {
+  matchesPracticeContext,
+  usePracticeContextsQuery,
+} from '@/features/practice/components/practice.context.select'
 import { practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
-import type { SpeakingExercise, DifficultyLevel } from '@/features/practice/types/speaking'
+import type { SpeakingExercise, SpeakingExerciseType } from '@/features/practice/types/speaking'
 
 interface SpeakingExerciseListProps {
   embedded?: boolean
@@ -27,8 +31,11 @@ export function SpeakingExerciseList({
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [typeFilters, setTypeFilters] = useState<string[]>([])
-  const [levelFilter, setLevelFilter] = useState<DifficultyLevel | 'all'>('all')
+  const [contextFilter, setContextFilter] = useState('')
+  const [typeFilter, setTypeFilter] = useState<SpeakingExerciseType | 'all'>('all')
+  const [levelFilters, setLevelFilters] = useState<string[]>([])
+  const [cefrFilters, setCefrFilters] = useState<string[]>([])
+  const { data: allContexts = [] } = usePracticeContextsQuery({ domain: 'SPEAKING' })
 
   const PAGE_SIZE = 9
   const [currentPage, setCurrentPage] = useState(1)
@@ -45,7 +52,7 @@ export function SpeakingExerciseList({
     SHADOWING: isVietnamese ? 'Bắt chước' : 'Shadowing',
   }
 
-  const matchingExercises = useMemo(() => {
+  const filteredExercises = useMemo(() => {
     return exercises.filter((ex) => {
       if (searchQuery.trim()) {
         const query = searchQuery.trim().toLowerCase()
@@ -55,12 +62,15 @@ export function SpeakingExerciseList({
           ex.topic_name?.toLowerCase().includes(query)
         if (!matchesSearch) return false
       }
-      if (typeFilters.length > 0 && !typeFilters.includes(ex.exercise_type)) return false
+      if (contextFilter && !matchesPracticeContext(ex as any, contextFilter, allContexts)) {
+        return false
+      }
+      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
+      if (levelFilters.length > 0 && !levelFilters.includes(ex.difficulty_level || 'MEDIUM')) return false
+      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
       return true
     })
-  }, [exercises, searchQuery, typeFilters])
-
-  const filteredExercises = useMemo(() => matchingExercises.filter(exercise => levelFilter === 'all' || (exercise.difficulty_level || 'MEDIUM') === levelFilter), [matchingExercises, levelFilter])
+  }, [exercises, searchQuery, contextFilter, allContexts, typeFilter, levelFilters, cefrFilters])
 
   const totalPages = Math.max(1, Math.ceil(filteredExercises.length / PAGE_SIZE))
   const page = Math.min(currentPage, totalPages)
@@ -70,10 +80,62 @@ export function SpeakingExerciseList({
     return filteredExercises.slice(start, start + PAGE_SIZE)
   }, [filteredExercises, page])
 
-  const difficultyCounts = useMemo(() => matchingExercises.reduce((counts, exercise) => {
-    counts[exercise.difficulty_level || 'MEDIUM']++
-    return counts
-  }, { EASY: 0, MEDIUM: 0, HARD: 0 }), [matchingExercises])
+  const speakingModeItems = useMemo<PracticeModeItem<SpeakingExerciseType | 'all'>[]>(() => {
+    const descMap: Record<string, { vi: string; en: string; icon: typeof Mic; tone: PracticeModeTone }> = {
+      READ_ALOUD: { vi: 'Đọc to đoạn văn chuẩn phát âm, trọng âm và ngữ điệu tự nhiên.', en: 'Read passages aloud with clear pronunciation and intonation.', icon: Volume2, tone: 'emerald' },
+      DESCRIBE_PICTURE: { vi: 'Quan sát hình ảnh và mô tả chi tiết bối cảnh, hành động.', en: 'Describe scenes, people, and actions shown in a photograph.', icon: ImageIcon, tone: 'teal' },
+      SHORT_DIALOGUE: { vi: 'Thực hành hội thoại ngắn tương tác trực tiếp với AI theo tình huống.', en: 'Practice short interactive dialogues with AI in real scenarios.', icon: MessageSquare, tone: 'amber' },
+      ANSWER_QUESTION: { vi: 'Nghe câu hỏi và phản xạ trả lời nhanh, rõ ý trong thời gian quy định.', en: 'Respond clearly and concisely to timed interview questions.', icon: HelpCircle, tone: 'violet' },
+      OPINION_RESPONSE: { vi: 'Trình bày và bảo vệ quan điểm cá nhân mạch lạc, thuyết phục.', en: 'Express and support your opinion clearly on a given topic.', icon: Sparkles, tone: 'rose' },
+      TOPIC: { vi: 'Nói tự do theo chủ đề quen thuộc và nhận chấm điểm phát âm AI.', en: 'Speak freely on a topic and receive AI pronunciation feedback.', icon: Mic, tone: 'emerald' },
+      RESPOND_SITUATION: { vi: 'Xử lý tình huống giao tiếp thực tế với cách diễn đạt tự nhiên.', en: 'Respond naturally to everyday workplace and life situations.', icon: MessageSquare, tone: 'teal' },
+      PRONUNCIATION: { vi: 'Luyện chuẩn từng âm vị và nhận phân tích phát âm chi tiết.', en: 'Drill tricky phonemes with detailed pronunciation scoring.', icon: Volume2, tone: 'amber' },
+      SHADOWING: { vi: 'Nghe và nói đuổi theo giọng mẫu để cải thiện nhịp điệu nói.', en: 'Shadow native audio to boost rhythm and speaking fluency.', icon: Mic, tone: 'violet' },
+    }
+    const items: PracticeModeItem<SpeakingExerciseType | 'all'>[] = [
+      {
+        id: 'all',
+        label: isVietnamese ? 'Tất cả bài nói' : 'All Speaking',
+        eyebrow: isVietnamese ? 'Tổng hợp dạng bài' : 'All Types',
+        tag: isVietnamese ? 'Tất cả' : 'All',
+        description: isVietnamese
+          ? 'Xem toàn bộ các dạng bài luyện nói, hội thoại và chấm phát âm AI.'
+          : 'Browse all speaking exercises, dialogues, and AI pronunciation drills.',
+        icon: Layers,
+        tone: 'indigo',
+        count: exercises.length,
+      },
+    ]
+    const tones: PracticeModeTone[] = ['emerald', 'teal', 'amber', 'violet', 'rose']
+    let idx = 0
+    for (const [type, label] of Object.entries(typeLabels)) {
+      const count = exercises.filter((ex) => ex.exercise_type === type).length
+      if (count === 0) continue
+      const meta = descMap[type]
+      items.push({
+        id: type as SpeakingExerciseType,
+        label,
+        eyebrow: isVietnamese ? 'Luyện nói AI' : 'AI Speaking',
+        tag: label,
+        description: meta
+          ? isVietnamese
+            ? meta.vi
+            : meta.en
+          : isVietnamese
+            ? 'Luyện kỹ năng nói theo chủ đề và nhận đánh giá AI chi tiết.'
+            : 'Practice speaking with detailed AI pronunciation feedback.',
+        icon: meta ? meta.icon : Mic,
+        tone: meta ? meta.tone : tones[idx % tones.length],
+        count,
+      })
+      idx += 1
+    }
+    return items
+  }, [exercises, isVietnamese, typeLabels])
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
+  )
 
   return (
     <section className={embedded ? '' : 'w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8'}>
@@ -87,55 +149,56 @@ export function SpeakingExerciseList({
         </button>
       )}
 
-      <div className="mb-6">
-        <h2 className="text-[24px] font-bold text-text-primary">
-          {isVietnamese ? 'Danh sách bài nói' : 'Speaking exercises'}
-        </h2>
-        <p className="mt-1 text-[14px] text-text-secondary">
-          {isVietnamese ? 'Luyện nói với các bài tập từ cơ bản đến nâng cao' : 'Practice speaking with exercises from basic to advanced'}
-        </p>
-      </div>
-
-      <div className="mb-6 space-y-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
-          <input
-            aria-label={isVietnamese ? 'Tìm kiếm bài tập' : 'Search exercises'}
-            type="search"
-            placeholder={isVietnamese ? 'Tìm kiếm bài tập...' : 'Search exercises...'}
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1) }}
-            className="h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-[14px] text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none"
-          />
+      {!embedded && (
+        <div className="mb-6">
+          <h2 className="text-[24px] font-bold text-text-primary">
+            {isVietnamese ? 'Danh sách bài nói' : 'Speaking exercises'}
+          </h2>
+          <p className="mt-1 text-[14px] text-text-secondary">
+            {isVietnamese ? 'Luyện nói với các bài tập từ cơ bản đến nâng cao' : 'Practice speaking with exercises from basic to advanced'}
+          </p>
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center gap-4">
-          <PracticeDifficultyFilter value={levelFilter} counts={difficultyCounts} isVietnamese={isVietnamese} onChange={value => { setLevelFilter(value); setCurrentPage(1) }} />
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0 text-xs font-medium text-text-tertiary">{isVietnamese ? 'Dạng bài:' : 'Type:'}</span>
-            <AppSelect
-              multiple
-              allowClear
-              values={typeFilters}
-              onValuesChange={values => { setTypeFilters(values); setCurrentPage(1) }}
-              placeholder={isVietnamese ? 'Dạng bài' : 'Exercise types'}
-              options={Object.entries(typeLabels).filter(([type]) => exercises.some(ex => ex.exercise_type === type)).map(([value, label]) => ({ value, label }))}
-              size="sm"
-              ariaLabel={isVietnamese ? 'Dạng bài' : 'Exercise type'}
-            />
-          </div>
-        </div>
+      <div className="mb-4 space-y-4">
+        <PracticeModeCards
+          items={speakingModeItems}
+          activeId={typeFilter}
+          isVi={isVietnamese}
+          ariaLabel={isVietnamese ? 'Chế độ luyện nói Speaking' : 'Speaking practice modes'}
+          onSelect={(val) => { setTypeFilter(val); setCurrentPage(1) }}
+        />
+
+        <PracticeFilterBar
+          isVietnamese={isVietnamese}
+          searchValue={searchQuery}
+          onSearchChange={(val) => { setSearchQuery(val); setCurrentPage(1) }}
+          searchPlaceholder={isVietnamese ? 'Tìm kiếm bài nói...' : 'Search speaking exercises...'}
+          contextId={contextFilter}
+          onContextChange={(val) => { setContextFilter(val); setCurrentPage(1) }}
+          contextDomain="SPEAKING"
+          difficulty={{
+            values: levelFilters,
+            onValuesChange: (vals) => { setLevelFilters(vals); setCurrentPage(1) },
+          }}
+          cefr={{
+            values: cefrFilters,
+            onValuesChange: (vals) => { setCefrFilters(vals); setCurrentPage(1) },
+          }}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={() => {
+            setSearchQuery('')
+            setContextFilter('')
+            setLevelFilters([])
+            setCefrFilters([])
+            setCurrentPage(1)
+          }}
+        />
       </div>
 
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-[13px] text-text-secondary">
-          {isVietnamese ? 'Tìm thấy' : 'Found'} {filteredExercises.length} {isVietnamese ? 'bài tập' : 'exercises'}
-          {filteredExercises.length > PAGE_SIZE && (
-            <span className="ml-2">
-              ({isVietnamese ? 'Hiển thị' : 'Showing'} {(page - 1) * PAGE_SIZE + 1}-
-              {Math.min(page * PAGE_SIZE, filteredExercises.length)})
-            </span>
-          )}
+        <p className="text-[13px] font-medium text-text-secondary">
+          {isVietnamese ? `Tổng cộng: ${filteredExercises.length} bài tập` : `Total: ${filteredExercises.length} exercises`}
         </p>
       </div>
 

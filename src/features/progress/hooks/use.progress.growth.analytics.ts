@@ -318,9 +318,10 @@ export function useProgressGrowthAnalytics({
         t.exam_title?.toLowerCase().includes('đầu vào')
       const tag = isPlacement ? (is4K ? 'Đầu vào 4KN' : 'Đầu vào 2KN') : `${is4K ? '4KN' : '2KN'} - Đề ${idx + 1}`
       const scoreVal = t.total_scaled_score || 0
+      const parsedTs = new Date(t.submitted_at).getTime()
 
       entries.push({
-        timestamp: new Date(t.submitted_at).getTime(),
+        timestamp: Number.isFinite(parsedTs) ? parsedTs : 0,
         isPlacement,
         is4Skills: is4K,
         point: {
@@ -350,9 +351,10 @@ export function useProgressGrowthAnalytics({
       const is4K = isCourse4Skills(courseMeta || enrolledMeta)
       const target = courseMeta?.target_score || enrolledMeta?.target_score || 990
       const toeicScore = f.score > 100 ? Math.round(f.score) : Math.round((Math.max(0, f.score) / 100) * target)
+      const parsedFinalTs = new Date(f.submitted_at).getTime()
 
       entries.push({
-        timestamp: new Date(f.submitted_at).getTime(),
+        timestamp: Number.isFinite(parsedFinalTs) ? parsedFinalTs : 0,
         isPlacement: false,
         is4Skills: is4K,
         point: {
@@ -385,26 +387,32 @@ export function useProgressGrowthAnalytics({
 
     const pts2K: GrowthChartDataPoint[] = []
     const pts4K: GrowthChartDataPoint[] = []
+    const combinedEntries: Array<{ timestamp: number; point: GrowthChartDataPoint }> = []
+    const baselineTimestamp = entries[0] ? entries[0].timestamp - 1 : 0
 
     const baselineScore2K =
-      listeningScore > 0 || readingScore > 0
-        ? listeningScore + readingScore
-        : placementSkillsType !== '4SKILLS' && baselineScore > 0 && !(speakingScore > 0 || writingScore > 0)
-          ? baselineScore
-          : 0
+      baselineScore > 0
+        ? listeningScore > 0 || readingScore > 0
+          ? listeningScore + readingScore
+          : placementSkillsType !== '4SKILLS' && !(speakingScore > 0 || writingScore > 0)
+            ? baselineScore
+            : 0
+        : 0
 
     const baselineScore4K =
-      speakingScore > 0 || writingScore > 0
-        ? listeningScore + readingScore + speakingScore + writingScore > 0
-          ? listeningScore + readingScore + speakingScore + writingScore
-          : baselineScore
-        : placementSkillsType === '4SKILLS' && baselineScore > 0
-          ? baselineScore
-          : 0
+      baselineScore > 0
+        ? speakingScore > 0 || writingScore > 0
+          ? listeningScore + readingScore + speakingScore + writingScore > 0
+            ? listeningScore + readingScore + speakingScore + writingScore
+            : baselineScore
+          : placementSkillsType === '4SKILLS'
+            ? baselineScore
+            : 0
+        : 0
 
-    if (baselineScore2K > 0 && !hasPlacement2K) {
+    if (baselineScore > 0 && baselineScore2K > 0 && !hasPlacement2K) {
       const firstDate = entries2K[0]?.point.date || 'Khởi điểm'
-      pts2K.push({
+      const baselinePt2K: GrowthChartDataPoint = {
         label: 'Baseline (2KN)',
         value: baselineScore2K,
         date: firstDate,
@@ -417,12 +425,17 @@ export function useProgressGrowthAnalytics({
           ...(listeningScore > 0 ? [{ label: 'Listening', value: `${listeningScore}đ` }] : []),
           ...(readingScore > 0 ? [{ label: 'Reading', value: `${readingScore}đ` }] : []),
         ],
+      }
+      pts2K.push(baselinePt2K)
+      combinedEntries.push({
+        timestamp: baselineTimestamp,
+        point: baselinePt2K,
       })
     }
 
-    if (baselineScore4K > 0 && !hasPlacement4K) {
+    if (baselineScore > 0 && baselineScore4K > 0 && !hasPlacement4K) {
       const firstDate = entries4K[0]?.point.date || 'Khởi điểm'
-      pts4K.push({
+      const baselinePt4K: GrowthChartDataPoint = {
         label: 'Baseline (4KN)',
         value: baselineScore4K,
         date: firstDate,
@@ -437,11 +450,22 @@ export function useProgressGrowthAnalytics({
           ...(speakingScore > 0 ? [{ label: 'Speaking', value: `${speakingScore}đ` }] : []),
           ...(writingScore > 0 ? [{ label: 'Writing', value: `${writingScore}đ` }] : []),
         ],
+      }
+      pts4K.push(baselinePt4K)
+      combinedEntries.push({
+        timestamp: baselineTimestamp,
+        point: baselinePt4K,
       })
     }
 
-    entries2K.forEach((e) => pts2K.push(e.point))
-    entries4K.forEach((e) => pts4K.push(e.point))
+    entries2K.forEach((e) => {
+      pts2K.push(e.point)
+      combinedEntries.push({ timestamp: e.timestamp, point: e.point })
+    })
+    entries4K.forEach((e) => {
+      pts4K.push(e.point)
+      combinedEntries.push({ timestamp: e.timestamp, point: e.point })
+    })
 
     const seriesList: GrowthChartSeries[] = []
     if (pts2K.length > 0) {
@@ -463,7 +487,8 @@ export function useProgressGrowthAnalytics({
       })
     }
 
-    const combined = [...pts2K, ...pts4K]
+    combinedEntries.sort((a, b) => a.timestamp - b.timestamp)
+    const combined = combinedEntries.map((entry) => entry.point)
 
     const latest2K = pts2K.length > 0 ? pts2K[pts2K.length - 1].value : baselineScore2K > 0 ? baselineScore2K : 0
     const peak2K =
@@ -521,6 +546,12 @@ export function useProgressGrowthAnalytics({
     if (toeicTimelinePoints.length === 0) return baselineScore > 0 ? baselineScore : 0
     return toeicTimelinePoints[toeicTimelinePoints.length - 1].value
   }, [toeicTimelinePoints, baselineScore])
+
+  const avgToeicScore = useMemo<number | null>(() => {
+    if (toeicTimelinePoints.length === 0) return null
+    const sum = toeicTimelinePoints.reduce((acc, p) => acc + p.value, 0)
+    return Math.round(sum / toeicTimelinePoints.length)
+  }, [toeicTimelinePoints])
 
   const netGrowthToeic = useMemo(() => {
     const base = baselineScore > 0 ? baselineScore : (toeicTimelinePoints[0]?.value || 0)
@@ -584,6 +615,7 @@ export function useProgressGrowthAnalytics({
     totalToeic4SkillsTests,
     peakToeicScore,
     latestToeicScore,
+    avgToeicScore,
     netGrowthToeic,
     toeicProgression,
     totalCompletedLessons,

@@ -19,6 +19,7 @@ import { API_CONFIG } from "@/config/api.config";
 import { api } from "@/services/api.client";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { getMeaningPresentation } from "@/features/vocabulary/lib/meaning-presentation";
+import { normalizeIpaPronunciation } from "@/features/vocabulary/utils/deck.filter.utils";
 
 interface Meaning {
   meaning_order: number;
@@ -395,10 +396,10 @@ export function VocabularyDetailContent({
             </div>
           </div>
 
-          {vocabulary.pronunciation && (
+          {normalizeIpaPronunciation(vocabulary.pronunciation, vocabulary.word) && (
             <div className="rounded-xl bg-surface-hover px-4 py-3">
               <span className="font-mono text-xl text-primary">
-                /{vocabulary.pronunciation}/
+                /{normalizeIpaPronunciation(vocabulary.pronunciation, vocabulary.word)}/
               </span>
             </div>
           )}

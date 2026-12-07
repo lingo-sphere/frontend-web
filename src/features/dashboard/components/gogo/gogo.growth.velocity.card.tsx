@@ -12,9 +12,17 @@ interface GogoGrowthVelocityCardProps {
   onViewDetails?: () => void
 }
 
+function formatStudySeconds(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds))
+  const hours = Math.floor(safe / 3600)
+  const mins = Math.floor((safe % 3600) / 60)
+  const secs = safe % 60
+  if (hours > 0) return `${hours}h ${mins}m`
+  return `${mins}m ${secs}s`
+}
+
 export function GogoGrowthVelocityCard({
   timeGrowth,
-  activityOverview,
   onViewDetails,
 }: GogoGrowthVelocityCardProps) {
   const { isVietnamese } = useLanguage()
@@ -35,13 +43,16 @@ export function GogoGrowthVelocityCard({
 
   const maxDayValue = Math.max(5, ...visibleDays.map((d) => getDayMetric(d).barValue))
 
+  const total7dTimeSeconds = visibleDays.reduce((sum, d) => sum + (d.time_spent_seconds || 0), 0)
+  const total7dExercises = visibleDays.reduce((sum, d) => sum + (d.exercises_count || 0), 0)
+
   const selectedDay = selectedDayIdx !== null ? visibleDays[selectedDayIdx] ?? null : null
   const displayTimeFormatted = selectedDay
-    ? selectedDay.time_spent_formatted || '0m 0s'
-    : activityOverview?.this_week_time_formatted || '0m 0s'
+    ? selectedDay.time_spent_formatted || formatStudySeconds(selectedDay.time_spent_seconds || 0)
+    : formatStudySeconds(total7dTimeSeconds)
   const displayExercises = selectedDay
     ? selectedDay.exercises_count ?? 0
-    : activityOverview?.this_week_exercises ?? 0
+    : total7dExercises
 
   return (
     <div className="space-y-3 h-full flex flex-col">

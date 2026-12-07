@@ -48,6 +48,7 @@ export const DeckSchema = z.object({
   is_public: z.boolean().optional(),
   creator_id: z.string().nullable().optional(),
   creator_name: z.string().optional(),
+  forked_from_deck_id: z.string().nullable().optional(),
   author: z.string().optional(),
   user_id: z.string().nullable().optional(),
   enrollment_id: z.string().optional(),

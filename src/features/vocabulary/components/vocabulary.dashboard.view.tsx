@@ -6,7 +6,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/hooks/use.language";
 import { useNavigate } from "@/lib/navigation";
 import {
   Brain,
@@ -41,12 +41,12 @@ export function VocabularyDashboardView({
   isEmbedded = false,
   period = '30d',
 }: VocabularyDashboardViewProps) {
-  const { t, i18n } = useTranslation();
-  const isVietnamese = i18n.language === "vi";
+  const { isVietnamese } = useLanguage();
   const navigate = useNavigate();
   const { data, isLoading, isError, refetch } = useVocabularyDashboard(period);
 
   const [playingWord, setPlayingWord] = useState<string | null>(null);
+  const [hoveredActivityDate, setHoveredActivityDate] = useState<string | null>(null);
 
   const speakWord = (word: string) => {
     if (
@@ -274,9 +274,17 @@ export function VocabularyDashboardView({
               <Award size={18} className="text-indigo-500" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-text-primary">
+              <span
+                className={
+                  periodAccuracy === null
+                    ? "text-xl font-black text-text-primary"
+                    : "text-3xl font-black text-text-primary"
+                }
+              >
                 {periodAccuracy === null
-                  ? "Chưa đủ dữ liệu"
+                  ? isVietnamese
+                    ? "Chưa đủ dữ liệu"
+                    : "Not enough data"
                   : `${periodAccuracy}%`}
               </span>
               <span
@@ -396,28 +404,44 @@ export function VocabularyDashboardView({
                       width: `${memory_strength.deep_memory.percentage}%`,
                     }}
                     className="h-full bg-indigo-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
-                    title={`Bền vững: ${memory_strength.deep_memory.count} từ (${memory_strength.deep_memory.percentage}%)`}
+                    title={
+                      isVietnamese
+                        ? `Bền vững: ${memory_strength.deep_memory.count} từ (${memory_strength.deep_memory.percentage}%)`
+                        : `Deep: ${memory_strength.deep_memory.count} words (${memory_strength.deep_memory.percentage}%)`
+                    }
                   />
                 )}
                 {memory_strength.stable.percentage > 0 && (
                   <div
                     style={{ width: `${memory_strength.stable.percentage}%` }}
                     className="h-full bg-blue-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
-                    title={`Ổn định: ${memory_strength.stable.count} từ (${memory_strength.stable.percentage}%)`}
+                    title={
+                      isVietnamese
+                        ? `Ổn định: ${memory_strength.stable.count} từ (${memory_strength.stable.percentage}%)`
+                        : `Stable: ${memory_strength.stable.count} words (${memory_strength.stable.percentage}%)`
+                    }
                   />
                 )}
                 {memory_strength.learning.percentage > 0 && (
                   <div
                     style={{ width: `${memory_strength.learning.percentage}%` }}
                     className="h-full bg-amber-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
-                    title={`Đang rèn: ${memory_strength.learning.count} từ (${memory_strength.learning.percentage}%)`}
+                    title={
+                      isVietnamese
+                        ? `Đang rèn: ${memory_strength.learning.count} từ (${memory_strength.learning.percentage}%)`
+                        : `Learning: ${memory_strength.learning.count} words (${memory_strength.learning.percentage}%)`
+                    }
                   />
                 )}
                 {memory_strength.fragile.percentage > 0 && (
                   <div
                     style={{ width: `${memory_strength.fragile.percentage}%` }}
                     className="h-full bg-rose-500 transition-all duration-500 first:rounded-l-lg last:rounded-r-lg"
-                    title={`Mong manh/Mới: ${memory_strength.fragile.count} từ (${memory_strength.fragile.percentage}%)`}
+                    title={
+                      isVietnamese
+                        ? `Mong manh/Mới: ${memory_strength.fragile.count} từ (${memory_strength.fragile.percentage}%)`
+                        : `Fragile/New: ${memory_strength.fragile.count} words (${memory_strength.fragile.percentage}%)`
+                    }
                   />
                 )}
               </div>
@@ -749,85 +773,188 @@ export function VocabularyDashboardView({
         </CardContent>
       </Card>
 
-      {/* 5. HOẠT ĐỘNG ÔN TẬP 30 NGÀY (MINI ACTIVITY TIMELINE) */}
-      <Card className="dashboard-card border-border/80 shadow-xs">
-        <CardContent className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                <Activity size={18} className="text-primary" />
-                <span>
-                  {isVietnamese
-                    ? `Hoạt động ôn tập · ${periodLabel}`
-                    : `Vocabulary review activity · ${periodLabel}`}
-                </span>
-              </h3>
-              <p className="text-xs text-text-secondary">
-                {isVietnamese
-                  ? "Theo dõi tính liên tục và khối lượng lượt ôn tập thẻ mỗi ngày"
-                  : "Daily review volume and spaced repetition consistency"}
-              </p>
-            </div>
-          </div>
+      {/* 5. HOẠT ĐỘNG ÔN TẬP THEO KỲ */}
+      {(() => {
+        const totalReviews = activity.reduce((sum, d) => sum + d.reviews_count, 0);
+        const activeDays = activity.filter((d) => d.reviews_count > 0).length;
+        const maxCount = Math.max(...activity.map((d) => d.reviews_count), 5);
+        const showInlineLabels = activity.length <= 14;
+        const hoveredDay = hoveredActivityDate
+          ? activity.find((d) => d.date === hoveredActivityDate) || null
+          : null;
 
-          <div className="pt-2">
-            <div className="flex items-end gap-1.5 sm:gap-2 h-24 overflow-x-auto pb-2">
-              {activity.map((day) => {
-                const maxCount = Math.max(
-                  ...activity.map((d) => d.reviews_count),
-                  20
-                );
-                const heightPercent =
-                  day.reviews_count > 0
-                    ? Math.max(
-                        12,
-                        Math.round((day.reviews_count / maxCount) * 100)
-                      )
-                    : 4;
+        const formatShortDate = (isoDate: string) => {
+          const parts = isoDate.split("-");
+          if (parts.length === 3) return `${parts[2]}/${parts[1]}`;
+          return isoDate;
+        };
 
-                return (
-                  <div
-                    key={day.date}
-                    className="flex flex-1 min-w-[12px] flex-col items-center gap-1 group relative cursor-pointer"
-                  >
-                    {/* Tooltip */}
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col items-center bg-gray-900 text-white text-[10px] py-1 px-2 rounded-md shadow-md whitespace-nowrap z-20 pointer-events-none">
-                      <span className="font-bold">{day.date}</span>
+        return (
+          <Card className="dashboard-card border-border/80 shadow-xs">
+            <CardContent className="p-6 space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-0.5">
+                  <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
+                    <Activity size={18} className="text-primary" />
+                    <span>
+                      {isVietnamese
+                        ? `Hoạt động ôn tập · ${periodLabel}`
+                        : `Vocabulary review activity · ${periodLabel}`}
+                    </span>
+                  </h3>
+                  <p className="text-xs text-text-secondary">
+                    {isVietnamese
+                      ? "Theo dõi tính liên tục và khối lượng lượt ôn tập thẻ mỗi ngày"
+                      : "Daily review volume and spaced repetition consistency"}
+                  </p>
+                </div>
+
+                {/* Chi tiết ngày đang hover hoặc tổng kết kỳ (không bao giờ bị cắt overflow) */}
+                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums shrink-0">
+                  {hoveredDay ? (
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 font-bold text-primary">
+                      <span>{formatShortDate(hoveredDay.date)}</span>
+                      <span className="text-border">·</span>
                       <span>
-                        {day.reviews_count}{" "}
-                        {isVietnamese ? "lượt ôn" : "reviews"} (
-                        {day.accuracy === null
-                          ? isVietnamese
-                            ? "chưa kiểm tra"
-                            : "not tested"
-                          : `${day.accuracy}%`}
-                        )
+                        {hoveredDay.reviews_count}{" "}
+                        {isVietnamese ? "lượt ôn" : "reviews"}
                       </span>
+                      {hoveredDay.accuracy !== null && (
+                        <>
+                          <span className="text-border">·</span>
+                          <span>{hoveredDay.accuracy}%</span>
+                        </>
+                      )}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="rounded-xl bg-primary/10 px-2.5 py-1 font-bold text-primary">
+                        {totalReviews} {isVietnamese ? "lượt ôn" : "reviews"}
+                      </span>
+                      <span className="rounded-xl bg-surface-subtle px-2.5 py-1 font-semibold text-text-secondary border border-border/60">
+                        {activeDays}/{activity.length}{" "}
+                        {isVietnamese ? "ngày học" : "active days"}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {activity.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border py-10 text-center text-xs text-text-tertiary">
+                  {isVietnamese
+                    ? "Chưa ghi nhận lượt ôn tập từ vựng nào trong khoảng thời gian này."
+                    : "No vocabulary review activity recorded in this period."}
+                </div>
+              ) : (
+                <div className="pt-2 space-y-2">
+                  <div className="relative">
+                    {/* Đường lưới tham chiếu nền */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[116px] flex flex-col justify-between"
+                    >
+                      <div className="border-t border-dashed border-border/50" />
+                      <div className="border-t border-dashed border-border/40" />
+                      <div className="border-t border-border/70" />
                     </div>
 
-                    {/* Bar */}
-                    <div
-                      style={{ height: `${heightPercent}%` }}
-                      className={`w-full rounded-t-sm transition-all duration-300 ${
-                        day.reviews_count > 0
-                          ? "bg-primary group-hover:bg-primary-hover shadow-xs"
-                          : "bg-surface-subtle"
-                      }`}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+                    <div className="relative flex items-end gap-2 sm:gap-2.5 overflow-x-auto pb-1">
+                      {activity.map((day, idx) => {
+                        const isHovered = hoveredActivityDate === day.date;
+                        const isTodayBar =
+                          period !== "all" && idx === activity.length - 1;
+                        const barHeightPx =
+                          day.reviews_count > 0
+                            ? Math.max(
+                                12,
+                                Math.round((day.reviews_count / maxCount) * 88)
+                              )
+                            : 4;
 
-            <div className="flex items-center justify-between text-[11px] text-text-tertiary pt-2 border-t border-border/60">
-              <span>{activity[0]?.date || "--"}</span>
-              <span className="font-semibold text-text-secondary">
-                {isVietnamese ? "Hôm nay" : "Today"}
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+                        return (
+                          <button
+                            key={day.date}
+                            type="button"
+                            onMouseEnter={() => setHoveredActivityDate(day.date)}
+                            onMouseLeave={() => setHoveredActivityDate(null)}
+                            onFocus={() => setHoveredActivityDate(day.date)}
+                            onBlur={() => setHoveredActivityDate(null)}
+                            aria-label={`${day.date}: ${day.reviews_count} ${
+                              isVietnamese ? "lượt ôn" : "reviews"
+                            }`}
+                            className="group flex flex-1 min-w-[14px] flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+                          >
+                            {/* Vùng cột có chiều cao pixel cố định — đảm bảo cột luôn hiển thị */}
+                            <div className="flex h-[116px] w-full flex-col items-center justify-end gap-1">
+                              {showInlineLabels && day.reviews_count > 0 && (
+                                <span
+                                  className={`text-[10px] font-extrabold tabular-nums transition-colors ${
+                                    isHovered
+                                      ? "text-primary"
+                                      : "text-text-secondary"
+                                  }`}
+                                >
+                                  {day.reviews_count}
+                                </span>
+                              )}
+                              <div
+                                style={{ height: `${barHeightPx}px` }}
+                                className={`w-full max-w-[44px] rounded-t-md transition-[height,background-color,opacity] duration-300 ${
+                                  day.reviews_count > 0
+                                    ? isHovered
+                                      ? "bg-primary shadow-sm ring-2 ring-primary/25"
+                                      : "bg-gradient-to-t from-primary to-indigo-400 group-hover:from-primary-hover group-hover:to-indigo-400"
+                                    : isHovered
+                                      ? "bg-text-tertiary/40"
+                                      : "bg-border/75"
+                                }`}
+                              />
+                            </div>
+
+                            {showInlineLabels && (
+                              <span
+                                className={`text-[11px] tabular-nums whitespace-nowrap ${
+                                  isTodayBar
+                                    ? "font-bold text-primary"
+                                    : isHovered
+                                      ? "font-semibold text-text-primary"
+                                      : "text-text-tertiary"
+                                }`}
+                              >
+                                {isTodayBar
+                                  ? isVietnamese
+                                    ? "Hôm nay"
+                                    : "Today"
+                                  : formatShortDate(day.date)}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {!showInlineLabels && (
+                    <div className="flex items-center justify-between text-[11px] text-text-tertiary pt-2 border-t border-border/60 tabular-nums">
+                      <span>{formatShortDate(activity[0]?.date || "--")}</span>
+                      <span className="font-semibold text-text-secondary">
+                        {period === "all"
+                          ? formatShortDate(
+                              activity[activity.length - 1]?.date || "--"
+                            )
+                          : isVietnamese
+                            ? "Hôm nay"
+                            : "Today"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
     </div>
   );
 }

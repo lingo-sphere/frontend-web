@@ -1,4 +1,4 @@
-// Thẻ chọn 6 cấp độ ngữ pháp CEFR (A1-C2) với thanh nhấn màu, tiến độ thật và đồ họa sóng mini.
+// Thẻ chọn 5 cấp độ ngữ pháp CEFR (A1-C1) với thanh nhấn màu, tiến độ thật và đồ họa sóng mini.
 'use client'
 
 import { useId } from 'react'
@@ -67,14 +67,6 @@ const GRAMMAR_LEVEL_METAS: readonly GrammarLevelMeta[] = [
     descEn: 'Advanced Nuance',
     tone: 'amber',
     wavePath: 'M 0,18 C 50,13 110,20 165,14 C 215,10 260,18 300,14',
-  },
-  {
-    level: 'C2',
-    name: 'Proficiency',
-    descVi: 'Thành thạo',
-    descEn: 'Mastery',
-    tone: 'violet',
-    wavePath: 'M 0,15 C 50,20 105,13 160,18 C 210,21 255,12 300,15',
   },
 ]
 
@@ -197,7 +189,7 @@ export function GrammarLevelCards({
   const baseId = useId().replace(/[^a-zA-Z0-9]/g, '')
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
       {GRAMMAR_LEVEL_METAS.map((meta) => {
         const isSelected = selectedLevel === meta.level
         const levelData = levels.find((entry) => entry.level === meta.level)

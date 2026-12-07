@@ -1,7 +1,7 @@
 // Bảng điều hướng câu hỏi, tiến độ làm bài và mẹo nghe nhanh tối ưu gọn vừa khít một màn hình.
 'use client'
 
-import { CheckCircle2, Compass, Lightbulb, Headphones } from 'lucide-react'
+import { CheckCircle2, Compass, Lightbulb, Headphones, Lock } from 'lucide-react'
 import { Button } from '@/components/button'
 import type {
   ListeningGroup,
@@ -13,6 +13,7 @@ interface ListeningSessionSidebarProps {
   vi: boolean
   groups: ListeningGroup[]
   currentIndex: number
+  maxUnlockedIndex?: number
   answers: Record<string, string>
   busy: boolean
   saveStatus: string
@@ -51,7 +52,11 @@ function getGroupStats(group: ListeningGroup, answers: Record<string, string>) {
       : group.questions.map((q) => q.key)
   const total = keys.length
   const answered = keys.filter((k) => Boolean(answers[k]?.trim())).length
-  return { total, answered, isDone: total > 0 && answered === total }
+  return {
+    total,
+    answered,
+    isDone: Boolean(group.completed) || (total > 0 && answered === total),
+  }
 }
 
 export function ListeningSessionSidebar({
@@ -59,6 +64,7 @@ export function ListeningSessionSidebar({
   vi,
   groups,
   currentIndex,
+  maxUnlockedIndex,
   answers,
   busy,
   saveStatus,
@@ -72,6 +78,9 @@ export function ListeningSessionSidebar({
 
   const progressPercent =
     totalItems > 0 ? Math.round((answeredItems / totalItems) * 100) : 0
+
+  const hasLockedSegments =
+    maxUnlockedIndex !== undefined && maxUnlockedIndex < groups.length - 1
 
   const unitLabel =
     kind === 'dictation'
@@ -124,7 +133,7 @@ export function ListeningSessionSidebar({
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -164,28 +173,52 @@ export function ListeningSessionSidebar({
               </span>
             </div>
 
-            <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-0.5">
+            <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-0.5 pt-1">
               {groups.map((item, idx) => {
                 const isCurrent = idx === currentIndex
                 const stats = groupMeta[idx]
+                const isLocked =
+                  maxUnlockedIndex !== undefined && idx > maxUnlockedIndex
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    disabled={busy}
-                    onClick={() => onSelectGroup(idx)}
-                    className={`relative flex h-9 items-center justify-center rounded-xl text-xs font-extrabold transition-all cursor-pointer disabled:opacity-60 ${
-                      isCurrent
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 ring-2 ring-indigo-600/25'
-                        : stats.isDone
-                          ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
-                          : stats.answered > 0
-                            ? 'border border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300'
-                            : 'border border-border bg-surface-subtle/60 text-text-secondary hover:border-primary/40 hover:text-text-primary'
-                    }`}
+                    disabled={busy || isLocked}
+                    title={
+                      isLocked
+                        ? vi
+                          ? 'Hoàn thành đoạn hiện tại để mở khóa'
+                          : 'Complete the current segment to unlock'
+                        : undefined
+                    }
+                    aria-label={
+                      isLocked
+                        ? `${vi ? 'Đoạn' : 'Segment'} ${idx + 1} (${vi ? 'Đã khóa' : 'Locked'})`
+                        : `${vi ? 'Đoạn' : 'Segment'} ${idx + 1}`
+                    }
+                    onClick={() => {
+                      if (!isLocked) onSelectGroup(idx)
+                    }}
+                    className={`relative flex h-9 items-center justify-center gap-0.5 rounded-xl text-xs font-extrabold transition-colors ${
+                      isLocked
+                        ? 'border border-dashed border-border/80 bg-surface-subtle/45 text-text-tertiary/60 cursor-not-allowed'
+                        : isCurrent
+                          ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 ring-2 ring-indigo-600/25 cursor-pointer'
+                          : stats.isDone
+                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 cursor-pointer'
+                            : stats.answered > 0
+                              ? 'border border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 cursor-pointer'
+                              : 'border border-border bg-surface-subtle/60 text-text-secondary hover:border-primary/40 hover:text-text-primary cursor-pointer'
+                    } disabled:opacity-70`}
                   >
                     <span>{idx + 1}</span>
-                    {stats.isDone && !isCurrent && (
+                    {isLocked && (
+                      <Lock
+                        className="h-2.5 w-2.5 shrink-0 opacity-75"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {!isLocked && stats.isDone && !isCurrent && (
                       <CheckCircle2
                         className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-card text-emerald-500"
                         aria-hidden="true"
@@ -204,12 +237,19 @@ export function ListeningSessionSidebar({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {vi ? 'Đã trả lời' : 'Answered'}
+              {vi ? 'Hoàn thành' : 'Done'}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-              {vi ? 'Chưa làm' : 'Unanswered'}
-            </span>
+            {hasLockedSegments ? (
+              <span className="inline-flex items-center gap-1">
+                <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                {vi ? 'Đã khóa' : 'Locked'}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
+                {vi ? 'Chưa làm' : 'Unanswered'}
+              </span>
+            )}
           </div>
         </div>
       </div>

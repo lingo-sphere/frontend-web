@@ -1,5 +1,5 @@
 import { PracticeKeyboard } from '@/features/practice/components/practice.keyboard'
-import { resolveSpeakingPolicy } from '@/features/practice/lib/speaking-policy'
+import { resolveSpeakingPolicy, saveSpeakingTimeModePreference } from '@/features/practice/lib/speaking-policy'
 import { useSpeakingSession, type RecordingSubmission } from '@/features/practice/hooks/use.speaking.session'
 /**
  * @file speaking.workspace.tsx
@@ -200,6 +200,10 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
         try {
           submissionRef.current = await reserveTake()
         } catch (err) {
+          onUpdateRecording((prev: RecordingState) => ({
+            ...prev,
+            phase: audioBlobRef.current && localUrlRef.current ? 'reviewing' : 'idle',
+          }))
           toast.error(
             isVietnamese
               ? (err instanceof Error ? err.message : 'Không thể ghi nhận lượt thu âm.')
@@ -324,6 +328,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   const handleSelectTier = (tier: 'EASY' | 'MEDIUM' | 'HARD') => {
     if ((session.counts.turn_0 || 0) > 0) return
     setSelectedTier(tier)
+    saveSpeakingTimeModePreference(tier)
     const { prep, speak } = getTierTimes(tier)
     onUpdateRecording((prev: RecordingState) => ({
       ...prev,
@@ -333,6 +338,25 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   }
 
   const handleStartPractice = () => {
+    if ((session.counts.turn_0 || 0) >= policy.max_record_attempts) {
+      toast.warning(
+        isVietnamese
+          ? 'Bạn đã dùng hết số lượt thu âm cho phiên này.'
+          : 'You have used all recording takes for this session.'
+      )
+      return
+    }
+    const prep = getPolicy()?.preparation_time_seconds ?? policy.preparation_time_seconds
+    const speak = getPolicy()?.response_time_seconds ?? policy.response_time_seconds
+    if (prep > 0) {
+      onUpdateRecording((prev: RecordingState) => ({
+        ...prev,
+        phase: 'preparing',
+        preparationTimeLeft: prep,
+        speakingTimeLeft: speak,
+      }))
+      return
+    }
     startRecording()
   }
 
@@ -369,6 +393,14 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
   }
 
   const handleReset = () => {
+    if (phase === 'reviewing' && (session.counts.turn_0 || 0) >= policy.max_record_attempts) {
+      toast.warning(
+        isVietnamese
+          ? 'Bạn đã dùng hết lượt thu cho phiên này. Hãy nghe lại hoặc nộp bài hiện tại.'
+          : 'No takes remaining in this session. Review or submit your current recording.'
+      )
+      return
+    }
     cancelledRecordingRef.current = true
     if (speechRecognitionRef.current) {
       try { speechRecognitionRef.current.stop?.() } catch {}
@@ -390,9 +422,6 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current = null
-    }
-    if ((session.counts.turn_0 || 0) >= policy.max_record_attempts) {
-      session.reset()
     }
     const { prep, speak } = getTierTimes(selectedTier)
     onUpdateRecording({

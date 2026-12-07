@@ -51,8 +51,8 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
       const shouldInclude =
         parts.length === 0 ||
         parts.length >= 7 ||
-        (isWriting && parts.includes(8)) ||
-        (isSpeaking && parts.includes(7)) ||
+        (isSpeaking && parts.includes(8)) ||
+        (isWriting && parts.includes(9)) ||
         (!isWriting && !isSpeaking && (!hasGenuinePart || (numericPartVal !== undefined && parts.includes(numericPartVal))))
 
       if (shouldInclude) {

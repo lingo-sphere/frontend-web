@@ -9,6 +9,7 @@ import {
   Share2,
   Star,
 } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
 
 interface CourseWorkspaceHeaderProps {
   courseTitle: string
@@ -25,6 +26,8 @@ export function CourseWorkspaceHeader({
   isSidebarOpen = true,
   onToggleSidebar,
 }: CourseWorkspaceHeaderProps) {
+  const { isVietnamese: isVi } = useLanguage()
+
   const handleShareFacebook = () => {
     if (typeof window !== 'undefined') {
       const url = window.location.href
@@ -44,14 +47,14 @@ export function CourseWorkspaceHeader({
           type="button"
           onClick={onBack}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/90 bg-surface-subtle/60 text-text-secondary transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 cursor-pointer"
-          title="Quay lại danh sách khóa học"
+          title={isVi ? 'Quay lại danh sách khóa học' : 'Back to courses'}
         >
           <ArrowLeft size={16} />
         </button>
 
         <span className="hidden shrink-0 items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700 sm:inline-flex dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
           <BookOpen size={11} />
-          <span>Phòng học</span>
+          <span>{isVi ? 'Phòng học' : 'Classroom'}</span>
         </span>
 
         <h1 className="truncate text-xs font-black tracking-tight text-text-primary sm:text-sm">
@@ -64,20 +67,20 @@ export function CourseWorkspaceHeader({
           type="button"
           onClick={onOpenRating}
           className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-200/90 bg-amber-50/80 px-3 text-amber-800 transition hover:border-amber-300 hover:bg-amber-100/80 dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-300 cursor-pointer"
-          title="Đánh giá khóa học từ 1-5 sao"
+          title={isVi ? 'Đánh giá khóa học từ 1-5 sao' : 'Rate this course (1–5 stars)'}
         >
           <Star size={14} className="fill-amber-400 text-amber-500" />
-          <span className="hidden sm:inline">Đánh giá</span>
+          <span className="hidden sm:inline">{isVi ? 'Đánh giá' : 'Rate'}</span>
         </button>
 
         <button
           type="button"
           onClick={handleShareFacebook}
           className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-card px-3 text-text-secondary transition hover:border-indigo-300 hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
-          title="Chia sẻ lên Facebook"
+          title={isVi ? 'Chia sẻ lên Facebook' : 'Share on Facebook'}
         >
           <Share2 size={13} />
-          <span className="hidden sm:inline">Chia sẻ</span>
+          <span className="hidden sm:inline">{isVi ? 'Chia sẻ' : 'Share'}</span>
         </button>
 
         {onToggleSidebar && (
@@ -91,8 +94,12 @@ export function CourseWorkspaceHeader({
             }`}
             title={
               isSidebarOpen
-                ? 'Đóng thanh bài học bên phải'
-                : 'Mở thanh bài học bên phải'
+                ? isVi
+                  ? 'Đóng thanh bài học bên phải'
+                  : 'Hide curriculum sidebar'
+                : isVi
+                  ? 'Mở thanh bài học bên phải'
+                  : 'Show curriculum sidebar'
             }
           >
             {isSidebarOpen ? (
@@ -101,7 +108,13 @@ export function CourseWorkspaceHeader({
               <PanelRightOpen size={15} />
             )}
             <span className="hidden sm:inline">
-              {isSidebarOpen ? 'Đóng mục lục' : 'Mục lục bài học'}
+              {isSidebarOpen
+                ? isVi
+                  ? 'Đóng mục lục'
+                  : 'Hide curriculum'
+                : isVi
+                  ? 'Mục lục bài học'
+                  : 'Curriculum'}
             </span>
           </button>
         )}

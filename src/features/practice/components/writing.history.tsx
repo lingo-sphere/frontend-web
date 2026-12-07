@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Trophy, Layers } from 'lucide-react'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
-import type { WritingSubmission, WritingExercise } from '@/features/practice/types/writing'
+import type { WritingSubmission, WritingExercise, WritingLevel } from '@/features/practice/types/writing'
 import {
   PracticeHistorySection,
   PracticeHistoryItemCard,
@@ -20,6 +20,12 @@ interface WritingHistoryProps {
   onBack: () => void
   onViewSubmission: (submission: WritingSubmission) => void
   embedded?: boolean
+  standardFilter?: 'all' | 'TOEIC' | 'PRACTICAL'
+  onStandardFilterChange?: (val: 'all' | 'TOEIC' | 'PRACTICAL') => void
+  levelFilter?: LevelFilter
+  onLevelFilterChange?: (val: LevelFilter) => void
+  sortBy?: SortOption
+  onSortChange?: (val: SortOption) => void
   serverPagination?: {
     currentPage: number
     totalPages: number
@@ -28,6 +34,7 @@ interface WritingHistoryProps {
   }
 }
 
+type LevelFilter = 'all' | WritingLevel
 type SortOption = 'recent' | 'highest_score' | 'lowest_score'
 
 export function WritingHistory({
@@ -36,41 +43,53 @@ export function WritingHistory({
   onBack,
   onViewSubmission,
   embedded = false,
+  standardFilter: controlledStandard,
+  onStandardFilterChange,
+  levelFilter: controlledLevel,
+  onLevelFilterChange,
+  sortBy: controlledSort,
+  onSortChange,
   serverPagination,
 }: WritingHistoryProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
 
-  const [standardFilters, setStandardFilters] = useState<string[]>([])
-  const [sortBy, setSortBy] = useState<SortOption>('recent')
-  const [levelFilters, setLevelFilters] = useState<string[]>([])
+  const [localStandard, setLocalStandard] = useState<'all' | 'TOEIC' | 'PRACTICAL'>('all')
+  const [localSort, setLocalSort] = useState<SortOption>('recent')
+  const [localLevel, setLocalLevel] = useState<LevelFilter>('all')
   const [currentPage, setCurrentPage] = useState(1)
+
+  const standardFilter = controlledStandard ?? localStandard
+  const sortBy = controlledSort ?? localSort
+  const levelFilter = controlledLevel ?? localLevel
 
   const getExercise = (exerciseId: string) => {
     return exercises.find((ex) => ex.id === exerciseId)
   }
 
-  const filteredSubmissions = submissions
-    .filter(sub => standardFilters.length === 0 || standardFilters.includes(sub.grading_standard || 'PRACTICAL'))
-    .filter((sub) => {
-      if (levelFilters.length === 0) return true
-      const exercise = sub.exercise || getExercise(sub.exercise_id)
-      if (exercise && exercise.writing_level && levelFilters.includes(exercise.writing_level)) return true
-      return false
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'recent':
-          return new Date(b.submitted_at || b.created_at).getTime() -
-                 new Date(a.submitted_at || a.created_at).getTime()
-        case 'highest_score':
-          return (b.overall_score || 0) - (a.overall_score || 0)
-        case 'lowest_score':
-          return (a.overall_score || 0) - (b.overall_score || 0)
-        default:
-          return 0
-      }
-    })
+  const filteredSubmissions = serverPagination
+    ? submissions
+    : submissions
+        .filter(sub => standardFilter === 'all' || (sub.grading_standard || 'PRACTICAL') === standardFilter)
+        .filter((sub) => {
+          if (levelFilter === 'all') return true
+          const exercise = sub.exercise || getExercise(sub.exercise_id)
+          if (exercise && exercise.writing_level === levelFilter) return true
+          return false
+        })
+        .sort((a, b) => {
+          switch (sortBy) {
+            case 'recent':
+              return new Date(b.submitted_at || b.created_at).getTime() -
+                     new Date(a.submitted_at || a.created_at).getTime()
+            case 'highest_score':
+              return (b.overall_score || 0) - (a.overall_score || 0)
+            case 'lowest_score':
+              return (a.overall_score || 0) - (b.overall_score || 0)
+            default:
+              return 0
+          }
+        })
 
   const totalPages = serverPagination
     ? Math.max(1, serverPagination.totalPages)
@@ -87,6 +106,7 @@ export function WritingHistory({
   ]
 
   const levelOptions = [
+    { value: 'all', label: isVietnamese ? 'Tất cả cấp độ' : 'All levels' },
     { value: 'BASIC', label: isVietnamese ? 'Cơ bản' : 'Basic' },
     { value: 'INTERMEDIATE', label: isVietnamese ? 'Trung bình' : 'Intermediate' },
     { value: 'ADVANCED', label: isVietnamese ? 'Nâng cao' : 'Advanced' },
@@ -112,15 +132,18 @@ export function WritingHistory({
         filters={
           <>
             <AppSelect
-              multiple
-              allowClear
-              values={standardFilters}
-              onValuesChange={(vals) => {
-                setStandardFilters(vals)
-                setCurrentPage(1)
+              value={standardFilter}
+              onChange={(val) => {
+                const next = (val || 'all') as typeof standardFilter
+                if (onStandardFilterChange) onStandardFilterChange(next)
+                else {
+                  setLocalStandard(next)
+                  setCurrentPage(1)
+                }
               }}
               placeholder={isVietnamese ? 'Chuẩn chấm' : 'Standards'}
               options={[
+                { value: 'all', label: isVietnamese ? 'Tất cả chuẩn chấm' : 'All standards' },
                 { value: 'PRACTICAL', label: isVietnamese ? 'Giao tiếp thực tế' : 'Practical' },
                 { value: 'TOEIC', label: 'TOEIC' },
               ]}
@@ -128,12 +151,14 @@ export function WritingHistory({
               ariaLabel={isVietnamese ? 'Lọc chuẩn chấm' : 'Filter grading standard'}
             />
             <AppSelect
-              multiple
-              allowClear
-              values={levelFilters}
-              onValuesChange={(vals) => {
-                setLevelFilters(vals)
-                setCurrentPage(1)
+              value={levelFilter}
+              onChange={(val) => {
+                const next = (val || 'all') as LevelFilter
+                if (onLevelFilterChange) onLevelFilterChange(next)
+                else {
+                  setLocalLevel(next)
+                  setCurrentPage(1)
+                }
               }}
               placeholder={isVietnamese ? 'Cấp độ' : 'Levels'}
               options={levelOptions}
@@ -143,8 +168,12 @@ export function WritingHistory({
             <AppSelect
               value={sortBy}
               onChange={(val) => {
-                setSortBy(val as SortOption)
-                setCurrentPage(1)
+                const next = val as SortOption
+                if (onSortChange) onSortChange(next)
+                else {
+                  setLocalSort(next)
+                  setCurrentPage(1)
+                }
               }}
               options={sortOptions}
               size="sm"

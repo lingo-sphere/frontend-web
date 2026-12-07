@@ -12,10 +12,14 @@
     "test:course-measurement": "node --test tests/course-measurement.test.cjs",
     "test:writing-grading": "node --test tests/writing-grading.test.cjs",
     "test:listening-catalog": "node --test tests/listening-catalog.test.cjs",
-    "test:speaking-settings": "node --test tests/speaking-settings.test.cjs",
+    "test:speaking-settings": "node --test tests/speaking-dialogue.test.cjs",
     "test:reading-session": "node --test tests/reading-session.test.cjs",
     "test:grammar-session": "node --test tests/grammar-session.test.cjs",
-    "test:vocabulary-session": "node --test tests/vocabulary-session.test.cjs"
+    "test:ipa-pronunciation": "node --test tests/ipa-pronunciation.test.cjs",
+    "test:exam-toeic": "node --test tests/exam-toeic.test.cjs",
+    "test:course-test-sync": "node --test tests/course-test-sync.test.cjs",
+    "test:vocabulary-session": "node --test tests/vocabulary-session.test.cjs",
+    "test:listening-parity": "node --test verification/listening-parity.test.cjs"
   },
   "dependencies": {
     "@designcodeio/threeui": "1.1.0",

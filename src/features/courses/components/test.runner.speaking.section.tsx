@@ -4,10 +4,10 @@ import { CourseSkillPromptContext } from "./course.skill.prompt.context";
 import type { CourseSkillProfile } from "../services/course.service";
 // Giao diện ghi âm và nộp bài thi nói trong khóa học.
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "@/components/button";
 import { CustomAudioPlayer } from "@/components/custom.audio.player";
-import { Mic, Square, RotateCcw } from "lucide-react";
+import { Mic, Square, RotateCcw, Clock, Play, CheckCircle2 } from "lucide-react";
 import { useSpeakingRecorder } from "@/features/practice/hooks/use.speaking.recorder";
 import {
   courseService,
@@ -19,7 +19,22 @@ import {
 } from "@/features/practice/lib/skill-draft";
 import { SkillEvaluationFeedback } from "@/features/practice/components/skill.evaluation.feedback";
 import { AiGradingModal } from "@/features/practice/components/ai.grading.modal";
+import { resolveMediaUrl } from "@/utils/media.utils";
 import { toast } from "@/store/toast.store";
+
+type SpeakingSkillProfile = CourseSkillProfile & {
+  prep_time_seconds?: number;
+  response_time_seconds?: number;
+};
+
+type SpeakingPhase = "PREP" | "READY" | "RECORDING" | "RECORDED";
+
+const formatCountdown = (seconds: number) => {
+  const safe = Math.max(0, Math.ceil(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
 
 interface Props {
   courseId: string;
@@ -28,9 +43,10 @@ interface Props {
   testType: string;
   prompt?: string;
   fileUrl?: string;
-  profile?: CourseSkillProfile;
+  profile?: SpeakingSkillProfile;
   initialResult?: SpeakingSubmissionResponse;
   inputLocked?: boolean;
+  isActive?: boolean;
   onResult?: (result: SpeakingSubmissionResponse) => void;
 }
 
@@ -42,10 +58,11 @@ export function TestRunnerSpeakingSection({
   profile,
   initialResult,
   inputLocked,
+  isActive = true,
   onResult,
 }: Props) {
   const recorder = useSpeakingRecorder();
-  const { isRecording, stopRecording, setAudioFile } = recorder;
+  const { isRecording, stopRecording, setAudioFile, startRecording } = recorder;
   const restoreAudioFile = useRef(setAudioFile);
   useEffect(() => {
     restoreAudioFile.current = setAudioFile;
@@ -67,9 +84,55 @@ export function TestRunnerSpeakingSection({
     end?: number;
     take: number;
   }>();
+
+  const prepTotalSeconds =
+    typeof profile?.prep_time_seconds === "number" && profile.prep_time_seconds > 0
+      ? Math.round(profile.prep_time_seconds)
+      : 30;
+  const responseTotalSeconds =
+    typeof profile?.response_time_seconds === "number" &&
+    profile.response_time_seconds > 0
+      ? Math.round(profile.response_time_seconds)
+      : 60;
+
+  const [phase, setPhase] = useState<SpeakingPhase>("PREP");
+  const [prepRemaining, setPrepRemaining] = useState<number>(prepTotalSeconds);
+  const [responseRemaining, setResponseRemaining] =
+    useState<number>(responseTotalSeconds);
+  const [prepExpiredFallback, setPrepExpiredFallback] = useState(false);
+
+  const prepDeadlineRef = useRef<number | null>(null);
+  const prepStartedRef = useRef(false);
+  const responseDeadlineRef = useRef<number | null>(null);
+  const responseAutoStoppedRef = useRef(false);
+  const isRecordingRef = useRef(isRecording);
+  const inputLockedRef = useRef(Boolean(inputLocked));
+  const startRecordingRef = useRef(startRecording);
+  const stopRecordingRef = useRef(stopRecording);
+
+  useEffect(() => {
+    isRecordingRef.current = isRecording;
+  }, [isRecording]);
+  useEffect(() => {
+    inputLockedRef.current = Boolean(inputLocked);
+  }, [inputLocked]);
+  useEffect(() => {
+    startRecordingRef.current = startRecording;
+  }, [startRecording]);
+  useEffect(() => {
+    stopRecordingRef.current = stopRecording;
+  }, [stopRecording]);
+
   const key = `course-speaking:${sessionId}`;
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
+  const hasAudio = Boolean(
+    recorder.recordedBlob ||
+      recorder.recordedUrl ||
+      frozenAudio ||
+      result?.audio_url,
+  );
+  const hasSubmitted = sent || !!result;
   const locked =
     busy ||
     processing ||
@@ -80,8 +143,24 @@ export function TestRunnerSpeakingSection({
     !ready;
 
   useEffect(() => {
-    if (inputLocked && isRecording) stopRecording();
-  }, [inputLocked, isRecording, stopRecording]);
+    if (inputLocked) {
+      prepDeadlineRef.current = null;
+      responseDeadlineRef.current = null;
+    }
+    if ((!isActive || inputLocked) && isRecording) stopRecording();
+  }, [isActive, inputLocked, isRecording, stopRecording]);
+
+  useEffect(() => {
+    if (!prepStartedRef.current) {
+      setPrepRemaining(prepTotalSeconds);
+    }
+  }, [prepTotalSeconds]);
+
+  useEffect(() => {
+    if (!isRecording) {
+      setResponseRemaining(responseTotalSeconds);
+    }
+  }, [responseTotalSeconds, isRecording]);
 
   useEffect(() => {
     let active = true;
@@ -116,6 +195,177 @@ export function TestRunnerSpeakingSection({
       );
   }, [ready, recorder.recordedBlob, sent, key]);
 
+  // Synchronize Speaking phase with recorder & submission state
+  useEffect(() => {
+    if (isRecording) {
+      setPhase("RECORDING");
+      setPrepExpiredFallback(false);
+      return;
+    }
+    if (hasSubmitted || hasAudio) {
+      setPhase("RECORDED");
+      return;
+    }
+    if (phase === "RECORDING") {
+      // Allow MediaRecorder.onstop a brief moment to emit recordedBlob; fall back to READY if empty.
+      const fallbackTimer = window.setTimeout(() => {
+        if (!isRecordingRef.current) {
+          setPhase("READY");
+        }
+      }, 400);
+      return () => window.clearTimeout(fallbackTimer);
+    }
+  }, [isRecording, hasSubmitted, hasAudio, phase]);
+
+  // ETS Speaking PREP phase wall-clock countdown (only starts once isActive is true)
+  useEffect(() => {
+    if (
+      !ready ||
+      !isActive ||
+      graded ||
+      hasSubmitted ||
+      hasAudio ||
+      inputLocked ||
+      phase !== "PREP"
+    ) {
+      return;
+    }
+
+    if (!prepStartedRef.current) {
+      prepStartedRef.current = true;
+      prepDeadlineRef.current = Date.now() + prepTotalSeconds * 1000;
+      setPrepRemaining(prepTotalSeconds);
+    }
+
+    let cancelled = false;
+    let autoStarted = false;
+    let fallbackTimer: number | null = null;
+
+    const triggerAutoStart = async () => {
+      if (autoStarted || cancelled || inputLockedRef.current) return;
+      autoStarted = true;
+      prepDeadlineRef.current = null;
+      await startRecordingRef.current();
+      fallbackTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (!isRecordingRef.current) {
+          setPrepExpiredFallback(true);
+          setPhase("READY");
+        }
+      }, 150);
+    };
+
+    const tickPrep = () => {
+      const deadline = prepDeadlineRef.current;
+      if (deadline === null) return;
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setPrepRemaining((prev) => (prev === remaining ? prev : remaining));
+      if (remaining <= 0) {
+        void triggerAutoStart();
+      }
+    };
+
+    tickPrep();
+    const interval = window.setInterval(tickPrep, 250);
+    const handleFocus = () => tickPrep();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") tickPrep();
+    };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [
+    ready,
+    isActive,
+    graded,
+    hasSubmitted,
+    hasAudio,
+    inputLocked,
+    phase,
+    prepTotalSeconds,
+  ]);
+
+  // ETS Speaking RECORDING phase wall-clock response countdown
+  useEffect(() => {
+    if (!isRecording) {
+      responseDeadlineRef.current = null;
+      responseAutoStoppedRef.current = false;
+      return;
+    }
+
+    responseDeadlineRef.current = Date.now() + responseTotalSeconds * 1000;
+    responseAutoStoppedRef.current = false;
+    setResponseRemaining(responseTotalSeconds);
+
+    const tickResponse = () => {
+      const deadline = responseDeadlineRef.current;
+      if (deadline === null) return;
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setResponseRemaining((prev) => (prev === remaining ? prev : remaining));
+      if (remaining <= 0 && !responseAutoStoppedRef.current) {
+        responseAutoStoppedRef.current = true;
+        stopRecordingRef.current();
+        toast.info("Hết thời gian trả lời! Bản thu âm của bạn đã được tự động lưu.");
+      }
+    };
+
+    tickResponse();
+    const interval = window.setInterval(tickResponse, 250);
+    const handleFocus = () => tickResponse();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") tickResponse();
+    };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [isRecording, responseTotalSeconds]);
+
+  const handleStartSpeakingNow = useCallback(async () => {
+    if (locked) return;
+    prepStartedRef.current = true;
+    prepDeadlineRef.current = null;
+    setPrepRemaining(0);
+    setPrepExpiredFallback(false);
+    await startRecordingRef.current();
+    window.setTimeout(() => {
+      if (!isRecordingRef.current) {
+        setPhase("READY");
+      }
+    }, 150);
+  }, [locked]);
+
+  const handleCancelRecording = useCallback(() => {
+    recorder.resetRecording();
+    prepStartedRef.current = true;
+    prepDeadlineRef.current = null;
+    setPrepExpiredFallback(false);
+    setPhase("READY");
+  }, [recorder]);
+
+  const handleReRecord = useCallback(async () => {
+    if (locked) return;
+    recorder.resetRecording();
+    setFrozenAudio(null);
+    await writeSkillDraft(key, undefined).catch(() => {});
+    prepStartedRef.current = true;
+    prepDeadlineRef.current = null;
+    setPrepExpiredFallback(false);
+    setPhase("READY");
+    await startRecordingRef.current();
+  }, [locked, recorder, key]);
+
   const submit = async () => {
     if (!sessionId || busy || processing || submitting.current) return;
     submitting.current = true;
@@ -135,18 +385,14 @@ export function TestRunnerSpeakingSection({
         throw new Error(
           "Vui lòng ghi âm hoặc chọn tệp âm thanh trước khi nộp.",
         );
-      setFrozenAudio(audio);
-      setSent(true);
-      await writeSkillDraft(key, {
-        blob: recorder.recordedBlob,
-        audio,
-        sent: true,
-      }).catch(() => {});
       const response = await courseService.submitSpeakingSubmission(courseId, {
         session_id: sessionId,
         audio_url: audio,
         audio_mime_type: recorder.recordedBlob?.type || undefined,
       });
+      const persistedAudio = response.audio_url || audio;
+      setFrozenAudio(persistedAudio);
+      setSent(true);
       publishResult(response);
       if (
         response.status === "AI_GRADED" ||
@@ -154,14 +400,27 @@ export function TestRunnerSpeakingSection({
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
         toast.success("Đã chấm bài nói thành công.");
-      } else
+      } else {
+        await writeSkillDraft(key, {
+          blob: recorder.recordedBlob ?? undefined,
+          audio: persistedAudio,
+          sent: true,
+        }).catch(() => {});
         toast.info(
           ["PENDING", "PROCESSING"].includes(response.status)
             ? "Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác."
             : response.grading_error ||
                 "Chưa chấm được bài nói. Bài chưa được ghi nhận điểm; bạn có thể thử chấm lại.",
         );
+      }
     } catch (error) {
+      if (!result) {
+        setSent(false);
+        await writeSkillDraft(key, {
+          blob: recorder.recordedBlob ?? undefined,
+          sent: false,
+        }).catch(() => {});
+      }
       toast.error(
         error instanceof Error
           ? error.message
@@ -173,21 +432,37 @@ export function TestRunnerSpeakingSection({
     }
   };
 
+  const resolvedFileUrl = fileUrl ? resolveMediaUrl(fileUrl) : "";
+  const isImageAttachment =
+    Boolean(resolvedFileUrl) &&
+    /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(resolvedFileUrl);
+
   return (
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
         <p className="font-semibold">Đề bài Speaking</p>
         <p className="whitespace-pre-wrap text-sm">{prompt}</p>
         <CourseSkillPromptContext profile={profile} />
-        {fileUrl && (
-          <a
-            className="text-primary underline"
-            href={fileUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Xem tài liệu đính kèm
-          </a>
+        {resolvedFileUrl && (
+          <div className="mt-3 space-y-2">
+            {isImageAttachment && (
+              <div className="overflow-hidden rounded-xl border border-border bg-surface-subtle">
+                <img
+                  src={resolvedFileUrl}
+                  alt="Hình minh họa đề bài Speaking"
+                  className="max-h-80 w-full object-contain"
+                />
+              </div>
+            )}
+            <a
+              className="inline-block text-sm font-medium text-primary underline"
+              href={resolvedFileUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Xem tài liệu đính kèm
+            </a>
+          </div>
         )}
       </div>
       <p className="text-sm text-text-secondary">
@@ -195,135 +470,302 @@ export function TestRunnerSpeakingSection({
         nộp; hệ thống sẽ tự chờ và thử lại nếu dịch vụ chấm gián đoạn.
       </p>
       {!graded && (
-        <div className="space-y-3 rounded-2xl border border-border p-4">
+        <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
           {recorder.isRecording ? (
-            <div className="relative p-5 rounded-xl bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white overflow-hidden space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold tracking-wider">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500 animate-ping inline-block" />
-                  <span>ĐANG GHI ÂM</span>
-                </div>
-                <div className="font-mono text-base font-bold text-indigo-400">
-                  {Math.floor(recorder.recordingSeconds / 60)}:
-                  {String(recorder.recordingSeconds % 60).padStart(2, "0")}s
-                </div>
-              </div>
-
-              <div className="flex items-center justify-center gap-1.5 h-12">
-                {[18, 36, 60, 80, 100, 75, 90, 65, 85, 50, 70, 40, 25].map(
-                  (base, idx) => {
-                    const dynamicHeight = Math.max(
-                      15,
-                      Math.min(
-                        100,
-                        Math.round(
-                          base * 0.35 + (recorder.micVolume / 100) * base * 0.8,
-                        ),
-                      ),
-                    );
-                    return (
+            (() => {
+              const isCritical = responseRemaining <= 10;
+              const isWarning = responseRemaining > 10 && responseRemaining <= 15;
+              const progressPct = Math.max(
+                0,
+                Math.min(100, (responseRemaining / responseTotalSeconds) * 100),
+              );
+              return (
+                <div className="relative p-5 rounded-xl bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white overflow-hidden space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      className={`flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-bold tracking-wider ${
+                        isCritical
+                          ? "bg-rose-500/20 border-rose-500/40 text-rose-300"
+                          : isWarning
+                            ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                            : "bg-indigo-500/15 border-indigo-500/30 text-indigo-400"
+                      }`}
+                    >
                       <span
-                        key={idx}
-                        style={{ height: `${dynamicHeight}%` }}
-                        className="w-1.5 rounded-full bg-gradient-to-t from-indigo-600 via-indigo-400 to-blue-200 transition-all duration-75 ease-out shadow-[0_0_8px_rgba(79,70,229,0.4)]"
+                        className={`h-2 w-2 rounded-full animate-ping inline-block ${
+                          isCritical
+                            ? "bg-rose-500"
+                            : isWarning
+                              ? "bg-amber-400"
+                              : "bg-indigo-500"
+                        }`}
                       />
-                    );
-                  },
-                )}
+                      <span>ĐANG GHI ÂM</span>
+                    </div>
+                    <div
+                      className={`font-mono text-sm sm:text-base font-bold tabular-nums ${
+                        isCritical
+                          ? "text-rose-400 animate-pulse"
+                          : isWarning
+                            ? "text-amber-400"
+                            : "text-indigo-400"
+                      }`}
+                    >
+                      Thời gian trả lời còn lại: {formatCountdown(responseRemaining)}
+                    </div>
+                  </div>
+
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className={`h-full rounded-full transition-all duration-200 ${
+                        isCritical
+                          ? "bg-rose-500"
+                          : isWarning
+                            ? "bg-amber-400"
+                            : "bg-indigo-500"
+                      }`}
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-center gap-1.5 h-12">
+                    {[18, 36, 60, 80, 100, 75, 90, 65, 85, 50, 70, 40, 25].map(
+                      (base, idx) => {
+                        const dynamicHeight = Math.max(
+                          15,
+                          Math.min(
+                            100,
+                            Math.round(
+                              base * 0.35 + (recorder.micVolume / 100) * base * 0.8,
+                            ),
+                          ),
+                        );
+                        return (
+                          <span
+                            key={idx}
+                            style={{ height: `${dynamicHeight}%` }}
+                            className={`w-1.5 rounded-full transition-all duration-75 ease-out ${
+                              isCritical
+                                ? "bg-gradient-to-t from-rose-600 via-rose-400 to-rose-200 shadow-[0_0_8px_rgba(244,63,94,0.45)]"
+                                : isWarning
+                                  ? "bg-gradient-to-t from-amber-600 via-amber-400 to-amber-200 shadow-[0_0_8px_rgba(245,158,11,0.45)]"
+                                  : "bg-gradient-to-t from-indigo-600 via-indigo-400 to-blue-200 shadow-[0_0_8px_rgba(79,70,229,0.4)]"
+                            }`}
+                          />
+                        );
+                      },
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-center gap-3 pt-1">
+                    <Button
+                      type="button"
+                      onClick={() => recorder.stopRecording()}
+                      className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow-lg cursor-pointer"
+                    >
+                      <Square size={13} className="fill-white" />
+                      Dừng &amp; Lưu bản thu âm
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleCancelRecording}
+                      className="text-neutral-400 hover:text-white hover:bg-neutral-800 text-xs rounded-xl h-10 px-3 cursor-pointer"
+                    >
+                      <RotateCcw size={13} />
+                      Hủy
+                    </Button>
+                  </div>
+                </div>
+              );
+            })()
+          ) : !hasSubmitted && !hasAudio && phase === "PREP" ? (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  <Clock size={15} />
+                  <span>Thời gian chuẩn bị (Preparation Time)</span>
+                </div>
+                <span
+                  className={`font-mono text-2xl font-black tabular-nums ${
+                    prepRemaining <= 5
+                      ? "text-rose-600 dark:text-rose-400 animate-pulse"
+                      : "text-amber-700 dark:text-amber-300"
+                  }`}
+                >
+                  {formatCountdown(prepRemaining)}
+                </span>
               </div>
 
-              <div className="flex items-center justify-center gap-3 pt-1">
-                <Button
-                  type="button"
-                  onClick={() => recorder.stopRecording()}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow-lg cursor-pointer"
-                >
-                  <Square size={13} className="fill-white" />
-                  Dừng & Lưu bản thu âm
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => recorder.resetRecording()}
-                  className="text-neutral-400 hover:text-white hover:bg-neutral-800 text-xs rounded-xl h-10 px-3 cursor-pointer"
-                >
-                  <RotateCcw size={13} />
-                  Hủy
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                disabled={locked}
-                onClick={() => recorder.startRecording()}
-                className="bg-primary hover:bg-primary-hover text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow cursor-pointer"
-              >
-                <Mic size={14} />
-                Bắt đầu ghi âm
-              </Button>
-              <label className="text-sm">
-                Chọn audio (tối đa 8MB)
-                <input
-                  disabled={locked}
-                  type="file"
-                  accept="audio/*"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (!file) return;
-                    if (
-                      !file.type.startsWith("audio/") ||
-                      file.size > 8 * 1024 * 1024
-                    ) {
-                      toast.error("Hãy chọn tệp âm thanh tối đa 8MB.");
-                      return;
-                    }
-                    recorder.setAudioFile(file);
+              <div className="h-2 w-full overflow-hidden rounded-full bg-amber-500/20">
+                <div
+                  className={`h-full rounded-full transition-all duration-200 ${
+                    prepRemaining <= 5 ? "bg-rose-500" : "bg-amber-500"
+                  }`}
+                  style={{
+                    width: `${Math.max(0, Math.min(100, (prepRemaining / prepTotalSeconds) * 100))}%`,
                   }}
                 />
-              </label>
+              </div>
+
+              <p className="text-xs text-text-secondary leading-relaxed">
+                Hãy đọc kỹ đề bài và sắp xếp ý chính. Khi hết giờ chuẩn bị, hệ thống sẽ tự động bắt đầu ghi âm trong{" "}
+                <strong className="text-text-primary tabular-nums">{responseTotalSeconds} giây</strong>.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => void handleStartSpeakingNow()}
+                  className="bg-primary hover:bg-primary-hover text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow cursor-pointer"
+                >
+                  <Play size={13} className="fill-current" />
+                  Bắt đầu nói ngay
+                </Button>
+                <label className="text-xs text-text-secondary cursor-pointer inline-flex items-center gap-2">
+                  <span>Hoặc chọn tệp audio (tối đa 8MB):</span>
+                  <input
+                    disabled={locked}
+                    type="file"
+                    accept="audio/*"
+                    className="text-xs"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      if (
+                        !file.type.startsWith("audio/") ||
+                        file.size > 8 * 1024 * 1024
+                      ) {
+                        toast.error("Hãy chọn tệp âm thanh tối đa 8MB.");
+                        return;
+                      }
+                      prepStartedRef.current = true;
+                      prepDeadlineRef.current = null;
+                      recorder.setAudioFile(file);
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+          ) : !hasSubmitted && !hasAudio ? (
+            <div className="space-y-3">
+              {prepExpiredFallback && (
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                  Trình duyệt cần thao tác bấm trực tiếp để mở micro. Nhấn nút bên dưới để bắt đầu ghi âm ngay ({responseTotalSeconds} giây trả lời).
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => void handleStartSpeakingNow()}
+                  className={`font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow cursor-pointer ${
+                    prepExpiredFallback
+                      ? "bg-rose-600 hover:bg-rose-700 text-white animate-pulse"
+                      : "bg-primary hover:bg-primary-hover text-white"
+                  }`}
+                >
+                  <Mic size={14} />
+                  {prepExpiredFallback
+                    ? "Hết giờ chuẩn bị — Bấm để ghi âm ngay"
+                    : "Bắt đầu ghi âm"}
+                </Button>
+                <label className="text-xs text-text-secondary cursor-pointer inline-flex items-center gap-2">
+                  <span>Chọn audio (tối đa 8MB):</span>
+                  <input
+                    disabled={locked}
+                    type="file"
+                    accept="audio/*"
+                    className="text-xs"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      if (
+                        !file.type.startsWith("audio/") ||
+                        file.size > 8 * 1024 * 1024
+                      ) {
+                        toast.error("Hãy chọn tệp âm thanh tối đa 8MB.");
+                        return;
+                      }
+                      recorder.setAudioFile(file);
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+          ) : null}
+
+          {(recorder.recordedUrl || frozenAudio || result?.audio_url) && (
+            <div className="space-y-3">
+              {hasSubmitted && (
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 size={13} />
+                  <span>Đã nộp bản thu âm Speaking</span>
+                </div>
+              )}
+              <CustomAudioPlayer
+                src={recorder.recordedUrl || frozenAudio || result?.audio_url || ""}
+                title={
+                  hasSubmitted
+                    ? "Bản ghi âm đã nộp"
+                    : "Nghe lại bản thu âm của bạn"
+                }
+              />
             </div>
           )}
-          {recorder.recordedUrl && (
-            <CustomAudioPlayer
-              src={recorder.recordedUrl}
-              title="Nghe lại bản thu âm của bạn"
-            />
-          )}
+
           {result?.grading_error && !processing && (
-            <p role="status" className="text-sm text-amber-700">
+            <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
               {result.grading_error}
             </p>
           )}
-          <Button
-            disabled={
-              busy ||
-              processing ||
-              !sessionId ||
-              !ready ||
-              recorder.isRecording ||
-              (!recorder.recordedBlob && !result?.audio_url && !frozenAudio) ||
-              (!!inputLocked && !sent && !result)
-            }
-            onClick={submit}
-          >
-            {["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "")
-              ? "Đang chờ giáo viên chấm bài nộp…"
-              : busy || processing
-                ? "AI đang chấm bài nói…"
-                : sent || result
-                  ? "Thử chấm lại bài đã nộp"
-                  : "Nộp bài nói để AI chấm"}
-          </Button>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {!hasSubmitted && hasAudio && !recorder.isRecording && !inputLocked && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={locked}
+                onClick={() => void handleReRecord()}
+                className="gap-2 rounded-xl border-border text-xs font-bold h-10 px-4 cursor-pointer"
+              >
+                <RotateCcw size={13} />
+                Thu âm lại
+              </Button>
+            )}
+            <Button
+              type="button"
+              disabled={
+                busy ||
+                processing ||
+                !sessionId ||
+                !ready ||
+                recorder.isRecording ||
+                (!recorder.recordedBlob && !result?.audio_url && !frozenAudio) ||
+                (!!inputLocked && !sent && !result)
+              }
+              onClick={submit}
+              className="rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs px-5 h-10 cursor-pointer"
+            >
+              {["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "")
+                ? "Đang chờ giáo viên chấm bài nộp…"
+                : busy || processing
+                  ? "AI đang chấm bài nói…"
+                  : sent || result
+                    ? "Thử chấm lại bài đã nộp"
+                    : "Nộp bài nói để AI chấm"}
+            </Button>
+          </div>
         </div>
       )}
       {processing && (
         <p
           role="status"
-          className="rounded-xl border border-border bg-surface-subtle p-3 text-sm"
+          className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5 text-sm text-text-primary"
         >
           {result?.grading_error ||
-            "Đã lưu bài nộp. AI có tối đa 5 phút để chấm và xác thực; nếu chưa hoàn tất, bài sẽ chuyển sang giáo viên. Kết quả sẽ tự cập nhật."}
+            "Đã lưu bài nộp Speaking. AI đang chấm ở chế độ nền (tối đa 5 phút, sau đó chuyển giáo viên nếu cần) — bạn có thể tiếp tục sang phần thi tiếp theo ngay bây giờ."}
         </p>
       )}
       {graded && (
@@ -369,13 +811,7 @@ export function TestRunnerSpeakingSection({
         </div>
       )}
       <AiGradingModal
-        isOpen={
-          busy ||
-          (processing &&
-            !["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(
-              result?.status || "",
-            ))
-        }
+        isOpen={busy && isActive}
         isVietnamese
         skill="SPEAKING"
       />

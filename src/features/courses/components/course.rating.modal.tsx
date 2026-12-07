@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import { Star, X, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
+import { useLanguage } from '@/hooks/use.language'
 
 interface CourseRatingModalProps {
   courseTitle?: string
@@ -15,7 +16,7 @@ interface CourseRatingModalProps {
   onSubmit: (rating: number, review: string) => void
 }
 
-const RATING_LABELS: Record<number, string> = {
+const RATING_LABELS_VI: Record<number, string> = {
   1: 'Rất không hài lòng',
   2: 'Chưa hài lòng',
   3: 'Bình thường',
@@ -23,12 +24,22 @@ const RATING_LABELS: Record<number, string> = {
   5: 'Cực kỳ hài lòng & Tuyệt vời! ✨',
 }
 
+const RATING_LABELS_EN: Record<number, string> = {
+  1: 'Very dissatisfied',
+  2: 'Dissatisfied',
+  3: 'Average',
+  4: 'Satisfied',
+  5: 'Excellent & Highly recommended! ✨',
+}
+
 export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRatingModalProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const [rating, setRating] = useState(5)
   const [hoverRating, setHoverRating] = useState<number | null>(null)
   const [reviewText, setReviewText] = useState('')
 
   const activeRating = hoverRating !== null ? hoverRating : rating
+  const ratingLabels = isVi ? RATING_LABELS_VI : RATING_LABELS_EN
 
   const handleSubmit = () => {
     onSubmit(rating, reviewText)
@@ -44,7 +55,9 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
               <Star size={18} className="fill-amber-500" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-text-primary">Đánh giá khóa học</h3>
+              <h3 className="text-base font-bold text-text-primary">
+                {isVi ? 'Đánh giá khóa học' : 'Rate this course'}
+              </h3>
               {courseTitle && (
                 <p className="text-[11px] text-text-tertiary truncate max-w-[260px]">{courseTitle}</p>
               )}
@@ -59,7 +72,9 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
         </div>
 
         <p className="text-xs text-text-secondary leading-relaxed">
-          Đánh giá của bạn giúp giảng viên hoàn thiện bài giảng và hỗ trợ các học viên khác lựa chọn khóa học phù hợp!
+          {isVi
+            ? 'Đánh giá của bạn giúp giảng viên hoàn thiện bài giảng và hỗ trợ các học viên khác lựa chọn khóa học phù hợp!'
+            : 'Your review helps instructors improve lessons and helps other learners choose the right course!'}
         </p>
 
         
@@ -89,32 +104,38 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
             })}
           </div>
           <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
-            {RATING_LABELS[activeRating] || `${activeRating} sao`}
+            {ratingLabels[activeRating] || (isVi ? `${activeRating} sao` : `${activeRating} stars`)}
           </span>
         </div>
 
         
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-text-secondary">Nhận xét chi tiết (Tùy chọn):</label>
+          <label className="text-xs font-semibold text-text-secondary">
+            {isVi ? 'Nhận xét chi tiết (Tùy chọn):' : 'Detailed review (Optional):'}
+          </label>
           <textarea
             rows={3}
             value={reviewText}
             onChange={(e) => setReviewText(e.target.value)}
-            placeholder="Chia sẻ cảm nhận về chất lượng giảng dạy, bài tập hoặc kiến thức bạn thu nhận được..."
+            placeholder={
+              isVi
+                ? 'Chia sẻ cảm nhận về chất lượng giảng dạy, bài tập hoặc kiến thức bạn thu nhận được...'
+                : 'Share your thoughts on teaching quality, exercises, or what you learned...'
+            }
             className="w-full rounded-2xl border border-border bg-surface p-3.5 text-xs text-text-primary placeholder:text-text-disabled focus:border-primary focus:outline-none resize-none leading-relaxed"
           />
         </div>
 
         <div className="flex justify-end gap-2.5 pt-1">
           <Button variant="ghost" onClick={onClose} className="text-xs font-semibold rounded-xl cursor-pointer">
-            Hủy bỏ
+            {isVi ? 'Hủy bỏ' : 'Cancel'}
           </Button>
           <Button
             onClick={handleSubmit}
             className="bg-primary text-white hover:bg-primary-hover text-xs font-bold rounded-xl px-5 flex items-center gap-1.5 shadow-md shadow-primary/20 cursor-pointer"
           >
             <Sparkles size={14} />
-            <span>Gửi đánh giá</span>
+            <span>{isVi ? 'Gửi đánh giá' : 'Submit review'}</span>
           </Button>
         </div>
       </div>

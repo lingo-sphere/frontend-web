@@ -6,6 +6,10 @@ import {
 } from '@/features/practice/services/pronunciation.service'
 import { X, Volume2, TrendingUp, TrendingDown, Target, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/button'
+import {
+  resolvePhonemeStatus,
+  stripPhonemeSlashes,
+} from '@/features/practice/lib/pronunciation.helpers'
 
 interface PhonemeDetailDrawerProps {
   isOpen: boolean
@@ -30,8 +34,9 @@ export function PhonemeDetailDrawer({
 
   if (!isOpen) return null
 
+  const cleanSymbol = stripPhonemeSlashes(symbol)
   const masteryScore = skillData?.mastery_score || 0
-  const status = skillData?.status || 'DEVELOPING'
+  const status = resolvePhonemeStatus(skillData)
   const perception = skillData?.perception_score || 0
   const recognition = skillData?.recognition_score || 0
   const production = skillData?.production_score || 0
@@ -64,7 +69,7 @@ export function PhonemeDetailDrawer({
         <div className="flex items-center justify-between border-b border-border/80 pb-4">
           <div className="flex items-center gap-3">
             <span className="font-mono text-3xl font-extrabold text-primary">
-              /{symbol}/
+              /{cleanSymbol}/
             </span>
             {getStatusBadge()}
           </div>
@@ -253,12 +258,12 @@ export function PhonemeDetailDrawer({
             className="w-full gap-2 bg-primary py-3 text-white hover:bg-primary-hover shadow-md"
             onClick={() => {
               onClose()
-              onStartTargetedPractice(symbol)
+              onStartTargetedPractice(cleanSymbol)
             }}
           >
             <Target size={16} />
             <span>
-              {isVietnamese ? `Luyện tập chuyên sâu âm /${symbol}/` : `Practice /${symbol}/ Now`}
+              {isVietnamese ? `Luyện tập chuyên sâu âm /${cleanSymbol}/` : `Practice /${cleanSymbol}/ Now`}
             </span>
           </Button>
         </div>

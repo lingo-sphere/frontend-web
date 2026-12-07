@@ -94,16 +94,6 @@ export function StreakCelebrationModal({
           </p>
         </div>
 
-        {/* Streak Freeze Info (if any) */}
-        {streakFreezesLeft !== undefined && streakFreezesLeft > 0 && (
-          <div className="p-2.5 rounded-xl bg-surface-subtle border border-border/60 flex items-center justify-center gap-2 text-[11px] text-text-tertiary">
-            <ShieldCheck size={14} className="text-sky-500" />
-            <span>
-              Bạn đang có <strong className="text-text-primary">{streakFreezesLeft}</strong> Khiên bảo vệ Streak
-            </span>
-          </div>
-        )}
-
         {/* Action Button */}
         <Button
           onClick={onClose}

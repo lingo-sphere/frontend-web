@@ -4,6 +4,7 @@
 import { Lock, ShoppingCart, Crown, ArrowRight, CheckCircle2, LogIn } from 'lucide-react'
 import type { Course, Lesson } from '@/features/courses/types/course'
 import { formatCurrency } from '@/lib/format'
+import { useLanguage } from '@/hooks/use.language'
 
 interface CourseLockedPlayerProps {
   course: Course
@@ -30,8 +31,9 @@ export function CourseLockedPlayer({
   onOpenUpgrade,
   onOpenAuth,
 }: CourseLockedPlayerProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const price = course.price || 0
-  const formattedPrice = formatCurrency(price, 'Miễn phí')
+  const formattedPrice = formatCurrency(price, isVi ? 'Miễn phí' : 'Free')
 
   return (
     <div className="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-[700px] bg-slate-950 flex items-center justify-center border-b border-border select-none py-12 sm:py-16 px-4 sm:px-6 overflow-hidden">
@@ -50,7 +52,7 @@ export function CourseLockedPlayer({
       <div className="relative z-10 w-full max-w-xl mx-auto text-center flex flex-col items-center gap-3.5 sm:gap-4 animate-in fade-in zoom-in-95 duration-200">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] sm:text-xs font-bold tracking-wide shadow-sm shadow-amber-500/10">
           <Lock size={13} className="text-amber-400" />
-          <span>Nội dung bài giảng bị khóa</span>
+          <span>{isVi ? 'Nội dung bài giảng bị khóa' : 'Lesson content locked'}</span>
         </div>
 
         <div className="space-y-1">
@@ -58,7 +60,9 @@ export function CourseLockedPlayer({
             {currentLesson.title || course.title}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-            Khóa học này yêu cầu bạn phải sở hữu khóa học hoặc nâng cấp gói thành viên Premium để xem video bài giảng và làm đề thi.
+            {isVi
+              ? 'Khóa học này yêu cầu bạn phải sở hữu khóa học hoặc nâng cấp gói thành viên Premium để xem video bài giảng và làm đề thi.'
+              : 'Purchase this course or upgrade to Premium to watch video lessons and take practice exams.'}
           </p>
         </div>
 
@@ -66,19 +70,27 @@ export function CourseLockedPlayer({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left bg-slate-900/70 border border-slate-800 rounded-xl p-3 sm:p-3.5 w-full max-w-md my-0.5 text-xs text-slate-200">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
-            <span className="truncate text-[11px] sm:text-xs">Xem toàn bộ video Full HD</span>
+            <span className="truncate text-[11px] sm:text-xs">
+              {isVi ? 'Xem toàn bộ video Full HD' : 'Full HD video lessons'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
-            <span className="truncate text-[11px] sm:text-xs">Mở khóa toàn bộ đề thi & bài tập</span>
+            <span className="truncate text-[11px] sm:text-xs">
+              {isVi ? 'Mở khóa toàn bộ đề thi & bài tập' : 'Unlock all exams & exercises'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
-            <span className="truncate text-[11px] sm:text-xs">Tải tài liệu & Ghi chú bài học</span>
+            <span className="truncate text-[11px] sm:text-xs">
+              {isVi ? 'Tải tài liệu & Ghi chú bài học' : 'Download resources & lesson notes'}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={13} className="text-indigo-400 shrink-0" />
-            <span className="truncate text-[11px] sm:text-xs">Cấp chứng nhận hoàn thành</span>
+            <span className="truncate text-[11px] sm:text-xs">
+              {isVi ? 'Cấp chứng nhận hoàn thành' : 'Certificate of completion'}
+            </span>
           </div>
         </div>
 
@@ -90,7 +102,7 @@ export function CourseLockedPlayer({
               className="w-full h-10 sm:h-11 px-6 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 cursor-pointer flex items-center justify-center gap-2"
             >
               <LogIn size={15} />
-              <span>Đăng nhập để đăng ký khóa học</span>
+              <span>{isVi ? 'Đăng nhập để đăng ký khóa học' : 'Sign in to enroll'}</span>
             </button>
           ) : (
             <>
@@ -100,7 +112,7 @@ export function CourseLockedPlayer({
                   className="flex-1 min-w-[180px] h-10 sm:h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <ShoppingCart size={15} />
-                  <span>Đến giỏ hàng thanh toán</span>
+                  <span>{isVi ? 'Đến giỏ hàng thanh toán' : 'Go to cart'}</span>
                   <ArrowRight size={14} />
                 </button>
               ) : (
@@ -110,7 +122,9 @@ export function CourseLockedPlayer({
                   className="flex-1 min-w-[180px] h-10 sm:h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <ShoppingCart size={15} />
-                  <span>Mua khóa học ({formattedPrice})</span>
+                  <span>
+                    {isVi ? `Mua khóa học (${formattedPrice})` : `Buy course (${formattedPrice})`}
+                  </span>
                 </button>
               )}
 
@@ -119,7 +133,7 @@ export function CourseLockedPlayer({
                 className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               >
                 <Crown size={14} className="fill-white" />
-                <span>Nâng cấp VIP</span>
+                <span>{isVi ? 'Nâng cấp VIP' : 'Upgrade VIP'}</span>
               </button>
             </>
           )}

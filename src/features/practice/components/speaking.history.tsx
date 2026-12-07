@@ -16,25 +16,47 @@ interface SpeakingHistoryProps {
   exercises: SpeakingExercise[]
   onBack: () => void
   onViewAttempt: (attempt: SpeakingAttempt) => void
+  sortBy?: SpeakingSort
+  onSortChange?: (sort: SpeakingSort) => void
+  serverPagination?: {
+    currentPage: number
+    totalPages: number
+    totalItems: number
+    onPageChange: (page: number) => void
+  }
 }
 
-type SpeakingSort = 'recent' | 'highest' | 'lowest'
+export type SpeakingSort = 'recent' | 'highest' | 'lowest'
 
-export function SpeakingHistory({ embedded = false, attempts, exercises, onBack, onViewAttempt }: SpeakingHistoryProps) {
+export function SpeakingHistory({
+  embedded = false,
+  attempts,
+  exercises,
+  onBack,
+  onViewAttempt,
+  sortBy: controlledSort,
+  onSortChange,
+  serverPagination,
+}: SpeakingHistoryProps) {
   const { i18n } = useTranslation()
   const vi = i18n.language.toLowerCase().startsWith('vi')
   const [currentPage, setCurrentPage] = useState(1)
-  const [sortBy, setSortBy] = useState<SpeakingSort>('recent')
+  const [localSort, setLocalSort] = useState<SpeakingSort>('recent')
+  const sortBy = controlledSort ?? localSort
   const pageSize = 10
   const sorted = useMemo(() => {
+    if (serverPagination) return attempts
     const list = [...attempts]
     if (sortBy === 'highest') return list.sort((a, b) => (b.overall_score || 0) - (a.overall_score || 0))
     if (sortBy === 'lowest') return list.sort((a, b) => (a.overall_score || 0) - (b.overall_score || 0))
     return list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-  }, [attempts, sortBy])
-  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
-  const page = Math.min(currentPage, totalPages)
-  const visible = sorted.slice((page - 1) * pageSize, page * pageSize)
+  }, [attempts, sortBy, serverPagination])
+  const totalPages = serverPagination
+    ? Math.max(1, serverPagination.totalPages)
+    : Math.max(1, Math.ceil(sorted.length / pageSize))
+  const page = serverPagination ? serverPagination.currentPage : Math.min(currentPage, totalPages)
+  const visible = serverPagination ? sorted : sorted.slice((page - 1) * pageSize, page * pageSize)
+  const totalCount = serverPagination ? serverPagination.totalItems : sorted.length
 
   return (
     <div className={embedded ? '' : 'w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8'}>
@@ -46,7 +68,7 @@ export function SpeakingHistory({ embedded = false, attempts, exercises, onBack,
       )}
       <PracticeHistorySection
         title={vi ? 'Lịch sử Speaking' : 'Speaking history'}
-        totalCount={sorted.length}
+        totalCount={totalCount}
         countLabel={vi ? 'lần luyện' : 'attempts'}
         isVietnamese={vi}
         isEmpty={visible.length === 0}
@@ -58,8 +80,12 @@ export function SpeakingHistory({ embedded = false, attempts, exercises, onBack,
             ariaLabel={vi ? 'Sắp xếp lịch sử nói' : 'Sort speaking history'}
             value={sortBy}
             onChange={(val) => {
-              setSortBy(val as SpeakingSort)
-              setCurrentPage(1)
+              const nextSort = val as SpeakingSort
+              if (onSortChange) onSortChange(nextSort)
+              else {
+                setLocalSort(nextSort)
+                setCurrentPage(1)
+              }
             }}
             size="sm"
             options={[
@@ -72,9 +98,9 @@ export function SpeakingHistory({ embedded = false, attempts, exercises, onBack,
         pagination={{
           currentPage: page,
           totalPages,
-          totalItems: sorted.length,
+          totalItems: totalCount,
           itemsPerPage: pageSize,
-          onPageChange: setCurrentPage,
+          onPageChange: serverPagination ? serverPagination.onPageChange : setCurrentPage,
         }}
       >
         {visible.map(attempt => {

@@ -1,37 +1,41 @@
 // Thẻ hiển thị bài đọc Reading Practice theo phong cách thiết kế card hình học cao cấp dải xanh ngọc đồng bộ với hệ thống.
 'use client'
 
-import { BookOpen, HelpCircle, Clock, Play, ArrowRight } from 'lucide-react'
+import { BookOpen, HelpCircle, Play, ArrowRight } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
+import { resolveReadingPassageQuestionCount } from '@/features/practice/lib/reading-display'
 import type { ReadingPassage } from '@/features/practice/types/reading'
 
 interface ReadingPassageCardProps {
   passage: ReadingPassage
   index?: number
+  isVi?: boolean
   onStartPractice: (passage: ReadingPassage) => void
 }
 
-function resolveReadingTypeLabel(type?: string): { badge: string; tag: string } {
+function resolveReadingTypeLabel(type?: string, isVi = true): { badge: string; tag: string } {
   switch (type) {
     case 'PART_6':
       return { badge: 'TOEIC Part 6', tag: 'PART 6' }
     case 'PART_7':
       return { badge: 'TOEIC Part 7', tag: 'PART 7' }
     case 'REAL_WORLD_TASK':
-      return { badge: 'Real-World Task', tag: 'THỰC TẾ' }
+      return { badge: 'Real-World Task', tag: isVi ? 'THỰC TẾ' : 'TASK' }
     case 'INFO_MATCHING':
-      return { badge: 'Info Matching', tag: 'GHÉP CẶP' }
+      return { badge: isVi ? 'Info Matching' : 'Info Matching', tag: isVi ? 'GHÉP CẶP' : 'MATCHING' }
     default:
-      return { badge: 'TOEIC Reading', tag: 'ĐỌC HIỂU' }
+      return { badge: 'TOEIC Reading', tag: isVi ? 'ĐỌC HIỂU' : 'READING' }
   }
 }
 
-export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageCardProps) {
-  const typeInfo = resolveReadingTypeLabel(passage.reading_type)
-  const questionCount = passage.questions?.length || 4
-  const readingTime = passage.estimated_reading_time_minutes || 3
+export function ReadingPassageCard({ passage, isVi: isViProp, onStartPractice }: ReadingPassageCardProps) {
+  const { isVietnamese } = useLanguage()
+  const isVi = isViProp ?? isVietnamese
+  const typeInfo = resolveReadingTypeLabel(passage.reading_type, isVi)
+  const questionCount = resolveReadingPassageQuestionCount(passage)
   const wordCount = passage.word_count || 150
   const cefrLevel = passage.cefr_level || 'B1'
-  const passageTitle = passage.title_vi || passage.title
+  const passageTitle = isVi ? (passage.title_vi || passage.title) : (passage.title || passage.title_vi)
   const passageSnippet =
     passage.content_summary ||
     (passage.content ? passage.content.substring(0, 95).replace(/\s+/g, ' ').trim() + '...' : '')
@@ -52,7 +56,7 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
     >
       <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-[36px] bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-4 py-2.5 pr-7 shadow-xs">
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
-          BÀI ĐỌC {cefrLevel}
+          {isVi ? 'BÀI ĐỌC' : 'PASSAGE'} {cefrLevel}
         </span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px]">
           {typeInfo.badge}
@@ -84,13 +88,13 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
       <div className="absolute right-3.5 bottom-9 z-20 flex max-w-[70%] items-center justify-end gap-2.5">
         <div className="space-y-0.5 text-right text-[10px] font-semibold leading-tight text-slate-200/95 sm:text-[11px]">
           <div className="flex items-center justify-end gap-1.5">
-            <span>{wordCount} từ vựng</span>
+            <span>{wordCount} {isVi ? 'từ vựng' : 'words'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>{questionCount} câu hỏi</span>
+            <span>{questionCount} {isVi ? 'câu hỏi' : 'questions'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
-            <span>Chuẩn CEFR {cefrLevel}</span>
+            <span>{isVi ? 'Chuẩn CEFR' : 'CEFR Level'} {cefrLevel}</span>
           </div>
         </div>
 
@@ -111,10 +115,10 @@ export function ReadingPassageCard({ passage, onStartPractice }: ReadingPassageC
         <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
           <span>{typeInfo.tag}</span>
           <span className="text-indigo-100/60">|</span>
-          <span>THỰC TẾ</span>
+          <span>{isVi ? 'THỰC TẾ' : 'AUTHENTIC'}</span>
           <span className="text-indigo-100/60">|</span>
           <span className="flex items-center gap-1 font-black">
-            <span>LUYỆN TẬP</span>
+            <span>{isVi ? 'LUYỆN TẬP' : 'PRACTICE'}</span>
             <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-1" />
           </span>
         </div>

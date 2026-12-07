@@ -19,14 +19,17 @@ import type {
   ReadingSession,
   ReadingType,
 } from '@/features/practice/types/reading'
+import { useLanguage } from '@/hooks/use.language'
 
 interface ReadingWorkspaceProps {
   passage: ReadingPassage
-  timeLimitSeconds: number
+  timeLimitSeconds: number | null
   session?: ReadingSession
   initialResult?: ReadingAttemptResultEnhanced
   onBack: () => void
   onComplete?: () => void
+  onRetry?: () => void
+  isRetrying?: boolean
 }
 
 export function ReadingWorkspace({
@@ -35,7 +38,10 @@ export function ReadingWorkspace({
   initialResult,
   onBack,
   onComplete,
+  onRetry,
+  isRetrying = false,
 }: ReadingWorkspaceProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const readingType: ReadingType = passage.reading_type || 'PART_7'
   const questions: ReadingQuestion[] = passage.questions || []
 
@@ -72,7 +78,7 @@ export function ReadingWorkspace({
         <button
           key={index}
           type="button"
-          aria-label={'Tra từ ' + part}
+          aria-label={(isVi ? 'Tra từ ' : 'Look up ') + part}
           onClick={() => setLookupWord(part)}
           className="inline cursor-help rounded hover:bg-primary/10 hover:text-primary"
         >
@@ -110,8 +116,9 @@ export function ReadingWorkspace({
         onRetryAi={() => void state.retryAi()}
         onBack={onBack}
         onComplete={onComplete}
+        onRetry={onRetry}
+        isRetrying={isRetrying}
         formatTime={formatTime}
-        renderText={renderText}
         userId={userId}
       />
     )
@@ -182,10 +189,18 @@ export function ReadingWorkspace({
         isOpen={showExit}
         onClose={() => setShowExit(false)}
         onConfirmExit={() => void exit()}
-        title="Rời bài Reading?"
-        description="Đáp án được giữ để tiếp tục. Đồng hồ vẫn chạy theo hạn giờ của phiên."
-        savedNotice="Bạn có thể mở lại phiên từ danh sách bài đang làm."
-        confirmText="Lưu & quay lại"
+        title={isVi ? 'Rời bài Reading?' : 'Leave Reading Practice?'}
+        description={
+          isVi
+            ? 'Đáp án hiện tại được lưu lại để bạn làm tiếp bất cứ lúc nào. Bài đọc không giới hạn thời gian.'
+            : 'Your current answers are saved so you can resume anytime. Reading sessions have no time limit.'
+        }
+        savedNotice={
+          isVi
+            ? 'Bạn có thể mở lại phiên từ danh sách bài đang làm.'
+            : 'You can reopen this session from the In Progress list.'
+        }
+        confirmText={isVi ? 'Lưu & quay lại' : 'Save & Exit'}
       />
     </PracticeKeyboard>
   )

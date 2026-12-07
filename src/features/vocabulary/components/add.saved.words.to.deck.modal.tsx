@@ -2,7 +2,7 @@
 
 /**
  * @file add.saved.words.to.deck.modal.tsx
- * @description Modal đóng gói các từ vựng đã chọn từ Sổ tay vào Bộ thẻ Flashcard (Min 5 từ, Max 30 từ)
+ * @description Modal đóng gói các từ vựng đã chọn từ Sổ tay vào Bộ thẻ Flashcard (Min 5 từ, Max 100 từ)
  */
 
 import { useState } from 'react'
@@ -28,12 +28,21 @@ import { Button } from '@/components/button'
 import { Input } from '@/components/input'
 import { useNavigate } from '@/lib/navigation'
 import { useApp } from '@/contexts/app.context'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
+import { useFreeDeckLimitsQuery } from '@/features/vocabulary/hooks/use.vocabulary.query'
 import { vocabularyService } from '@/features/vocabulary/services/vocabulary.service'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
 import type { SpeakingVocabularySource } from '@/features/vocabulary/types/vocabulary-source'
+import {
+  extractDeckQuotaError,
+  FREE_MAX_OWNED_DECKS,
+  isDeckOwnedByUser,
+  isVocabularyVipUser,
+} from '@/features/vocabulary/utils/deck.filter.utils'
 
 export const MIN_DECK_WORDS = 5
-export const MAX_DECK_WORDS = 30
+export const MAX_DECK_WORDS = 100
 
 export interface SavedWordItem {
   speaking_sources?: SpeakingVocabularySource[]
@@ -91,16 +100,35 @@ export function AddSavedWordsToDeckModal({
   const isMinSatisfied = selectedCount >= MIN_DECK_WORDS
   const isMaxSatisfied = selectedCount <= MAX_DECK_WORDS
 
-  // Tìm deck đang chọn để kiểm tra giới hạn 30 thẻ
-  const targetExistingDeck = existingDecks.find((d) => (d._id || d.id) === selectedDeckId)
+  // Loại trừ bộ thẻ hệ thống khỏi danh sách thêm từ (học viên chỉ thêm vào bộ thẻ tự tạo hoặc bộ thẻ cộng đồng đã lưu, tối đa 100 thẻ)
+  const editableDecks = existingDecks.filter(
+    (d) => (d.creator_type || 'USER').toUpperCase() !== 'SYSTEM',
+  )
+  const authUser = useAuthStore((state) => state.user)
+  const { data: freeDeckLimits } = useFreeDeckLimitsQuery()
+  const ownedDecksLimit = freeDeckLimits?.free_owned_decks_limit ?? FREE_MAX_OWNED_DECKS
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false)
+  const isVipUser = isVocabularyVipUser(authUser)
+  const ownedDecksCount = existingDecks.filter((d) => isDeckOwnedByUser(d, userId)).length
+  const isCreateLimitReached = !isVipUser && ownedDecksCount >= ownedDecksLimit
+
+  // Tìm deck đang chọn để kiểm tra giới hạn 100 thẻ
+  const targetExistingDeck = editableDecks.find((d) => (d._id || d.id) === selectedDeckId)
   const currentDeckCount = targetExistingDeck?.card_count || 0
   const isExistingDeckOverflow = mode === 'existing' && targetExistingDeck && (currentDeckCount + selectedCount > MAX_DECK_WORDS)
+  const isForkCreateBlocked =
+    mode === 'existing' &&
+    Boolean(targetExistingDeck) &&
+    !isDeckOwnedByUser(targetExistingDeck!, userId) &&
+    isCreateLimitReached
 
   const canSubmit =
     !isSubmitting &&
     isMinSatisfied &&
     isMaxSatisfied &&
-    (mode === 'create' ? deckName.trim().length > 0 : Boolean(selectedDeckId) && !isExistingDeckOverflow)
+    (mode === 'create'
+      ? deckName.trim().length > 0 && !isCreateLimitReached
+      : Boolean(selectedDeckId) && !isExistingDeckOverflow && !isForkCreateBlocked)
 
   const handleClose = () => {
     if (isSubmitting) return
@@ -157,6 +185,17 @@ export function AddSavedWordsToDeckModal({
         handleClose()
       }
     } catch (err: unknown) {
+      const quotaErr = extractDeckQuotaError(err)
+      if (quotaErr) {
+        showAction(
+          quotaErr.message ||
+            (isVietnamese
+              ? `Gói Miễn phí chỉ tạo tối đa ${ownedDecksLimit} bộ thẻ cá nhân. Vui lòng nâng cấp VIP!`
+              : `Free plan allows up to ${ownedDecksLimit} personal decks. Upgrade to VIP!`)
+        )
+        setUpgradeModalOpen(true)
+        return
+      }
       console.error('Lỗi thêm từ vào bộ thẻ:', err)
       showAction(isVietnamese ? 'Thêm từ vào bộ thẻ thất bại. Vui lòng thử lại!' : 'Failed to add words to deck. Try again!')
     } finally {
@@ -177,6 +216,7 @@ export function AddSavedWordsToDeckModal({
   }
 
   return (
+    <>
     <Modal
       open={isOpen}
       onClose={handleClose}
@@ -340,6 +380,27 @@ export function AddSavedWordsToDeckModal({
           </div>
         )}
 
+        {/* CẢNH BÁO GIỚI HẠN GÓI FREE */}
+        {isCreateLimitReached && (mode === 'create' || isForkCreateBlocked) && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px] font-semibold text-amber-700 dark:text-amber-300">
+            <div className="flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>
+                {isVietnamese
+                  ? `Gói Miễn phí chỉ tạo tối đa ${ownedDecksLimit} bộ thẻ cá nhân (${ownedDecksCount}/${ownedDecksLimit}). Nâng cấp VIP để tạo không giới hạn.`
+                  : `Free plan allows max ${ownedDecksLimit} personal decks (${ownedDecksCount}/${ownedDecksLimit}). Upgrade to VIP for unlimited decks.`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUpgradeModalOpen(true)}
+              className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-600 transition-colors cursor-pointer"
+            >
+              {isVietnamese ? 'Nâng cấp VIP' : 'Go VIP'}
+            </button>
+          </div>
+        )}
+
         {/* TABS CHUYỂN ĐỔI: TẠO BỘ MỚI HOẶC CHỌN BỘ CÓ SẴN */}
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-subtle p-1">
           <button
@@ -486,9 +547,9 @@ export function AddSavedWordsToDeckModal({
         {/* FORM 2: CHỌN BỘ THẺ CÓ SẴN CỦA USER */}
         {mode === 'existing' && (
           <div className="space-y-3">
-            {existingDecks.length > 0 ? (
+            {editableDecks.length > 0 ? (
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
-                {existingDecks.map((deck, idx) => {
+                {editableDecks.map((deck, idx) => {
                   const deckId = deck._id || deck.id || ''
                   const isSelected = selectedDeckId === deckId
                   const count = deck.card_count || 0
@@ -569,5 +630,7 @@ export function AddSavedWordsToDeckModal({
       </div>
       )}
     </Modal>
+    <UpgradeModal open={upgradeModalOpen} onOpenChange={setUpgradeModalOpen} />
+    </>
   )
 }

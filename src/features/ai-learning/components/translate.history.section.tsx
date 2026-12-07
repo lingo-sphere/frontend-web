@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { formatDate } from '@/lib/format'
 import type { AiTranslationHistoryItem } from '@/features/ai-learning/services/ai.service'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface TranslateHistorySectionProps {
   items: AiTranslationHistoryItem[]
@@ -24,11 +25,13 @@ export function TranslateHistorySection({
   onToggleOpen,
   onSelect,
 }: TranslateHistorySectionProps) {
+  const { isVietnamese: isVi } = useLanguage()
+
   if (items.length === 0) return null
 
   return (
     <section
-      aria-label="Lịch sử dịch gần đây"
+      aria-label={isVi ? 'Lịch sử dịch gần đây' : 'Recent translation history'}
       className="overflow-hidden rounded-[24px] border border-border/85 bg-card shadow-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
@@ -38,10 +41,10 @@ export function TranslateHistorySection({
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-extrabold tracking-tight text-text-primary">
-              Lịch sử dịch gần đây
+              {isVi ? 'Lịch sử dịch gần đây' : 'Recent Translations'}
             </h2>
             <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-bold text-text-secondary tabular-nums">
-              {items.length} bản dịch
+              {items.length} {isVi ? 'bản dịch' : 'items'}
             </span>
           </div>
         </div>
@@ -51,7 +54,15 @@ export function TranslateHistorySection({
           onClick={onToggleOpen}
           className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-border/85 bg-surface px-3 text-xs font-bold text-text-secondary shadow-2xs transition hover:border-indigo-300 hover:text-indigo-700 cursor-pointer dark:hover:text-indigo-300"
         >
-          <span>{isOpen ? 'Thu gọn' : 'Xem lịch sử'}</span>
+          <span>
+            {isOpen
+              ? isVi
+                ? 'Thu gọn'
+                : 'Collapse'
+              : isVi
+                ? 'Xem lịch sử'
+                : 'View history'}
+          </span>
           {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
       </div>
@@ -99,7 +110,7 @@ export function TranslateHistorySection({
                 </div>
 
                 <div className="flex items-center justify-end text-[11.5px] font-bold text-primary transition-transform group-hover:translate-x-0.5">
-                  <span>Tải lại bản dịch</span>
+                  <span>{isVi ? 'Tải lại bản dịch' : 'Reload translation'}</span>
                   <ArrowRight size={12} className="ml-1" />
                 </div>
               </button>

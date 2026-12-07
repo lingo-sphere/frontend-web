@@ -1,7 +1,7 @@
 // Giao diện xem kết quả bài luyện nghe toàn màn hình dạng studio 2 cột vừa khít viewport không thanh cuộn.
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import {
   CheckCircle2,
@@ -98,6 +98,21 @@ export function ListeningSavedResult({
   const formattedTime = `${Math.floor(timeSeconds / 60)}:${String(
     Math.floor(timeSeconds % 60),
   ).padStart(2, '0')}`
+
+  const stopSpeech = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+    setPlayingKey(null)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
 
   const speakText = (text?: string, key?: string) => {
     if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -607,7 +622,10 @@ export function ListeningSavedResult({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {onRetry && (
               <Button
-                onClick={onRetry}
+                onClick={() => {
+                  stopSpeech()
+                  onRetry()
+                }}
                 variant="default"
                 className="h-9 gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-indigo-700 shadow-xs hover:bg-white/90 cursor-pointer"
               >
@@ -616,7 +634,10 @@ export function ListeningSavedResult({
               </Button>
             )}
             <Button
-              onClick={onBack}
+              onClick={() => {
+                stopSpeech()
+                onBack()
+              }}
               variant="outline"
               className="h-9 gap-1.5 rounded-xl border-white/30 bg-white/14 px-3.5 text-xs font-semibold text-white hover:bg-white/22 hover:text-white cursor-pointer"
             >

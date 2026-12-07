@@ -11,6 +11,8 @@ import {
   Save,
 } from 'lucide-react'
 import { AnimatedTimer } from '@/components/animated.timer'
+import { formatReadingTypeLabel } from '@/features/practice/lib/reading-display'
+import { useLanguage } from '@/hooks/use.language'
 import type {
   ReadingPassage,
   ReadingType,
@@ -75,9 +77,12 @@ export function ReadingWorkspaceHeader({
   onSave,
   onSubmit,
 }: ReadingWorkspaceHeaderProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const typeMeta = READING_TYPE_META[readingType]
+  const typeLabel = formatReadingTypeLabel(readingType, isVi)
   const progressPercent =
     questionsCount > 0 ? Math.round((answeredCount / questionsCount) * 100) : 0
+  const passageTitle = isVi ? (passage.title_vi || passage.title) : (passage.title || passage.title_vi)
 
   return (
     <div className="shrink-0 space-y-2">
@@ -90,7 +95,7 @@ export function ReadingWorkspaceHeader({
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border/90 bg-surface px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition-all hover:border-primary/40 hover:text-text-primary cursor-pointer"
           >
             <ArrowLeft size={15} />
-            <span>Quay lại</span>
+            <span>{isVi ? 'Quay lại' : 'Back'}</span>
           </button>
 
           <div className="hidden h-7 w-px shrink-0 bg-border/80 sm:block" />
@@ -98,12 +103,12 @@ export function ReadingWorkspaceHeader({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-[15px] font-extrabold tracking-tight text-text-primary sm:text-base">
-                {passage.title_vi || passage.title}
+                {passageTitle}
               </h1>
               <span
                 className={`hidden shrink-0 items-center rounded-md border px-2 py-0.5 text-[10.5px] font-extrabold sm:inline-flex ${typeMeta.badgeClass}`}
               >
-                {typeMeta.label}
+                {typeLabel}
               </span>
             </div>
 
@@ -111,8 +116,8 @@ export function ReadingWorkspaceHeader({
               <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10.5px] font-extrabold text-primary">
                 CEFR {passage.cefr_level || 'B1'}
               </span>
-              <span>• {passage.word_count || 0} từ</span>
-              <span>• {questionsCount} câu hỏi</span>
+              <span>• {passage.word_count || 0} {isVi ? 'từ' : 'words'}</span>
+              <span>• {questionsCount} {isVi ? 'câu hỏi' : 'questions'}</span>
             </div>
           </div>
         </div>
@@ -121,7 +126,7 @@ export function ReadingWorkspaceHeader({
           {questionsCount > 0 && (
             <div className="hidden items-center gap-2.5 rounded-xl border border-border/80 bg-surface-subtle/65 px-3 py-1.5 xl:flex">
               <span className="text-[11.5px] font-bold text-text-secondary tabular-nums">
-                Đã làm{' '}
+                {isVi ? 'Đã làm' : 'Done'}{' '}
                 <span className="text-text-primary">{answeredCount}</span>/
                 {questionsCount}
               </span>
@@ -140,7 +145,7 @@ export function ReadingWorkspaceHeader({
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
             >
               <CheckCircle2 size={14} />
-              <span>Đã hoàn tất</span>
+              <span>{isVi ? 'Đã hoàn tất' : 'Completed'}</span>
             </span>
           ) : (
             <div className="inline-flex h-9 items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 text-indigo-700 shadow-2xs dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300">
@@ -167,7 +172,7 @@ export function ReadingWorkspaceHeader({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/90 bg-surface px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition-all hover:border-primary/40 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <Save size={14} />
-            <span>Lưu tiến độ</span>
+            <span>{isVi ? 'Lưu tiến độ' : 'Save Draft'}</span>
           </button>
 
           <button
@@ -186,10 +191,10 @@ export function ReadingWorkspaceHeader({
             )}
             <span>
               {isSubmitted
-                ? 'Đã nộp'
+                ? (isVi ? 'Đã nộp' : 'Submitted')
                 : isPending
-                  ? 'Thử nộp lại'
-                  : `Nộp bài (${answeredCount}/${questionsCount})`}
+                  ? (isVi ? 'Thử nộp lại' : 'Retry Submit')
+                  : `${isVi ? 'Nộp bài' : 'Submit'} (${answeredCount}/${questionsCount})`}
             </span>
           </button>
         </div>
@@ -222,14 +227,14 @@ export function ReadingWorkspaceHeader({
                   onClick={onSave}
                   className="underline hover:text-amber-950 cursor-pointer"
                 >
-                  Đồng bộ lại
+                  {isVi ? 'Đồng bộ lại' : 'Retry Sync'}
                 </button>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
                   className="underline hover:text-amber-950 cursor-pointer"
                 >
-                  Tải lại phiên
+                  {isVi ? 'Tải lại phiên' : 'Reload Session'}
                 </button>
               </div>
             </div>

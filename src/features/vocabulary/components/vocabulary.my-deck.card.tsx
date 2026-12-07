@@ -13,7 +13,10 @@ import {
   Loader2,
 } from 'lucide-react'
 import type { Deck } from '@/features/vocabulary/schemas/vocabulary.schema'
-import { formatDeckCreatedDate } from '@/features/vocabulary/utils/deck.filter.utils'
+import {
+  formatDeckCreatedDate,
+  formatDeckTitleNoOrphan,
+} from '@/features/vocabulary/utils/deck.filter.utils'
 
 interface VocabularyMyDeckCardProps {
   deck: Deck
@@ -43,11 +46,15 @@ export function VocabularyMyDeckCard({
     isUserDeck &&
     Boolean(currentUserId) &&
     (deck.creator_id === currentUserId || deck.user_id === currentUserId)
+  const isForkedDeck = Boolean(deck.forked_from_deck_id)
+  const canToggleVisibility = isOwnDeck && !isForkedDeck
   const progressPercent =
     typeof deck.progress_percent === 'number' ? Math.round(deck.progress_percent) : 0
   const cardCount = deck.card_count ?? 0
 
-  const title = isVietnamese && deck.name_vi ? deck.name_vi : deck.name || deck.title
+  const title = formatDeckTitleNoOrphan(
+    (isVietnamese && deck.name_vi ? deck.name_vi : deck.name || deck.title) || '',
+  )
   const description =
     isVietnamese && deck.description_vi
       ? deck.description_vi
@@ -80,14 +87,22 @@ export function VocabularyMyDeckCard({
 
       <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1">
         <div className="flex items-center gap-1">
-          {isOwnDeck && (
+          {canToggleVisibility ? (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 onToggleVisibility(deck)
               }}
-              title={isPublic ? 'Công khai - Bấm để chuyển Riêng tư' : 'Riêng tư - Bấm để chuyển Công khai'}
+              title={
+                isPublic
+                  ? isVietnamese
+                    ? 'Công khai - Bấm để chuyển Riêng tư'
+                    : 'Public - Click to switch to Private'
+                  : isVietnamese
+                    ? 'Riêng tư - Bấm để chuyển Công khai'
+                    : 'Private - Click to switch to Public'
+              }
               className={`p-1.5 rounded-xl border backdrop-blur-xs transition-colors cursor-pointer ${
                 isPublic
                   ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
@@ -96,7 +111,18 @@ export function VocabularyMyDeckCard({
             >
               {isPublic ? <Globe size={13} /> : <Lock size={13} />}
             </button>
-          )}
+          ) : isOwnDeck && isForkedDeck ? (
+            <span
+              title={
+                isVietnamese
+                  ? 'Bản tùy biến riêng tư từ bộ thẻ cộng đồng (không thể công khai lại)'
+                  : 'Private customized copy of a community deck'
+              }
+              className="p-1.5 rounded-xl border border-border/60 bg-surface-subtle/80 text-text-tertiary backdrop-blur-xs"
+            >
+              <Lock size={13} />
+            </span>
+          ) : null}
 
           {onRequestDelete && (
             <button
@@ -106,7 +132,7 @@ export function VocabularyMyDeckCard({
                 onRequestDelete(deck)
               }}
               disabled={isDeleting}
-              title="Xóa bộ thẻ"
+              title={isVietnamese ? 'Xóa bộ thẻ' : 'Delete deck'}
               className="p-1.5 rounded-xl border border-border/60 bg-surface-subtle/80 text-text-tertiary hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 transition-colors cursor-pointer disabled:opacity-50"
             >
               {isDeleting ? <Loader2 size={13} className="animate-spin text-rose-600" /> : <Trash2 size={13} />}
@@ -145,16 +171,18 @@ export function VocabularyMyDeckCard({
       <div className="absolute right-3.5 bottom-9 z-20 flex max-w-[70%] items-center justify-end gap-2.5">
         <div className="space-y-0.5 text-right text-[10px] font-semibold leading-tight text-slate-200/95 sm:text-[11px]">
           <div className="flex items-center justify-end gap-1.5">
-            <span>{cardCount} từ vựng</span>
+            <span>{cardCount} {isVietnamese ? 'từ vựng' : 'words'}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>Tiến độ: {progressPercent}%</span>
+            <span>{isVietnamese ? 'Tiến độ' : 'Progress'}: {progressPercent}%</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
             <span>
               {createdDateLabel
                 ? `${isVietnamese ? 'Tạo' : 'Created'}: ${createdDateLabel}`
-                : 'Chu kỳ Spaced SRS'}
+                : isVietnamese
+                  ? 'Chu kỳ Spaced SRS'
+                  : 'Spaced SRS Cycle'}
             </span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">

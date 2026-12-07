@@ -9,10 +9,12 @@ import { notificationKeys } from '@/features/notifications/keys/notification.key
 export function refreshGamificationAfterActivity(queryClient: QueryClient, delayMs = 2000) {
   void queryClient.invalidateQueries({ queryKey: progressKeys.gamification() })
   void queryClient.invalidateQueries({ queryKey: notificationKeys.all })
+  void queryClient.invalidateQueries({ queryKey: ['users', 'leaderboard'] })
   if (delayMs > 0) {
     setTimeout(() => {
       void queryClient.invalidateQueries({ queryKey: progressKeys.gamification() })
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['users', 'leaderboard'] })
     }, delayMs)
   }
 }

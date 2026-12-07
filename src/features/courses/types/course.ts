@@ -2,6 +2,9 @@
 import type { CourseTestQuestion } from '@/features/courses/types/test.runner.types'
 import type { CourseStudySchedule, CourseChapterLockState } from '@/features/courses/types/schedule.types'
 import type { GrowthPoint } from '@/features/courses/components/course.growth.chart'
+import type { CourseAssessmentConfig } from '@/features/courses/lib/course-test-sync'
+
+export type { CourseAssessmentConfig }
 
 export type LessonStatus = 'locked' | 'available' | 'in-progress' | 'completed'
 export type ChapterStatus = 'locked' | 'available' | 'in-progress' | 'completed'
@@ -155,6 +158,8 @@ export interface Chapter {
   test_writing_prompt?: string
   test_writing_file_url?: string
   challenge_passing_score?: number
+  post_mini_passing_score?: number
+  assessment_config?: CourseAssessmentConfig
   status: ChapterStatus
 }
 
@@ -270,6 +275,8 @@ export interface Course {
   announcements?: CourseAnnouncement[]
   final_test_questions?: CourseTestQuestion[]
   final_test_duration_minutes?: number
+  final_test_passing_score?: number
+  assessment_config?: CourseAssessmentConfig
   final_test_audio_url?: string
   final_test_speaking_prompt?: string
   final_test_speaking_file_url?: string

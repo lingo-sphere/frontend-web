@@ -40,6 +40,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'vocabulary', labelVi: 'Từ vựng', labelEn: 'Vocabulary', icon: 'cards', path: '/vocabulary' },
       { id: 'mistakes', labelVi: 'Sổ tay lỗi sai', labelEn: 'Mistake Vault', icon: 'bookmarkCheck', path: '/practice/mistakes' },
       { id: 'placement-test', labelVi: 'Đề thi đầu vào', labelEn: 'Placement Test', icon: 'clipboardCheck', path: '/placement-test' },
+      { id: 'leaderboard', labelVi: 'Bảng xếp hạng', labelEn: 'Leaderboard', icon: 'trophy', path: '/leaderboard' },
     ],
   },
   {

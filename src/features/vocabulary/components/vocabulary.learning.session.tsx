@@ -13,11 +13,19 @@ import {
   AlertTriangle,
   ArrowRight,
   Bookmark,
+  BookOpen,
   CheckCircle2,
+  Crown,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/card";
 import { Button } from "@/components/button";
+import { ApiRequestError } from "@/lib/auth-error";
 import { useAuthStore } from "@/features/auth/store/auth.store";
+import { UpgradeModal } from "@/features/upgrade/components/upgrade.modal";
+import {
+  extractDeckQuotaError,
+  normalizeIpaPronunciation,
+} from "@/features/vocabulary/utils/deck.filter.utils";
 import type {
   VocabularyDeck,
   LearningResult,
@@ -168,7 +176,7 @@ export function VocabularyLearningSession({
     null,
   );
 
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [initialElapsedSeconds, setInitialElapsedSeconds] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [isPausing, setIsPausing] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -197,16 +205,26 @@ export function VocabularyLearningSession({
     };
   }, []);
 
-  useEffect(() => {
-    if (showExitConfirm || !sessionId) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [showExitConfirm, sessionId]);
-
   const [error, setError] = useState("");
+  const [initErrorState, setInitErrorState] = useState<{
+    title: string;
+    message: string;
+    isEmptySource: boolean;
+    isQuotaError?: boolean;
+  } | null>(null);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [retryInit, setRetryInit] = useState(0);
+
+  const stopAudio = () => {
+    audioRef.current?.pause();
+    if (
+      typeof window !== "undefined" &&
+      typeof window.speechSynthesis !== "undefined"
+    ) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlayingAudio(null);
+  };
   const revisionRef = useRef(0);
   const chainRef = useRef<Promise<unknown>>(Promise.resolve());
   const serialize = <T,>(operation: () => Promise<T>): Promise<T> => {
@@ -346,34 +364,9 @@ export function VocabularyLearningSession({
       );
     }
   };
-  const handleConfirmExit = async () => {
-    try {
-      await saveState("PAUSE");
-      setShowExitConfirm(false);
-      onExit();
-    } catch {
-      setError(
-        isVietnamese
-          ? "Chưa lưu được phiên. Hãy thử lại."
-          : "Session has not synced. Please retry.",
-      );
-    }
-  };
-
-  const formatTimer = (totalSeconds: number) => {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    if (hours > 0) {
-      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
-        2,
-        "0",
-      )}:${String(seconds).padStart(2, "0")}`;
-    }
-    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
-      2,
-      "0",
-    )}`;
+  const handleConfirmExit = () => {
+    setShowExitConfirm(false);
+    onExit();
   };
 
   useEffect(() => {
@@ -394,6 +387,7 @@ export function VocabularyLearningSession({
     async function initSession() {
       setIsLoading(true);
       setError("");
+      setInitErrorState(null);
       try {
         const resolvedSourceId = sourceId || deck?.id;
         const currentUrl =
@@ -445,7 +439,7 @@ export function VocabularyLearningSession({
         setSessionId(activeId);
         setTotalCount(res.total_items);
         revisionRef.current = res.revision || 0;
-        setElapsedSeconds(res.elapsed_seconds || 0);
+        setInitialElapsedSeconds(res.elapsed_seconds || 0);
 
         if (res.summary) {
           await handleFinishSession(activeId);
@@ -488,11 +482,73 @@ export function VocabularyLearningSession({
         }
       } catch (err: unknown) {
         if (!isMountedRef.current) return;
-        setError(
+        const quotaErr = extractDeckQuotaError(err);
+        if (quotaErr) {
+          const msg =
+            quotaErr.message ||
+            (isVietnamese
+              ? "Gói Miễn phí chỉ lưu/học tối đa 3 bộ thẻ có sẵn (Hệ thống & Cộng đồng). Hãy gỡ bớt bộ đã học xong hoặc nâng cấp VIP!"
+              : "Free plan allows up to 3 saved/active decks. Remove a completed deck or upgrade to VIP!");
+          setError(msg);
+          setInitErrorState({
+            title: isVietnamese
+              ? "Đạt giới hạn gói Miễn phí"
+              : "Free Plan Limit Reached",
+            message: msg,
+            isEmptySource: false,
+            isQuotaError: true,
+          });
+          return;
+        }
+
+        const isEmptySource =
+          err instanceof ApiRequestError &&
+          (err.status === 400 || err.message.includes("Không có thẻ hợp lệ"));
+
+        if (isEmptySource) {
+          const emptyCopy =
+            sourceType === "DUE_SRS"
+              ? {
+                  title: isVietnamese
+                    ? "Chưa có từ đến hạn ôn tập SRS"
+                    : "All Caught Up!",
+                  message: isVietnamese
+                    ? "Hiện tại chưa có từ vựng nào đến hạn ôn lại. Bạn có thể học thêm từ mới trong các bộ thẻ, hệ thống sẽ tự nhắc ôn đúng lúc sắp quên."
+                    : "You have no vocabulary due for review right now. Learn new words from decks and they will automatically return at the optimal SRS interval.",
+                }
+              : sourceType === "WRONG_WORDS"
+                ? {
+                    title: isVietnamese
+                      ? "Chưa có từ hay sai cần ôn"
+                      : "No Weak Words",
+                    message: isVietnamese
+                      ? "Tuyệt vời! Hiện bạn không có từ hay sai nào cần củng cố."
+                      : "Great job! You currently have no active weak words to review.",
+                  }
+                : {
+                    title: isVietnamese
+                      ? "Chưa có thẻ từ vựng hợp lệ"
+                      : "No Cards Available",
+                    message: isVietnamese
+                      ? "Bộ thẻ hoặc chủ đề này hiện chưa có thẻ từ vựng hợp lệ để bắt đầu phiên học."
+                      : "This deck or topic currently has no valid cards to study.",
+                  };
+          setInitErrorState({ ...emptyCopy, isEmptySource: true });
+          return;
+        }
+
+        const fallbackMsg =
           isVietnamese
             ? "Không thể tải phiên học. Hãy thử lại hoặc bắt đầu phiên mới."
-            : "Unable to load session. Retry or start a new session.",
-        );
+            : "Unable to load session. Retry or start a new session.";
+        setError(fallbackMsg);
+        setInitErrorState({
+          title: isVietnamese
+            ? "Không thể tải phiên học"
+            : "Unable to load session",
+          message: fallbackMsg,
+          isEmptySource: false,
+        });
       } finally {
         if (isMountedRef.current) {
           clearTimeout(slowLoadingTimer);
@@ -636,9 +692,11 @@ export function VocabularyLearningSession({
     )
       return;
 
+    stopAudio();
     answerRequest.current = true;
     setIsSubmitting(true);
 
+    let shouldAutoAdvanceFlashcard = false;
     try {
       const requestStorage = `vocabulary-answer:${userId}:${sessionId}:${currentQuestion.question_id}`;
       const pending = sessionStorage.getItem(requestStorage);
@@ -656,7 +714,6 @@ export function VocabularyLearningSession({
       if (!isMountedRef.current) return;
       revisionRef.current = result.revision;
       setError("");
-      setFeedback(result);
       setAnsweredCards((cards) =>
         cards.some(
           (card) => card.question.question_id === currentQuestion.question_id,
@@ -680,6 +737,12 @@ export function VocabularyLearningSession({
           setIsRelearning(Boolean(result.progress.is_relearning));
         }
       }
+
+      if (currentQuestion.mode === "FLASHCARD" && autoAdvance) {
+        shouldAutoAdvanceFlashcard = true;
+      } else {
+        setFeedback(result);
+      }
     } catch (err: unknown) {
       setError(
         isVietnamese
@@ -690,6 +753,10 @@ export function VocabularyLearningSession({
     } finally {
       answerRequest.current = false;
       if (isMountedRef.current) setIsSubmitting(false);
+    }
+
+    if (shouldAutoAdvanceFlashcard && isMountedRef.current && sessionId) {
+      void fetchNextQuestion(sessionId);
     }
   };
 
@@ -806,6 +873,7 @@ export function VocabularyLearningSession({
   };
 
   const handleSelectMode = async (newMode: string) => {
+    stopAudio();
     setSelectedMode(newMode);
     setShowModeMenu(false);
 
@@ -904,7 +972,8 @@ export function VocabularyLearningSession({
             : undefined);
 
     const fallbackAndAutoGenerate = () => {
-      if (!wordText) {
+      const lexicalItemId = currentQuestion?.lexical_item_id;
+      if (!wordText && !lexicalItemId) {
         setIsPlayingAudio(null);
         setAudioNotice(
           isVietnamese
@@ -917,45 +986,61 @@ export function VocabularyLearningSession({
         speakWord(wordText, 0.9, type === "uk" ? "en-GB" : "en-US");
       }
 
-      if (wordText) {
-        const levelMatch = rawAudioUrl?.match(/\/(A1|A2|B1|B2|C1|C2)\//i);
-        const cefrLevel = levelMatch
-          ? levelMatch[1].toUpperCase()
-          : (currentQuestion?.prompt as any)?.cefr_level || "B1";
+      const levelMatch = rawAudioUrl?.match(/\/(A1|A2|B1|B2|C1|C2)\//i);
+      const cefrLevel = levelMatch
+        ? levelMatch[1].toUpperCase()
+        : (currentQuestion?.prompt as any)?.cefr_level || "B1";
 
-        vocabularyService
-          .autoGenerateAudio({
-            lexical_item_id: currentQuestion?.lexical_item_id,
-            word: wordText,
-            accent: type,
-            cefr_level: cefrLevel,
-          })
-          .then((res) => {
-            if (res.success && currentQuestion?.prompt) {
-              if (res.audio_url_us) {
-                currentQuestion.prompt.audio_url_us = res.audio_url_us;
-              }
-              if (res.audio_url_uk) {
-                currentQuestion.prompt.audio_url_uk = res.audio_url_uk;
-              }
-              const targetUrl =
-                type === "us" ? res.audio_url_us : res.audio_url_uk;
-              if (targetUrl) {
-                if (type === "us") {
-                  currentQuestion.prompt.audio_url = res.audio_url_us;
-                } else {
-                  currentQuestion.prompt.audio_url = res.audio_url_uk;
-                }
-                setIsPlayingAudio(type);
-                const genAudio = new Audio(resolveAudioUrl(targetUrl));
-                audioRef.current = genAudio;
-                genAudio.onended = () => setIsPlayingAudio(null);
-                genAudio.play().catch(() => {});
-              }
+      vocabularyService
+        .autoGenerateAudio({
+          lexical_item_id: lexicalItemId,
+          word: wordText || undefined,
+          accent: type,
+          cefr_level: cefrLevel,
+        })
+        .then((res) => {
+          if (res.success && currentQuestion?.prompt) {
+            if (res.audio_url_us) {
+              currentQuestion.prompt.audio_url_us = res.audio_url_us;
             }
-          })
-          .catch(() => {});
-      }
+            if (res.audio_url_uk) {
+              currentQuestion.prompt.audio_url_uk = res.audio_url_uk;
+            }
+            const targetUrl =
+              type === "us" ? res.audio_url_us : res.audio_url_uk;
+            if (targetUrl) {
+              if (type === "us") {
+                currentQuestion.prompt.audio_url = res.audio_url_us;
+              } else {
+                currentQuestion.prompt.audio_url = res.audio_url_uk;
+              }
+              setIsPlayingAudio(type);
+              const genAudio = new Audio(resolveAudioUrl(targetUrl));
+              audioRef.current = genAudio;
+              genAudio.onended = () => setIsPlayingAudio(null);
+              genAudio.play().catch(() => {});
+              return;
+            }
+          }
+          if (!wordText) {
+            setIsPlayingAudio(null);
+            setAudioNotice(
+              isVietnamese
+                ? "Không phát được audio. Hãy thử lại hoặc đổi chế độ học."
+                : "Audio unavailable. Retry or switch mode.",
+            );
+          }
+        })
+        .catch(() => {
+          if (!wordText) {
+            setIsPlayingAudio(null);
+            setAudioNotice(
+              isVietnamese
+                ? "Không phát được audio. Hãy thử lại hoặc đổi chế độ học."
+                : "Audio unavailable. Retry or switch mode.",
+            );
+          }
+        });
     };
 
     if (rawAudioUrl) {
@@ -1019,17 +1104,26 @@ export function VocabularyLearningSession({
     },
     [currentQuestion?.question_id],
   );
+  const lastAutoPlayedKeyRef = useRef<string | null>(null);
   useEffect(() => {
+    const shouldAutoPlay =
+      currentQuestion?.mode === "FLASHCARD" ||
+      currentQuestion?.mode === "MULTIPLE_CHOICE" ||
+      currentQuestion?.mode === "LISTEN_TYPE";
     if (
       !currentQuestion ||
+      !shouldAutoPlay ||
       feedback ||
       reviewIndex !== null ||
       !preferences.autoPlayAudio
     )
       return;
+    const autoPlayKey = `${currentQuestion.question_id || currentQuestion.lexical_item_id}:${currentQuestion.mode}`;
+    if (lastAutoPlayedKeyRef.current === autoPlayKey) return;
+    lastAutoPlayedKeyRef.current = autoPlayKey;
     const timer = setTimeout(() => handlePlayAudio("us"), 150);
     return () => clearTimeout(timer);
-  }, [currentQuestion?.question_id, preferences.autoPlayAudio, reviewIndex]);
+  }, [currentQuestion?.question_id, currentQuestion?.mode, preferences.autoPlayAudio, reviewIndex]);
 
   usePracticeControls({
     root: sessionRoot,
@@ -1142,33 +1236,150 @@ export function VocabularyLearningSession({
     );
   }
 
-  if (!currentQuestion)
+  if (!currentQuestion) {
+    if (initErrorState?.isEmptySource) {
+      const isPositiveEmpty =
+        sourceType === "DUE_SRS" || sourceType === "WRONG_WORDS";
+      return (
+        <div
+          ref={sessionRoot}
+          className="vocabulary-study-shell flex min-h-[60vh] items-center justify-center px-4 py-10"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-border/85 bg-card p-7 text-center shadow-sm space-y-4">
+            <div
+              className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${
+                isPositiveEmpty
+                  ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                  : "bg-primary/10 text-primary"
+              }`}
+            >
+              {isPositiveEmpty ? (
+                <CheckCircle2 size={28} />
+              ) : (
+                <BookOpen size={28} />
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-black text-text-primary">
+                {initErrorState.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-text-secondary">
+                {initErrorState.message}
+              </p>
+            </div>
+            <Button
+              onClick={onExit}
+              className="w-full rounded-xl bg-primary font-bold text-white hover:bg-primary-hover"
+            >
+              {isVietnamese ? "Quay lại" : "Go Back"}
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    if (initErrorState?.isQuotaError) {
+      return (
+        <div
+          ref={sessionRoot}
+          className="vocabulary-study-shell flex min-h-[60vh] items-center justify-center px-4 py-10"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-amber-300/60 bg-card p-7 text-center shadow-sm space-y-4 dark:border-amber-500/30">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <Crown size={28} />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-black text-text-primary">
+                {initErrorState.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-text-secondary">
+                {initErrorState.message}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+              <Button
+                variant="outline"
+                onClick={onExit}
+                className="flex-1 rounded-xl"
+              >
+                {isVietnamese ? "Quay lại" : "Go Back"}
+              </Button>
+              <Button
+                onClick={() => setUpgradeModalOpen(true)}
+                className="flex-1 gap-1.5 rounded-xl bg-zinc-900 font-bold text-amber-300 hover:bg-zinc-800 dark:bg-amber-500/20 dark:text-amber-300"
+              >
+                <Crown size={15} />
+                <span>{isVietnamese ? "Nâng cấp VIP" : "Upgrade VIP"}</span>
+              </Button>
+            </div>
+          </div>
+          <UpgradeModal
+            open={upgradeModalOpen}
+            onOpenChange={setUpgradeModalOpen}
+          />
+        </div>
+      );
+    }
+
     return (
       <div
         ref={sessionRoot}
         role="alert"
-        className="vocabulary-study-shell p-6 space-y-4"
+        className="vocabulary-study-shell flex min-h-[55vh] items-center justify-center px-4 py-10"
       >
-        <p>{error || "Chưa có câu hỏi / No question available"}</p>
-        <Button onClick={() => setRetryInit((n) => n + 1)}>Thử lại</Button>
-        <Button
-          variant="outline"
-          onClick={() => {
-            sessionStorage.removeItem(pointerKey);
-            sessionStorage.removeItem(`${pointerKey}:start-key`);
-            updateUrlSessionId(null);
-            setRetryInit((n) => n + 1);
-          }}
-        >
-          Bắt đầu phiên mới
-        </Button>
-        <Button variant="outline" onClick={onExit}>
-          Quay lại
-        </Button>
+        <div className="w-full max-w-md rounded-3xl border border-border/85 bg-card p-7 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+            <AlertTriangle size={24} />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base font-extrabold text-text-primary">
+              {initErrorState?.title ||
+                (isVietnamese
+                  ? "Chưa thể tải phiên học"
+                  : "Unable to load session")}
+            </h2>
+            <p className="text-sm leading-relaxed text-text-secondary">
+              {initErrorState?.message ||
+                error ||
+                (isVietnamese
+                  ? "Chưa có câu hỏi để hiển thị."
+                  : "No question available.")}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <Button onClick={() => setRetryInit((n) => n + 1)}>
+              {isVietnamese ? "Thử lại" : "Retry"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                sessionStorage.removeItem(pointerKey);
+                sessionStorage.removeItem(`${pointerKey}:start-key`);
+                updateUrlSessionId(null);
+                setRetryInit((n) => n + 1);
+              }}
+            >
+              {isVietnamese ? "Bắt đầu phiên mới" : "Start Fresh Session"}
+            </Button>
+            <Button variant="outline" onClick={onExit}>
+              {isVietnamese ? "Quay lại" : "Back"}
+            </Button>
+          </div>
+        </div>
       </div>
     );
+  }
 
   const { mode, prompt, options = [] } = currentQuestion;
+  const posLabel =
+    prompt.part_of_speech || (isVietnamese ? "Từ vựng" : "Vocabulary");
+  const cleanPromptIpa = normalizeIpaPronunciation(prompt.ipa, prompt.word);
+  const reviewCleanIpa = reviewCard
+    ? normalizeIpaPronunciation(
+        reviewCard.question.prompt.ipa,
+        reviewCard.question.prompt.word,
+      )
+    : "";
   const canBookmarkCurrentWord =
     Boolean(currentQuestion.lexical_item_id) &&
     !currentQuestion.lexical_item_id.startsWith("card:") &&
@@ -1222,7 +1433,8 @@ export function VocabularyLearningSession({
         resolvedCount={resolvedCount}
         progressPercent={progressPercent}
         isRelearning={isRelearning}
-        elapsedTimerText={formatTimer(elapsedSeconds)}
+        initialElapsedSeconds={initialElapsedSeconds}
+        isTimerRunning={Boolean(sessionId) && !showExitConfirm}
         autoAdvance={autoAdvance}
         isModeDisabled={reviewIndex !== null || isLoading || isSubmitting}
         isVietnamese={isVietnamese}
@@ -1313,9 +1525,9 @@ export function VocabularyLearningSession({
                 {reviewCard.question.prompt.word ||
                   reviewCard.feedback.correct_answer}
               </h2>
-              {reviewCard.question.prompt.ipa && (
+              {reviewCleanIpa && (
                 <p className="font-mono text-sm text-text-secondary">
-                  {reviewCard.question.prompt.ipa}
+                  /{reviewCleanIpa}/
                 </p>
               )}
               <p className="text-base font-semibold text-primary">
@@ -1397,15 +1609,15 @@ export function VocabularyLearningSession({
                         inert={isFlipped}
                         style={{ backfaceVisibility: "hidden" }}
                       >
-                        <span className="mb-2 rounded-full bg-primary/15 px-3 py-1 text-[12px] font-bold text-primary">
-                          {prompt.part_of_speech}
+                        <span className="mb-2.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                          {posLabel}
                         </span>
                         <h2 className="text-[36px] font-extrabold text-text-primary sm:text-[42px]">
                           {prompt.word}
                         </h2>
-                        {preferences.showPhonetic && prompt.ipa && (
+                        {preferences.showPhonetic && cleanPromptIpa && (
                           <p className="mt-2 font-mono text-[16px] text-text-secondary">
-                            {prompt.ipa}
+                            /{cleanPromptIpa}/
                           </p>
                         )}
 
@@ -1490,14 +1702,40 @@ export function VocabularyLearningSession({
                           transform: "rotateY(180deg)",
                         }}
                       >
-                        <span className="mb-2 text-[12px] font-semibold text-text-tertiary">
-                          {isVietnamese
-                            ? "Nghĩa tiếng Việt"
-                            : "Vietnamese Meaning"}
+                        <span className="mb-2.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                          {posLabel}
                         </span>
                         <h2 className="text-[26px] font-extrabold text-primary sm:text-[30px] text-center">
                           {prompt.meaning_vi}
                         </h2>
+                        <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm text-text-secondary">
+                          <span className="font-bold text-text-primary">
+                            {prompt.word}
+                          </span>
+                          {preferences.showPhonetic && cleanPromptIpa && (
+                            <span className="font-mono text-[13px] text-text-tertiary">
+                              /{cleanPromptIpa}/
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handlePlayAudio("us");
+                            }}
+                            aria-label={
+                              isVietnamese ? "Phát âm từ này" : "Play audio"
+                            }
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary transition hover:bg-primary/20 cursor-pointer"
+                          >
+                            <Volume2
+                              size={14}
+                              className={
+                                isPlayingAudio ? "animate-pulse" : ""
+                              }
+                            />
+                          </button>
+                        </div>
                         {prompt.examples && prompt.examples.length > 0 && (
                           <div className="mt-4 max-w-full text-center rounded-xl bg-surface-subtle p-3">
                             <p className="text-[13px] italic text-text-primary">
@@ -1518,9 +1756,9 @@ export function VocabularyLearningSession({
                         <button
                           type="button"
                           aria-keyshortcuts="1"
-                          disabled={isSubmitting || isLoading || !isFlipped}
+                          disabled={isSubmitting || isLoading}
                           onClick={() => handleSubmitAnswer("again")}
-                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-rose-300 bg-rose-50/90 text-rose-800 shadow-xs transition hover:bg-rose-100 hover:border-rose-400 active:scale-95 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-rose-300 bg-rose-50/90 text-rose-800 shadow-xs transition hover:bg-rose-100 hover:border-rose-400 active:scale-95 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 cursor-pointer"
                         >
                           <span className="text-[14px] sm:text-[15px] font-extrabold uppercase tracking-wide">
                             {isVietnamese ? "Học lại" : "Again"}{" "}
@@ -1534,9 +1772,9 @@ export function VocabularyLearningSession({
                         <button
                           type="button"
                           aria-keyshortcuts="2"
-                          disabled={isSubmitting || isLoading || !isFlipped}
+                          disabled={isSubmitting || isLoading}
                           onClick={() => handleSubmitAnswer("hard")}
-                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-50/90 text-amber-800 shadow-xs transition hover:bg-amber-100 hover:border-amber-400 active:scale-95 disabled:opacity-50 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-50/90 text-amber-800 shadow-xs transition hover:bg-amber-100 hover:border-amber-400 active:scale-95 disabled:opacity-50 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200 cursor-pointer"
                         >
                           <span className="text-[14px] sm:text-[15px] font-extrabold uppercase tracking-wide">
                             {isVietnamese ? "Khó" : "Hard"}{" "}
@@ -1550,9 +1788,9 @@ export function VocabularyLearningSession({
                         <button
                           type="button"
                           aria-keyshortcuts="3"
-                          disabled={isSubmitting || isLoading || !isFlipped}
+                          disabled={isSubmitting || isLoading}
                           onClick={() => handleSubmitAnswer("good")}
-                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-indigo-300 bg-indigo-50/90 text-indigo-800 shadow-xs transition hover:bg-indigo-100 hover:border-indigo-400 active:scale-95 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200"
+                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-indigo-300 bg-indigo-50/90 text-indigo-800 shadow-xs transition hover:bg-indigo-100 hover:border-indigo-400 active:scale-95 disabled:opacity-50 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200 cursor-pointer"
                         >
                           <span className="text-[14px] sm:text-[15px] font-extrabold uppercase tracking-wide">
                             {isVietnamese ? "Tốt" : "Good"}{" "}
@@ -1566,9 +1804,9 @@ export function VocabularyLearningSession({
                         <button
                           type="button"
                           aria-keyshortcuts="4"
-                          disabled={isSubmitting || isLoading || !isFlipped}
+                          disabled={isSubmitting || isLoading}
                           onClick={() => handleSubmitAnswer("easy")}
-                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-blue-300 bg-blue-50/90 text-blue-800 shadow-xs transition hover:bg-blue-100 hover:border-blue-400 active:scale-95 disabled:opacity-50 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200"
+                          className="flex h-[68px] sm:h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-blue-300 bg-blue-50/90 text-blue-800 shadow-xs transition hover:bg-blue-100 hover:border-blue-400 active:scale-95 disabled:opacity-50 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200 cursor-pointer"
                         >
                           <span className="text-[14px] sm:text-[15px] font-extrabold uppercase tracking-wide">
                             {isVietnamese ? "Dễ" : "Easy"}{" "}
@@ -1583,17 +1821,17 @@ export function VocabularyLearningSession({
                       <div className="flex items-center justify-center gap-3 sm:gap-5 pt-1">
                         <button
                           type="button"
-                          disabled={isSubmitting || isLoading || !isFlipped}
+                          aria-keyshortcuts="5"
+                          disabled={isSubmitting || isLoading}
                           onClick={handleMarkMastered}
-                          className="inline-flex items-center gap-2 rounded-xl border border-violet-300/80 bg-violet-50 px-4 py-2 text-[14px] font-bold text-violet-700 shadow-xs transition hover:bg-violet-100 hover:border-violet-400 active:scale-95 disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-300 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300/80 bg-violet-50 px-4 py-2 text-[14px] font-bold text-violet-700 shadow-xs transition hover:bg-violet-100 hover:border-violet-400 active:scale-95 disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-300 cursor-pointer"
                         >
-                          <CheckCircle2
-                            size={18}
-                            className="text-violet-600 dark:text-violet-400"
-                          />
                           <span>
-                            {isVietnamese ? "Thành thạo" : "Mastered"}
+                            {isVietnamese
+                              ? "Thành thạo (Đã thuộc hẳn)"
+                              : "Mastered"}
                           </span>
+                          <kbd className="text-[10px] opacity-70">5</kbd>
                         </button>
 
                         <button
@@ -1661,59 +1899,61 @@ export function VocabularyLearningSession({
                     </h2>
 
                     {preferences.showPhonetic &&
-                      prompt.ipa &&
+                      cleanPromptIpa &&
                       mode !== "REVERSE" && (
                         <p className="mt-1.5 font-mono text-[15px] text-text-secondary">
-                          {prompt.ipa}
+                          /{cleanPromptIpa}/
                         </p>
                       )}
 
-                    <div className="mt-4 flex items-center justify-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handlePlayAudio("us")}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
-                          isPlayingAudio === "us"
-                            ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
-                            : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
-                        }`}
-                        title={
-                          isVietnamese
-                            ? "Phát âm en-US"
-                            : "Play en-US pronunciation"
-                        }
-                      >
-                        <Volume2
-                          size={14}
-                          className={
-                            isPlayingAudio === "us" ? "animate-pulse" : ""
+                    {mode !== "REVERSE" && (
+                      <div className="mt-4 flex items-center justify-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handlePlayAudio("us")}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
+                            isPlayingAudio === "us"
+                              ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
+                              : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
+                          }`}
+                          title={
+                            isVietnamese
+                              ? "Phát âm en-US"
+                              : "Play en-US pronunciation"
                           }
-                        />
-                        <span>en-US</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePlayAudio("uk")}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
-                          isPlayingAudio === "uk"
-                            ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
-                            : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
-                        }`}
-                        title={
-                          isVietnamese
-                            ? "Phát âm en-UK"
-                            : "Play en-UK pronunciation"
-                        }
-                      >
-                        <Volume2
-                          size={14}
-                          className={
-                            isPlayingAudio === "uk" ? "animate-pulse" : ""
+                        >
+                          <Volume2
+                            size={14}
+                            className={
+                              isPlayingAudio === "us" ? "animate-pulse" : ""
+                            }
+                          />
+                          <span>en-US</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePlayAudio("uk")}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer ${
+                            isPlayingAudio === "uk"
+                              ? "border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm"
+                              : "border-border/90 bg-card text-text-primary hover:border-indigo-300 hover:text-indigo-700"
+                          }`}
+                          title={
+                            isVietnamese
+                              ? "Phát âm en-UK"
+                              : "Play en-UK pronunciation"
                           }
-                        />
-                        <span>en-UK</span>
-                      </button>
-                    </div>
+                        >
+                          <Volume2
+                            size={14}
+                            className={
+                              isPlayingAudio === "uk" ? "animate-pulse" : ""
+                            }
+                          />
+                          <span>en-UK</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -2036,73 +2276,17 @@ export function VocabularyLearningSession({
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-bold ${
-                          mode === "FLASHCARD"
-                            ? feedback.is_correct
-                              ? "bg-indigo-500 text-white"
-                              : "bg-primary text-white"
-                            : feedback.result === "CORRECT"
-                              ? "bg-indigo-500 text-white"
-                              : feedback.result === "NEAR_CORRECT"
-                                ? "bg-amber-500 text-white"
-                                : "bg-rose-500 text-white"
-                        }`}
-                      >
-                        {mode === "FLASHCARD" ? (
-                          feedback.is_correct ? (
-                            <Check size={18} />
-                          ) : (
-                            <RotateCcw size={18} />
-                          )
-                        ) : feedback.result === "CORRECT" ? (
-                          <Check size={18} />
-                        ) : feedback.result === "NEAR_CORRECT" ? (
-                          <AlertTriangle size={18} />
-                        ) : (
-                          <X size={18} />
-                        )}
-                      </div>
+                    {mode !== "FLASHCARD" &&
+                    feedback.result !== "CORRECT" &&
+                    feedback.result !== "NEAR_CORRECT" ? (
                       <div>
-                        <h4 className="text-[15px] font-bold">
-                          {mode === "FLASHCARD"
-                            ? feedback.is_correct
-                              ? isVietnamese
-                                ? "Đã lưu đánh giá"
-                                : "Rating saved"
-                              : isVietnamese
-                                ? "Sẽ ôn lại thẻ này ở cuối phiên! 🔁"
-                                : "Will review this card again!"
-                            : feedback.result === "CORRECT"
-                              ? feedback.bonus_xp || isRelearning
-                                ? isVietnamese
-                                  ? "Đã ôn lại chính xác"
-                                  : "Reviewed correctly"
-                                : isVietnamese
-                                  ? "Chính xác"
-                                  : "Correct!"
-                              : feedback.result === "NEAR_CORRECT"
-                                ? isVietnamese
-                                  ? "Suýt đúng rồi!"
-                                  : "Almost Correct!"
-                                : isVietnamese
-                                  ? "Chưa chính xác!"
-                                  : "Incorrect"}
-                        </h4>
-                        <p className="mt-1 text-[13px]">
-                          {feedback.message ||
-                            (mode !== "FLASHCARD" &&
-                              feedback.result !== "CORRECT" && (
-                                <span>
-                                  {isVietnamese
-                                    ? "Đáp án đúng là:"
-                                    : "Correct answer:"}{" "}
-                                  <strong className="underline">
-                                    {feedback.correct_answer}
-                                  </strong>
-                                </span>
-                              ))}
+                        <p className="text-[14px] font-semibold">
+                          {isVietnamese
+                            ? "Chưa chính xác, đáp án là: "
+                            : "Incorrect, the answer is: "}
+                          <strong className="font-black underline">
+                            {feedback.correct_answer}
+                          </strong>
                         </p>
                         {feedback.meaning_vi && (
                           <p className="mt-0.5 text-[12px] opacity-80">
@@ -2110,20 +2294,89 @@ export function VocabularyLearningSession({
                             {feedback.meaning_vi}
                           </p>
                         )}
-                        {getAutoAdvanceDelay(
-                          mode,
-                          feedback.result,
-                          autoAdvance,
-                        ) !== null &&
-                          !error && (
-                            <p className="mt-1 text-xs opacity-75">
-                              {isVietnamese
-                                ? "Đang chuyển sang từ tiếp theo…"
-                                : "Moving to the next word…"}
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-bold ${
+                            mode === "FLASHCARD"
+                              ? feedback.is_correct
+                                ? "bg-indigo-500 text-white"
+                                : "bg-primary text-white"
+                              : feedback.result === "CORRECT"
+                                ? "bg-indigo-500 text-white"
+                                : "bg-amber-500 text-white"
+                          }`}
+                        >
+                          {mode === "FLASHCARD" ? (
+                            feedback.is_correct ? (
+                              <Check size={18} />
+                            ) : (
+                              <RotateCcw size={18} />
+                            )
+                          ) : feedback.result === "CORRECT" ? (
+                            <Check size={18} />
+                          ) : (
+                            <AlertTriangle size={18} />
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="text-[15px] font-bold">
+                            {mode === "FLASHCARD"
+                              ? feedback.is_correct
+                                ? isVietnamese
+                                  ? "Đã lưu đánh giá"
+                                  : "Rating saved"
+                                : isVietnamese
+                                  ? "Sẽ ôn lại thẻ này ở cuối phiên! 🔁"
+                                  : "Will review this card again!"
+                              : feedback.result === "CORRECT"
+                                ? feedback.bonus_xp || isRelearning
+                                  ? isVietnamese
+                                    ? "Đã ôn lại chính xác"
+                                    : "Reviewed correctly"
+                                  : isVietnamese
+                                    ? "Chính xác"
+                                    : "Correct!"
+                                : isVietnamese
+                                  ? "Suýt đúng rồi!"
+                                  : "Almost Correct!"}
+                          </h4>
+                          <p className="mt-1 text-[13px]">
+                            {feedback.message ||
+                              (mode !== "FLASHCARD" &&
+                                feedback.result === "NEAR_CORRECT" && (
+                                  <span>
+                                    {isVietnamese
+                                      ? "Đáp án đúng là:"
+                                      : "Correct answer:"}{" "}
+                                    <strong className="underline">
+                                      {feedback.correct_answer}
+                                    </strong>
+                                  </span>
+                                ))}
+                          </p>
+                          {feedback.meaning_vi && (
+                            <p className="mt-0.5 text-[12px] opacity-80">
+                              {isVietnamese ? "Nghĩa:" : "Meaning:"}{" "}
+                              {feedback.meaning_vi}
                             </p>
                           )}
+                          {getAutoAdvanceDelay(
+                            mode,
+                            feedback.result,
+                            autoAdvance,
+                          ) !== null &&
+                            !error && (
+                              <p className="mt-1 text-xs opacity-75">
+                                {isVietnamese
+                                  ? "Đang chuyển sang từ tiếp theo…"
+                                  : "Moving to the next word…"}
+                              </p>
+                            )}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <Button
                       onClick={handleNext}
@@ -2185,56 +2438,19 @@ export function VocabularyLearningSession({
                   : "Tap to study · Swipe right to review the previous card")}
         </p>
       )}
-      <nav
-        aria-label={
-          isVietnamese ? "Điều hướng thẻ học" : "Study card navigation"
-        }
-        className={`vocabulary-mobile-navigation ${reviewCard ? "sm:flex sm:justify-between sm:pt-4" : ""}`}
-      >
-        <button
-          type="button"
-          onClick={handleStudyPrevious}
-          disabled={navigationBlocked || previousReviewIndex < 0}
-        >
-          {isVietnamese ? "← Trước" : "← Previous"}
-        </button>
-        <span className="text-xs text-text-secondary">
-          {reviewCard
-            ? isVietnamese
-              ? "Đang xem lại"
-              : "Reviewing"
-            : isVietnamese
-              ? "Đang học"
-              : "Studying"}
-        </span>
-        <button
-          type="button"
-          onClick={handleStudyNext}
-          disabled={navigationBlocked || (!reviewCard && !feedback)}
-        >
-          {isLoading
-            ? isVietnamese
-              ? "Đang tải…"
-              : "Loading…"
-            : isVietnamese
-              ? "Tiếp →"
-              : "Next →"}
-        </button>
-      </nav>
-
       <PracticeExitConfirmModal
         isOpen={showExitConfirm}
         onClose={handleResume}
         onConfirmExit={handleConfirmExit}
         title={
           isVietnamese
-            ? "Tạm dừng phiên học từ vựng?"
-            : "Pause Vocabulary Session?"
+            ? "Rời khỏi phiên học từ vựng?"
+            : "Exit Vocabulary Session?"
         }
         description={
           isVietnamese
-            ? "Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn dừng bài học này?"
-            : "Study timer is paused. Are you sure you want to stop?"
+            ? "Bạn có chắc muốn rời khỏi phiên học này không?"
+            : "Are you sure you want to leave this vocabulary session?"
         }
         savedNotice={
           isVietnamese

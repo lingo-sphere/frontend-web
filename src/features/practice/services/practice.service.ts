@@ -6,6 +6,18 @@ import { waitForPracticeGrade, SPEAKING_FOREGROUND_GRADING_MS } from '../lib/wai
 
 import { api } from '@/services/api.client'
 import { API_CONFIG } from '@/config/api.config'
+import type { SpeakingAttempt } from '@/features/practice/types/speaking'
+import type { WritingStats } from '@/features/practice/types/writing'
+
+export interface PaginatedWritingSubmissionsResponse {
+  items?: Record<string, unknown>[]
+  total?: number
+  page?: number
+  limit?: number
+  total_pages?: number
+  score_groups?: NonNullable<WritingStats['score_groups']>
+  data?: PaginatedWritingSubmissionsResponse
+}
 import {
   BackendListeningExerciseSchema,
   BackendListeningExercisePaginatedSchema,
@@ -70,7 +82,7 @@ export const practiceService = {
     return api.post(API_CONFIG.ENDPOINTS.PRACTICE.LISTENING_DICTATION_SUBMIT, payload)
   },
 
-  async getSpeakingExercises(params?: { part?: number }): Promise<BackendSpeakingExercise[]> {
+  async getSpeakingExercises(params?: { part?: number; exercise_type?: string; context_id?: string; cefr_level?: string; difficulty_level?: string }): Promise<BackendSpeakingExercise[]> {
     return api.get<BackendSpeakingExercise[]>(
       API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING,
       params as Record<string, unknown>,
@@ -125,8 +137,30 @@ export const practiceService = {
     return api.get(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_ANALYSIS(attemptId))
   },
 
-  async getMySpeakingAttempts(limit = 20): Promise<any[]> {
-    return api.get<any[]>(`${API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_MY_ATTEMPTS}?limit=${limit}`)
+  async getMySpeakingAttempts(limit = 20): Promise<SpeakingAttempt[]> {
+    const res = await api.get<SpeakingAttempt[] | { items?: SpeakingAttempt[] }>(`${API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_MY_ATTEMPTS}?limit=${limit}`)
+    return Array.isArray(res) ? res : (res?.items || [])
+  },
+
+  async getMySpeakingAttemptsPaginated(params?: { page?: number; limit?: number; sort_by?: 'recent' | 'highest' | 'lowest' }): Promise<{ items: SpeakingAttempt[]; total: number; page: number; limit: number; total_pages: number }> {
+    const page = params?.page ?? 1
+    const limit = params?.limit ?? 10
+    const sortBy = params?.sort_by ?? 'recent'
+    const res = await api.get<SpeakingAttempt[] | { items?: SpeakingAttempt[]; total?: number; page?: number; limit?: number; total_pages?: number }>(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_MY_ATTEMPTS, {
+      page,
+      limit,
+      sort_by: sortBy,
+    })
+    if (Array.isArray(res)) {
+      return { items: res, total: res.length, page: 1, limit: res.length || limit, total_pages: 1 }
+    }
+    return {
+      items: res?.items || [],
+      total: Number(res?.total || 0),
+      page: Number(res?.page || page),
+      limit: Number(res?.limit || limit),
+      total_pages: Number(res?.total_pages || 1),
+    }
   },
 
   async getMySpeakingProfile(): Promise<any> {
@@ -137,10 +171,10 @@ export const practiceService = {
     return api.get(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_PROFILE(userId))
   },
 
-  async getWritingExercises(): Promise<BackendWritingExercise[]> {
+  async getWritingExercises(params?: { writing_level?: string; exercise_type?: string; context_id?: string }): Promise<BackendWritingExercise[]> {
     return api.get<BackendWritingExercise[]>(
       API_CONFIG.ENDPOINTS.PRACTICE.WRITING,
-      undefined,
+      params as Record<string, unknown>,
       BackendWritingExerciseListSchema
     )
   },
@@ -159,8 +193,17 @@ export const practiceService = {
     return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/writing/grading/${encodeURIComponent(String(saved.request_id))}`))
   },
 
-  async getMyWritingSubmissions(exerciseId?: string, pagination?: { page: number; limit: number }): Promise<any> {
-    return api.get<any>(API_CONFIG.ENDPOINTS.PRACTICE.WRITING_MY_SUBMISSIONS, {
+  async getMyWritingSubmissions(
+    exerciseId?: string,
+    pagination?: {
+      page: number;
+      limit: number;
+      grading_standard?: string;
+      writing_level?: string;
+      sort_by?: string;
+    }
+  ): Promise<PaginatedWritingSubmissionsResponse> {
+    return api.get<PaginatedWritingSubmissionsResponse>(API_CONFIG.ENDPOINTS.PRACTICE.WRITING_MY_SUBMISSIONS, {
       ...(exerciseId ? { exercise_id: exerciseId } : {}),
       ...pagination,
     });

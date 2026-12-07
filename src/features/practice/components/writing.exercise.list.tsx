@@ -5,18 +5,22 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
-  Search,
   ArrowRight,
   FileText,
   PenTool,
   Image,
   Mail,
   Play,
+  Layers,
 } from 'lucide-react'
-import { AppSelect } from '@/components/select'
 import { Pagination } from '@/components/pagination'
-import { PracticeDifficultyFilter } from '@/features/practice/components/practice.difficulty.filter'
-import { resolvePracticeDifficulty, practiceDifficultyLabel, type PracticeDifficulty } from '@/features/practice/lib/practice-difficulty'
+import { PracticeFilterBar } from '@/features/practice/components/practice.filter.bar'
+import { PracticeModeCards, type PracticeModeItem, type PracticeModeTone } from '@/features/practice/components/practice.mode.cards'
+import {
+  matchesPracticeContext,
+  usePracticeContextsQuery,
+} from '@/features/practice/components/practice.context.select'
+import { resolvePracticeDifficulty, practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
 import type { WritingExercise } from '@/features/practice/types/writing'
 
 const ITEMS_PER_PAGE = 9
@@ -33,11 +37,14 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [levelFilter, setLevelFilter] = useState<PracticeDifficulty | 'all'>('all')
-  const [typeFilters, setTypeFilters] = useState<string[]>([])
+  const [contextFilter, setContextFilter] = useState('')
+  const [levelFilters, setLevelFilters] = useState<string[]>([])
+  const [cefrFilters, setCefrFilters] = useState<string[]>([])
+  const [typeFilter, setTypeFilter] = useState<string | 'all'>('all')
   const [page, setPage] = useState(1)
+  const { data: allContexts = [] } = usePracticeContextsQuery({ domain: 'WRITING' })
 
-  const matchingExercises = useMemo(() => {
+  const filteredExercises = useMemo(() => {
     return exercises.filter((ex) => {
       if (searchQuery.trim()) {
         const query = searchQuery.trim().toLowerCase()
@@ -48,12 +55,20 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
           ex.topic_name?.toLowerCase().includes(query)
         if (!matchesSearch) return false
       }
-      if (typeFilters.length > 0 && !typeFilters.includes(ex.exercise_type)) return false
+      if (contextFilter && !matchesPracticeContext(ex, contextFilter, allContexts)) {
+        return false
+      }
+      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
+      if (
+        levelFilters.length > 0 &&
+        !levelFilters.includes(resolvePracticeDifficulty(ex.difficulty_level, ex.writing_level, ex.cefr_level))
+      ) {
+        return false
+      }
+      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
       return true
     })
-  }, [exercises, searchQuery, typeFilters])
-
-  const filteredExercises = useMemo(() => matchingExercises.filter(exercise => levelFilter === 'all' || resolvePracticeDifficulty(exercise.difficulty_level, exercise.writing_level, exercise.cefr_level) === levelFilter), [matchingExercises, levelFilter])
+  }, [exercises, searchQuery, contextFilter, allContexts, typeFilter, levelFilters, cefrFilters])
 
   const totalPages = Math.max(1, Math.ceil(filteredExercises.length / ITEMS_PER_PAGE))
   const currentPage = Math.min(page, totalPages)
@@ -62,10 +77,9 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
     return filteredExercises.slice(start, start + ITEMS_PER_PAGE)
   }, [filteredExercises, currentPage])
 
-  const difficultyCounts = useMemo(() => matchingExercises.reduce((counts, exercise) => {
-    counts[resolvePracticeDifficulty(exercise.difficulty_level, exercise.writing_level, exercise.cefr_level)]++
-    return counts
-  }, { EASY: 0, MEDIUM: 0, HARD: 0 }), [matchingExercises])
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
+  )
 
   const typeLabels: Record<string, { en: string; vi: string }> = {
     DESCRIBE_PICTURE: { en: 'Part 1: Write a Sentence Based on a Picture', vi: 'Part 1: Viết câu mô tả hình ảnh' },
@@ -81,6 +95,77 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
     return Array.from(types)
   }, [exercises])
 
+  const writingModeItems = useMemo<PracticeModeItem<string>[]>(() => {
+    const meta: Record<string, { label: string; eyebrowVi: string; eyebrowEn: string; tag: string; descVi: string; descEn: string; icon: typeof FileText; tone: PracticeModeTone }> = {
+      DESCRIBE_PICTURE: {
+        label: 'TOEIC Part 1',
+        eyebrowVi: 'Mô tả hình ảnh',
+        eyebrowEn: 'Picture Sentence',
+        tag: 'Part 1',
+        descVi: 'Viết 1 câu hoàn chỉnh mô tả bức tranh sử dụng đúng từ khóa cho sẵn.',
+        descEn: 'Write a sentence describing a picture using the given keywords.',
+        icon: Image,
+        tone: 'emerald',
+      },
+      WRITE_EMAIL: {
+        label: 'TOEIC Part 2',
+        eyebrowVi: 'Phản hồi Email',
+        eyebrowEn: 'Email Response',
+        tag: 'Part 2',
+        descVi: 'Đọc yêu cầu công việc và viết email phản hồi chuyên nghiệp, đúng trọng tâm.',
+        descEn: 'Read a written request and compose a clear, professional email reply.',
+        icon: Mail,
+        tone: 'teal',
+      },
+      EXPRESS_OPINION: {
+        label: 'TOEIC Part 3',
+        eyebrowVi: 'Viết bài luận',
+        eyebrowEn: 'Opinion Essay',
+        tag: 'Part 3',
+        descVi: 'Trình bày quan điểm kèm lập luận và ví dụ thuyết phục theo chủ đề.',
+        descEn: 'Express and support your opinion with structured arguments and examples.',
+        icon: PenTool,
+        tone: 'amber',
+      },
+    }
+    const items: PracticeModeItem<string>[] = [
+      {
+        id: 'all',
+        label: isVietnamese ? 'Tất cả bài viết' : 'All Writing',
+        eyebrow: isVietnamese ? 'Tổng hợp dạng bài' : 'All Types',
+        tag: isVietnamese ? 'Tất cả' : 'All',
+        description: isVietnamese
+          ? 'Xem toàn bộ các dạng bài luyện viết từ mô tả tranh, phản hồi email đến bài luận.'
+          : 'Browse all writing exercises from picture sentences to emails and opinion essays.',
+        icon: Layers,
+        tone: 'indigo',
+        count: exercises.length,
+      },
+    ]
+    const fallbackTones: PracticeModeTone[] = ['emerald', 'teal', 'amber', 'violet', 'rose']
+    availableTypes.forEach((key, idx) => {
+      const m = meta[key]
+      const count = exercises.filter((e) => e.exercise_type === key).length
+      items.push({
+        id: key,
+        label: m ? m.label : key,
+        eyebrow: m ? (isVietnamese ? m.eyebrowVi : m.eyebrowEn) : key,
+        tag: m ? m.tag : key,
+        description: m
+          ? isVietnamese
+            ? m.descVi
+            : m.descEn
+          : isVietnamese
+            ? 'Luyện viết theo dạng bài chuyên sâu và nhận phản hồi AI.'
+            : 'Practice this writing task type with detailed AI feedback.',
+        icon: m ? m.icon : FileText,
+        tone: m ? m.tone : fallbackTones[idx % fallbackTones.length],
+        count,
+      })
+    })
+    return items
+  }, [availableTypes, exercises, isVietnamese])
+
   return (
     <section className={embedded ? 'w-full' : 'w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8'}>
       {!embedded && (
@@ -90,57 +175,55 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
         </button>
       )}
 
-      <div className="mb-6">
-        <h2 className="text-[24px] font-bold text-text-primary">
-          {isVietnamese ? 'Danh sách bài viết' : 'Writing exercises'}
-        </h2>
-        <p className="mt-1 text-[14px] text-text-secondary">
-          {isVietnamese ? 'Luyện viết với các bài tập từ cơ bản đến nâng cao' : 'Practice writing with exercises from basic to advanced'}
-        </p>
+      {!embedded && (
+        <div className="mb-6">
+          <h2 className="text-[24px] font-bold text-text-primary">
+            {isVietnamese ? 'Danh sách bài viết' : 'Writing exercises'}
+          </h2>
+          <p className="mt-1 text-[14px] text-text-secondary">
+            {isVietnamese ? 'Luyện viết với các bài tập từ cơ bản đến nâng cao' : 'Practice writing with exercises from basic to advanced'}
+          </p>
+        </div>
+      )}
+
+      <div className="mb-4 space-y-4">
+        <PracticeModeCards
+          items={writingModeItems}
+          activeId={typeFilter}
+          isVi={isVietnamese}
+          ariaLabel={isVietnamese ? 'Chế độ luyện viết Writing' : 'Writing practice modes'}
+          onSelect={(val) => { setTypeFilter(val); setPage(1) }}
+        />
+
+        <PracticeFilterBar
+          isVietnamese={isVietnamese}
+          searchValue={searchQuery}
+          onSearchChange={(val) => { setSearchQuery(val); setPage(1) }}
+          searchPlaceholder={isVietnamese ? 'Tìm kiếm bài viết...' : 'Search writing exercises...'}
+          contextId={contextFilter}
+          onContextChange={(val) => { setContextFilter(val); setPage(1) }}
+          contextDomain="WRITING"
+          difficulty={{
+            values: levelFilters,
+            onValuesChange: (vals) => { setLevelFilters(vals); setPage(1) },
+          }}
+          cefr={{
+            values: cefrFilters,
+            onValuesChange: (vals) => { setCefrFilters(vals); setPage(1) },
+          }}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={() => {
+            setSearchQuery('')
+            setContextFilter('')
+            setLevelFilters([])
+            setCefrFilters([])
+            setPage(1)
+          }}
+        />
       </div>
 
-      <div className="mb-6 space-y-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
-          <input
-            aria-label={isVietnamese ? 'Tìm kiếm bài tập' : 'Search exercises'}
-            type="search"
-            placeholder={isVietnamese ? 'Tìm kiếm bài tập...' : 'Search exercises...'}
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
-            className="h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-4 text-[14px] text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <PracticeDifficultyFilter value={levelFilter} counts={difficultyCounts} isVietnamese={isVietnamese} onChange={value => { setLevelFilter(value); setPage(1) }} />
-
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] font-medium text-text-tertiary">{isVietnamese ? 'Dạng bài:' : 'Type:'}</span>
-            <AppSelect
-              multiple
-              allowClear
-              values={typeFilters}
-              onValuesChange={(vals) => { setTypeFilters(vals); setPage(1) }}
-              placeholder={`${isVietnamese ? 'Dạng bài' : 'Types'} (${exercises.length})`}
-              options={availableTypes.map((key) => {
-                const label = typeLabels[key]
-                const count = exercises.filter((e) => e.exercise_type === key).length
-                return {
-                  value: key,
-                  label: `${label ? (isVietnamese ? label.vi : label.en) : key} (${count})`,
-                }
-              })}
-              size="sm"
-              ariaLabel={isVietnamese ? 'Dạng bài' : 'Type'}
-            />
-          </div>
-        </div>
-      </div>
-
-      <p className="mb-4 text-[13px] text-text-secondary">
-        {isVietnamese ? 'Tìm thấy' : 'Found'} {filteredExercises.length} {isVietnamese ? 'bài tập' : 'exercises'}
-        {filteredExercises.length > 0 && <span> · {isVietnamese ? 'Hiển thị' : 'Showing'} {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredExercises.length)} / {filteredExercises.length}</span>}
+      <p className="mb-4 text-[13px] font-medium text-text-secondary">
+        {isVietnamese ? `Tổng cộng: ${filteredExercises.length} bài tập` : `Total: ${filteredExercises.length} exercises`}
       </p>
 
       {filteredExercises.length === 0 ? (

@@ -4,7 +4,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, AlertCircle, BookOpen, ArrowRight } from 'lucide-react'
-import { SectionHeading } from '@/features/dashboard/components/section.heading'
 import { Input } from '@/components/input'
 import { Button } from '@/components/button'
 import { Pagination } from '@/components/pagination'
@@ -107,15 +106,9 @@ export default function NotesAppPage() {
 
   return (
     <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
-      <SectionHeading
-        eyebrow={isVi ? 'Ghi chú bài học' : 'Lesson Notes'}
-        title={isVi ? 'Sổ tay ghi chú học tập' : 'Study Notes Notebook'}
-        description={
-          isVi
-            ? 'Tổng hợp toàn bộ ghi chú theo từng mốc thời gian bài giảng video trong các khóa học của bạn.'
-            : 'All your timestamped notes across video lessons in enrolled courses.'
-        }
-      />
+      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        {isVi ? 'Sổ tay ghi chú' : 'Study Notes'}
+      </h1>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface/80 p-3 sm:p-4 rounded-2xl border border-border/70 backdrop-blur-md">
         <div className="relative flex-1">

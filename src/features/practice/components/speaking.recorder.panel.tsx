@@ -99,27 +99,61 @@ export function SpeakingRecorderPanel({
           <p className="text-xs font-medium text-text-secondary">{isVietnamese ? 'Lượt thu âm' : 'Takes'}: {takesUsed}/{resolveSpeakingPolicy(exercise, selectedTier).max_record_attempts}</p>
         </div>
         {phase === 'idle' && (
-          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="text-left">
-              <h2 className="text-[15px] font-semibold text-text-primary">
-                {isVietnamese ? 'Sẵn sàng để luyện?' : 'Ready to practice?'}
-              </h2>
-              <p className="text-[12px] text-text-secondary">
-                {isVietnamese
-                  ? 'Đọc kỹ đề bài, chuẩn bị ý chính rồi nhấn bắt đầu ghi âm.'
-                  : 'Read the prompt, prepare your main points, and start recording.'}
-              </p>
+          <div className="space-y-3">
+            <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+              <div className="text-left">
+                <h2 className="text-[15px] font-semibold text-text-primary">
+                  {isVietnamese ? 'Sẵn sàng để luyện?' : 'Ready to practice?'}
+                </h2>
+                <p className="text-[12px] text-text-secondary">
+                  {isVietnamese
+                    ? (needsPreparation
+                        ? 'Chọn nhịp độ bên dưới rồi nhấn bắt đầu; bạn sẽ có thời gian chuẩn bị trước khi ghi âm.'
+                        : 'Đọc kỹ đề bài, chuẩn bị ý chính rồi nhấn bắt đầu ghi âm.')
+                    : (needsPreparation
+                        ? 'Choose a pace below and start; preparation countdown runs before recording.'
+                        : 'Read the prompt, prepare your main points, and start recording.')}
+                </p>
+              </div>
+
+              <Button
+                size="lg"
+                className="h-11 gap-2 bg-primary px-6 text-sm font-semibold hover:bg-primary-hover cursor-pointer shrink-0"
+                data-practice-action="record" onClick={onStartPractice} disabled={isSubmitting || !canRetake}
+              >
+                <Mic size={18} />
+                {isVietnamese ? 'Bắt đầu ghi âm' : 'Start recording'}
+                <PracticeRecordKey/>
+              </Button>
             </div>
 
-            <Button
-              size="lg"
-              className="h-11 gap-2 bg-primary px-6 text-sm font-semibold hover:bg-primary-hover cursor-pointer shrink-0"
-              data-practice-action="record" onClick={onStartPractice} disabled={isSubmitting}
-            >
-              <Mic size={18} />
-              {isVietnamese ? 'Bắt đầu ghi âm' : 'Start recording'}
-              <PracticeRecordKey/>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2.5 text-xs">
+              <span className="font-medium text-text-secondary">
+                {isVietnamese ? 'Nhịp độ:' : 'Pace:'}
+              </span>
+              {([
+                { id: 'EASY' as const, label: isVietnamese ? 'Dễ' : 'Easy', prep: easyPrep, speak: easySpeak },
+                { id: 'MEDIUM' as const, label: isVietnamese ? 'Chuẩn' : 'Standard', prep: medPrep, speak: medSpeak },
+                { id: 'HARD' as const, label: isVietnamese ? 'Nhanh' : 'Fast', prep: hardPrep, speak: hardSpeak },
+              ]).map((tier) => {
+                const active = selectedTier === tier.id
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    disabled={takesUsed > 0 || isSubmitting}
+                    onClick={() => onSelectTier(tier.id)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                      active
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-surface-subtle text-text-secondary hover:border-primary/40 hover:text-text-primary'
+                    }`}
+                  >
+                    {tier.label} ({tier.prep}s / {tier.speak}s)
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
 
@@ -258,9 +292,9 @@ export function SpeakingRecorderPanel({
                   {isPlaying ? <Pause size={15} /> : <Play size={15} />}
                   {isPlaying ? (isVietnamese ? 'Tạm dừng' : 'Pause') : (isVietnamese ? 'Nghe lại' : 'Listen')}
                 </Button>
-                <Button variant="outline" className="gap-1.5 cursor-pointer" onClick={onReset} disabled={isSubmitting}>
+                <Button variant="outline" className="gap-1.5 cursor-pointer" onClick={onReset} disabled={isSubmitting || !canRetake}>
                   <RotateCcw size={16} />
-                  {isVietnamese ? 'Làm lại' : 'Try Again'}
+                  {isVietnamese ? (canRetake ? 'Làm lại' : 'Đã hết lượt') : (canRetake ? 'Try Again' : 'No takes left')}
                 </Button>
                 <Button
                   className="gap-2 bg-primary hover:bg-primary-hover min-w-[120px] cursor-pointer"
