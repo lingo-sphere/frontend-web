@@ -65,7 +65,6 @@ export const UtilityHeader = memo(function UtilityHeader({
   const { currentLanguage, toggleLanguage, isVietnamese } = useLanguage();
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [notificationOpen, setNotificationOpen] = useState(false);
   const { theme, toggleTheme } = useAppTheme();
   const { setMobileSidebarOpen } = useAppSidebarActions();
   const user = useAuthStore((state) => state.user);
@@ -326,19 +325,18 @@ export const UtilityHeader = memo(function UtilityHeader({
           <HeaderNotificationDropdown
             notifications={notifications}
             unreadCount={unreadCount}
-            isOpen={hoveredHeaderMenu === "notifications" || notificationOpen}
+            isOpen={hoveredHeaderMenu === "notifications"}
             onMouseEnter={() => handleMouseEnter("notifications")}
             onMouseLeave={handleMouseLeave}
-            onToggle={() => {
-              if (notificationOpen) {
-                setNotificationOpen(false);
-                setHoveredHeaderMenu(null);
-              } else {
-                setNotificationOpen(true);
+            onNavigate={() => {
+              if (hoverTimerRef.current) {
+                clearTimeout(hoverTimerRef.current);
+                hoverTimerRef.current = null;
               }
+              setHoveredHeaderMenu(null);
+              navigate("/notifications");
             }}
             onClose={() => {
-              setNotificationOpen(false);
               setHoveredHeaderMenu(null);
             }}
             onMarkAsRead={handleMarkAsRead}
