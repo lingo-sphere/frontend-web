@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
-  ChevronRight,
   Clock,
   RotateCcw,
   Sparkles,
@@ -102,23 +101,14 @@ export function GrammarResultHero({
           </Button>
           {wrongCount > 0 && (
             <Button
-              variant="outline"
               size="sm"
               onClick={onOpenMistakes}
-              className="flex items-center gap-1.5 rounded-xl border-amber-300/80 bg-amber-50/70 text-amber-800 hover:bg-amber-100/80 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm hover:brightness-105 cursor-pointer"
             >
               <BookOpen size={14} />
               <span>Ôn lỗi sai (SRS)</span>
             </Button>
           )}
-          <Button
-            size="sm"
-            onClick={onClose}
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm hover:brightness-105 cursor-pointer"
-          >
-            <span>Hoàn tất</span>
-            <ChevronRight size={15} />
-          </Button>
         </div>
       </div>
 
@@ -230,24 +220,24 @@ export function GrammarResultHero({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-6">
-          <div className="flex flex-col justify-between rounded-2xl border border-emerald-200/75 bg-emerald-50/45 p-4 shadow-2xs dark:border-emerald-900/50 dark:bg-emerald-950/25">
+          <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <span className="text-xs font-bold text-text-secondary">
                 Câu đúng
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 size={15} />
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-              <span className="text-3xl font-black tracking-tight text-emerald-700 dark:text-emerald-300">
+              <span className="text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
                 {result.correct_count}
               </span>
               <span className="text-sm font-bold text-text-tertiary">
                 / {result.total_questions}
               </span>
             </div>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-200/70 dark:bg-emerald-900/50">
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-border/70">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                 style={{ width: `${correctPercent}%` }}
@@ -255,12 +245,12 @@ export function GrammarResultHero({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-rose-200/75 bg-rose-50/45 p-4 shadow-2xs dark:border-rose-900/50 dark:bg-rose-950/25">
+          <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-rose-800 dark:text-rose-300">
+              <span className="text-xs font-bold text-text-secondary">
                 Chưa đúng
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400">
                 <XCircle size={15} />
               </span>
             </div>
@@ -279,12 +269,12 @@ export function GrammarResultHero({
             </p>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-indigo-200/75 bg-indigo-50/45 p-4 shadow-2xs dark:border-indigo-900/50 dark:bg-indigo-950/25">
+          <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">
+              <span className="text-xs font-bold text-text-secondary">
                 Thời gian
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Clock size={15} />
               </span>
             </div>

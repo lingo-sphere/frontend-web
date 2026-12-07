@@ -1,7 +1,7 @@
 // Custom hook quản lý truy vấn tiến độ học tập và hồ sơ cá nhân bằng TanStack Query.
 'use client'
 
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import {
   progressService,
@@ -10,6 +10,7 @@ import {
   type WeaknessAnalysis,
   type PracticeDashboardData,
   type TimePeriod,
+  type AdaptiveRecommendationsResponse,
 } from '@/features/progress/services/progress.service'
 import { examService, type ToeicLearningProfile } from '@/features/toeic/services/exam.service'
 import { userService, type GamificationProfile } from '@/features/user/services/user.service'
@@ -22,6 +23,15 @@ export function useCoursesProgressQuery(enabled = true) {
     queryKey: progressKeys.courses(),
     queryFn: () => progressService.getMyCoursesProgress(),
     enabled,
+    staleTime: 60 * 1000,
+  })
+}
+
+export function useAdaptiveRecommendationsQuery(userId?: string, limit = 4, enabled = true) {
+  return useQuery<AdaptiveRecommendationsResponse | null>({
+    queryKey: ['progress', 'adaptive-recommendations', userId || '', limit],
+    queryFn: () => progressService.getAdaptiveRecommendations(userId!, limit),
+    enabled: Boolean(userId) && enabled,
     staleTime: 60 * 1000,
   })
 }
@@ -142,7 +152,7 @@ export function usePracticeDashboardQuery(userId?: string, period: string = '7d'
     queryKey: [...progressKeys.practiceDashboard(userId || '',period),'analysis-status'],
     queryFn: () => progressService.getPracticeAnalysisStatus(userId!,period),
     enabled: Boolean(userId) && enabled && pending,
-    refetchInterval: query => query.state.data?.status === 'PENDING' ? 5000 : false,
+    refetchInterval: query => query.state.data?.status === 'PENDING' ? 2500 : false,
     refetchIntervalInBackground: false,
   })
   useEffect(() => {
@@ -151,6 +161,19 @@ export function usePracticeDashboardQuery(userId?: string, period: string = '7d'
     }
   },[pending,status.data,client,userId,period])
   return dashboard
+}
+
+export function useAnalyzePracticeDashboardMutation(userId?: string, period: string = '7d') {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => progressService.analyzePracticeDashboard(userId!, period),
+    onSuccess: (data) => {
+      if (data) {
+        client.setQueryData(progressKeys.practiceDashboard(userId || '', period), data)
+      }
+      void client.invalidateQueries({ queryKey: progressKeys.practiceDashboard(userId || '', period), exact: true })
+    },
+  })
 }
 
 

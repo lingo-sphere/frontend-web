@@ -756,7 +756,11 @@ export function VocabularyDashboardView({
                           variant="ghost"
                           size="sm"
                           onClick={() =>
-                            navigate("/vocabulary/learn/wrong-words")
+                            navigate(
+                              w.lexical_item_id
+                                ? `/vocabulary/learn/wrong-words?focus_word_id=${encodeURIComponent(w.lexical_item_id)}`
+                                : "/vocabulary/learn/wrong-words"
+                            )
                           }
                           className="h-8 gap-1 text-primary hover:bg-primary/10 hover:text-primary font-bold text-xs"
                         >

@@ -35,7 +35,10 @@ import type {
   RecentHistoryItem,
   TimePeriod,
 } from "@/features/progress/services/progress.service";
-import { formatSkillName } from "@/features/progress/components/progress.helpers";
+import {
+  formatDimensionName,
+  formatSkillName,
+} from "@/features/progress/components/progress.helpers";
 
 export type SkillTabType =
   | "overview"
@@ -62,6 +65,8 @@ export interface OverviewTabProps {
   loadingWeaknesses?: boolean;
   dashboardData?: PracticeDashboardData | null;
   loadingDashboard?: boolean;
+  onAnalyzeAI?: () => void;
+  isAnalyzingAI?: boolean;
   onNavigate: (path: string) => void;
   onSelectSkillTab: (tab: SkillTabType) => void;
 }
@@ -130,14 +135,6 @@ function resolveWeaknessNameKey(w: Record<string, any>): string | null {
     .trim()
     .toLowerCase();
   return name ? `${skill}:name:${name}` : null;
-}
-
-function periodTitle(period: TimePeriod, isVi: boolean): string {
-  if (period === "today") return isVi ? "Hôm nay" : "Today";
-  if (period === "7d") return isVi ? "7 ngày qua" : "Past 7 days";
-  if (period === "30d") return isVi ? "30 ngày qua" : "Past 30 days";
-  if (period === "90d") return isVi ? "90 ngày qua" : "Past 90 days";
-  return isVi ? "Toàn thời gian" : "All time";
 }
 
 type SkillIconComponent = ComponentType<{
@@ -266,6 +263,8 @@ export function OverviewTab({
   vocabStats,
   weaknesses = [],
   dashboardData,
+  onAnalyzeAI,
+  isAnalyzingAI = false,
   onNavigate,
   onSelectSkillTab,
 }: OverviewTabProps) {
@@ -549,7 +548,45 @@ export function OverviewTab({
   ]);
 
   const sparkline = rolling?.recent_scores_sparkline || [];
+  const sparklineDetails = rolling?.sparkline_details || [];
   const sparklineCorrect = sparkline.filter((s: number) => s === 100).length;
+
+  const formatSparklineDetailSummary = (idx: number) => {
+    const detail = sparklineDetails[idx];
+    const isCorrect =
+      typeof detail?.is_correct === "boolean"
+        ? detail.is_correct
+        : sparkline[idx] === 100;
+    const skillKey = String(detail?.skill || "").toLowerCase();
+    const skillLabel = skillKey ? formatSkillName(skillKey, isVi) : "";
+    const rawTopic = isVi
+      ? detail?.topic_vi || detail?.topic || ""
+      : detail?.topic_en || detail?.topic || "";
+    const formattedTopic = rawTopic ? formatDimensionName(rawTopic, isVi) : "";
+    const isRedundantTopic =
+      !formattedTopic ||
+      formattedTopic.toLowerCase() === skillLabel.toLowerCase() ||
+      formattedTopic.toLowerCase() === "general" ||
+      formattedTopic.toLowerCase() === "luyện tập tổng hợp";
+    const contextName =
+      detail?.context_name &&
+      isClassifiedContext(detail.context_name, detail.context_name)
+        ? detail.context_name
+        : "";
+    const timeLabel = detail?.created_at
+      ? formatVietnamDateTime(detail.created_at, isVi)
+      : "";
+
+    return {
+      isCorrect,
+      skillKey,
+      skillLabel,
+      topicLabel: isRedundantTopic ? "" : formattedTopic,
+      contextName,
+      cefrLevel: detail?.cefr_level || "",
+      timeLabel,
+    };
+  };
 
   const accuracyAccent =
     roundedOverallAccuracy === null
@@ -579,16 +616,11 @@ export function OverviewTab({
   return (
     <div className="space-y-6">
       {/* 1. Khối Tổng quan kỳ luyện tập + Dải phong độ gọn ngay chân thẻ */}
-      <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
+      <section className="rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] dark:shadow-none">
         <div className="flex items-center justify-between flex-wrap gap-3 px-5 pt-5 pb-4">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-[15px] font-extrabold tracking-tight text-text-primary">
-              {isVi ? "Hiệu suất luyện tập" : "Practice Performance"}
-            </h2>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-              {periodTitle(period, isVi)}
-            </span>
-          </div>
+          <h2 className="text-[15px] font-extrabold tracking-tight text-text-primary">
+            {isVi ? "Hiệu suất luyện tập" : "Practice Performance"}
+          </h2>
 
           <Button
             type="button"
@@ -720,38 +752,22 @@ export function OverviewTab({
 
         {/* Dải phong độ gần nhất gộp gọn trong chân thẻ (không tốn thêm 1 card riêng) */}
         {sparkline.length > 0 && (
-          <div className="border-t border-border/70 bg-surface-subtle/30 px-5 py-3.5 space-y-2">
+          <div className="rounded-b-2xl border-t border-border/70 bg-surface-subtle/30 px-5 py-3.5 space-y-2.5">
             <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-text-primary">
+              <div className="flex items-center flex-wrap gap-2 min-w-0">
+                <span className="font-bold text-text-primary shrink-0">
                   {isVi
                     ? `Phong độ ${sparkline.length} câu gần nhất`
                     : `Last ${sparkline.length} answers`}
                 </span>
-                {hoveredSparklineIndex !== null && (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                      sparkline[hoveredSparklineIndex] === 100
-                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                        : "bg-rose-500/12 text-rose-700 dark:text-rose-300"
-                    }`}
-                  >
-                    {isVi
-                      ? `Câu ${hoveredSparklineIndex + 1}: ${
-                          sparkline[hoveredSparklineIndex] === 100
-                            ? "Đúng"
-                            : "Sai"
-                        }`
-                      : `Q${hoveredSparklineIndex + 1}: ${
-                          sparkline[hoveredSparklineIndex] === 100
-                            ? "Correct"
-                            : "Wrong"
-                        }`}
-                  </span>
-                )}
+                <span className="text-[11px] text-text-tertiary">
+                  {isVi
+                    ? "Rê vào từng vạch để xem chi tiết bài luyện tập"
+                    : "Hover each bar for exercise details"}
+                </span>
               </div>
 
-              <div className="flex items-center gap-3 text-[11px] tabular-nums">
+              <div className="flex items-center gap-3 text-[11px] tabular-nums shrink-0">
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
                   {sparklineCorrect}/{sparkline.length}{" "}
                   {isVi ? "đúng" : "correct"}
@@ -776,28 +792,151 @@ export function OverviewTab({
               </div>
             </div>
 
-            <div className="flex items-center gap-1 h-3.5">
-              {sparkline.map((val: number, idx: number) => (
-                <div
-                  key={idx}
-                  onMouseEnter={() => setHoveredSparklineIndex(idx)}
-                  onMouseLeave={() => setHoveredSparklineIndex(null)}
-                  className={`flex-1 h-2 rounded-full transition-transform duration-150 cursor-pointer ${
-                    hoveredSparklineIndex === idx
-                      ? "scale-y-150 ring-2 ring-offset-1 ring-primary/40"
-                      : ""
-                  } ${
-                    val === 100
-                      ? "bg-emerald-500/90 dark:bg-emerald-400"
-                      : "bg-rose-500/85 dark:bg-rose-400"
-                  }`}
-                  title={
-                    isVi
-                      ? `Câu ${idx + 1}: ${val === 100 ? "Đúng" : "Sai"}`
-                      : `Q${idx + 1}: ${val === 100 ? "Correct" : "Wrong"}`
-                  }
-                />
-              ))}
+            <div className="relative flex items-center gap-1 h-4">
+              {sparkline.map((val: number, idx: number) => {
+                const detail = formatSparklineDetailSummary(idx);
+                const isHovered = hoveredSparklineIndex === idx;
+                const tooltipParts = [
+                  isVi
+                    ? `Câu ${idx + 1}: ${detail.isCorrect ? "Đúng" : "Sai"}`
+                    : `Q${idx + 1}: ${detail.isCorrect ? "Correct" : "Wrong"}`,
+                  detail.skillLabel,
+                  detail.topicLabel,
+                  detail.contextName,
+                  detail.timeLabel,
+                ].filter(Boolean);
+
+                const clickableSkillTab = KNOWN_SKILLS.has(detail.skillKey)
+                  ? (detail.skillKey as SkillTabType)
+                  : null;
+                const skillTheme = getSkillTheme(detail.skillKey);
+                const SkillIcon = skillTheme.icon;
+
+                const alignClass =
+                  idx <= 3
+                    ? "left-0"
+                    : idx >= sparkline.length - 4
+                      ? "right-0"
+                      : "left-1/2 -translate-x-1/2";
+                const arrowAlignClass =
+                  idx <= 3
+                    ? "left-3"
+                    : idx >= sparkline.length - 4
+                      ? "right-3"
+                      : "left-1/2 -translate-x-1/2";
+
+                return (
+                  <div key={idx} className="relative flex-1 flex items-center h-full">
+                    <button
+                      type="button"
+                      onMouseEnter={() => setHoveredSparklineIndex(idx)}
+                      onMouseLeave={() => setHoveredSparklineIndex(null)}
+                      onFocus={() => setHoveredSparklineIndex(idx)}
+                      onBlur={() => setHoveredSparklineIndex(null)}
+                      onClick={() => {
+                        if (clickableSkillTab) onSelectSkillTab(clickableSkillTab);
+                      }}
+                      aria-label={tooltipParts.join(" · ")}
+                      className={`w-full h-2.5 rounded-full transition-transform duration-150 focus:outline-none ${
+                        clickableSkillTab ? "cursor-pointer" : "cursor-default"
+                      } ${
+                        isHovered
+                          ? "scale-y-150 ring-2 ring-offset-1 ring-primary/45"
+                          : ""
+                      } ${
+                        val === 100
+                          ? "bg-emerald-500/90 dark:bg-emerald-400"
+                          : "bg-rose-500/85 dark:bg-rose-400"
+                      }`}
+                    />
+
+                    {/* Drop modal chi tiết thả xuống ngay dưới vạch đang chọn */}
+                    {isHovered && (
+                      <div
+                        role="tooltip"
+                        className={`pointer-events-none absolute top-full mt-2.5 z-40 w-64 sm:w-72 rounded-2xl border border-border/90 bg-card/98 backdrop-blur-md p-3.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)] space-y-2.5 text-left ${alignClass}`}
+                      >
+                        <div
+                          aria-hidden="true"
+                          className={`absolute -top-1.5 h-3 w-3 rotate-45 border-l border-t border-border/90 bg-card ${arrowAlignClass}`}
+                        />
+
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-extrabold text-text-primary tabular-nums">
+                              {isVi ? `Câu #${idx + 1}` : `Question #${idx + 1}`}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                detail.isCorrect
+                                  ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                                  : "bg-rose-500/12 text-rose-700 dark:text-rose-300"
+                              }`}
+                            >
+                              {detail.isCorrect
+                                ? isVi
+                                  ? "Đúng"
+                                  : "Correct"
+                                : isVi
+                                  ? "Sai"
+                                  : "Wrong"}
+                            </span>
+                          </div>
+                          {detail.timeLabel && (
+                            <span className="text-[10px] font-medium text-text-tertiary tabular-nums">
+                              {detail.timeLabel}
+                            </span>
+                          )}
+                        </div>
+
+                        {(detail.skillLabel || detail.cefrLevel) && (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {detail.skillLabel && (
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold ${skillTheme.iconBoxClass}`}
+                              >
+                                <SkillIcon size={12} strokeWidth={2.2} />
+                                <span>{detail.skillLabel}</span>
+                              </span>
+                            )}
+                            {detail.cefrLevel && (
+                              <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-extrabold text-primary">
+                                {detail.cefrLevel}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {(detail.topicLabel || detail.contextName) && (
+                          <div className="rounded-xl bg-surface-subtle/75 px-2.5 py-2 space-y-0.5">
+                            {detail.topicLabel && (
+                              <p className="text-xs font-bold text-text-primary leading-snug">
+                                {detail.topicLabel}
+                              </p>
+                            )}
+                            {detail.contextName && (
+                              <p className="text-[11px] text-text-secondary leading-snug">
+                                {isVi ? "Chủ đề:" : "Topic:"} {detail.contextName}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {clickableSkillTab && (
+                          <div className="flex items-center justify-between pt-0.5 text-[10px] font-bold text-primary">
+                            <span>
+                              {isVi
+                                ? `Bấm để mở tab ${detail.skillLabel}`
+                                : `Click to open ${detail.skillLabel}`}
+                            </span>
+                            <ChevronRight size={12} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -917,6 +1056,8 @@ export function OverviewTab({
             summary={dashboardData?.ai_daily_summary}
             topWeaknesses={unifiedWeaknesses}
             weakTopicsCount={contextPerf.length}
+            onAnalyzeAI={onAnalyzeAI}
+            isAnalyzingAI={isAnalyzingAI}
             onNavigate={onNavigate}
           />
         </div>
@@ -1155,7 +1296,7 @@ export function OverviewTab({
                     ? ctx.domains.filter(Boolean)
                     : [];
                   const primaryDomain = domains[0]?.toLowerCase() || "";
-                  const practiceRoute =
+                  const baseRoute =
                     primaryDomain === "grammar"
                       ? "/grammar"
                       : primaryDomain === "reading"
@@ -1168,7 +1309,13 @@ export function OverviewTab({
                               ? "/speaking"
                               : primaryDomain === "pronunciation"
                                 ? "/ipa"
-                                : "/practice";
+                                : "/practice/mistakes";
+                  const practiceRoute =
+                    baseRoute === "/practice/mistakes"
+                      ? `/practice/mistakes?topic=${encodeURIComponent(ctx.context_name)}`
+                      : baseRoute === "/ipa"
+                        ? "/ipa"
+                        : `${baseRoute}?context_id=${encodeURIComponent(ctx.context_id)}&topic_name=${encodeURIComponent(ctx.context_name)}`;
 
                   return (
                     <button

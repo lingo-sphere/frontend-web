@@ -112,6 +112,9 @@ export function ReadingWorkspace({
         elapsedTime={elapsedTime}
         aiExplanation={aiExplanation}
         aiExplanationStatus={aiExplanationStatus}
+        aiExplanationError={state.aiExplanationError}
+        aiErrorCode={state.aiErrorCode}
+        aiQuotaResetsAt={state.aiQuotaResetsAt}
         canRetryAi={state.canRetryAi}
         onRetryAi={() => void state.retryAi()}
         onBack={onBack}

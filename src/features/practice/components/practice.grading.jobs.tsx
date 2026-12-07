@@ -1,11 +1,17 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { CalendarClock, Crown, Sparkles } from 'lucide-react'
 import { practiceService } from '../services/practice.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Button } from '@/components/button'
+import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
 import { toast } from '@/store/toast.store'
 import { gradingJobsRefreshInterval } from '../lib/grading-jobs-polling'
+import {
+  formatMonthlyAiResetDate,
+  isFreeAiQuotaError,
+} from '../lib/ai-quota-message'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useLanguage } from '@/hooks/use.language'
 
@@ -21,6 +27,7 @@ export function PracticeGradingJobs({
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState(false)
+  const [upgradeOpen, setUpgradeOpen] = useState(false)
   const query = useQuery({
     queryKey: ['practice-grading-jobs', userId, skill],
     enabled: Boolean(userId),
@@ -75,6 +82,15 @@ export function PracticeGradingJobs({
   if (!userId || (!rows.length && !query.error)) return null
   const pendingCount = rows.filter((r) => r.status !== 'FAILED').length
   const failedCount = rows.filter((r) => r.status === 'FAILED').length
+  const quotaExceededRow = rows.find(
+    (r) =>
+      r.status === 'FAILED' &&
+      !['REQUESTED', 'CLAIMED'].includes(r.support_status || '') &&
+      isFreeAiQuotaError(r.error_code, r.error),
+  )
+  const quotaResetText = quotaExceededRow
+    ? formatMonthlyAiResetDate(quotaExceededRow.quota_resets_at, isVi)
+    : null
   const visibleRows = expanded ? rows : rows.slice(0, 2)
   const hiddenCount = rows.length - visibleRows.length
   const summaryParts = [
@@ -137,6 +153,58 @@ export function PracticeGradingJobs({
             {isVi ? 'Tải lại' : 'Reload'}
           </button>
         </p>
+      )}
+
+      {quotaExceededRow && quotaResetText && (
+        <div className="mt-2.5 flex flex-col gap-2.5 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50/85 via-surface to-indigo-50/40 p-3 dark:border-amber-800/60 dark:from-amber-950/35 dark:via-surface dark:to-indigo-950/20 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <Crown className="h-3.5 w-3.5" />
+            </span>
+            <div className="space-y-1 text-xs text-text-secondary">
+              <p className="font-bold text-text-primary">
+                {isVi
+                  ? 'Đã hết lượt chấm AI gói Miễn phí trong tháng'
+                  : 'Monthly Free AI Grading Quota Reached'}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-1">
+                  <CalendarClock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                  {isVi ? (
+                    <>
+                      1. Chờ đợt reset tiếp theo: <strong className="text-text-primary">{quotaResetText}</strong>
+                    </>
+                  ) : (
+                    <>
+                      1. Next reset: <strong className="text-text-primary">{quotaResetText}</strong>
+                    </>
+                  )}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  {isVi ? (
+                    <>
+                      2. <strong className="text-text-primary">Đăng ký gói VIP</strong> để chấm AI không giới hạn
+                    </>
+                  ) : (
+                    <>
+                      2. <strong className="text-text-primary">Upgrade to VIP</strong> for unlimited AI grading
+                    </>
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setUpgradeOpen(true)}
+            className="h-7 shrink-0 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 text-xs font-bold text-white hover:brightness-105 gap-1 cursor-pointer shadow-xs"
+          >
+            <Crown className="h-3.5 w-3.5" />
+            <span>{isVi ? 'Đăng ký gói VIP' : 'Upgrade to VIP'}</span>
+          </Button>
+        </div>
       )}
 
       <div className="mt-2 divide-y divide-border/70">
@@ -248,6 +316,8 @@ export function PracticeGradingJobs({
             : `${hiddenCount} more ${hiddenCount === 1 ? 'submission' : 'submissions'} in queue.`}
         </p>
       )}
+
+      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </section>
   )
 }

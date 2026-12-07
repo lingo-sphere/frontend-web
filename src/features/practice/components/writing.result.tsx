@@ -311,20 +311,20 @@ export function WritingResult({
             <div className={hasSrsBanner ? 'xl:col-span-7' : ''}>
               <PracticeReviewPanel
                 state={reviewState}
-                className="h-full space-y-3 rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/55 via-surface to-surface p-5 text-sm shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/25 dark:via-surface dark:to-surface"
+                className="h-full space-y-3 rounded-3xl border border-border/80 bg-surface p-5 text-sm shadow-xs"
               />
             </div>
           )}
 
           {hasSrsBanner && (
             <section
-              className={`flex flex-col justify-between gap-4 rounded-3xl border border-indigo-200/75 bg-gradient-to-br from-card via-card to-indigo-50/40 p-5 shadow-xs dark:border-indigo-800/50 dark:to-indigo-950/25 ${
+              className={`flex flex-col justify-between gap-4 rounded-3xl border border-border/80 bg-surface p-5 shadow-xs ${
                 hasReviewPanel ? 'xl:col-span-5' : ''
               }`}
               aria-label={vi ? 'Theo dõi ôn Writing' : 'Writing review tracking'}
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-600/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   <BookMarked size={19} />
                 </span>
                 <div className="min-w-0 space-y-1">
@@ -535,13 +535,13 @@ export function WritingResult({
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-surface to-surface shadow-xs dark:border-indigo-800/50 dark:from-indigo-950/25">
-            <div className="flex items-center justify-between gap-2 border-b border-indigo-200/60 px-5 py-4 sm:px-6 dark:border-indigo-800/40">
+          <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs">
+            <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-surface-subtle/35 px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Sparkles size={16} />
                 </span>
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
                   {vi
                     ? 'Bản hoàn thiện tham khảo (AI)'
                     : 'Suggested Polished Version (AI)'}
@@ -550,12 +550,12 @@ export function WritingResult({
 
               {evaluation?.suggested_version && (
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
                   onClick={() =>
                     void handleCopy(evaluation.suggested_version!, 'suggested')
                   }
-                  className="h-8 rounded-xl px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:text-indigo-300 dark:hover:bg-indigo-950/60 cursor-pointer"
+                  className="h-8 rounded-xl px-3 text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
                 >
                   {copiedSuggested ? (
                     <>
@@ -626,8 +626,8 @@ export function WritingResult({
             <div className="space-y-4">
               {!activeAssessment &&
                 (evaluation?.score_reason || evaluation?.overall_feedback) && (
-                  <div className="space-y-2 rounded-3xl border border-indigo-200/80 bg-indigo-50/45 p-5 text-sm text-text-primary shadow-2xs dark:border-indigo-800/50 dark:bg-indigo-950/25">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  <div className="space-y-2 rounded-3xl border border-border/80 bg-surface p-5 text-sm text-text-primary shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                       <Sparkles size={13} />
                       <span>{vi ? 'Đánh giá AI' : 'AI Assessment'}</span>
                     </span>

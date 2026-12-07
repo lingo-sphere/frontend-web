@@ -23,6 +23,7 @@ export const apiClient: AxiosInstance = axios.create({
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    'x-client-app': 'web',
   },
 })
 
@@ -80,6 +81,19 @@ function clearAllAuthTokens(): void {
   storage.cookie.remove(STORAGE_KEYS.IS_PRIVILEGED)
 }
 
+function decodeJwtUserId(token?: string | null): string | null {
+  if (!token) return null
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return null
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64)) as { user_id?: string; sub?: string }
+    return payload?.user_id || payload?.sub || null
+  } catch {
+    return null
+  }
+}
+
 export async function refreshAuthToken(failedAccessToken?: string | null): Promise<string | null> {
   return coordinateTokenRefresh(
     'lingosphere_web_token_refresh',
@@ -88,10 +102,10 @@ export async function refreshAuthToken(failedAccessToken?: string | null): Promi
     async () => {
       const storedRefreshToken =
         storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN) ||
-        storage.cookie.get('refresh_token') ||
-        storage.get<string>(STORAGE_KEYS.REFRESH_TOKEN) ||
-        storage.get<string>('refresh_token')
-      const refreshHeaders: Record<string, string> = {}
+        storage.get<string>(STORAGE_KEYS.REFRESH_TOKEN)
+      const refreshHeaders: Record<string, string> = {
+        'x-client-app': 'web',
+      }
       if (storedRefreshToken) {
         refreshHeaders['x-refresh-token'] = storedRefreshToken
       }
@@ -115,6 +129,15 @@ export async function refreshAuthToken(failedAccessToken?: string | null): Promi
       const newRefreshToken = tokenPayload?.refresh_token
 
       if (newAccessToken) {
+        const storedUser =
+          storage.get<{ user_id?: string }>(STORAGE_KEYS.USER) ||
+          storage.session.get<{ user_id?: string }>(STORAGE_KEYS.USER)
+        const expectedUserId = storedUser?.user_id || decodeJwtUserId(failedAccessToken)
+        const refreshedUserId = decodeJwtUserId(newAccessToken)
+        if (expectedUserId && refreshedUserId && expectedUserId !== refreshedUserId) {
+          return null
+        }
+
         const isRemember =
           storage.has(STORAGE_KEYS.ACCESS_TOKEN) ||
           storage.has(STORAGE_KEYS.USER) ||
@@ -123,20 +146,16 @@ export async function refreshAuthToken(failedAccessToken?: string | null): Promi
         if (isRemember) {
           storage.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
           storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken, { days: 1 })
-          storage.cookie.set('access_token', newAccessToken, { days: 1 })
         } else {
           storage.session.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
           storage.cookie.set(STORAGE_KEYS.ACCESS_TOKEN, newAccessToken)
-          storage.cookie.set('access_token', newAccessToken)
         }
 
         if (newRefreshToken) {
           if (isRemember) {
             storage.cookie.set(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken, { days: 7 })
-            storage.cookie.set('refresh_token', newRefreshToken, { days: 7 })
           } else {
             storage.cookie.set(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken)
-            storage.cookie.set('refresh_token', newRefreshToken)
           }
           storage.remove(STORAGE_KEYS.REFRESH_TOKEN)
           storage.session.remove(STORAGE_KEYS.REFRESH_TOKEN)
@@ -201,7 +220,6 @@ apiClient.interceptors.response.use(
       const existingAccessToken = readStoredAccessToken()
       const existingRefreshToken =
         storage.cookie.get(STORAGE_KEYS.REFRESH_TOKEN) ||
-        storage.cookie.get('refresh_token') ||
         storage.get(STORAGE_KEYS.REFRESH_TOKEN) ||
         storage.session.get(STORAGE_KEYS.REFRESH_TOKEN)
 

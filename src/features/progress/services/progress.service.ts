@@ -243,6 +243,12 @@ export const progressService = {
   getPracticeAnalysisStatus(userId: string, period = '7d'): Promise<{status: string}> {
     return api.get(`/practice/dashboard/${encodeURIComponent(userId)}/analysis-status`,{period})
   },
+  analyzePracticeDashboard(userId: string, period = '7d'): Promise<PracticeDashboardData | null> {
+    return api.post<PracticeDashboardData>(
+      `/practice/dashboard/${encodeURIComponent(userId)}/analyze?period=${encodeURIComponent(period)}`,
+      { period },
+    )
+  },
 
   async getDayDetail(userId: string, date: string): Promise<any> {
     try {
@@ -365,6 +371,42 @@ export const progressService = {
       return null
     }
   },
+
+  async getAdaptiveRecommendations(userId: string, limit: number = 6): Promise<AdaptiveRecommendationsResponse | null> {
+    try {
+      return await api.get<AdaptiveRecommendationsResponse>(
+        `/practice/recommendations/${userId}?limit=${limit}`,
+      )
+    } catch {
+      return null
+    }
+  },
+}
+
+export interface AdaptiveRecommendationAction {
+  id: string
+  skill: string
+  topic_name: string
+  accuracy: number
+  total_attempts: number
+  is_rubric: boolean
+  priority: number
+  reason: string
+  action_url: string
+}
+
+export interface AdaptiveRecommendationsResponse {
+  user_id: string
+  generated_at: string
+  recommended_actions: AdaptiveRecommendationAction[]
+  recommended_questions?: Array<{
+    _id: string
+    domain: string
+    question_text: string
+    cefr_level?: string
+    priority: number
+    weakness_topic?: string
+  }>
 }
 
 export interface RadarDataPoint {
@@ -404,6 +446,9 @@ export interface SparklineAttemptDetail {
   skill: string
   skill_label: string
   topic: string
+  topic_vi?: string
+  topic_en?: string
+  context_name?: string
   cefr_level?: string
   time_spent_seconds?: number
   time_spent_formatted?: string
@@ -599,6 +644,12 @@ export interface AIDiagnosticWeakness {
   }
   practice_action_url?: string
   diagnosis_source?: 'AI' | 'RULES' | string
+  is_rubric?: boolean
+  is_dictation?: boolean
+  avg_score?: number
+  graded_attempts?: number
+  weakest_criterion?: string
+  weakest_criterion_score?: number
   context_hint?: string
   root_cause?: string
   exam_trap?: string
