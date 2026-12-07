@@ -1,7 +1,8 @@
 // Nút tròn nổi ở góc dưới bên phải màn hình để đóng mở hộp thoại chat cộng đồng.
 'use client'
 
-import { useState, useEffect, useSyncExternalStore } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useFloatingChatPosition } from '@/hooks/use.floating.chat.position'
 import type React from 'react'
 import { X, MessageCircle } from 'lucide-react'
 import { useCommunityChat } from '@/features/community/hooks/use.community.chat'
@@ -19,6 +20,8 @@ export function CommunityChatFloatingButton({ embedded = false }: CommunityChatF
   const chatState = useCommunityChat()
   const { isOpen, setIsOpen } = chatState
   const [isDismissed, setIsDismissed] = useState(false)
+  const triggerRef = useRef<HTMLDivElement>(null)
+  const position = useFloatingChatPosition(triggerRef, isOpen && !isDismissed)
 
   useEffect(() => {
     const handleClose = () => setIsOpen(false)
@@ -45,7 +48,7 @@ export function CommunityChatFloatingButton({ embedded = false }: CommunityChatF
   if (!isMounted || isDismissed) return null
 
   const buttonTrigger = (
-    <div className="relative group/btn">
+    <div ref={triggerRef} className="relative group/btn">
       {!isOpen && (
         <button
           type="button"
@@ -99,7 +102,7 @@ export function CommunityChatFloatingButton({ embedded = false }: CommunityChatF
 
   return (
     <>
-      <CommunityChatWidget chatState={chatState} />
+      <CommunityChatWidget chatState={chatState} position={position} />
       {embedded ? buttonTrigger : <div className="fixed bottom-6 right-6 z-50">{buttonTrigger}</div>}
     </>
   )
