@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useLanguage } from '@/hooks/use.language'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 export interface UpgradeScoreBreakdown {
   total: number
@@ -107,8 +108,8 @@ export function UserScoreUpgradeModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-surface border border-border/80 rounded-3xl shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
+    <ViewportOverlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-surface border border-border/80 rounded-3xl shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
         <button
           type="button"
           onClick={onClose}
@@ -325,7 +326,7 @@ export function UserScoreUpgradeModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/60">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-border/60">
           <Button
             type="button"
             variant="outline"
@@ -351,6 +352,6 @@ export function UserScoreUpgradeModal({
           </Button>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

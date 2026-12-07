@@ -15,6 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 import { Card, CardContent } from '@/components/card'
 import {
   countAnsweredInStage,
@@ -364,13 +365,13 @@ export function ToeicStageAdvanceModal({
   const unansweredInStage = Math.max(0, stageTotal - answeredInStage)
 
   return (
-    <div
+    <ViewportOverlay
       role="dialog"
       aria-modal="true"
       aria-labelledby="toeic-stage-advance-title"
       className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-md rounded-3xl bg-surface border border-border shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-150">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-3xl bg-surface border border-border shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-150">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
             <Lock size={22} />
@@ -440,7 +441,7 @@ export function ToeicStageAdvanceModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2">
           <Button
             type="button"
             variant="outline"
@@ -461,6 +462,6 @@ export function ToeicStageAdvanceModal({
           </Button>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }
