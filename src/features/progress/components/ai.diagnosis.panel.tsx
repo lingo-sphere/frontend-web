@@ -5,10 +5,12 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ChevronDown,
   Clock,
   Compass,
+  Crown,
   Lightbulb,
   Loader2,
   ShieldAlert,
@@ -16,6 +18,7 @@ import {
   Target,
 } from "lucide-react";
 import { Button } from "@/components/button";
+import { UpgradeModal } from "@/features/upgrade/components/upgrade.modal";
 import { useLanguage } from "@/hooks/use.language";
 import type {
   AIDailySummary,
@@ -40,6 +43,8 @@ interface AiDiagnosisPanelProps {
   summary?: AIDailySummary | null;
   topWeaknesses: UnifiedWeaknessItem[];
   weakTopicsCount?: number;
+  onAnalyzeAI?: () => void;
+  isAnalyzingAI?: boolean;
   onNavigate: (path: string) => void;
 }
 
@@ -82,7 +87,76 @@ function getSkillPillClass(skill: string): string {
   }
 }
 
-function resolveSafePath(rawUrl?: string, skill?: string): string {
+function buildTargetedSkillPath(
+  skill: string,
+  item?: UnifiedWeaknessItem
+): string {
+  const normalized = skill.trim().toLowerCase();
+  const rawTarget = String(item?.target_id || item?.dimension_id || "").trim();
+  const topicLabel = String(
+    item?.display_topic || item?.topic_name || item?.dimension_name || ""
+  ).trim();
+  const isContext = String(item?.weakness_type || "").toLowerCase() === "context";
+
+  if (normalized === "pronunciation") {
+    const cleanSym = rawTarget.replace(/^\/+|\/+$/g, "").trim();
+    return cleanSym && cleanSym !== "general" && cleanSym.length <= 12
+      ? `/ipa?phoneme=${encodeURIComponent(cleanSym)}&action=practice`
+      : "/ipa";
+  }
+  if (normalized === "grammar") {
+    if (isContext && rawTarget) {
+      return `/grammar?context_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`;
+    }
+    return rawTarget && rawTarget !== "general"
+      ? `/grammar?grammar_knowledge_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`
+      : "/grammar";
+  }
+  if (normalized === "listening") {
+    if (isContext && rawTarget) {
+      return `/listening?context_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`;
+    }
+    const upper = rawTarget.toUpperCase().replace(/[\s-]+/g, "_");
+    if (upper.includes("DICTATION") || item?.is_dictation) return "/listening?tab=DICTATION";
+    const partMatch = /^(?:LISTENING_)?PART_?([1-4])$/.exec(upper);
+    if (partMatch) return `/listening?tab=PART_${partMatch[1]}`;
+    const aliasMap: Record<string, string> = {
+      PICTURE_DESCRIPTION: "PART_1",
+      QUESTION_RESPONSE: "PART_2",
+      SHORT_CONVERSATION: "PART_3",
+      CONVERSATION: "PART_3",
+      CONVERSATIONS: "PART_3",
+      SHORT_TALK: "PART_4",
+      TALKS: "PART_4",
+    };
+    if (aliasMap[upper]) return `/listening?tab=${aliasMap[upper]}`;
+    return "/listening";
+  }
+  if (normalized === "reading") {
+    if (isContext && rawTarget) {
+      return `/reading?context_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`;
+    }
+    return rawTarget && rawTarget !== "general"
+      ? `/reading?exercise_type=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`
+      : "/reading";
+  }
+  if (normalized === "writing" || normalized === "speaking") {
+    if (isContext && rawTarget) {
+      return `/${normalized}?context_id=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ""}`;
+    }
+    return `/${normalized}`;
+  }
+  if (normalized === "vocabulary") {
+    return "/vocabulary/learn/wrong-words";
+  }
+  return "/practice/mistakes";
+}
+
+function resolveSafePath(
+  rawUrl?: string,
+  skill?: string,
+  item?: UnifiedWeaknessItem
+): string {
   const mapSkillRoute = (sk: string): string | null => {
     const normalized = sk.trim().toLowerCase();
     if (normalized === "grammar") return "/grammar";
@@ -91,20 +165,33 @@ function resolveSafePath(rawUrl?: string, skill?: string): string {
     if (normalized === "writing") return "/writing";
     if (normalized === "speaking") return "/speaking";
     if (normalized === "pronunciation") return "/ipa";
-    if (normalized === "vocabulary") return "/vocabulary/wrong-words";
+    if (normalized === "vocabulary") return "/vocabulary/learn/wrong-words";
     return null;
   };
 
   if (rawUrl && rawUrl.startsWith("/")) {
-    const domainMatch = rawUrl.match(/^\/practice\?[^#]*\bdomain=([a-z]+)/i);
-    if (domainMatch?.[1]) {
-      const direct = mapSkillRoute(domainMatch[1]);
-      if (direct) return direct;
+    if (rawUrl.startsWith("/practice?")) {
+      const qs = rawUrl.slice("/practice?".length);
+      const search = new URLSearchParams(qs);
+      const domain = search.get("domain");
+      const topic = search.get("topic");
+      const direct = domain ? mapSkillRoute(domain) : null;
+      if (direct) {
+        return topic && !direct.startsWith("/vocabulary")
+          ? `${direct}?topic_name=${encodeURIComponent(topic)}`
+          : direct;
+      }
+      return rawUrl;
+    }
+    if (!rawUrl.includes("?") && item && skill) {
+      return buildTargetedSkillPath(skill, item);
     }
     return rawUrl;
   }
 
-  return mapSkillRoute(skill || "") || "/practice/mistakes";
+  return skill
+    ? buildTargetedSkillPath(skill, item)
+    : "/practice/mistakes";
 }
 
 function cleanInsightText(value?: string | null): string | null {
@@ -176,10 +263,13 @@ export function AiDiagnosisPanel({
   summary,
   topWeaknesses,
   weakTopicsCount = 0,
+  onAnalyzeAI,
+  isAnalyzingAI = false,
   onNavigate,
 }: AiDiagnosisPanelProps) {
   const { isVietnamese } = useLanguage();
   const isVi = isVietnamese;
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState<string>("all");
   const [expandedKey, setExpandedKey] = useState<string | null>(() => {
     const first = topWeaknesses[0];
@@ -217,11 +307,19 @@ export function AiDiagnosisPanel({
       effectiveSkill === "all"
         ? topWeaknesses
         : topWeaknesses.filter((w) => resolveSkillKey(w) === effectiveSkill);
-    return filtered.slice(0, 5);
+    return filtered.slice(0, 6);
   }, [topWeaknesses, effectiveSkill]);
 
-  const isPending = summary?.diagnosis_status === "PENDING";
+  const isPending =
+    summary?.diagnosis_status === "PENDING" || Boolean(isAnalyzingAI);
   const isAiSource = summary?.source === "AI";
+  const isLimitReached = summary?.diagnosis_status === "LIMIT_REACHED";
+  const quotaResetLabel = summary?.quota?.resets_at
+    ? formatVietnamDateTime(summary.quota.resets_at, isVi)
+    : isVi
+      ? "00:00 ngày mai"
+      : "00:00 tomorrow";
+  const isFreePlan = summary?.quota?.plan !== "PREMIUM";
   const generatedLabel = summary?.generated_at
     ? formatVietnamDateTime(summary.generated_at, isVi)
     : null;
@@ -236,7 +334,27 @@ export function AiDiagnosisPanel({
         ? "grid-cols-1 sm:grid-cols-2"
         : "grid-cols-1 sm:grid-cols-3";
 
-  const displayedWeaknessCount = Math.min(topWeaknesses.length, 5);
+  const displayedWeaknessCount = Math.min(topWeaknesses.length, 6);
+  const canTriggerAI =
+    Boolean(onAnalyzeAI) &&
+    topWeaknesses.length > 0 &&
+    !isPending &&
+    (summary?.quota?.remaining ?? 1) > 0 &&
+    (!isAiSource || Boolean(summary?.is_stale));
+  const diagnosisBadgeText = (() => {
+    switch (summary?.diagnosis_status) {
+      case "LIMIT_REACHED":
+        return isVi ? "Hết lượt AI hôm nay" : "AI Limit Reached";
+      case "DEFERRED":
+        return isVi ? "Chờ làm mới AI" : "AI Cooldown";
+      case "AWAITING_MORE_DATA":
+        return isVi ? "Chờ thêm dữ liệu AI" : "Needs More Data";
+      case "INSUFFICIENT_EVIDENCE":
+        return isVi ? "Chưa đủ bằng chứng" : "Insufficient Evidence";
+      default:
+        return isVi ? "Tổng hợp tự động" : "Auto Summary";
+    }
+  })();
   const resolvedHeadline = (() => {
     if (isAiSource && summary?.headline?.trim()) {
       return summary.headline.trim();
@@ -313,7 +431,7 @@ export function AiDiagnosisPanel({
                 {isPending ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/12 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-500/25 dark:text-indigo-300">
                     <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                    {isVi ? "Đang phân tích" : "Analyzing"}
+                    {isVi ? "Đang phân tích AI..." : "Analyzing with AI..."}
                   </span>
                 ) : isAiSource ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/12 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-500/25 dark:text-indigo-300">
@@ -322,13 +440,7 @@ export function AiDiagnosisPanel({
                   </span>
                 ) : (
                   <span className="inline-flex items-center rounded-full bg-surface-subtle px-2 py-0.5 text-[10px] font-semibold text-text-secondary ring-1 ring-border">
-                    {summary?.diagnosis_status === "LIMIT_REACHED"
-                      ? isVi
-                        ? "Gợi ý tự động"
-                        : "Rule-based"
-                      : isVi
-                        ? "Tổng hợp tự động"
-                        : "Auto Summary"}
+                    {diagnosisBadgeText}
                   </span>
                 )}
               </div>
@@ -341,8 +453,27 @@ export function AiDiagnosisPanel({
             </div>
           </div>
 
-          {(summary?.quota || generatedLabel) && (
-            <div className="flex items-center gap-2 text-[11px] font-medium text-text-tertiary shrink-0 sm:pt-0.5 tabular-nums">
+          {(summary?.quota || generatedLabel || canTriggerAI) && (
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-text-tertiary shrink-0 sm:pt-0.5 tabular-nums">
+              {canTriggerAI && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onAnalyzeAI}
+                  className="h-7 rounded-lg bg-indigo-600 px-2.5 text-[11px] font-bold text-white hover:bg-indigo-700 gap-1 cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  <span>
+                    {isAiSource
+                      ? isVi
+                        ? "Phân tích lại AI"
+                        : "Refresh AI"
+                      : isVi
+                        ? "Phân tích AI ngay"
+                        : "Analyze with AI"}
+                  </span>
+                </Button>
+              )}
               {summary?.quota && (
                 <span className="rounded-lg bg-card/90 px-2 py-1 text-[10px] font-bold text-text-secondary ring-1 ring-border/80">
                   AI {summary.quota.remaining}/{summary.quota.limit}
@@ -360,6 +491,62 @@ export function AiDiagnosisPanel({
       </div>
 
       <div className="p-5 space-y-5">
+        {isLimitReached && (
+          <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50/85 via-card to-indigo-50/40 p-4 dark:border-amber-800/60 dark:from-amber-950/35 dark:via-card dark:to-indigo-950/20 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <Crown className="h-4 w-4" />
+              </span>
+              <div className="space-y-1 text-xs text-text-secondary">
+                <p className="font-extrabold text-text-primary">
+                  {isVi
+                    ? `Đã hết ${summary?.quota?.limit ?? 3} lượt phân tích AI${isFreePlan ? " gói Miễn phí" : ""} hôm nay`
+                    : `Daily AI limit reached (${summary?.quota?.limit ?? 3} analyses)`}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarClock className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                    {isVi ? (
+                      <>
+                        1. Chờ đợt reset tiếp theo: <strong className="text-text-primary">{quotaResetLabel}</strong>
+                      </>
+                    ) : (
+                      <>
+                        1. Next reset: <strong className="text-text-primary">{quotaResetLabel}</strong>
+                      </>
+                    )}
+                  </span>
+                  {isFreePlan && (
+                    <span>
+                      {isVi ? (
+                        <>
+                          2. <strong className="text-text-primary">Đăng ký gói VIP</strong> để nâng lên 10 lượt/ngày
+                        </>
+                      ) : (
+                        <>
+                          2. <strong className="text-text-primary">Upgrade to VIP</strong> for 10/day
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {isFreePlan && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setUpgradeOpen(true)}
+                className="h-8 shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-3 text-xs font-bold text-white hover:brightness-105 gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Crown className="h-3.5 w-3.5" />
+                <span>{isVi ? "Đăng ký gói VIP" : "Upgrade to VIP"}</span>
+              </Button>
+            )}
+          </div>
+        )}
+
         {/* Kế hoạch ôn tập đề xuất */}
         {planSteps.length > 0 && (
           <div className="space-y-2.5">
@@ -495,15 +682,18 @@ export function AiDiagnosisPanel({
                     (w.diagnosis_source === "RULES" ? null : w.root_cause)
                 );
                 const examTrap = cleanInsightText(
-                  w.ai_insights?.exam_trap || w.exam_trap
+                  w.ai_insights?.exam_trap ||
+                    (w.diagnosis_source === "RULES" ? null : w.exam_trap)
                 );
                 const contextHint = cleanInsightText(
-                  w.ai_insights?.context_hint || w.context_hint
+                  w.ai_insights?.context_hint ||
+                    (w.diagnosis_source === "RULES" ? null : w.context_hint)
                 );
                 const nextStep = cleanInsightText(
                   w.ai_insights?.suggested_fix ||
-                    w.next_morning_step ||
-                    w.suggested_fix
+                    (w.diagnosis_source === "RULES"
+                      ? null
+                      : w.next_morning_step || w.suggested_fix)
                 );
                 const hasInsights = Boolean(
                   rootCause || examTrap || contextHint || nextStep
@@ -527,9 +717,34 @@ export function AiDiagnosisPanel({
 
                 const actionUrl = resolveSafePath(
                   w.practice_action_url,
-                  skillKey
+                  skillKey,
+                  w
                 );
                 const isExpanded = hasInsights && expandedKey === itemKey;
+                const isRubric = Boolean(
+                  w.is_rubric || skillKey === "writing" || skillKey === "speaking"
+                );
+                const isDictation = Boolean(w.is_dictation);
+                const scoreBadgeText =
+                  roundedAcc === null
+                    ? "--"
+                    : isRubric
+                      ? `${roundedAcc}/100`
+                      : `${roundedAcc}%`;
+                const countSubText =
+                  totalAttempts > 0
+                    ? isRubric
+                      ? isVi
+                        ? `${totalAttempts} bài đã chấm`
+                        : `${totalAttempts} graded`
+                      : isDictation
+                        ? isVi
+                          ? `Sai ${totalMistakes}/${totalAttempts} từ`
+                          : `${totalMistakes}/${totalAttempts} words wrong`
+                        : isVi
+                          ? `Sai ${totalMistakes}/${totalAttempts}`
+                          : `${totalMistakes}/${totalAttempts} wrong`
+                    : null;
 
                 const accColorClass =
                   roundedAcc === null
@@ -620,13 +835,11 @@ export function AiDiagnosisPanel({
                             <span
                               className={`inline-block rounded-lg px-2 py-0.5 text-xs font-black ${accColorClass}`}
                             >
-                              {roundedAcc !== null ? `${roundedAcc}%` : "--"}
+                              {scoreBadgeText}
                             </span>
-                            {totalAttempts > 0 && (
+                            {countSubText && (
                               <div className="mt-0.5 text-[10px] font-medium text-text-tertiary">
-                                {isVi
-                                  ? `Sai ${totalMistakes}/${totalAttempts}`
-                                  : `${totalMistakes}/${totalAttempts} wrong`}
+                                {countSubText}
                               </div>
                             )}
                           </div>
@@ -653,11 +866,9 @@ export function AiDiagnosisPanel({
                               {formatSkillName(skillKey, isVi)}
                             </span>
                           </div>
-                          {totalAttempts > 0 && (
+                          {countSubText && (
                             <p className="text-[11px] text-text-tertiary tabular-nums pl-6.5">
-                              {isVi
-                                ? `Sai ${totalMistakes}/${totalAttempts} câu`
-                                : `${totalMistakes}/${totalAttempts} incorrect`}
+                              {countSubText}
                             </p>
                           )}
                         </div>
@@ -665,7 +876,7 @@ export function AiDiagnosisPanel({
                           <span
                             className={`rounded-lg px-2 py-0.5 text-xs font-black tabular-nums ${accColorClass}`}
                           >
-                            {roundedAcc !== null ? `${roundedAcc}%` : "--"}
+                            {scoreBadgeText}
                           </span>
                           <Button
                             type="button"
@@ -799,6 +1010,8 @@ export function AiDiagnosisPanel({
           </div>
         )}
       </div>
+
+      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </section>
   );
 }

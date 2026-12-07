@@ -73,7 +73,7 @@ export function ResultView({
       </Card>
 
       {attempt.aiAnalysis && (
-        <Card className="mb-6 bg-primary-5 border-primary">
+        <Card className="mb-6 border-border/80 bg-surface shadow-xs">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Icon name="sparkles" className="text-primary" size={18} />

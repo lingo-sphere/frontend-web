@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@/lib/navigation";
 import { useApp } from "@/contexts/app.context";
@@ -23,6 +24,8 @@ export default function VocabularyDeckLearnAppPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { deckId } = useParams<{ deckId?: string }>();
+  const searchParams = useSearchParams();
+  const focusWordId = searchParams?.get("focus_word_id") || undefined;
   const { showAction } = useApp();
   const [learningResult, setLearningResult] = useState<LearningResult | null>(
     null
@@ -265,7 +268,13 @@ export default function VocabularyDeckLearnAppPage() {
           ? "DUE_SRS"
           : "DECK"
       }
-      sourceId={isSpecialSession ? undefined : selectedDeck.id}
+      sourceId={
+        isWrongWordsSession
+          ? focusWordId
+          : isSpecialSession
+          ? undefined
+          : selectedDeck.id
+      }
       sessionMode={isSpecialSession ? "SMART_ADAPTIVE" : "FLASHCARD_ONLY"}
       sessionType={isSpecialSession ? "REVIEW" : "LEARN_NEW"}
       onComplete={handleSessionComplete}

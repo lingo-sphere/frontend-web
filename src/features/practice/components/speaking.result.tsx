@@ -440,7 +440,7 @@ export function SpeakingResult({
             <div className={hasTranscriptionWarnings ? 'xl:col-span-7' : ''}>
               <PracticeReviewPanel
                 state={reviewState}
-                className="h-full space-y-3 rounded-3xl border border-indigo-200/80 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/55 via-surface to-surface dark:from-indigo-950/25 dark:via-surface dark:to-surface p-5 text-sm shadow-xs"
+                className="h-full space-y-3 rounded-3xl border border-border/80 bg-surface p-5 text-sm shadow-xs"
               />
             </div>
           )}
@@ -448,21 +448,21 @@ export function SpeakingResult({
           {hasTranscriptionWarnings && (
             <div
               role="status"
-              className={`flex flex-col justify-between gap-3 rounded-3xl border border-amber-300/90 bg-amber-50/85 p-5 text-sm text-amber-950 shadow-xs dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-100 ${
+              className={`flex flex-col justify-between gap-3 rounded-3xl border border-amber-300/80 bg-surface p-5 text-sm shadow-xs dark:border-amber-800/70 ${
                 hasReviewPanel ? 'xl:col-span-5' : ''
               }`}
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
                   <AlertTriangle size={18} />
                 </div>
                 <div className="space-y-1">
-                  <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                  <p className="font-extrabold text-text-primary">
                     {vi
                       ? 'Cần nghe lại một số đoạn nhận dạng chưa chắc chắn'
                       : 'Some recognized speech needs checking'}
                   </p>
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-amber-900/90 dark:text-amber-200/90">
+                  <p className="text-xs sm:text-[13px] leading-relaxed text-text-secondary">
                     {vi
                       ? 'Kết quả có phần nhận dạng độ tin cậy thấp. Hãy đối chiếu với audio gốc; hệ thống không dùng phần lời chưa chắc chắn để kết luận lỗi ngữ pháp hoặc từ vựng.'
                       : 'Some speech was recognized with low confidence. Check the original recording; uncertain speech is excluded from grammar and vocabulary error findings.'}
@@ -471,14 +471,14 @@ export function SpeakingResult({
               </div>
 
               {exercise.exercise_type === 'SHORT_DIALOGUE' && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-amber-300/60 pt-3 dark:border-amber-800/50">
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
+                  <span className="text-xs font-bold text-text-secondary">
                     {vi ? 'Lượt cần kiểm tra:' : 'Turns to check:'}
                   </span>
                   {transcriptionWarnings.map((row) => (
                     <span
                       key={row.turn_number}
-                      className="rounded-lg border border-amber-300 bg-white/80 px-2.5 py-0.5 text-xs font-extrabold text-amber-900 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
+                      className="rounded-lg border border-amber-300/80 bg-amber-50/60 px-2.5 py-0.5 text-xs font-extrabold text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
                     >
                       {vi ? `Lượt ${row.turn_number}` : `Turn ${row.turn_number}`}
                     </span>
@@ -742,25 +742,27 @@ export function SpeakingResult({
             />
           )}
 
-          <section className="space-y-3 rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/6 via-surface to-surface p-5 shadow-xs sm:p-6">
-            <div className="flex items-center gap-2.5">
+          <section className="overflow-hidden rounded-3xl border border-border/80 bg-surface shadow-xs">
+            <div className="flex items-center gap-2.5 border-b border-border/70 bg-surface-subtle/35 px-5 py-4 sm:px-6">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Sparkles size={16} />
               </div>
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-primary">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-text-primary">
                 {vi ? 'Nhận xét tổng thể từ AI' : 'Overall AI Feedback'}
               </h2>
             </div>
-            <div className="whitespace-pre-wrap rounded-2xl border border-border/70 bg-surface p-4 text-sm leading-relaxed text-text-primary">
-              {evaluation?.overall_feedback || evaluation?.detailed_feedback ? (
-                evaluation.overall_feedback || evaluation.detailed_feedback
-              ) : (
-                <span className="italic text-text-tertiary">
-                  {vi
-                    ? 'Chưa có nhận xét tổng thể cho lượt này.'
-                    : 'Overall feedback unavailable.'}
-                </span>
-              )}
+            <div className="p-5 sm:p-6">
+              <div className="whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
+                {evaluation?.overall_feedback || evaluation?.detailed_feedback ? (
+                  evaluation.overall_feedback || evaluation.detailed_feedback
+                ) : (
+                  <span className="italic text-text-tertiary">
+                    {vi
+                      ? 'Chưa có nhận xét tổng thể cho lượt này.'
+                      : 'Overall feedback unavailable.'}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
         </div>

@@ -314,7 +314,7 @@ export function ToeicReviewQuestionCard({
                 : 'Bản ghi âm giọng nói đã được tải lên và lưu trữ an toàn.'}
             </p>
             <p className="text-[11px] text-text-tertiary">
-              Whisper STT và AI Evaluator chấm điểm 4 tiêu chí: Phát âm, Độ trôi chảy, Ngữ pháp và Từ vựng.
+              Hệ thống chấm điểm 4 tiêu chí: Phát âm, Độ trôi chảy, Ngữ pháp và Từ vựng.
             </p>
           </div>
         </div>
@@ -325,7 +325,7 @@ export function ToeicReviewQuestionCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-violet-700 dark:text-violet-300">
               <Bot className="w-4 h-4 text-violet-600" />
-              <span>Đánh Giá & Chấm Điểm Từ AI (Whisper STT + AI Evaluator):</span>
+              <span>Đánh Giá & Chấm Điểm Từ AI:</span>
             </div>
             {aiScore !== undefined && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-violet-600 text-white shadow-xs">
@@ -338,7 +338,7 @@ export function ToeicReviewQuestionCard({
             <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-violet-100 dark:border-violet-900/40 space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-600 dark:text-violet-400">
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>Nội dung bài nói đã nhận diện (Whisper STT Transcript):</span>
+                <span>Nội dung bài nói đã nhận diện:</span>
               </div>
               <p className="text-xs text-text-primary font-medium italic pl-1">
                 "{whisperTranscript}"

@@ -96,6 +96,9 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
 
   const [aiExplanation, setAiExplanation] = useState<AIReadingExplanation | null>(null)
   const [aiExplanationStatus, setAiExplanationStatus] = useState<'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | null>(initial?.wrong_count ? initial.ai_explanation_status || 'PENDING' : null)
+  const [aiExplanationError, setAiExplanationError] = useState<string | null>(null)
+  const [aiErrorCode, setAiErrorCode] = useState<string | null>(null)
+  const [aiQuotaResetsAt, setAiQuotaResetsAt] = useState<string | null>(null)
   const [canRetryAi, setCanRetryAi] = useState(true)
   const [pollVersion, setPollVersion] = useState(0)
   const submit = useCallback(async () => {
@@ -125,7 +128,12 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
       try {
         const response = await readingPracticeService.getAIExplanation(attemptResult.attempt_id)
         if (!active) return
-        setAiExplanationStatus(response.status); setAiExplanation(response.explanation || null); setCanRetryAi(response.can_retry ?? false)
+        setAiExplanationStatus(response.status)
+        setAiExplanation(response.explanation || null)
+        setAiExplanationError(response.error_message || null)
+        setAiErrorCode(response.error_code || null)
+        setAiQuotaResetsAt(response.quota_resets_at || null)
+        setCanRetryAi(response.can_retry ?? false)
         if (response.status === 'PENDING' || response.status === 'PROCESSING') timer = setTimeout(poll, Math.max(1000, (response.retry_after_seconds || 5) * 1000))
       } catch { if (!active) return; if (++failures < 3) timer = setTimeout(poll, 5000); else { setAiExplanationStatus('FAILED'); setCanRetryAi(true) } }
     }
@@ -136,5 +144,5 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
     if (!attemptResult) return
     try { await readingPracticeService.retryAIExplanation(attemptResult.attempt_id); setPollVersion(v => v + 1) } catch (error) { setError(message(error)) }
   }
-  return { remaining, elapsedTime: attemptResult?.time_spent_seconds ?? elapsedSeconds, userAnswers, select, submit, save, persist, ready, pending, error, saveError, isSubmitted, isSubmitting, attemptResult, showResultModal, setShowResultModal, aiExplanation, aiExplanationStatus, canRetryAi, retryAi }
+  return { remaining, elapsedTime: attemptResult?.time_spent_seconds ?? elapsedSeconds, userAnswers, select, submit, save, persist, ready, pending, error, saveError, isSubmitted, isSubmitting, attemptResult, showResultModal, setShowResultModal, aiExplanation, aiExplanationStatus, aiExplanationError, aiErrorCode, aiQuotaResetsAt, canRetryAi, retryAi }
 }

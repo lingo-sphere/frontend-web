@@ -101,10 +101,13 @@ export default function WritingAppPage() {
     ? exerciseList.filter((item) => {
         const meta = item as typeof item & { context_id?: string; topic_id?: string }
         const ctxId = meta.context_id || meta.topic_id
-        return !ctxId || ctxId === requestedContextId
+        return Boolean(ctxId) && ctxId === requestedContextId
       })
     : []
-  const displayedExercises = requestedContextId ? contextMatchedExercises : exerciseList
+  const displayedExercises =
+    requestedContextId && contextMatchedExercises.length > 0
+      ? contextMatchedExercises
+      : exerciseList
   const [drafts, setDrafts] = useState<WritingDraftSummary[]>([])
   const draftScrollRef = useRef<HTMLDivElement | null>(null)
   const exerciseListRef = useRef(exerciseList)

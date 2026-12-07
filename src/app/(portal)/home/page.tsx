@@ -7,7 +7,7 @@ import { DashboardSkeleton } from '@/components/skeletons/page.skeleton'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
 import { useProgressGrowthAnalytics } from '@/features/progress/hooks/use.progress.growth.analytics'
 import type { SkillsSummary, TimePeriod } from '@/features/progress/services/progress.service'
-import { usePracticeDashboardQuery } from '@/features/progress/hooks/use.progress.query'
+import { usePracticeDashboardQuery, useAdaptiveRecommendationsQuery } from '@/features/progress/hooks/use.progress.query'
 import { useVocabularyDashboard } from '@/features/vocabulary/hooks/use.vocabulary.dashboard'
 import { GogoWelcomeHero } from '@/features/dashboard/components/gogo/gogo.welcome.hero'
 import { GogoStatsGrid } from '@/features/dashboard/components/gogo/gogo.stats.grid'
@@ -45,6 +45,7 @@ export default function HomeAppPage() {
 
   const userId = activeUser?.user_id
   const { data: practiceDashboardRes } = usePracticeDashboardQuery(userId, selectedPeriod, Boolean(userId))
+  const { data: adaptiveRecommendations } = useAdaptiveRecommendationsQuery(userId, 4, Boolean(userId))
   const { data: vocabDashboardData } = useVocabularyDashboard(selectedPeriod)
 
   const practiceDashboard = practiceDashboardRes || null
@@ -149,10 +150,15 @@ export default function HomeAppPage() {
         user={activeUser}
         targetScore={metrics.targetScore}
         currentStreak={metrics.streak}
+        baselineScore={baselineScore}
+        dueVocabCount={vocabDashboardData?.summary?.due_today_count ?? vocabStats.review_due ?? 0}
+        weakVocabCount={vocabDashboardData?.summary?.active_weak_count ?? 0}
+        recommendedActions={adaptiveRecommendations?.recommended_actions || []}
         selectedPeriod={selectedPeriod}
         onPeriodChange={(p) => setSelectedPeriod(p as TimePeriod)}
         onPractice={() => navigate('/toeic')}
         onVocab={() => navigate('/vocabulary')}
+        onNavigate={(p) => navigate(p)}
       />
 
       <GogoStatsGrid

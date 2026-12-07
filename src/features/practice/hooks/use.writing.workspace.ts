@@ -13,6 +13,10 @@ import { useWritingExercisesQuery, useWritingExerciseByIdQuery, useWritingRecomm
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { toast } from '@/store/toast.store'
+import {
+  buildFreeAiQuotaToastMessage,
+  isFreeAiQuotaError,
+} from '@/features/practice/lib/ai-quota-message'
 import type {
   WritingExercise,
   WritingSubmission,
@@ -572,7 +576,16 @@ export function useWritingWorkspace() {
           await writeSkillDraft(draftKey, undefined).catch(() => {});
           submissionRequest.current = null;
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
-          toast.info('Đã lưu bài viết. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          if (subData?.status === 'FAILED') {
+            const quotaDenied = isFreeAiQuotaError(subData?.error_code, subData?.error)
+            toast.warning(
+              quotaDenied
+                ? buildFreeAiQuotaToastMessage(subData?.quota_resets_at, 'Bài viết', 'Your writing')
+                : subData?.error || 'Bài viết đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên hỗ trợ.'
+            )
+          } else {
+            toast.info('Đã lưu bài viết. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          }
           navigate('/writing/history');
           return true;
         }
@@ -587,10 +600,16 @@ export function useWritingWorkspace() {
         refreshGamificationAfterActivity(queryClient)
         navigate(`/writing/result/${newSubmission.id}`)
         return true
-      } catch (submitErr) {
+      } catch (submitErr: any) {
         console.error('[useWritingWorkspace] Submit error:', submitErr)
         setDraftContent(content)
-        showAction(submitErr instanceof Error ? submitErr.message : 'Chưa chấm được bài. Nội dung được giữ lại; vui lòng thử lại.')
+        const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
+        const errMsg = submitErr instanceof Error ? submitErr.message : 'Chưa chấm được bài. Nội dung được giữ lại; vui lòng thử lại.'
+        if (isFreeAiQuotaError(errCode, errMsg)) {
+          showAction(buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bài viết', 'Your writing'))
+        } else {
+          showAction(errMsg)
+        }
         return false
       }
     },

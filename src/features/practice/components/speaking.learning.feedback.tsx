@@ -154,7 +154,7 @@ export function SpeakingLearningFeedback({
                     {issue.kind !== 'PRONUNCIATION' && issue.corrected && (
                       <>
                         {' '}→{' '}
-                        <span className="text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
+                        <span className="text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded font-semibold text-xs sm:text-sm">
                           “{issue.corrected}”
                         </span>
                       </>
@@ -165,7 +165,7 @@ export function SpeakingLearningFeedback({
 
                 {issue.explanation && (
                   <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                    💡 {issue.explanation}
+                    {issue.explanation}
                   </p>
                 )}
 
