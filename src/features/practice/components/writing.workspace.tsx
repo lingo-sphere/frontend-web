@@ -93,9 +93,12 @@ export function WritingWorkspace({
     finally { submitLock.current = false; setIsSubmitted(false) }
   }, [content, onSubmit, reviewReady, reviewDraft.clear])
 
+  const GLOBAL_MAX_WRITING_WORDS = 1000
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
-  const maxWords = exercise.max_words || Infinity
-  const isWordCountValid = wordCount <= maxWords
+  const recommendedMaxWords = exercise.max_words || Infinity
+  const isOverGlobalMax = wordCount > GLOBAL_MAX_WRITING_WORDS
+  const isOverRecommendedMax = recommendedMaxWords !== Infinity && wordCount > recommendedMaxWords
+  const isWordCountValid = !isOverGlobalMax
 
   const handleSaveDraft = useCallback(() => {
     if (!reviewDraft.save(content)) { toast.error(isVietnamese ? 'Không lưu được bản nháp trên thiết bị. Hãy giữ trang này mở.' : 'Unable to save a device draft. Keep this page open.'); return }
@@ -110,11 +113,11 @@ export function WritingWorkspace({
   const handleSubmit = () => {
     if (isSubmitted) return
 
-    if (wordCount > maxWords) {
+    if (isOverGlobalMax) {
       toast.warning(
         isVietnamese
-          ? `Bài viết vượt quá ${maxWords} từ. Hiện tại: ${wordCount} từ. Vui lòng rút ngắn bài viết.`
-          : `Writing exceeds ${maxWords} words. Current: ${wordCount} words. Please shorten your writing.`,
+          ? `Bài viết vượt quá giới hạn chung ${GLOBAL_MAX_WRITING_WORDS} từ. Hiện tại: ${wordCount} từ. Vui lòng rút ngắn bài viết.`
+          : `Writing exceeds the ${GLOBAL_MAX_WRITING_WORDS}-word limit. Current: ${wordCount} words. Please shorten your writing.`,
         isVietnamese ? 'Giới hạn số từ' : 'Word limit'
       )
       return
@@ -368,13 +371,24 @@ export function WritingWorkspace({
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] text-text-secondary">{isVietnamese ? 'Số từ:' : 'Words:'}</span>
-                  <span className={`font-semibold ${isWordCountValid ? 'text-primary' : 'text-red-500'}`}>{wordCount}</span>
-                  <span className="text-[13px] text-text-tertiary">/ {maxWords === Infinity ? '∞' : maxWords} {isVietnamese ? 'từ' : 'words'}</span>
+                  <span className={`font-semibold ${isOverGlobalMax ? 'text-red-500' : isOverRecommendedMax ? 'text-amber-600' : 'text-primary'}`}>{wordCount}</span>
+                  <span className="text-[13px] text-text-tertiary">
+                    / {GLOBAL_MAX_WRITING_WORDS} {isVietnamese ? 'từ' : 'words'}
+                    {recommendedMaxWords !== Infinity ? ` (${isVietnamese ? 'gợi ý ≤' : 'target ≤'} ${recommendedMaxWords})` : ''}
+                  </span>
                 </div>
-                {!isWordCountValid && wordCount > 0 && (
+                {isOverGlobalMax && wordCount > 0 && (
                   <span className="flex items-center gap-1 text-[12px] text-red-500">
                     <AlertCircle size={14} />
-                    {isVietnamese ? 'Vượt quá giới hạn' : 'Exceeds limit'} {wordCount - maxWords} {isVietnamese ? 'từ' : 'words'}
+                    {isVietnamese ? 'Vượt giới hạn tối đa' : 'Exceeds max limit'} {wordCount - GLOBAL_MAX_WRITING_WORDS} {isVietnamese ? 'từ' : 'words'}
+                  </span>
+                )}
+                {!isOverGlobalMax && isOverRecommendedMax && wordCount > 0 && (
+                  <span className="flex items-center gap-1 text-[12px] text-amber-600">
+                    <AlertCircle size={14} />
+                    {isVietnamese
+                      ? `Vượt mức gợi ý ${recommendedMaxWords} từ (vẫn có thể nộp bài)`
+                      : `Over target ${recommendedMaxWords} words (still submittable)`}
                   </span>
                 )}
               </div>

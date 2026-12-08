@@ -107,6 +107,25 @@ export function WritingTaskAssessmentView({
         </div>
       )}
 
+      {typeof policy?.applied_cap === 'number' &&
+        policy.applied_cap > 0 &&
+        !['TURN_COVERAGE', 'REFERENCE_COVERAGE'].includes(policy.reason_code) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20 p-3 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+            <p className="font-semibold">
+              {vi
+                ? `Mức trần chính sách áp dụng: ≤ ${policy.applied_cap}/100 (điểm trước điều chỉnh: ${policy.pre_policy_score}/100 → chốt: ${policy.final_score}/100)`
+                : `Score ceiling applied: ≤ ${policy.applied_cap}/100 (pre-policy: ${policy.pre_policy_score}/100 → final: ${policy.final_score}/100)`}
+            </p>
+            {Array.isArray(policy.cap_reasons) && policy.cap_reasons.length > 0 && (
+              <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                {policy.cap_reasons.slice(0, 3).map((item) => (
+                  <li key={`${item.code}-${item.cap}`}>{item.detail}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
       {policy?.reason_code === 'TURN_COVERAGE' && (
         <p className="rounded-xl border border-amber-200 bg-amber-50/50 dark:border-amber-900/50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-amber-200">
           {vi
