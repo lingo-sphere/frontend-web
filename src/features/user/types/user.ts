@@ -58,7 +58,6 @@ export interface UserStats {
   totalSpeakingTime: number 
   currentStreak: number 
   longestStreak: number 
-  level: number
   badges: Badge[]
 
   averageAccuracy: number 

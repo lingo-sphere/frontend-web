@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import NextImage from 'next/image'
 import { X } from 'lucide-react'
+import { resolveMediaUrl } from '@/utils/media.utils'
 import type { MessageReaction, ReactionUser } from '@/features/community/types/community.types'
 
 interface CommunityChatReactionsModalProps {
@@ -129,7 +130,7 @@ export function CommunityChatReactionsModal({
                         <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border dark:border-white/15 bg-surface-subtle dark:bg-white/10 text-xs font-bold text-text-primary">
                           {user.user_avatar ? (
                             <NextImage
-                              src={user.user_avatar}
+                              src={resolveMediaUrl(user.user_avatar)}
                               alt={user.user_name || ''}
                               width={36}
                               height={36}

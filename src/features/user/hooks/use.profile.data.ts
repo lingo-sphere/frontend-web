@@ -31,7 +31,6 @@ const defaultUserState: User = {
     totalSpeakingTime: 0,
     currentStreak: 0,
     longestStreak: 0,
-    level: 1,
     badges: [],
     averageAccuracy: 0,
     totalCorrectAnswers: 0,

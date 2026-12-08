@@ -114,7 +114,7 @@ export function CommunityChatInputBar({
           {replyTo && (
             <div className="flex items-center justify-between rounded-lg bg-surface-subtle dark:bg-[#1a2727] border border-border dark:border-white/10 px-2.5 py-1 text-[11px] text-text-secondary">
               <span className="truncate">
-                Trả lời <b>@{replyTo.sender_name}</b>: {replyTo.content}
+                Trả lời <b>{replyTo.sender_name}</b>: {replyTo.content}
               </span>
               <button
                 type="button"

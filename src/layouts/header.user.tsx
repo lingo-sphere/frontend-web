@@ -69,11 +69,6 @@ export function HeaderUserSection({
           ) : (
             user.full_name?.charAt(0)?.toUpperCase() || 'U'
           )}
-          {user.is_premium && (
-            <div className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white">
-              <Icon name="crown" size={8} className="fill-white text-white" />
-            </div>
-          )}
         </div>
         <div className="hidden sm:block">
           <div className="flex items-center gap-1.5">

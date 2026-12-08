@@ -89,7 +89,7 @@ export function CommunityChatMessageItem({
         >
           {msg.sender_avatar ? (
             <NextImage
-              src={msg.sender_avatar}
+              src={resolveMediaUrl(msg.sender_avatar)}
               alt={msg.sender_name}
               width={36}
               height={36}
@@ -100,17 +100,13 @@ export function CommunityChatMessageItem({
             <span>{(msg.sender_name || '?').charAt(0).toUpperCase()}</span>
           )}
         </div>
-        <span
+        {(msg.sender_badge === 'ADMIN' || msg.sender_badge === 'PRO') && <span
           className={`absolute -bottom-1 rounded-full border border-blue-200 bg-blue-50 px-1 py-0.2 text-[8px] font-bold text-blue-600 shadow-2xs dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300 ${
             isMe ? '-left-1' : '-right-1'
           }`}
         >
-          {msg.sender_badge === 'ADMIN'
-            ? 'ADMIN'
-            : msg.sender_badge === 'PRO'
-              ? 'PRO'
-              : `Lv.${msg.sender_level ?? 1}`}
-        </span>
+          {msg.sender_badge === 'ADMIN' ? 'ADMIN' : 'PRO'}
+        </span>}
       </div>
 
       <div
@@ -128,7 +124,7 @@ export function CommunityChatMessageItem({
               isMe ? 'text-primary dark:text-indigo-300' : 'text-text-primary'
             }`}
           >
-            @{msg.sender_name}
+            {msg.sender_name}
           </span>
           {msg.sender_role === 'ADMIN' && (
             <span title="Quản trị viên">
@@ -256,7 +252,7 @@ export function CommunityChatMessageItem({
             }`}
           >
             <span className="font-semibold text-text-primary">
-              @{msg.reply_to.sender_name}:{' '}
+              {msg.reply_to.sender_name}:{' '}
             </span>
             <span>{msg.reply_to.content}</span>
           </div>

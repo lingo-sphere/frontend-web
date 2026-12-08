@@ -50,7 +50,6 @@ export const UserSchema = z.object({
 }).passthrough()
 
 export const GamificationProfileSchema = z.object({
-  level: z.number().nullish().transform((v) => v ?? 1),
   current_streak: z.number().nullish().transform((v) => v ?? 0),
   longest_streak: z.number().nullish().transform((v) => v ?? 0),
   streak_freezes_left: z.number().nullish().transform((v) => v ?? undefined),
@@ -64,7 +63,6 @@ export const LeaderboardEntrySchema = z.object({
   user_name: z.string().nullish().transform((v) => v ?? undefined),
   avatar_url: z.string().nullish().transform((v) => v ?? undefined),
   user_avatar: z.string().nullish().transform((v) => v ?? undefined),
-  level: z.number().nullish().transform((v) => v ?? undefined),
   current_streak: z.number().nullish().transform((v) => v ?? undefined),
   longest_streak: z.number().nullish().transform((v) => v ?? undefined),
   streak_days: z.number().nullish().transform((v) => v ?? undefined),
