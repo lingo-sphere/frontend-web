@@ -1,4 +1,4 @@
-// Thành phần hiển thị nội dung tab Tổng quan trong hồ sơ học viên bao gồm điểm số đánh giá.
+// Thành phần bọc khu vực đánh giá năng lực đầu vào trong trang hồ sơ cá nhân.
 'use client'
 
 import type { User } from '@/features/user/types/user'
@@ -16,7 +16,7 @@ export function ProfileOverviewTab({
   setUserScores,
 }: ProfileOverviewTabProps) {
   return (
-    <div className="space-y-6">
+    <div className="lg:flex lg:flex-1 lg:min-h-0 lg:flex-col">
       <UserScoreCard
         userScores={userScores}
         onScoresUpdated={(updated) => {

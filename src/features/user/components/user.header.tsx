@@ -1,4 +1,4 @@
-// Thành phần hiển thị ảnh đại diện và khu vực thông tin định danh học viên trên trang hồ sơ cá nhân.
+// Thành phần hiển thị ảnh đại diện, thông tin định danh và thẻ VIP gọn gàng trên trang hồ sơ cá nhân.
 'use client'
 
 import Image from 'next/image'
@@ -32,8 +32,8 @@ export function UserAvatar({
   const sizeClasses = {
     sm: 'w-8 h-8',
     md: 'w-12 h-12',
-    lg: 'w-20 h-20',
-    xl: 'w-24 h-24 sm:w-28 sm:h-28',
+    lg: 'w-14 h-14',
+    xl: 'w-20 h-20 sm:w-24 sm:h-24',
   }
 
   const initials = name
@@ -49,7 +49,7 @@ export function UserAvatar({
     <div className="relative group">
       {src ? (
         <div
-          className={`relative overflow-hidden rounded-full ring-4 ring-card shadow-lg ${sizeClasses[size]}`}
+          className={`relative overflow-hidden rounded-full ring-2 ring-indigo-500/20 shadow-md ${sizeClasses[size]}`}
         >
           <Image
             src={resolveMediaUrl(src)}
@@ -61,7 +61,7 @@ export function UserAvatar({
         </div>
       ) : (
         <div
-          className={`${sizeClasses[size]} flex items-center justify-center rounded-full bg-gradient-to-br from-[#232DC4] to-[#4f46e5] font-bold text-white shadow-lg ring-4 ring-card`}
+          className={`${sizeClasses[size]} flex items-center justify-center rounded-full bg-gradient-to-br from-[#232DC4] via-[#3B49DF] to-[#6366f1] font-bold text-white shadow-md shadow-indigo-600/20 ring-2 ring-indigo-500/20`}
         >
           {initials ? (
             <span
@@ -70,14 +70,14 @@ export function UserAvatar({
                 size === 'xl'
                   ? 'text-2xl font-black'
                   : size === 'lg'
-                    ? 'text-lg font-extrabold'
+                    ? 'text-xl font-black'
                     : 'text-xs font-bold'
               }
             >
               {initials}
             </span>
           ) : (
-            <UserIcon size={size === 'xl' ? 38 : size === 'lg' ? 24 : 16} />
+            <UserIcon size={size === 'xl' ? 32 : size === 'lg' ? 22 : 16} />
           )}
         </div>
       )}
@@ -87,7 +87,7 @@ export function UserAvatar({
           onClick={onClick}
           className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/55 opacity-0 transition-opacity group-hover:opacity-100 cursor-pointer"
         >
-          <Camera size={20} className="text-white" />
+          <Camera size={18} className="text-white" />
         </button>
       )}
     </div>
@@ -106,16 +106,16 @@ function formatSubscriptionRemaining(
 ): { text: string; detail: string; isExpired: boolean } {
   if (plan === 'LIFETIME') {
     return {
-      text: isVi ? 'Gói Trọn Đời (Vĩnh Viễn)' : 'Lifetime Plan (Forever)',
-      detail: isVi ? 'Không giới hạn thời gian sử dụng' : 'Unlimited access',
+      text: isVi ? 'Trọn đời' : 'Lifetime',
+      detail: isVi ? 'Không giới hạn' : 'Unlimited access',
       isExpired: false,
     }
   }
 
   if (!expiresAt) {
     return {
-      text: isVi ? 'Gói Premium VIP' : 'Premium VIP Plan',
-      detail: isVi ? 'Tài khoản đặc quyền VIP' : 'Exclusive VIP account',
+      text: isVi ? 'Premium VIP' : 'Premium VIP',
+      detail: isVi ? 'Tài khoản đặc quyền' : 'Exclusive VIP account',
       isExpired: false,
     }
   }
@@ -132,10 +132,8 @@ function formatSubscriptionRemaining(
 
   if (diffMs <= 0) {
     return {
-      text: isVi ? 'Gói VIP đã hết hạn' : 'VIP Plan Expired',
-      detail: isVi
-        ? `Đã hết hạn vào ngày ${formattedExpDate}`
-        : `Expired on ${formattedExpDate}`,
+      text: isVi ? 'Đã hết hạn' : 'Expired',
+      detail: isVi ? `Hết hạn: ${formattedExpDate}` : `Expired: ${formattedExpDate}`,
       isExpired: true,
     }
   }
@@ -151,12 +149,12 @@ function formatSubscriptionRemaining(
     const months = Math.floor(days / 30)
     const remDays = days % 30
     remainingText = isVi
-      ? `Còn ${months} tháng ${remDays > 0 ? `${remDays} ngày` : ''}`
-      : `${months}mo ${remDays > 0 ? `${remDays}d ` : ''}left`
+      ? `Còn ${months} tháng${remDays > 0 ? ` ${remDays} ngày` : ''}`
+      : `${months}mo${remDays > 0 ? ` ${remDays}d` : ''} left`
   } else if (days > 0) {
     remainingText = isVi
-      ? `Còn ${days} ngày ${hours > 0 ? `${hours} giờ` : ''}`
-      : `${days}d ${hours > 0 ? `${hours}h ` : ''}left`
+      ? `Còn ${days} ngày${hours > 0 ? ` ${hours} giờ` : ''}`
+      : `${days}d${hours > 0 ? ` ${hours}h` : ''} left`
   } else if (hours > 0) {
     remainingText = isVi
       ? `Còn ${hours} giờ ${mins} phút`
@@ -168,8 +166,8 @@ function formatSubscriptionRemaining(
   return {
     text: remainingText,
     detail: isVi
-      ? `Hết hạn vào: ${formattedExpDate}`
-      : `Expires on: ${formattedExpDate}`,
+      ? `Hết hạn: ${formattedExpDate}`
+      : `Expires: ${formattedExpDate}`,
     isExpired: false,
   }
 }
@@ -183,13 +181,28 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
     isVi,
   )
 
+  const planLabel = isVi
+    ? user.subscription_plan === 'YEARLY'
+      ? 'Gói 1 Năm'
+      : user.subscription_plan === 'LIFETIME'
+        ? 'Gói Trọn Đời'
+        : 'Gói VIP Cao Cấp'
+    : user.subscription_plan === 'YEARLY'
+      ? '1-Year Plan'
+      : user.subscription_plan === 'LIFETIME'
+        ? 'Lifetime Plan'
+        : 'Premium VIP'
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end">
+    <section className="relative overflow-hidden rounded-2xl border border-border/85 bg-card shadow-xs">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#232DC4] via-[#4f46e5] to-[#7c3aed]" />
+      <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-indigo-500/8 blur-3xl dark:bg-indigo-500/15" />
+
+      <div className="relative flex flex-col justify-between gap-3 px-5 py-3 lg:flex-row lg:items-center lg:px-6">
+        <div className="flex min-w-0 items-center gap-4">
           <button
             type="button"
-            className="group relative -mt-14 shrink-0 rounded-full cursor-pointer sm:-mt-16"
+            className="group relative shrink-0 rounded-full cursor-pointer"
             onClick={onEditClick}
             title={
               isVi
@@ -197,93 +210,71 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
                 : 'Click to edit profile and avatar'
             }
           >
-            <UserAvatar src={user.avatar_url} name={user.full_name} size="xl" />
+            <UserAvatar src={user.avatar_url} name={user.full_name} size="lg" />
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/45 opacity-0 transition-opacity group-hover:opacity-100">
-              <Camera size={22} className="text-white drop-shadow" />
+              <Camera size={18} className="text-white drop-shadow" />
             </div>
             {isPremium && (
-              <div className="absolute -bottom-0.5 -right-0.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-md ring-2 ring-card">
-                <Crown size={15} className="fill-white" />
+              <div className="absolute -bottom-0.5 -right-0.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-sm ring-2 ring-card">
+                <Crown size={12} className="fill-white" />
               </div>
             )}
           </button>
 
-          <div className="space-y-1.5 pb-1 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <h2
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1
                 suppressHydrationWarning
-                className="text-xl font-black tracking-tight text-text-primary sm:text-2xl"
+                className="truncate text-lg font-black tracking-tight text-text-primary sm:text-xl"
               >
                 {user.full_name}
-              </h2>
+              </h1>
 
               {isPremium && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:border-amber-700/60 dark:from-amber-950/60 dark:to-orange-950/50 dark:text-amber-300">
-                  <Crown size={12} className="fill-amber-500 text-amber-500" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-700 dark:border-amber-700/60 dark:from-amber-950/60 dark:to-orange-950/50 dark:text-amber-300">
+                  <Crown size={11} className="fill-amber-500 text-amber-500" />
                   <span>Premium VIP</span>
                 </span>
               )}
 
               {user.isVerified && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                   <CheckCircle2 size={11} />
                   <span>{isVi ? 'Đã xác thực' : 'Verified'}</span>
                 </span>
               )}
             </div>
 
-            <p
-              suppressHydrationWarning
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary sm:text-sm"
-            >
-              <Mail size={13} className="text-text-tertiary" />
-              <span>{user.email}</span>
-            </p>
-
-            {user.bio && (
-              <p className="max-w-2xl pt-0.5 text-xs leading-relaxed text-text-tertiary sm:text-[13px]">
-                {user.bio}
-              </p>
-            )}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-secondary">
+              <span
+                suppressHydrationWarning
+                className="inline-flex items-center gap-1.5 font-medium"
+              >
+                <Mail size={13} className="shrink-0 text-text-tertiary" />
+                <span className="truncate">{user.email}</span>
+              </span>
+              {user.bio && (
+                <span className="hidden max-w-md truncate text-text-tertiary sm:inline">
+                  • {user.bio}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onEditClick}
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 cursor-pointer"
-        >
-          <Pencil size={14} className="text-indigo-600 dark:text-indigo-400" />
-          <span>{isVi ? 'Chỉnh sửa hồ sơ' : 'Edit Profile'}</span>
-        </button>
-      </div>
-
-      {isPremium && (
-        <div className="rounded-2xl border border-amber-300/60 bg-gradient-to-r from-amber-50/85 via-orange-50/45 to-card p-4 dark:border-amber-700/40 dark:from-amber-950/40 dark:via-orange-950/20 dark:to-card">
-          <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm">
-                <Crown size={18} className="fill-white" />
+        <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+          {isPremium && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-amber-300/65 bg-gradient-to-r from-amber-50/90 via-orange-50/45 to-card px-3.5 py-2 dark:border-amber-700/45 dark:from-amber-950/45 dark:via-orange-950/25 dark:to-card">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-xs">
+                <Crown size={15} className="fill-white" />
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    {isVi
-                      ? `Gói ${
-                          user.subscription_plan === 'YEARLY'
-                            ? '1 Năm'
-                            : user.subscription_plan === 'LIFETIME'
-                              ? 'Trọn Đời'
-                              : 'VIP Cao Cấp'
-                        }`
-                      : user.subscription_plan === 'YEARLY'
-                        ? '1-Year Plan'
-                        : user.subscription_plan === 'LIFETIME'
-                          ? 'Lifetime Plan'
-                          : 'Premium VIP Plan'}
+              <div className="min-w-0 leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    {planLabel}
                   </span>
                   <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    className={`rounded-full px-1.5 py-0.5 text-[9.5px] font-extrabold ${
                       subInfo.isExpired
                         ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
                         : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
@@ -294,26 +285,32 @@ export function UserStatsHeader({ user, onEditClick }: UserStatsHeaderProps) {
                         ? 'Hết hạn'
                         : 'Expired'
                       : isVi
-                        ? 'Đang hoạt động'
+                        ? 'Hoạt động'
                         : 'Active'}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs font-bold text-text-primary">
-                  {isVi ? 'Thời gian còn lại:' : 'Time remaining:'}{' '}
-                  <span className="text-amber-700 dark:text-amber-300">
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px]">
+                  <span className="font-bold text-amber-700 dark:text-amber-300">
                     {subInfo.text}
                   </span>
-                </p>
+                  <span className="hidden text-text-tertiary xl:inline">
+                    · {subInfo.detail}
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="text-left sm:border-l sm:border-amber-300/50 sm:pl-4 sm:text-right">
-              <p className="text-[11.5px] font-medium text-text-tertiary">
-                {subInfo.detail}
-              </p>
-            </div>
-          </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onEditClick}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border/90 bg-card px-4 text-xs font-extrabold text-text-primary shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 cursor-pointer"
+          >
+            <Pencil size={14} className="text-indigo-600 dark:text-indigo-400" />
+            <span>{isVi ? 'Chỉnh sửa hồ sơ' : 'Edit Profile'}</span>
+          </button>
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   )
 }

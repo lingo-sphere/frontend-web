@@ -51,44 +51,59 @@ export interface LeaderboardEntry {
 export function getUserScoreLevelInfo(
   score: number,
   hasTested: boolean,
-  maxScore: number = 990
+  maxScore: number = 990,
+  isVi: boolean = true,
 ): UserScoreLevelInfo {
-  // Always evaluate proficiency level on the official ETS L&R 0-990 scale
   const effectiveMax = maxScore > 0 ? Math.min(990, maxScore) : 990
   const normalizedScore = Math.min(effectiveMax, Math.max(0, score))
 
   if (!hasTested || normalizedScore === 0) {
     return {
-      name: 'Chưa xác định cấp độ',
-      desc: 'Hãy làm bài kiểm tra đầu vào hoặc tự điền điểm để nhận lộ trình phù hợp.',
-      badgeColor: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      name: isVi ? 'Chưa xác định cấp độ' : 'Level not determined',
+      desc: isVi
+        ? 'Hãy làm bài kiểm tra đầu vào hoặc tự điền điểm để nhận lộ trình phù hợp.'
+        : 'Take a placement test or enter your score to personalize your roadmap.',
+      badgeColor:
+        'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
     }
   }
 
   if (normalizedScore < 450) {
     return {
-      name: 'Mất Gốc / Nền Tảng (Beginner)',
-      desc: 'Cần củng cố từ vựng cơ bản, phát âm và ngữ pháp thiết yếu.',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
+      name: isVi ? 'Nền tảng (Beginner)' : 'Beginner Foundation',
+      desc: isVi
+        ? 'Cần củng cố từ vựng cơ bản, phát âm và ngữ pháp thiết yếu.'
+        : 'Focus on essential vocabulary, pronunciation, and core grammar.',
+      badgeColor:
+        'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800',
     }
   }
   if (normalizedScore < 650) {
     return {
-      name: 'Trung Cấp (Intermediate)',
-      desc: 'Đã nắm vững cấu trúc cơ bản, cần tăng tốc độ làm bài & kỹ thuật bẫy TOEIC.',
-      badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800',
+      name: isVi ? 'Trung cấp (Intermediate)' : 'Intermediate',
+      desc: isVi
+        ? 'Đã nắm vững cấu trúc cơ bản, cần tăng tốc độ làm bài & kỹ thuật bẫy TOEIC.'
+        : 'Solid fundamentals; improve pacing and TOEIC trap recognition.',
+      badgeColor:
+        'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800',
     }
   }
   if (normalizedScore < 800) {
     return {
-      name: 'Nâng Cao (Upper-Intermediate)',
-      desc: 'Khả năng giao tiếp và làm bài tốt, hướng tới band điểm cao và kỹ năng nâng cao.',
-      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800',
+      name: isVi ? 'Nâng cao (Upper-Intermediate)' : 'Upper-Intermediate',
+      desc: isVi
+        ? 'Khả năng giao tiếp và làm bài tốt, hướng tới band điểm cao và kỹ năng nâng cao.'
+        : 'Strong proficiency aiming for high-band accuracy and speed.',
+      badgeColor:
+        'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800',
     }
   }
   return {
-    name: 'Cao Cấp / Master (Advanced)',
-    desc: 'Năng lực xuất sắc, làm quen với đề thi khó và bộ bẫy nâng cao.',
-    badgeColor: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800',
+    name: isVi ? 'Cao cấp / Master (Advanced)' : 'Advanced / Master',
+    desc: isVi
+      ? 'Năng lực xuất sắc, làm quen với đề thi khó và bộ bẫy nâng cao.'
+      : 'Excellent command ready for advanced tests and complex traps.',
+    badgeColor:
+      'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800',
   }
 }
