@@ -320,9 +320,12 @@ export interface WritingTaskAssessment {
 export interface WritingScorePolicy {
   version: string
   pre_policy_score: number
+  balanced_score?: number
   final_score: number
   applied_cap: number | null
+  scaling_mode?: 'NONE' | 'HARD_ZERO' | 'SMOOTH_BELOW_CAP'
   reason_code: string
+  cap_reasons?: Array<{ cap: number; code: string; detail: string }>
 }
 
 export interface ScoreDetail {
@@ -333,7 +336,7 @@ export interface ScoreDetail {
 
 export interface GrammarError {
   type: 'GRAMMAR' | 'SPELLING' | 'PUNCTUATION' | 'VOCABULARY' | 'STYLE' | 'FORMAT'
-  severity?: 'LOW' | 'MEDIUM' | 'HIGH'
+  severity?: 'LOW' | 'MEDIUM' | 'HIGH' | 'MINOR' | 'MODERATE' | 'MAJOR'
   rule_code?: string | null
   target_phrase?: string | null
   validation_status?: 'EXACT' | 'NORMALIZED' | 'AMBIGUOUS'
