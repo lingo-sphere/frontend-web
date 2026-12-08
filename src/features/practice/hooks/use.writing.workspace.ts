@@ -12,6 +12,7 @@ import { practiceService } from '@/features/practice/services/practice.service'
 import { useWritingExercisesQuery, useWritingExerciseByIdQuery, useWritingRecommendationsQuery } from '@/features/practice/hooks/use.practice.query'
 import { practiceKeys } from '@/features/practice/keys/practice.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
+import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
 import {
   buildFreeAiQuotaToastMessage,
@@ -157,6 +158,7 @@ function mapBackendToSubmission(sub: any): WritingSubmission {
 export function useWritingWorkspace() {
   const queryClient = useQueryClient()
   const { showAction } = useApp()
+  const { isVietnamese } = useLanguage()
   const navigate = useNavigate()
   const params = useParams()
   const searchParams = useSearchParams()
@@ -545,6 +547,58 @@ export function useWritingWorkspace() {
   )
 
   const submissionRequest = useRef<{ exercise: string; content: string; id: string } | null>(null)
+  const mountedRef = useRef(true)
+  const submitCounterRef = useRef(0)
+  const activeForegroundSubmitIdRef = useRef(0)
+  const submittingWorkspaceKeyRef = useRef('')
+  const foregroundAbortRef = useRef<AbortController | null>(null)
+  const backgroundExitNotifiedSubmitIdRef = useRef(0)
+
+  const activeWorkspaceKey =
+    currentView === 'workspace'
+      ? `${selectedExercise?.id || ''}:${attemptId || ''}:${reviewSessionId || ''}`
+      : ''
+  const activeWorkspaceKeyRef = useRef(activeWorkspaceKey)
+
+  const detachForegroundGrading = useCallback(() => {
+    activeForegroundSubmitIdRef.current = 0
+    foregroundAbortRef.current?.abort()
+    foregroundAbortRef.current = null
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      detachForegroundGrading()
+    }
+  }, [detachForegroundGrading])
+
+  useEffect(() => {
+    activeWorkspaceKeyRef.current = activeWorkspaceKey
+    if (
+      activeForegroundSubmitIdRef.current !== 0 &&
+      activeWorkspaceKey !== submittingWorkspaceKeyRef.current
+    ) {
+      detachForegroundGrading()
+    }
+  }, [activeWorkspaceKey, detachForegroundGrading])
+
+  const handleBackgroundExit = useCallback(() => {
+    const activeSubmitId = activeForegroundSubmitIdRef.current
+    if (activeSubmitId !== 0) {
+      backgroundExitNotifiedSubmitIdRef.current = activeSubmitId
+    }
+    detachForegroundGrading()
+    void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
+    toast.info(
+      isVietnamese
+        ? 'Bài viết đang được chấm nền. Bạn có thể tiếp tục luyện bài khác và xem kết quả trong Lịch sử.'
+        : 'Your writing is being graded in the background. You can continue practicing and check results in History.'
+    )
+    handleGoExercises()
+  }, [detachForegroundGrading, queryClient, isVietnamese, handleGoExercises])
+
   const handleSubmitWriting = useCallback(
     async (content: string, _wordCount: number, writingTimeSeconds: number) => {
       if (!selectedExercise) return false
@@ -554,27 +608,43 @@ export function useWritingWorkspace() {
         return false
       }
 
+      const exerciseId = selectedExercise.id
+      const submitId = ++submitCounterRef.current
+      const controller = new AbortController()
+      activeForegroundSubmitIdRef.current = submitId
+      submittingWorkspaceKeyRef.current = activeWorkspaceKeyRef.current
+      foregroundAbortRef.current = controller
+
+      const isForeground = () =>
+        mountedRef.current &&
+        activeForegroundSubmitIdRef.current === submitId &&
+        activeWorkspaceKeyRef.current === submittingWorkspaceKeyRef.current &&
+        !controller.signal.aborted
+
       try {
-        const draftKey = `practice-writing-request:${authUser.user_id}:${reviewSessionId || parentSubmissionId || 'practice'}:${selectedExercise.id}`
+        const draftKey = `practice-writing-request:${authUser.user_id}:${reviewSessionId || parentSubmissionId || 'practice'}:${exerciseId}`
         const saved = await readSkillDraft<{ exercise: string; content: string; id: string }>(draftKey).catch(() => undefined)
-        if (saved?.content === content && saved.exercise === selectedExercise.id) submissionRequest.current = saved
-        if (submissionRequest.current?.exercise !== selectedExercise.id || submissionRequest.current.content !== content) submissionRequest.current = { exercise: selectedExercise.id, content, id: crypto.randomUUID() }
+        if (saved?.content === content && saved.exercise === exerciseId) submissionRequest.current = saved
+        if (submissionRequest.current?.exercise !== exerciseId || submissionRequest.current.content !== content) submissionRequest.current = { exercise: exerciseId, content, id: crypto.randomUUID() }
+        const currentRequestId = submissionRequest.current.id
         await writeSkillDraft(draftKey, submissionRequest.current).catch(() => {})
         const payload = {
-          request_id: submissionRequest.current.id,
+          request_id: currentRequestId,
           review_session_id: reviewSessionId,
           parent_submission_id: parentSubmissionId,
-          exercise_id: selectedExercise.id,
+          exercise_id: exerciseId,
           user_content: content,
           time_spent_seconds: writingTimeSeconds,
         }
 
-        const backendRes: any = await practiceService.submitWritingSubmission(payload)
+        const backendRes: any = await practiceService.submitWritingSubmission(payload, { signal: controller.signal })
         const subData = backendRes?.data || backendRes
 
         if (['PENDING', 'PROCESSING', 'FAILED'].includes(subData?.status) && subData?.request_id) {
           await writeSkillDraft(draftKey, undefined).catch(() => {});
-          submissionRequest.current = null;
+          if (submissionRequest.current?.id === currentRequestId) {
+            submissionRequest.current = null;
+          }
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
           if (subData?.status === 'FAILED') {
             const quotaDenied = isFreeAiQuotaError(subData?.error_code, subData?.error)
@@ -583,37 +653,64 @@ export function useWritingWorkspace() {
                 ? buildFreeAiQuotaToastMessage(subData?.quota_resets_at, 'Bài viết', 'Your writing')
                 : subData?.error || 'Bài viết đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên hỗ trợ.'
             )
-          } else {
-            toast.info('Đã lưu bài viết. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          } else if (isForeground() || backgroundExitNotifiedSubmitIdRef.current !== submitId) {
+            toast.info(
+              isVietnamese
+                ? 'Đã lưu bài viết. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.'
+                : 'Your writing has been saved. You can keep practicing and view results in History.'
+            );
           }
-          navigate('/writing/history');
+          if (isForeground()) {
+            navigate('/writing/history');
+          }
           return true;
         }
         const newSubmission: WritingSubmission = mapBackendToSubmission(subData)
 
         await writeSkillDraft(draftKey, undefined).catch(() => {})
-        submissionRequest.current = null
-        setCurrentSubmission(newSubmission)
+        if (submissionRequest.current?.id === currentRequestId) {
+          submissionRequest.current = null
+        }
         void queryClient.invalidateQueries({ queryKey: ['writing', 'history'] })
+        void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
         queryClient.invalidateQueries({ queryKey: practiceKeys.writing() })
         queryClient.invalidateQueries({ queryKey: ['writing-srs'] })
         refreshGamificationAfterActivity(queryClient)
-        navigate(`/writing/result/${newSubmission.id}`)
+        if (isForeground()) {
+          setCurrentSubmission(newSubmission)
+          navigate(`/writing/result/${newSubmission.id}`)
+        } else {
+          toast.info(
+            isVietnamese
+              ? 'Bài viết đã có kết quả. Bạn có thể xem trong Lịch sử làm bài.'
+              : 'Your writing has been graded. You can view it in History.'
+          )
+        }
         return true
       } catch (submitErr: any) {
         console.error('[useWritingWorkspace] Submit error:', submitErr)
-        setDraftContent(content)
+        if (isForeground()) {
+          setDraftContent(content)
+        }
         const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
         const errMsg = submitErr instanceof Error ? submitErr.message : 'Chưa chấm được bài. Nội dung được giữ lại; vui lòng thử lại.'
-        if (isFreeAiQuotaError(errCode, errMsg)) {
-          showAction(buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bài viết', 'Your writing'))
+        const displayMsg = isFreeAiQuotaError(errCode, errMsg)
+          ? buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bài viết', 'Your writing')
+          : errMsg
+        if (isForeground()) {
+          showAction(displayMsg)
         } else {
-          showAction(errMsg)
+          toast.error(displayMsg)
         }
         return false
+      } finally {
+        if (activeForegroundSubmitIdRef.current === submitId) {
+          activeForegroundSubmitIdRef.current = 0
+          foregroundAbortRef.current = null
+        }
       }
     },
-    [selectedExercise, reviewSessionId, parentSubmissionId, navigate, queryClient, showAction, setDraftContent]
+    [selectedExercise, reviewSessionId, parentSubmissionId, navigate, queryClient, showAction, setDraftContent, isVietnamese]
   )
 
   const handleViewSubmission = useCallback(
@@ -696,6 +793,7 @@ export function useWritingWorkspace() {
     handleStartWriting,
     handleSaveDraft,
     handleSubmitWriting,
+    handleBackgroundExit,
     handleViewSubmission,
     handlePracticeAgain,
     handleNextExercise,

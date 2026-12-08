@@ -87,6 +87,7 @@ export default function WritingAppPage() {
     handleStartWriting,
     handleSaveDraft,
     handleSubmitWriting,
+    handleBackgroundExit,
     handleViewSubmission,
     handlePracticeAgain,
     handleNextExercise,
@@ -359,6 +360,7 @@ export default function WritingAppPage() {
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmitWriting}
           onBack={handleGoExercises}
+          onBackgroundExit={handleBackgroundExit}
         />
       )
 

@@ -36,6 +36,7 @@ export default function SpeakingAppPage() {
     handleSelectExercise,
     handleViewSubmission,
     handleSubmitRecording,
+    handleBackgroundExit,
     handlePracticeAgain,
     handleNextExercise,
     isSubmitting, gradingProgress,
@@ -170,6 +171,7 @@ export default function SpeakingAppPage() {
           onUpdateRecording={setRecordingState}
           onSubmit={handleSubmitRecording}
           onBack={handleGoList}
+          onBackgroundExit={handleBackgroundExit}
           isSubmitting={isSubmitting}
           gradingProgress={gradingProgress}
         />

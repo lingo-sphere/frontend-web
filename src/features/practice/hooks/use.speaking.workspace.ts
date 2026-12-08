@@ -17,6 +17,7 @@ import { practiceKeys } from '@/features/practice/keys/practice.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
+import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
 import {
   buildFreeAiQuotaToastMessage,
@@ -68,6 +69,7 @@ const blobToBase64 = (blob: Blob): Promise<string> => {
 
 export function useSpeakingWorkspace() {
   const queryClient = useQueryClient()
+  const { isVietnamese } = useLanguage()
   const navigate = useNavigate()
   const params = useParams<{ slug?: string[] }>()
   const searchParams = useSearchParams()
@@ -93,7 +95,12 @@ export function useSpeakingWorkspace() {
 
 
   const [pendingSpeaking, setPendingSpeaking] = useState<{ payload: Record<string, any> } | null>(null)
-  const submittingRef = useRef(false)
+  const mountedRef = useRef(true)
+  const submitCounterRef = useRef(0)
+  const activeForegroundSubmitIdRef = useRef(0)
+  const submittingWorkspaceKeyRef = useRef('')
+  const foregroundAbortRef = useRef<AbortController | null>(null)
+  const backgroundExitNotifiedSubmitIdRef = useRef(0)
   const speakingRequestRef = useRef<{ hash: string; id: string } | null>(null)
   const [currentSubmission, setCurrentSubmission] = useState<SpeakingAttempt | null>(null)
   const [historyAttempts, setHistoryAttempts] = useState<SpeakingAttempt[]>([])
@@ -370,6 +377,52 @@ export function useSpeakingWorkspace() {
     [handleSelectExercise]
   )
 
+  const activeWorkspaceKey = view === 'workspace' ? (selectedExercise?.id || '') : ''
+  const activeWorkspaceKeyRef = useRef(activeWorkspaceKey)
+
+  const detachForegroundGrading = useCallback(() => {
+    activeForegroundSubmitIdRef.current = 0
+    foregroundAbortRef.current?.abort()
+    foregroundAbortRef.current = null
+    if (mountedRef.current) {
+      setIsSubmitting(false)
+      setGradingProgress(undefined)
+    }
+  }, [])
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      detachForegroundGrading()
+    }
+  }, [detachForegroundGrading])
+
+  useEffect(() => {
+    activeWorkspaceKeyRef.current = activeWorkspaceKey
+    if (
+      activeForegroundSubmitIdRef.current !== 0 &&
+      activeWorkspaceKey !== submittingWorkspaceKeyRef.current
+    ) {
+      detachForegroundGrading()
+    }
+  }, [activeWorkspaceKey, detachForegroundGrading])
+
+  const handleBackgroundExit = useCallback(() => {
+    const activeSubmitId = activeForegroundSubmitIdRef.current
+    if (activeSubmitId !== 0) {
+      backgroundExitNotifiedSubmitIdRef.current = activeSubmitId
+    }
+    detachForegroundGrading()
+    void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
+    toast.info(
+      isVietnamese
+        ? 'Bài nói đang được chấm nền. Bạn có thể tiếp tục luyện bài khác và xem kết quả trong Lịch sử.'
+        : 'Your speaking is being graded in the background. You can continue practicing and check results in History.'
+    )
+    handleGoList()
+  }, [detachForegroundGrading, queryClient, isVietnamese, handleGoList])
+
   const handleSubmitRecording = useCallback(
     async (
       transcription: string,
@@ -386,8 +439,19 @@ export function useSpeakingWorkspace() {
         toast.error('Vui lòng đăng nhập để gửi bài thu âm và nhận đánh giá AI!')
         return
       }
-      if (submittingRef.current) return
-      submittingRef.current = true
+      if (activeForegroundSubmitIdRef.current !== 0) return
+      const exerciseSnapshot = selectedExercise
+      const submitId = ++submitCounterRef.current
+      const controller = new AbortController()
+      activeForegroundSubmitIdRef.current = submitId
+      submittingWorkspaceKeyRef.current = activeWorkspaceKeyRef.current
+      foregroundAbortRef.current = controller
+      const isForeground = () =>
+        mountedRef.current &&
+        activeForegroundSubmitIdRef.current === submitId &&
+        activeWorkspaceKeyRef.current === submittingWorkspaceKeyRef.current &&
+        !controller.signal.aborted
+
       setIsSubmitting(true)
       setGradingProgress(undefined)
       try {
@@ -404,30 +468,37 @@ export function useSpeakingWorkspace() {
       try {
         const payload = frozenRequest?.payload ?? {
           ...recordingSubmission,
-          exercise_id: selectedExercise.id, audio_data: audioBase64, mime_type: audioBlob?.type,
+          exercise_id: exerciseSnapshot.id, audio_data: audioBase64, mime_type: audioBlob?.type,
           transcription, recording_duration_seconds: duration,
-          preparation_time_seconds: selectedExercise.preparation_time_seconds,
-          difficulty_chosen: difficultyChosen || selectedExercise.difficulty_level || 'MEDIUM',
+          preparation_time_seconds: exerciseSnapshot.preparation_time_seconds,
+          difficulty_chosen: difficultyChosen || exerciseSnapshot.difficulty_level || 'MEDIUM',
           dialogue_turns_results: dialogueTurnsResults || [],
         }
-        if (payload.exercise_id !== selectedExercise.id) throw new Error('Bài chờ chấm không khớp bài đang mở')
+        if (payload.exercise_id !== exerciseSnapshot.id) throw new Error('Bài chờ chấm không khớp bài đang mở')
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)))
         const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
-        const draftKey = `practice-speaking:${authUser.user_id}:${selectedExercise.id}`
+        const draftKey = `practice-speaking:${authUser.user_id}:${exerciseSnapshot.id}`
         const draft = await readSkillDraft<{ hash: string; id: string; payload: Record<string, unknown> }>(draftKey).catch(() => undefined)
         const request = frozenRequest ?? (draft?.hash === hash ? draft : speakingRequestRef.current?.hash === hash ? speakingRequestRef.current : { hash, id: crypto.randomUUID() })
         speakingRequestRef.current = request
         await writeSkillDraft(draftKey, { ...request, payload }).catch(() => { })
-        setPendingSpeaking({ payload })
-        backendResponse = await practiceService.submitSpeakingAttempt({ ...payload, request_id: request.id }, value => {
-          const completed = Array.isArray(value.completed_turns) ? value.completed_turns.length : 0
-          const pending = Array.isArray(value.pending_turns) ? value.pending_turns.length : 0
-          setGradingProgress(completed || pending ? { completed, pending } : undefined)
-        })
+        if (isForeground()) setPendingSpeaking({ payload })
+        backendResponse = await practiceService.submitSpeakingAttempt(
+          { ...payload, request_id: request.id },
+          value => {
+            if (!isForeground()) return
+            const completed = Array.isArray(value.completed_turns) ? value.completed_turns.length : 0
+            const pending = Array.isArray(value.pending_turns) ? value.pending_turns.length : 0
+            setGradingProgress(completed || pending ? { completed, pending } : undefined)
+          },
+          { signal: controller.signal }
+        )
         if (['PENDING', 'PROCESSING', 'FAILED'].includes(backendResponse?.status) && backendResponse?.request_id) {
           await writeSkillDraft(draftKey, undefined).catch(() => {});
-          setPendingSpeaking(null);
-          speakingRequestRef.current = null;
+          if (isForeground()) setPendingSpeaking(null);
+          if (speakingRequestRef.current?.id === request.id) {
+            speakingRequestRef.current = null;
+          }
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
           if (backendResponse.status === 'FAILED') {
             const quotaDenied = isFreeAiQuotaError(backendResponse?.error_code, backendResponse?.error)
@@ -436,22 +507,32 @@ export function useSpeakingWorkspace() {
                 ? buildFreeAiQuotaToastMessage(backendResponse?.quota_resets_at, 'Bản ghi âm', 'Your recording')
                 : backendResponse.error || 'Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.'
             )
-          } else {
-            toast.info('Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.');
+          } else if (isForeground() || backgroundExitNotifiedSubmitIdRef.current !== submitId) {
+            toast.info(
+              isVietnamese
+                ? 'Đã lưu bài nói. Bạn có thể học tiếp; hệ thống sẽ thông báo khi có kết quả.'
+                : 'Your speaking has been saved. You can keep practicing and view results in History.'
+            );
           }
-          setView('history');
-          navigate('/speaking/history');
+          if (isForeground()) {
+            setView('history');
+            navigate('/speaking/history');
+          }
           return;
         }
         const saved = backendResponse?.attempt || backendResponse
         if (!saved?._id || !Number.isFinite(saved.overall_score)) throw new Error('Chưa nhận được kết quả hợp lệ; bài đã lưu để thử lại.')
         await writeSkillDraft(draftKey, undefined).catch(() => { })
-        setPendingSpeaking(null)
+        if (isForeground()) setPendingSpeaking(null)
+        if (speakingRequestRef.current?.id === request.id) {
+          speakingRequestRef.current = null
+        }
 
         queryClient.invalidateQueries({ queryKey: practiceKeys.speaking() })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'profile', 'my'] })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'attempts', 'my'] })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'history'] })
+        queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
         queryClient.invalidateQueries({ queryKey: ['practice-dashboard'] })
         queryClient.invalidateQueries({ queryKey: ['practice-calendar'] })
         queryClient.invalidateQueries({ queryKey: ['practice-analytics'] })
@@ -465,13 +546,20 @@ export function useSpeakingWorkspace() {
             ? buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bản ghi âm', 'Your recording')
             : errMsg
         )
-        setIsSubmitting(false)
         return
       }
 
       if (!backendResponse || (!backendResponse.attempt && !backendResponse._id)) {
         toast.error('Không nhận được kết quả chấm điểm từ AI, vui lòng thử lại!')
-        setIsSubmitting(false)
+        return
+      }
+
+      if (!isForeground()) {
+        toast.info(
+          isVietnamese
+            ? 'Bài nói đã có kết quả. Bạn có thể xem trong Lịch sử làm bài.'
+            : 'Your speaking has been graded. You can view it in History.'
+        )
         return
       }
 
@@ -525,14 +613,14 @@ export function useSpeakingWorkspace() {
       const newSubmission: SpeakingAttempt = {
         id: attemptId,
         user_id: String(attempt.user_id || ''),
-        exercise_id: selectedExercise.id,
+        exercise_id: exerciseSnapshot.id,
         attempt_number: attempt.attempt_number || 1,
         is_best_attempt: typeof attempt.is_best_attempt === 'boolean' ? attempt.is_best_attempt : true,
         recording_duration_seconds: attempt.recording_duration_seconds ?? duration,
         speaking_time_seconds: attempt.recording_duration_seconds ?? duration,
         audio_url: attempt.audio_url || (audioBlob ? URL.createObjectURL(audioBlob) : undefined),
         transcription: finalTranscript,
-        difficulty_chosen: difficultyChosen || selectedExercise.difficulty_level || 'MEDIUM',
+        difficulty_chosen: difficultyChosen || exerciseSnapshot.difficulty_level || 'MEDIUM',
         dialogue_turns_results: Array.isArray(attempt.dialogue_turns_results) ? attempt.dialogue_turns_results : [],
         grading_version: attempt.grading_version,
         overall_score: overallScore,
@@ -583,6 +671,7 @@ export function useSpeakingWorkspace() {
         created_at: new Date().toISOString(),
       }
 
+      if (!isForeground()) return
       setIsSubmitting(false)
       setCurrentSubmission(newSubmission)
       setHistoryAttempts((prev) => [newSubmission, ...prev])
@@ -592,11 +681,17 @@ export function useSpeakingWorkspace() {
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Không thể gửi bản thu')
       } finally {
-        submittingRef.current = false
-        setIsSubmitting(false)
+        if (activeForegroundSubmitIdRef.current === submitId) {
+          activeForegroundSubmitIdRef.current = 0
+          foregroundAbortRef.current = null
+          if (mountedRef.current) {
+            setIsSubmitting(false)
+            setGradingProgress(undefined)
+          }
+        }
       }
     },
-    [selectedExercise, queryClient, navigate]
+    [selectedExercise, queryClient, navigate, isVietnamese]
   )
 
   const retryPendingSpeaking = useCallback(async () => {
@@ -671,6 +766,7 @@ export function useSpeakingWorkspace() {
     handleViewSubmission,
     handleStartPractice,
     handleSubmitRecording,
+    handleBackgroundExit,
     handlePracticeAgain,
     handleNextExercise,
     isSubmitting, gradingProgress,
