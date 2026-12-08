@@ -12,12 +12,14 @@ import { triggerFlyToWishlist } from '@/store/fly.animation.store'
 
 interface CartItemCardProps {
   item: CartItem
+  selected: boolean
+  onToggle: () => void
   isVi: boolean
   onNavigate: (url: string) => void
   onRemove: (courseId: string) => void
 }
 
-export function CartItemCard({ item, isVi, onRemove, onNavigate }: CartItemCardProps) {
+export function CartItemCard({ item, selected, onToggle, isVi, onRemove, onNavigate }: CartItemCardProps) {
   const { toggleWishlist, isInWishlist } = useWishlist()
   const rawPrice = item.price || 0
   const rawDiscount = item.discount_price || 0
@@ -59,6 +61,13 @@ export function CartItemCard({ item, isVi, onRemove, onNavigate }: CartItemCardP
   return (
     <div className="group relative rounded-2xl border border-border/80 bg-surface p-4 sm:p-5 flex flex-col md:flex-row gap-5 justify-between items-start md:items-center transition-all duration-200 hover:border-purple-500/40 hover:shadow-md">
       <div className="flex items-start gap-4 flex-1 min-w-0 w-full md:w-auto">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggle}
+          aria-label={isVi ? `Chọn mua ${item.title}` : `Select ${item.title}`}
+          className="mt-2 h-5 w-5 shrink-0 cursor-pointer accent-purple-600"
+        />
         <div
           onClick={() => onNavigate(courseUrl)}
           className="relative aspect-video w-32 sm:w-44 rounded-xl overflow-hidden shrink-0 border border-border/60 bg-surface-subtle cursor-pointer shadow-xs"

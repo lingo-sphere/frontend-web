@@ -87,8 +87,7 @@ export function useCourseCheckout({
         getQueryClient().invalidateQueries({ queryKey: courseKeys.enrollments() })
         getQueryClient().invalidateQueries({ queryKey: courseKeys.all })
       }
-      if (totalAmount > 0) await cartService.clearCart().catch(() => null)
-      else await Promise.all((JSON.parse(checkoutKey) as Array<{ id: string }>).map(course => cartService.removeFromCart(course.id).catch(() => null)))
+      await Promise.all((JSON.parse(checkoutKey) as Array<{ id: string }>).map(course => cartService.removeFromCart(course.id).catch(() => null)))
       getQueryClient().invalidateQueries({ queryKey: cartKeys.all })
     } catch {}
 
@@ -124,6 +123,14 @@ export function useCourseCheckout({
         handlePaymentSuccess()
         return true
       }
+      if (res.status === 'CANCELLED' || res.status === 'EXPIRED') {
+        stopAllTimers()
+        setOrder(null)
+        orderRef.current = null
+        setErrorMessage(isVi ? 'Đơn thanh toán đã hủy hoặc hết hạn. Vui lòng kiểm tra lại giỏ hàng và quyền học VIP.' : 'This order was cancelled or expired. Please check your cart and VIP access.')
+        getQueryClient().invalidateQueries({ queryKey: cartKeys.all })
+        return false
+      }
       if (res.status === 'UNDERPAID') {
         setOrder((prev) => {
           if (!prev) return prev
@@ -140,7 +147,7 @@ export function useCourseCheckout({
       }
     } catch {}
     return false
-  }, [handlePaymentSuccess])
+  }, [handlePaymentSuccess, stopAllTimers, isVi])
 
   useEffect(() => {
     const selection: Array<{ id: string; price: number }> = JSON.parse(checkoutKey)

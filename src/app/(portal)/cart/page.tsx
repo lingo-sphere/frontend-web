@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ShoppingBag, ArrowLeft, Trash2, BookmarkCheck, Tag, ShieldCheck, Zap } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useCart } from '@/features/cart/hooks/use.cart.query'
+import { useCartSelection } from '@/features/cart/hooks/use.cart.selection'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { CourseCheckoutModal, type CheckoutCourseItem } from '@/features/courses/components/course.checkout.modal'
 import { CoursePlacementPromptModal } from '@/features/courses/components/course.placement.prompt.modal'
@@ -27,28 +28,10 @@ export default function CartPage() {
   const mounted = useMounted()
   const items = cart?.items || []
 
-  const originalTotal = items.reduce((acc, it) => {
-    const rawPrice = it.price || 0
-    const rawDiscount = it.discount_price || 0
-    if (rawDiscount > 0 && rawDiscount < rawPrice) {
-      return acc + rawPrice
-    }
-    return acc + (rawPrice > 0 ? rawPrice : rawDiscount)
-  }, 0)
-
-  const finalTotal = items.reduce((acc, it) => {
-    const rawPrice = it.price || 0
-    const rawDiscount = it.discount_price || 0
-    if (rawDiscount > 0 && rawDiscount < rawPrice) {
-      return acc + rawDiscount
-    }
-    return acc + (rawPrice > 0 ? rawPrice : rawDiscount)
-  }, 0)
-
-  const savings = Math.max(0, originalTotal - finalTotal)
+  const { selectedItems, allSelected, toggleItem, toggleAll, originalTotal, finalTotal, savings } = useCartSelection(items, user?.user_id)
 
   const handleCheckout = () => {
-    if (items.length === 0) return
+    if (selectedItems.length === 0) return
 
     const hasPlacementScore = Boolean(
       (user?.placement_test_score && Number(user.placement_test_score) > 0) ||
@@ -64,7 +47,7 @@ export default function CartPage() {
     }
   }
 
-  const checkoutCourses: CheckoutCourseItem[] = items.map((it) => {
+  const checkoutCourses: CheckoutCourseItem[] = selectedItems.map((it) => {
     const rawPrice = it.price || 0
     const rawDiscount = it.discount_price || 0
     const effectivePrice =
@@ -73,7 +56,7 @@ export default function CartPage() {
       id: it.course_id,
       title: it.title,
       price: effectivePrice,
-      thumbnail: resolveMediaUrl((it as unknown as { thumbnail?: string })?.thumbnail || it.thumbnail_url),
+      thumbnail: resolveMediaUrl(it.thumbnail_url),
     }
   })
 
@@ -298,9 +281,10 @@ export default function CartPage() {
             <div className="xl:col-span-8 space-y-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs font-bold text-text-secondary px-1">
-                  <span>
-                    {isVi ? `Danh sách khóa học (${items.length})` : `Selected Courses (${items.length})`}
-                  </span>
+                  <label className="inline-flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" checked={allSelected} onChange={toggleAll} className="h-5 w-5 shrink-0 accent-purple-600 cursor-pointer" />
+                    <span>{isVi ? `Chọn tất cả (${selectedItems.length}/${items.length})` : `Select all (${selectedItems.length}/${items.length})`}</span>
+                  </label>
                   <button
                     onClick={() => clearCart()}
                     className="inline-flex items-center gap-1 text-red-500 hover:text-red-600 hover:underline cursor-pointer"
@@ -315,6 +299,8 @@ export default function CartPage() {
                     <CartItemCard
                       key={item.course_id}
                       item={item}
+                      selected={selectedItems.some(selected => selected.course_id === item.course_id)}
+                      onToggle={() => toggleItem(item.course_id)}
                       isVi={isVi}
                       onNavigate={navigate}
                       onRemove={removeFromCart}
@@ -335,7 +321,7 @@ export default function CartPage() {
                 originalTotal={originalTotal}
                 finalTotal={finalTotal}
                 savings={savings}
-                itemCount={items.length}
+                itemCount={selectedItems.length}
                 isVi={isVi}
                 onCheckout={handleCheckout}
               />
@@ -344,24 +330,24 @@ export default function CartPage() {
         )}
       </div>
 
-      {showCheckoutModal && (
+      {showCheckoutModal && selectedItems.length > 0 && (
         <CourseCheckoutModal
           open={showCheckoutModal}
           onOpenChange={setShowCheckoutModal}
           courses={checkoutCourses}
           onSuccess={() => {
-            navigate('/courses')
+            setShowCheckoutModal(false)
           }}
         />
       )}
 
-      {showPlacementPromptModal && items.length > 0 && (
+      {showPlacementPromptModal && selectedItems.length > 0 && (
         <CoursePlacementPromptModal
           open={showPlacementPromptModal}
           onOpenChange={setShowPlacementPromptModal}
           onProceedPurchase={() => setShowCheckoutModal(true)}
-          courseTitle={items[0]?.title}
-          courseCategory={items[0]?.category}
+          courseTitle={selectedItems[0]?.title}
+          courseCategory={selectedItems[0]?.category}
         />
       )}
     </>

@@ -293,7 +293,7 @@ export function CourseDetailClient({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-72px)] flex-col bg-background text-text-primary antialiased lg:h-[calc(100vh-72px)] lg:overflow-hidden">
+    <div className="flex min-h-[calc(100dvh-72px)] min-w-0 flex-col bg-surface-subtle/40 text-text-primary antialiased lg:h-[calc(100dvh-72px)] lg:overflow-hidden">
       <CourseWorkspaceHeader
         courseTitle={course.title}
         onBack={handleBack}
@@ -302,8 +302,8 @@ export function CourseDetailClient({
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />
 
-      <div className="relative flex w-full flex-1 flex-col overflow-hidden lg:flex-row">
-        <div className="flex flex-1 flex-col overflow-y-auto scroll-smooth transition-all duration-300">
+      <div className="relative flex min-h-0 w-full flex-1 flex-col lg:flex-row lg:overflow-hidden">
+        <div className="min-h-0 min-w-0 flex-1 scroll-smooth lg:overflow-y-auto">
           {hasFullAccess || Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) ? (
             <div className="flex flex-col">
               {!hasFullAccess && Boolean(currentLesson?.is_free_preview || currentLesson?.is_preview) && (
@@ -321,31 +321,33 @@ export function CourseDetailClient({
                   </button>
                 </div>
               )}
-              <LessonPlayer
-                lesson={currentLesson}
-                courseId={course.id}
-                courseTitle={course.title}
-                courseThumbnail={course.thumbnail}
-                isTrial={!hasFullAccess}
-                activeTab={activeBottomTab}
-                activeSidebarTab={activeSidebarTab}
-                playlist={coursePlaylist}
-                onOpenCheckout={handleInitiateEnrollOrBuy}
-                onProgress={handleLessonProgress}
-                onTimeUpdate={(t) => setPlayerCurrentTime(t)}
-                onNextLesson={handleNextLesson}
-                onPrevLesson={handlePrevLesson}
-                hasNextLesson={hasNextLesson}
-                hasPrevLesson={hasPrevLesson}
-                onAddNoteAtTimestamp={handleAddNoteAtTimestamp}
-                onDurationChange={handleLessonDurationChange}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-card px-4 py-3.5 shadow-2xs sm:px-6 lg:px-8">
+              <div className="px-3 pt-3 sm:px-6 sm:pt-5">
+                <LessonPlayer
+                  lesson={currentLesson}
+                  courseId={course.id}
+                  courseTitle={course.title}
+                  courseThumbnail={course.thumbnail}
+                  isTrial={!hasFullAccess}
+                  activeTab={activeBottomTab}
+                  activeSidebarTab={activeSidebarTab}
+                  playlist={coursePlaylist}
+                  onOpenCheckout={handleInitiateEnrollOrBuy}
+                  onProgress={handleLessonProgress}
+                  onTimeUpdate={(t) => setPlayerCurrentTime(t)}
+                  onNextLesson={handleNextLesson}
+                  onPrevLesson={handlePrevLesson}
+                  hasNextLesson={hasNextLesson}
+                  hasPrevLesson={hasPrevLesson}
+                  onAddNoteAtTimestamp={handleAddNoteAtTimestamp}
+                  onDurationChange={handleLessonDurationChange}
+                />
+              </div>
+              <div className="mx-3 mt-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:mx-6 sm:p-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="inline-flex shrink-0 items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-black text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
                     {isVietnamese ? 'Bài' : 'Lesson'} {currentLesson.order || 1}
                   </span>
-                  <span className="truncate text-xs font-extrabold text-text-primary sm:text-sm">
+                  <span className="line-clamp-2 text-sm font-bold leading-relaxed text-text-primary sm:text-base">
                     {currentLesson.title}
                   </span>
                 </div>
@@ -475,7 +477,7 @@ export function CourseDetailClient({
           )}
 
           {hasFullAccess && (showScheduleBanner || courseLockState?.is_locked) && (
-            <div className="px-4 sm:px-6 lg:px-8 pt-4 w-full max-w-7xl">
+            <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-6">
               <CourseScheduleBanner
                 schedule={courseSchedule}
                 lockState={courseLockState}
@@ -516,7 +518,6 @@ export function CourseDetailClient({
             currentUserId={user?.user_id}
             currentUserRole={user?.role}
             playerCurrentTime={playerCurrentTime}
-            progressDetail={progressDetail}
             onTabChange={setActiveBottomTab}
             onInitiateEnrollOrBuy={handleInitiateEnrollOrBuy}
             onCreateQnA={handleCreateQnA}

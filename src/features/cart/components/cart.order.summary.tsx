@@ -75,7 +75,7 @@ export function CartOrderSummary({
           className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-sm py-4 transition-all shadow-md shadow-purple-600/25 hover:shadow-lg hover:shadow-purple-600/35 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group"
         >
           <QrCode size={18} className="group-hover:scale-110 transition-transform" />
-          <span>{isVi ? 'Thanh toán chuyển khoản VietQR' : 'Proceed to VietQR Checkout'}</span>
+          <span>{itemCount === 0 ? (isVi ? 'Chọn khóa học để thanh toán' : 'Select courses to checkout') : (isVi ? `Thanh toán ${itemCount} khóa học qua VietQR` : `Checkout ${itemCount} courses with VietQR`)}</span>
         </button>
 
         <p className="text-center text-[11px] text-text-tertiary">

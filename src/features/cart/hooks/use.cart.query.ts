@@ -12,6 +12,7 @@ export function useCartQuery(enabled = true) {
     queryFn: () => cartService.getCart(),
     enabled,
     staleTime: 60 * 1000,
+    refetchInterval: enabled ? 15000 : false,
   })
 }
 

@@ -1,10 +1,15 @@
 // Định nghĩa các kiểu dữ liệu và giao diện TypeScript cho module khóa học.
 import type { CourseTestQuestion } from '@/features/courses/types/test.runner.types'
 import type { CourseStudySchedule, CourseChapterLockState } from '@/features/courses/types/schedule.types'
-import type { GrowthPoint } from '@/features/courses/components/course.growth.chart'
 import type { CourseAssessmentConfig } from '@/features/courses/lib/course-test-sync'
 
 export type { CourseAssessmentConfig }
+
+export interface GrowthPoint {
+  stage: string
+  score: number
+  timestamp?: string | Date
+}
 
 export type LessonStatus = 'locked' | 'available' | 'in-progress' | 'completed'
 export type ChapterStatus = 'locked' | 'available' | 'in-progress' | 'completed'
