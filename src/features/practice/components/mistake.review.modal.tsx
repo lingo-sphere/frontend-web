@@ -20,6 +20,7 @@ import { Button } from '@/components/button'
 import { useReviewMistakeMutation } from '@/features/practice/hooks/use.mistake.query'
 import type { UserMistakeItem } from '@/features/practice/types/mistake'
 import { MistakeStatus } from '@/features/practice/types/mistake'
+import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 
 interface MistakeReviewModalProps {
   open: boolean
@@ -230,6 +231,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
         status: res.status,
       })
       setIsAnswerRevealed(true)
+      playLearningSoundEffect(res.is_correct ? 'correct' : 'incorrect')
       onSuccess?.()
     } catch {
       toast.error('Chưa lưu được kết quả ôn tập. Vui lòng thử lại.')

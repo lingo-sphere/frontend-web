@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useTopicDrillQuery } from '@/features/practice/hooks/use.mistake.query'
+import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 
 interface TopicDrillModalProps {
   open: boolean
@@ -46,6 +47,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
     if (isCorrect) {
       setCorrectCount((prev) => prev + 1)
     }
+    playLearningSoundEffect(isCorrect ? 'correct' : 'incorrect')
     setIsAnswerRevealed(true)
   }
 

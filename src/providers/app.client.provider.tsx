@@ -24,6 +24,7 @@ import { PersistentLayout } from '@/layouts/persistent.layout'
 import { ToastContainer } from '@/components/toast.container'
 import { StreakCelebrationModal } from '@/components/streak-celebration-modal'
 import { useStreakNotification } from '@/hooks/use-streak-notification'
+import { useSettingsSync } from '@/features/settings/hooks/use.settings.sync'
 
 const GOOGLE_CLIENT_ID = API_CONFIG.GOOGLE_CLIENT_ID ?? ''
 
@@ -102,6 +103,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   const [kickoutReason, setKickoutReason] = useState<'ACCOUNT_BLOCKED' | 'OTHER_DEVICE'>('OTHER_DEVICE')
   const [streamVersion, setStreamVersion] = useState<number>(0)
   const { celebration, closeCelebration } = useStreakNotification()
+  useSettingsSync()
   const lastVerifiedAt = useRef<number>(0)
   const isAdmin = user?.role === 'ADMIN'
 

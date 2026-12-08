@@ -29,6 +29,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { progressKeys } from "@/features/progress/keys/progress.keys";
 import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
+import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
 
 interface IpaPracticeModalProps {
   isOpen: boolean;
@@ -324,6 +325,7 @@ export function IpaPracticeModal({
       if (serverCorrect) {
         setCorrectCount((prev) => prev + 1);
       }
+      playLearningSoundEffect(serverCorrect ? "correct" : "incorrect");
     } catch (err) {
       console.warn("Failed to record attempt:", err);
       setPendingRetryOption(option);

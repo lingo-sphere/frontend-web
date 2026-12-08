@@ -5,6 +5,7 @@ import { userService } from '@/features/user/services/user.service'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { isUnauthorizedError } from '@/lib/auth-error'
 import { getQueryClient } from '@/config/query.config'
+import { settingsStore } from '@/features/settings/store/settings.store'
 import { API_CONFIG } from '@/config/api.config'
 import type { User, LoginPayload, RegisterPayload, SocialLoginPayload } from '@/types/api.types'
 
@@ -298,6 +299,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
+    settingsStore.setAccount(null)
     set({ isLoading: true })
     try {
       await authService.logout()

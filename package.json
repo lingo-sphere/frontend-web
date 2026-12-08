@@ -19,6 +19,7 @@
     "test:exam-toeic": "node --test tests/exam-toeic.test.cjs",
     "test:course-test-sync": "node --test tests/course-test-sync.test.cjs",
     "test:vocabulary-session": "node --test tests/vocabulary-session.test.cjs",
+    "test:settings-sync": "node --test tests/settings-sync.test.cjs",
     "test:listening-parity": "node --test verification/listening-parity.test.cjs"
   },
   "dependencies": {

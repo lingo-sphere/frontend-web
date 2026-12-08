@@ -18,6 +18,7 @@ import { useListeningMedia } from '@/features/practice/hooks/use.listening.media
 import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio'
 import { listeningLifecycleService } from '@/features/practice/services/listening-lifecycle.service'
 import { useListeningLifecycle } from '@/features/practice/hooks/use.listening.lifecycle'
+import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 import type {
   ListeningGroup,
   ListeningKind,
@@ -67,6 +68,7 @@ function LiveDictationInput({
           if (active) {
             setFeedback({ answer: normalized, correct: result.is_correct })
             setUnavailable(false)
+            playLearningSoundEffect(result.is_correct ? 'correct' : 'incorrect')
           }
         })
         .catch(() => {

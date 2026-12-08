@@ -35,4 +35,13 @@ export const notificationService = {
       return false
     }
   },
+
+  async updateMyPreferences(payload: {
+    all_notifications_enabled?: boolean
+  }): Promise<Record<string, unknown>> {
+    return api.put<Record<string, unknown>>(
+      API_CONFIG.ENDPOINTS.NOTIFICATIONS.PREFERENCES,
+      payload,
+    )
+  },
 }

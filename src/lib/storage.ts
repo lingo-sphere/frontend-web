@@ -10,7 +10,6 @@ export const STORAGE_KEYS = {
   I18N_LNG: 'i18nextLng',
   LANDING_LANG: 'lingosphere_landing_lang',
   USER_NOTES: 'lingosphere_user_notes',
-  USER_PREFERENCES: 'lingosphere_user_preferences',
   WISHLIST: 'lingosphere-user-wishlist',
   BANNER_DISMISSED: 'course_schedule_banner_dismissed_until',
   PENDING_ORDER: 'lingo_payment_pending_order',
