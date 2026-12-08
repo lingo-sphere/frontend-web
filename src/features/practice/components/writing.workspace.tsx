@@ -26,6 +26,7 @@ interface WritingWorkspaceProps {
   versionNumber?: number
   timeLimitSeconds?: number
   onBack: () => void
+  onBackgroundExit?: () => void
   onSaveDraft: (content: string, wordCount: number) => void
   onSubmit: (content: string, wordCount: number, writingTimeSeconds: number) => Promise<boolean> | boolean
 }
@@ -38,6 +39,7 @@ export function WritingWorkspace({
   versionNumber = 1,
   timeLimitSeconds = 10 * 60,
   onBack,
+  onBackgroundExit,
   onSaveDraft,
   onSubmit,
 }: WritingWorkspaceProps) {
@@ -392,7 +394,7 @@ export function WritingWorkspace({
         isOpen={isSubmitted}
         isVietnamese={isVietnamese}
         skill="WRITING"
-        onBackgroundExit={onBack}
+        onBackgroundExit={onBackgroundExit ?? onBack}
       />
 
       {/* Hộp thoại xác nhận tạm dừng & thoát phiên */}

@@ -280,6 +280,7 @@ export function useCourseTestRunner({
   const effectiveDurationMinutes = serverDurationMinutes ?? configuredDurationMinutes
 
   const hasInitializedRef = useRef(false)
+  const mountedRef = useRef(true)
   const handleSubmitTestRef = useRef<
     (
       isTimeout?: boolean,
@@ -307,7 +308,9 @@ export function useCourseTestRunner({
   }, [rawQuestions])
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       if (syncTimeoutRef.current) {
         clearTimeout(syncTimeoutRef.current)
         syncTimeoutRef.current = null
@@ -630,13 +633,15 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
-            setAwaitingGrading(true)
-            setSkillScores(saveRes.skill_scores || {})
-            setMissingSkills(saveRes.missing_skills || [])
-            setShowSubmitConfirm(false)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            if (mountedRef.current) {
+              setAwaitingGrading(true)
+              setSkillScores(saveRes.skill_scores || {})
+              setMissingSkills(saveRes.missing_skills || [])
+              setShowSubmitConfirm(false)
+            }
             toast.info(saveRes.message)
             return
           }
@@ -661,13 +666,15 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
-            setAwaitingGrading(true)
-            setSkillScores(saveRes.skill_scores || {})
-            setMissingSkills(saveRes.missing_skills || [])
-            setShowSubmitConfirm(false)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            if (mountedRef.current) {
+              setAwaitingGrading(true)
+              setSkillScores(saveRes.skill_scores || {})
+              setMissingSkills(saveRes.missing_skills || [])
+              setShowSubmitConfirm(false)
+            }
             toast.info(saveRes.message)
             return
           }
@@ -699,13 +706,15 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
-            setAwaitingGrading(true)
-            setSkillScores(saveRes.skill_scores || {})
-            setMissingSkills(saveRes.missing_skills || [])
-            setShowSubmitConfirm(false)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            if (mountedRef.current) {
+              setAwaitingGrading(true)
+              setSkillScores(saveRes.skill_scores || {})
+              setMissingSkills(saveRes.missing_skills || [])
+              setShowSubmitConfirm(false)
+            }
             toast.info(saveRes.message)
             return
           }
@@ -735,6 +744,22 @@ export function useCourseTestRunner({
           }
         })
 
+        clearTestDraftStorage(courseId, testType, chapter?.id)
+        void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
+        void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+        void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] })
+        refreshGamificationAfterActivity(queryClient)
+
+        if (!mountedRef.current) {
+          toast.info(
+            isVietnamese
+              ? `Bài kiểm tra khóa học đã có kết quả (${finalScore}%). Bạn có thể xem trong khóa học hoặc mục Thông báo.`
+              : `Your course test result is ready (${finalScore}%). View it in your course or Notifications.`
+          )
+          return
+        }
+
         setWrongQuestionsList(enrichedWrongs)
         setScoreResult({
           correctCount: finalCorrect,
@@ -744,12 +769,7 @@ export function useCourseTestRunner({
         })
         setIsSubmitted(true)
         setAwaitingGrading(false)
-        clearTestDraftStorage(courseId, testType, chapter?.id)
         setShowSubmitConfirm(false)
-        void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
-        void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
-        void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
-        refreshGamificationAfterActivity(queryClient)
 
         if (isTimeout) {
           toast.warning(isVietnamese ? 'Hết thời gian làm bài! Đã tự động nộp bài.' : 'Time is up! Exam auto-submitted.')
@@ -800,20 +820,25 @@ export function useCourseTestRunner({
               wrong_questions: enrichedWrongs,
             })
             .then((res: { data?: AiExplanationsData } | AiExplanationsData) => {
+              if (!mountedRef.current) return
               const data = 'data' in res && res.data ? res.data : (res as AiExplanationsData)
               setAiExplanations(data)
 
             })
-            .catch(() => setAiExplanations(null))
-            .finally(() => setIsLoadingAi(false))
+            .catch(() => {
+              if (mountedRef.current) setAiExplanations(null)
+            })
+            .finally(() => {
+              if (mountedRef.current) setIsLoadingAi(false)
+            })
         }
 
         onComplete?.(finalScore, finalPassed, completeRes)
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Chưa lưu được kết quả. Bài làm vẫn được giữ để thử lại.')
-        setShowSubmitConfirm(false)
+        if (mountedRef.current) setShowSubmitConfirm(false)
       } finally {
-        setIsSaving(false)
+        if (mountedRef.current) setIsSaving(false)
 
       }
     },
