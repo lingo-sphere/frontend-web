@@ -1,4 +1,4 @@
-// Lưới 4 thẻ điểm chi tiết Listening, Reading, Speaking và Writing có thanh tiến độ trực quan.
+// Lưới 2x2 thẻ điểm chi tiết Listening, Reading, Speaking và Writing có thanh tiến độ trực quan.
 'use client'
 
 import {
@@ -8,6 +8,7 @@ import {
   Mic,
   type LucideIcon,
 } from 'lucide-react'
+import { useLanguage } from '@/hooks/use.language'
 
 interface UserSkillScoreGridProps {
   listeningScore: number
@@ -39,6 +40,7 @@ export function UserSkillScoreGrid({
   hasTested,
   selectedSkillsType,
 }: UserSkillScoreGridProps) {
+  const { isVietnamese: isVi } = useLanguage()
   const is4Skills = selectedSkillsType === '4SKILLS'
 
   const skills: SkillCardConfig[] = [
@@ -101,20 +103,26 @@ export function UserSkillScoreGrid({
   ]
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-          Chi tiết điểm từng kỹ năng
+    <div className="flex h-full min-h-0 flex-col gap-2.5">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
+          {isVi ? 'Chi tiết điểm từng kỹ năng' : 'Skill Breakdown'}
         </h4>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-subtle/70 px-3 py-0.5 text-[11px] font-semibold text-text-secondary">
-          <span>Đang xem:</span>
+        <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface-subtle/70 px-2.5 py-0.5 text-[10.5px] font-semibold text-text-secondary">
+          <span>{isVi ? 'Thang điểm:' : 'Scale:'}</span>
           <strong className="font-extrabold text-primary">
-            {is4Skills ? 'TOEIC 4 Kỹ Năng' : 'TOEIC 2 Kỹ Năng'}
+            {is4Skills
+              ? isVi
+                ? 'L&R 990 + S&W 400'
+                : 'L&R 990 + S&W 400'
+              : isVi
+                ? 'L&R 990'
+                : 'L&R 990'}
           </strong>
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid flex-1 min-h-0 grid-cols-1 gap-3 sm:grid-cols-2">
         {skills.map((skill) => {
           const SkillIcon = skill.icon
           const isMuted = skill.isFourSkillOnly && !is4Skills
@@ -126,63 +134,69 @@ export function UserSkillScoreGrid({
           return (
             <div
               key={skill.id}
-              className={`flex flex-col justify-between gap-3.5 rounded-2xl border p-4 shadow-2xs transition-all duration-200 ${
+              className={`flex flex-col justify-between gap-1.5 rounded-2xl border px-3.5 py-2.5 shadow-2xs transition-all duration-200 ${
                 isMuted
-                  ? 'border-dashed border-border/85 bg-surface-subtle/40 opacity-80'
+                  ? 'border-dashed border-border/85 bg-surface-subtle/40 opacity-75'
                   : `hover:-translate-y-0.5 hover:shadow-sm ${skill.cardActive}`
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
                       isMuted
                         ? 'border-border bg-card text-text-tertiary'
                         : skill.iconBoxActive
                     }`}
                   >
-                    <SkillIcon size={16} />
+                    <SkillIcon size={15} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-extrabold text-text-primary">
+                      <span className="truncate text-sm font-extrabold text-text-primary">
                         {skill.name}
                       </span>
                       {skill.isFourSkillOnly && (
-                        <span className="rounded-md bg-indigo-100 px-1.5 py-0.5 text-[9.5px] font-black tracking-wider text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-                          4KN
+                        <span className="rounded-md bg-indigo-100 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                          {isVi ? '4KN' : '4S'}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-medium text-text-tertiary">
-                      Tối đa {skill.max} điểm
+                    <span className="block text-[10.5px] font-medium text-text-tertiary">
+                      {isVi ? `Tối đa ${skill.max} điểm` : `Max ${skill.max} pts`}
                     </span>
                   </div>
                 </div>
+
+                {hasScore && (
+                  <span className="shrink-0 text-[11px] font-extrabold text-text-tertiary tabular-nums">
+                    {percent}%
+                  </span>
+                )}
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-2">
                   {hasScore ? (
                     <div className="flex items-baseline gap-1 tabular-nums">
                       <span
-                        className={`text-xl font-black tracking-tight ${skill.scoreText}`}
+                        className={`text-lg font-black tracking-tight ${skill.scoreText}`}
                       >
                         {skill.score}
                       </span>
-                      <span className="text-xs font-semibold text-text-tertiary">
+                      <span className="text-[11px] font-semibold text-text-tertiary">
                         / {skill.max}
                       </span>
                     </div>
                   ) : (
                     <span className="text-xs font-bold text-text-tertiary">
-                      {isMuted ? 'Chưa đánh giá' : 'Chưa có điểm'}
-                    </span>
-                  )}
-
-                  {hasScore && (
-                    <span className="text-[11px] font-bold text-text-tertiary tabular-nums">
-                      {percent}%
+                      {isMuted
+                        ? isVi
+                          ? 'Chỉ mở ở chế độ 4 kỹ năng'
+                          : '4-Skills mode only'
+                        : isVi
+                          ? 'Chưa có điểm'
+                          : 'No score yet'}
                     </span>
                   )}
                 </div>

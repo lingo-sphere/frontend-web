@@ -62,6 +62,15 @@ export function useLessonVideoPlayer({
   const [showEndedScreen, setShowEndedScreen] = useState(false)
   const [countdownSeconds, setCountdownSeconds] = useState(5)
 
+  const stopAutoPlayCountdown = useCallback(() => {
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current)
+      countdownIntervalRef.current = null
+    }
+  }, [])
+
+  useEffect(() => stopAutoPlayCountdown, [lesson.id, autoPlayNext, hasNextLesson, stopAutoPlayCountdown])
+
   const baseVideoSource = useMemo(() => {
     return (lesson?.videoUrl || lesson?.content?.videoUrl || '').trim()
   }, [lesson])
@@ -312,25 +321,25 @@ export function useLessonVideoPlayer({
   }, [duration, lesson.id, onLessonComplete, onProgress, onTimeUpdate, courseId])
 
   const handleEnded = useCallback(() => {
+    stopAutoPlayCountdown()
     setIsPlaying(false)
     setShowEndedScreen(true)
     setCountdownSeconds(5)
     if (hasNextLesson && autoPlayNext) {
-      if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current)
-      countdownIntervalRef.current = setInterval(() => {
-        setCountdownSeconds((prev) => {
-          if (prev <= 1) {
-            if (countdownIntervalRef.current)
-              clearInterval(countdownIntervalRef.current)
-            setShowEndedScreen(false)
-            onNextLesson?.()
-            return 0
-          }
-          return prev - 1
-        })
+      let remainingSeconds = 5
+      const interval = setInterval(() => {
+        if (countdownIntervalRef.current !== interval) return
+        remainingSeconds -= 1
+        setCountdownSeconds(remainingSeconds)
+        if (remainingSeconds === 0) {
+          stopAutoPlayCountdown()
+          setShowEndedScreen(false)
+          onNextLesson?.()
+        }
       }, 1000)
+      countdownIntervalRef.current = interval
     }
-  }, [autoPlayNext, hasNextLesson, onNextLesson])
+  }, [autoPlayNext, hasNextLesson, onNextLesson, stopAutoPlayCountdown])
 
   const handleTimelineClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -359,7 +368,7 @@ export function useLessonVideoPlayer({
     containerRef,
     videoRef,
     progressBarRef,
-    countdownIntervalRef,
+    stopAutoPlayCountdown,
     isPlaying,
     setIsPlaying,
     currentTime,

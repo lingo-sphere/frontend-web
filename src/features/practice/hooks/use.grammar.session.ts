@@ -5,6 +5,7 @@ import { refreshGamificationAfterActivity } from '@/features/progress/utils/gami
 import { grammarPracticeService } from '@/features/practice/services/grammar-practice.service'
 import { readSkillDraft, writeSkillDraft } from '@/features/practice/lib/skill-draft'
 import type { GrammarFeedback, GrammarSession, SubmitGrammarSessionParams } from '@/features/practice/types/grammar-practice'
+import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 
 interface LocalDraft { answers: Record<string, string>; index: number; seconds: number; revision: number; pending?: SubmitGrammarSessionParams }
 const errorText = (e: unknown) => e instanceof Error ? e.message : 'Không kết nối được máy chủ'
@@ -82,6 +83,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
     try {
       await save()
       const feedback: GrammarFeedback = await grammarPracticeService.submitAnswer({ session_id: session.session_id, question_index: index, answer })
+      playLearningSoundEffect(feedback.is_correct ? 'correct' : 'incorrect')
       data.current.revision = feedback.revision; data.current.answers[String(index)] = feedback.user_answer
       checkedRef.current = { ...checkedRef.current, [String(index)]: feedback }; setChecked(checkedRef.current); setAnswers({ ...data.current.answers }); await persist()
     } catch (e) { setError(`Chưa kiểm tra được đáp án: ${errorText(e)}. Hãy thử lại.`) }

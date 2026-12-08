@@ -74,7 +74,7 @@ export function CourseWorkspaceSidebar({
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-t border-border/85 bg-card shadow-lg animate-in slide-in-from-right-4 duration-200 lg:h-full lg:w-[400px] lg:border-l lg:border-t-0 xl:w-[430px]">
-      <div className="space-y-3 border-b border-border/80 bg-gradient-to-b from-surface-subtle/70 to-card px-4 py-3.5">
+      <div className="shrink-0 space-y-4 border-b border-border/80 bg-card px-4 py-5">
         <div className="flex items-center justify-between gap-2">
           <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-border/85 bg-surface-subtle/80 p-1">
             <button
@@ -87,7 +87,7 @@ export function CourseWorkspaceSidebar({
               }`}
             >
               <BookOpen size={13} />
-              <span className="truncate">Nội dung khóa học</span>
+              <span className="truncate">Mục lục bài học</span>
             </button>
             <button
               type="button"
@@ -113,16 +113,14 @@ export function CourseWorkspaceSidebar({
           </button>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50/75 via-card to-sky-50/45 px-3.5 py-2.5 dark:border-indigo-800/50 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/25">
+        <div className="space-y-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/60 p-4 dark:border-indigo-800/50 dark:bg-indigo-950/30">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
               Tiến độ bài học
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 tabular-nums dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
               <CheckCircle2 size={11} />
-              <span>
-                {completedLessons}/{totalLessons} bài ({progressPercent}%)
-              </span>
+              <span>{progressPercent}%</span>
             </span>
           </div>
 
@@ -132,6 +130,7 @@ export function CourseWorkspaceSidebar({
               style={{ width: `${progressPercent}%` }}
             />
           </div>
+          <p className="text-xs font-medium text-text-secondary">Đã hoàn thành {completedLessons} / {totalLessons} bài học</p>
         </div>
       </div>
 

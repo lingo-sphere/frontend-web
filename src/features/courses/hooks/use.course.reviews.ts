@@ -41,13 +41,13 @@ export function useCourseReviews({
       return
     }
     try {
-      const res = (await courseService.createCourseReview(String(course.id), {
+      const res = await courseService.createCourseReview(String(course.id), {
         rating,
         content,
-      })) as { review: Record<string, unknown>; rating: number; rating_count: number }
+      })
 
       const newRev: CourseReviewItem = {
-        id: String(res?.review?._id || res?.review?.id || ''),
+        id: res.review._id,
         author: isVietnamese ? 'Bạn (Học viên)' : 'You (Learner)',
         rating,
         date: isVietnamese ? 'Vừa xong' : 'Just now',
@@ -58,9 +58,9 @@ export function useCourseReviews({
         if (!prev) return prev
         return {
           ...prev,
-          rating: typeof res?.rating === 'number' ? res.rating : prev.rating,
-          ratingCount: typeof res?.rating_count === 'number' ? res.rating_count : (prev.ratingCount || 0) + 1,
-          reviews: [newRev, ...(prev.reviews || [])],
+          rating: res.rating,
+          ratingCount: res.rating_count,
+          reviews: [newRev, ...(prev.reviews || []).filter((review) => review.id !== newRev.id)],
         }
       })
       toast.success(

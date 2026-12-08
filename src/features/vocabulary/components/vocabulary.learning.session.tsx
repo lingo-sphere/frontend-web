@@ -39,6 +39,8 @@ import { VocabularySessionSidebar } from "@/features/vocabulary/components/vocab
 import { usePracticeControls } from "@/features/vocabulary/hooks/use.practice.controls";
 import { getAutoAdvanceDelay } from "@/features/vocabulary/lib/practice-controls";
 import { useMobilePractice } from "@/features/vocabulary/hooks/use.mobile.practice";
+import { useSettings } from "@/features/settings/store/settings.store";
+import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
 
 interface VocabularyLearningSessionProps {
   deck?: VocabularyDeck;
@@ -234,23 +236,42 @@ export function VocabularyLearningSession({
   const pointerKey = `vocabulary-session:${userId}:${sourceType}:${
     sourceId || deck?.id || ""
   }:${sessionMode}:${sessionType || ""}`;
-  const [preferences, setPreferences] = useState({
-    autoPlayAudio: true,
+  const settingsSnapshot = useSettings();
+  const autoPlayAudio =
+    settingsSnapshot.status === "ready" &&
+    settingsSnapshot.data?.autoPlayAudio === true;
+  const preferences = {
+    autoPlayAudio,
     showPhonetic: true,
-  });
+  };
   useEffect(() => {
     try {
-      const value = JSON.parse(
-        localStorage.getItem("lingosphere_user_preferences") || "{}",
-      );
-      setPreferences({
-        autoPlayAudio: value.learning?.autoPlayAudio ?? true,
-        showPhonetic: value.learning?.showPhonetic ?? true,
-      });
       setAutoAdvance(
         localStorage.getItem("lingosphere_vocabulary_auto_advance") !== "false",
       );
     } catch {}
+  }, []);
+  useEffect(() => {
+    if (!autoPlayAudio) {
+      audioRef.current?.pause();
+      if (typeof window !== "undefined" && typeof window.speechSynthesis !== "undefined") {
+        window.speechSynthesis.cancel();
+      }
+    }
+  }, [autoPlayAudio]);
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState !== "visible") {
+        audioRef.current?.pause();
+        if (typeof window.speechSynthesis !== "undefined") {
+          window.speechSynthesis.cancel();
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
   const draftRef = useRef({
     question_id: "",
@@ -728,6 +749,9 @@ export function VocabularyLearningSession({
       );
 
       setCorrectStreak((previous) => (result.is_correct ? previous + 1 : 0));
+      if (currentQuestion.mode !== "FLASHCARD") {
+        playLearningSoundEffect(result.is_correct ? "correct" : "incorrect");
+      }
 
       if (result.progress) {
         setResolvedCount(result.progress.resolved);
@@ -1113,7 +1137,8 @@ export function VocabularyLearningSession({
       !shouldAutoPlay ||
       feedback ||
       reviewIndex !== null ||
-      !preferences.autoPlayAudio
+      !preferences.autoPlayAudio ||
+      (typeof document !== "undefined" && document.visibilityState !== "visible")
     )
       return;
     const autoPlayKey = `${currentQuestion.question_id || currentQuestion.lexical_item_id}:${currentQuestion.mode}`;

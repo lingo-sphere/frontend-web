@@ -100,7 +100,7 @@ export function LessonPlayer({
     containerRef,
     videoRef,
     progressBarRef,
-    countdownIntervalRef,
+    stopAutoPlayCountdown,
     isPlaying,
     setIsPlaying,
     currentTime,
@@ -347,19 +347,18 @@ export function LessonPlayer({
             autoPlayNext={autoPlayNext}
             countdownSeconds={countdownSeconds}
             onReplay={() => {
+              stopAutoPlayCountdown()
               setShowEndedScreen(false)
               seekToTime(0)
               videoRef.current?.play()
               setIsPlaying(true)
             }}
             onCancelAutoPlay={() => {
-              if (countdownIntervalRef.current)
-                clearInterval(countdownIntervalRef.current)
+              stopAutoPlayCountdown()
               setAutoPlayNext(false)
             }}
             onNextLesson={() => {
-              if (countdownIntervalRef.current)
-                clearInterval(countdownIntervalRef.current)
+              stopAutoPlayCountdown()
               setShowEndedScreen(false)
               onNextLesson?.()
             }}

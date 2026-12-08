@@ -12,6 +12,7 @@ import {
   Lock,
   Mail,
   Phone,
+  Save,
   ShieldCheck,
   User as UserIcon,
 } from 'lucide-react'
@@ -27,6 +28,8 @@ interface SettingsAccountTabProps {
   setFullName: (name: string) => void
   phoneNumber: string
   setPhoneNumber: (phone: string) => void
+  onSaveAccount: () => Promise<void>
+  isSavingAccount: boolean
   authUser: User | null
   isVi: boolean
   initials: string
@@ -37,6 +40,8 @@ export function SettingsAccountTab({
   setFullName,
   phoneNumber,
   setPhoneNumber,
+  onSaveAccount,
+  isSavingAccount,
   authUser,
   isVi,
   initials,
@@ -224,6 +229,29 @@ export function SettingsAccountTab({
                 ? 'Email dùng để đăng nhập và nhận thông báo quan trọng. Không thể tự ý thay đổi vì lý do an toàn.'
                 : 'Email is used for sign-in and recovery notices.'}
             </p>
+          </div>
+
+          <div className="flex justify-end border-t border-border/65 pt-4">
+            <button
+              type="button"
+              disabled={isSavingAccount}
+              onClick={() => void onSaveAccount()}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-white shadow-xs transition hover:brightness-105 disabled:opacity-55 sm:text-sm cursor-pointer"
+            >
+              {isSavingAccount ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>{isVi ? 'Đang lưu thông tin...' : 'Saving info...'}</span>
+                </>
+              ) : (
+                <>
+                  <Save size={15} />
+                  <span>
+                    {isVi ? 'Lưu thông tin cá nhân' : 'Save Personal Info'}
+                  </span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>

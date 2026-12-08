@@ -41,8 +41,8 @@ export function CourseWorkspaceHeader({
   }
 
   return (
-    <header className="sticky top-[72px] z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-border/85 bg-card/95 px-4 shadow-2xs backdrop-blur-md sm:px-6">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="relative z-10 flex w-full shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border/80 bg-card px-4 py-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <button
           type="button"
           onClick={onBack}
@@ -52,14 +52,15 @@ export function CourseWorkspaceHeader({
           <ArrowLeft size={16} />
         </button>
 
-        <span className="hidden shrink-0 items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-700 sm:inline-flex dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
-          <BookOpen size={11} />
-          <span>{isVi ? 'Phòng học' : 'Classroom'}</span>
-        </span>
-
-        <h1 className="truncate text-xs font-black tracking-tight text-text-primary sm:text-sm">
-          {courseTitle}
-        </h1>
+        <div className="min-w-0 space-y-1.5">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-300">
+            <BookOpen size={12} />
+            {isVi ? 'Không gian học tập' : 'Learning workspace'}
+          </span>
+          <h1 className="line-clamp-2 text-sm font-extrabold leading-snug tracking-tight text-text-primary sm:text-base" title={courseTitle}>
+            {courseTitle}
+          </h1>
+        </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-2 text-xs font-bold">

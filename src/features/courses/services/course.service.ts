@@ -549,7 +549,7 @@ export const courseService = {
     courseId: string,
     data: { rating: number; content?: string }
   ): Promise<{
-    review: Record<string, unknown>
+    review: { _id: string }
     rating: number
     rating_count: number
   }> {
