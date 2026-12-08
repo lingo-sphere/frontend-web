@@ -148,6 +148,14 @@ export function CourseTestRunnerWorkspace({
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [showStageIntro, setShowStageIntro] = useState(false)
   const [pendingNextStageIndex, setPendingNextStageIndex] = useState<number | null>(null)
+  const workspaceMountedRef = useRef(true)
+
+  useEffect(() => {
+    workspaceMountedRef.current = true
+    return () => {
+      workspaceMountedRef.current = false
+    }
+  }, [])
   const [isAdvancingStage, setIsAdvancingStage] = useState(false)
   const smartResumedSessionRef = useRef<string | null>(null)
   const [nextCourses, setNextCourses] = useState<
@@ -453,8 +461,23 @@ export function CourseTestRunnerWorkspace({
     handleRetry()
   }
 
+  const handleBackgroundExitToCourse = () => {
+    clearPersistedCourseStage(sessionId)
+    toast.info(
+      isVietnamese
+        ? 'Bài kiểm tra đang được chấm ở chế độ nền. Bạn có thể tiếp tục học; hệ thống sẽ gửi thông báo khi có đủ điểm.'
+        : 'Your test is being graded in the background. You can keep studying and we will notify you once all scores are ready.'
+    )
+    onClose()
+  }
+
   const handleConfirmExit = async () => {
     if (isExiting) return
+    if (awaitingGrading) {
+      setShowExitConfirm(false)
+      handleBackgroundExitToCourse()
+      return
+    }
     if (answeredCount === 0) {
       setShowExitConfirm(false)
       onClose()
@@ -464,10 +487,11 @@ export function CourseTestRunnerWorkspace({
     try {
       await handleSubmitTest(false, true)
       clearPersistedCourseStage(sessionId)
+      if (!workspaceMountedRef.current) return
       setShowExitConfirm(false)
       onClose()
     } catch {
-      setIsExiting(false)
+      if (workspaceMountedRef.current) setIsExiting(false)
     }
   }
 
@@ -746,7 +770,13 @@ export function CourseTestRunnerWorkspace({
         timedMode
         timeRemaining={timeLeft}
         isVietnamese={isVietnamese}
-        onBackToModeSelect={() => setShowExitConfirm(true)}
+        onBackToModeSelect={() => {
+          if (awaitingGrading) {
+            handleBackgroundExitToCourse()
+            return
+          }
+          setShowExitConfirm(true)
+        }}
         onSubmit={handleHeaderSubmitClick}
       />
 
@@ -897,24 +927,41 @@ export function CourseTestRunnerWorkspace({
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
                 Bài thi được giữ ở trạng thái chờ cho đến khi các kỹ năng Speaking và
-                Writing có điểm hợp lệ. Bạn có thể xem lại trạng thái bài nộp hoặc thử
-                chấm lại nếu AI gặp lỗi ngay bên dưới.
+                Writing có điểm hợp lệ. Bạn có thể rời trang để học tiếp — hệ thống sẽ
+                tự tổng hợp điểm và gửi thông báo khi chấm xong, hoặc xem lại trạng thái
+                bài nộp ngay bên dưới.
               </p>
-              <div className="flex flex-wrap gap-2">
-                {hasSpeakingPrompt && (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-primary">
-                    <Mic size={13} className="text-amber-600 dark:text-amber-400" />
-                    <span>Speaking:</span>
-                    <strong>{getSubmissionStatusLabel(speakingSubmission)}</strong>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap gap-2">
+                  {hasSpeakingPrompt && (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-primary">
+                      <Mic size={13} className="text-amber-600 dark:text-amber-400" />
+                      <span>Speaking:</span>
+                      <strong>{getSubmissionStatusLabel(speakingSubmission)}</strong>
+                    </span>
+                  )}
+                  {hasWritingPrompt && (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-primary">
+                      <PenTool size={13} className="text-indigo-600 dark:text-indigo-400" />
+                      <span>Writing:</span>
+                      <strong>{getSubmissionStatusLabel(writingSubmission)}</strong>
+                    </span>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleBackgroundExitToCourse}
+                  className="gap-1.5 rounded-xl text-xs font-bold cursor-pointer"
+                >
+                  <ArrowLeft size={14} />
+                  <span>
+                    {isVietnamese
+                      ? 'Quay về khóa học & tiếp tục học khi chấm nền'
+                      : 'Back to course & continue while grading'}
                   </span>
-                )}
-                {hasWritingPrompt && (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-primary">
-                    <PenTool size={13} className="text-indigo-600 dark:text-indigo-400" />
-                    <span>Writing:</span>
-                    <strong>{getSubmissionStatusLabel(writingSubmission)}</strong>
-                  </span>
-                )}
+                </Button>
               </div>
               {missingSkills.length > 0 && (
                 <p className="text-xs font-medium text-amber-700 dark:text-amber-300">

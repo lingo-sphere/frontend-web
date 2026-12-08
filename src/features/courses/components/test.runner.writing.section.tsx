@@ -50,7 +50,15 @@ export function TestRunnerWritingSection({
     onResult,
   });
   const submitting = useRef(false);
+  const mountedRef = useRef(true);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [sent, setSent] = useState(false);
   const [ready, setReady] = useState(false);
   const key = `course-writing:${sessionId}`;
@@ -120,8 +128,10 @@ export function TestRunnerWritingSection({
         session_id: sessionId,
         essay_text: essayText,
       });
-      setSent(true);
-      publishResult(response);
+      if (mountedRef.current) {
+        setSent(true);
+        publishResult(response);
+      }
       if (
         response.status === "AI_GRADED" ||
         response.status === "TEACHER_REVIEWED"
@@ -142,7 +152,7 @@ export function TestRunnerWritingSection({
       }
     } catch (error) {
       if (!result) {
-        setSent(false);
+        if (mountedRef.current) setSent(false);
         await writeSkillDraft(key, { text, sent: false }).catch(() => {});
       }
       toast.error(
@@ -152,7 +162,7 @@ export function TestRunnerWritingSection({
       );
     } finally {
       submitting.current = false;
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 

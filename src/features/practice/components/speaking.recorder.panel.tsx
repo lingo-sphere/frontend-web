@@ -29,6 +29,7 @@ interface SpeakingRecorderPanelProps {
   onPlayPause: () => void
   onReset: () => void
   onSubmit: () => void
+  onBackgroundExit?: () => void
   canRetake: boolean
   takesUsed: number
   isSubmitting?: boolean
@@ -55,6 +56,7 @@ export function SpeakingRecorderPanel({
   onPlayPause,
   onReset,
   onSubmit,
+  onBackgroundExit,
   canRetake, takesUsed,
   isSubmitting = false,
   gradingProgress,
@@ -339,6 +341,7 @@ export function SpeakingRecorderPanel({
         isVietnamese={isVietnamese}
         skill="SPEAKING"
         progress={gradingProgress}
+        onBackgroundExit={onBackgroundExit}
       />
     </Card>
   )

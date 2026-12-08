@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
 import { Loader2, RotateCcw, Sparkles } from 'lucide-react'
+import { Button } from '@/components/button'
 import { ToeicExamEmptyState } from '@/features/toeic/components/toeic.exam.empty.state'
 import { useToeicExam } from '@/features/toeic/hooks/use.toeic.exam'
 import { ToeicExamResult } from '@/features/toeic/components/toeic.exam.result'
@@ -101,6 +102,7 @@ export default function ToeicExamAppPage() {
     toggleFlag,
     startExam,
     handleSubmitAttemptAsync,
+    detachSubmittingToBackground,
     handleRetry,
     handleChooseAnother,
     calculateResults,
@@ -112,10 +114,19 @@ export default function ToeicExamAppPage() {
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
   const [hasDismissedUpgrade, setHasDismissedUpgrade] = useState(false)
+  const [showBackgroundExitOption, setShowBackgroundExitOption] = useState(false)
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [showStageIntro, setShowStageIntro] = useState(false)
   const [showStageAdvanceConfirm, setShowStageAdvanceConfirm] = useState(false)
   const appliedRestoreVersionRef = useRef<number>(0)
+  const pageMountedRef = useRef(true)
+
+  useEffect(() => {
+    pageMountedRef.current = true
+    return () => {
+      pageMountedRef.current = false
+    }
+  }, [])
 
   const stages = useMemo(() => buildToeicExamStages(allQuestions), [allQuestions])
   const safeActiveStageIndex =
@@ -317,6 +328,35 @@ export default function ToeicExamAppPage() {
     toast.success('Đã cập nhật điểm kỷ lục mới vào hồ sơ học tập của bạn!')
   }
 
+  const isSystemPlacementExam = Boolean(
+    examData?.is_system_placement ||
+    examData?.exam_type === 'DIAGNOSTIC_TEST' ||
+    String(examId || '').startsWith('placement_')
+  )
+
+  useEffect(() => {
+    if (!isSubmittingAttempt) return
+    const timer = setTimeout(
+      () => setShowBackgroundExitOption(true),
+      is4SkillsExam ? 6000 : 10000
+    )
+    return () => {
+      clearTimeout(timer)
+      setShowBackgroundExitOption(false)
+    }
+  }, [isSubmittingAttempt, is4SkillsExam])
+
+  const handleBackgroundExitWhileGrading = useCallback(() => {
+    detachSubmittingToBackground()
+    clearPersistedToeicStage(examId)
+    toast.info(
+      isVietnamese
+        ? 'Bài thi đang được AI chấm ở chế độ nền. Bạn có thể tiếp tục học và xem kết quả tại Lịch sử bài kiểm tra hoặc mục Thông báo.'
+        : 'Your exam is being graded by AI in the background. You can keep studying and view the result in Exam History or Notifications.'
+    )
+    navigate(isSystemPlacementExam ? '/placement-test' : '/toeic')
+  }, [detachSubmittingToBackground, examId, isVietnamese, navigate, isSystemPlacementExam])
+
   const answeredCount = Object.values(state.answers).filter(
     (answer) => typeof answer === 'string' && answer.trim().length > 0
   ).length
@@ -331,24 +371,38 @@ export default function ToeicExamAppPage() {
 
   const handleConfirmExit = async () => {
     if (isExiting) return
+    const exitTarget = isSystemPlacementExam ? '/placement-test' : '/toeic'
     if (answeredCount === 0) {
       setShowExitConfirm(false)
-      navigate('/toeic')
+      navigate(exitTarget)
+      return
+    }
+    if (is4SkillsExam) {
+      clearPersistedToeicStage(examId)
+      setShowExitConfirm(false)
+      void handleSubmitAttemptAsync({ background: true })
+      toast.info(
+        isVietnamese
+          ? 'Đã gửi nộp bài và đang chấm AI ở chế độ nền. Bạn có thể xem kết quả tại Lịch sử bài kiểm tra hoặc mục Thông báo.'
+          : 'Submitted for background AI grading. You can view your result in Exam History or Notifications.'
+      )
+      navigate(exitTarget)
       return
     }
     setIsExiting(true)
     try {
       const submittedOk = await handleSubmitAttemptAsync()
+      if (!pageMountedRef.current) return
       if (submittedOk) {
         clearPersistedToeicStage(examId)
         toast.success('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.')
         setShowExitConfirm(false)
-        navigate('/toeic')
+        navigate(exitTarget)
       } else {
         setIsExiting(false)
       }
     } catch {
-      setIsExiting(false)
+      if (pageMountedRef.current) setIsExiting(false)
     }
   }
 
@@ -703,10 +757,23 @@ export default function ToeicExamAppPage() {
               </h3>
               <p className="text-xs leading-relaxed text-text-secondary">
                 {isVietnamese
-                  ? 'Đang nộp bài và chấm điểm AI (Speaking/Writing có thể mất 15–45 giây). Vui lòng giữ nguyên trang này trong giây lát...'
-                  : 'Submitting your exam and running AI evaluation (Speaking/Writing may take 15–45 seconds). Please keep this page open...'}
+                  ? 'Hệ thống đang nộp bài và chấm điểm AI (Speaking/Writing có thể mất 15–45 giây). Kết quả sẽ tự động hiển thị nếu bạn ở lại, hoặc bạn có thể quay về học tiếp khi chấm nền.'
+                  : 'Submitting your exam and running AI evaluation (Speaking/Writing may take 15–45 seconds). Results will appear here if you wait, or you can return and continue while grading runs in the background.'}
               </p>
             </div>
+            {showBackgroundExitOption && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleBackgroundExitWhileGrading}
+                className="w-full cursor-pointer"
+              >
+                {isVietnamese
+                  ? 'Quay về & tiếp tục học khi chấm nền'
+                  : 'Back & continue while grading in background'}
+              </Button>
+            )}
           </div>
         </div>
       )}

@@ -75,7 +75,15 @@ export function TestRunnerSpeakingSection({
     onResult,
   });
   const submitting = useRef(false);
+  const mountedRef = useRef(true);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [sent, setSent] = useState(false);
   const [ready, setReady] = useState(false);
   const [frozenAudio, setFrozenAudio] = useState<string | null>(null);
@@ -391,9 +399,11 @@ export function TestRunnerSpeakingSection({
         audio_mime_type: recorder.recordedBlob?.type || undefined,
       });
       const persistedAudio = response.audio_url || audio;
-      setFrozenAudio(persistedAudio);
-      setSent(true);
-      publishResult(response);
+      if (mountedRef.current) {
+        setFrozenAudio(persistedAudio);
+        setSent(true);
+        publishResult(response);
+      }
       if (
         response.status === "AI_GRADED" ||
         response.status === "TEACHER_REVIEWED"
@@ -415,7 +425,7 @@ export function TestRunnerSpeakingSection({
       }
     } catch (error) {
       if (!result) {
-        setSent(false);
+        if (mountedRef.current) setSent(false);
         await writeSkillDraft(key, {
           blob: recorder.recordedBlob ?? undefined,
           sent: false,
@@ -428,7 +438,7 @@ export function TestRunnerSpeakingSection({
       );
     } finally {
       submitting.current = false;
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 

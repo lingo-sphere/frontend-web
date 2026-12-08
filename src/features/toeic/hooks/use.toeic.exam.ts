@@ -23,6 +23,7 @@ import {
   sortQuestionsByStageOrder,
 } from '@/features/toeic/helpers/toeic.exam.stages'
 import { Analytics } from '@/lib/posthog'
+import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
 
 function resolveExamDurationSeconds(
@@ -73,6 +74,7 @@ export interface ExamState {
 }
 
 export function useToeicExam(examId?: string, autoStart = false) {
+  const { isVietnamese } = useLanguage()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: examData = null, isLoading: isLoadingExam } = useToeicExamDetailQuery(
@@ -129,7 +131,23 @@ export function useToeicExam(examId?: string, autoStart = false) {
   const hasAutoSubmittedTimeoutRef = useRef(false)
   const isSubmittingAttemptBackendRef = useRef(false)
   const hasCompletedBackendSubmissionRef = useRef(false)
+  const mountedRef = useRef(true)
+  const backgroundedSubmitRef = useRef(false)
   const handleSubmitAttemptAsyncRef = useRef<() => Promise<boolean>>(async () => false)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const detachSubmittingToBackground = useCallback(() => {
+    backgroundedSubmitRef.current = true
+    if (mountedRef.current) {
+      setIsSubmittingAttempt(false)
+    }
+  }, [])
 
   const anchorDeadlineFromIso = useCallback((expiresAtIso?: string): number | undefined => {
     if (!expiresAtIso) return undefined
@@ -337,7 +355,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     }
   }, [allQuestions, state.answers, evaluatedAnswers, backendScaledScores])
 
-  const submitAttemptToBackend = useCallback(async (): Promise<boolean> => {
+  const submitAttemptToBackend = useCallback(async (options?: { background?: boolean }): Promise<boolean> => {
     if (isSubmittingAttemptBackendRef.current) return false
     if (hasCompletedBackendSubmissionRef.current) return true
     const { user } = useAuthStore.getState()
@@ -388,9 +406,12 @@ export function useToeicExam(examId?: string, autoStart = false) {
       syncTimeoutRef.current = null
     }
 
+    const isForeground = () => mountedRef.current && !backgroundedSubmitRef.current
+
     try {
+      backgroundedSubmitRef.current = Boolean(options?.background)
       isSubmittingAttemptBackendRef.current = true
-      setIsSubmittingAttempt(true)
+      if (isForeground()) setIsSubmittingAttempt(true)
       let currentAttemptId = attemptIdRef.current
       if (!currentAttemptId && examId) {
         const newAttempt = await examService.startExamAttempt(examId, {
@@ -426,7 +447,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
             writing: typeof submitObj.writing_scaled_score === 'number' ? submitObj.writing_scaled_score : undefined,
             swTotal: typeof submitObj.sw_total_scaled_score === 'number' ? submitObj.sw_total_scaled_score : undefined,
           }
-          setBackendScaledScores(nextScaledScores)
+          if (isForeground()) setBackendScaledScores(nextScaledScores)
         }
 
         if (Array.isArray(submitObj.answers)) {
@@ -459,7 +480,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
           })
 
           nextEvalMap = evalMap
-          setEvaluatedAnswers(evalMap)
+          if (isForeground()) setEvaluatedAnswers(evalMap)
 
           if (keyByNumber.size > 0 || keyById.size > 0) {
             hydratedQuestions = allQuestions.map((q) => {
@@ -471,7 +492,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
                 explanationEn: matched.explanation || q.explanationEn,
               }
             })
-            setAllQuestions(hydratedQuestions)
+            if (isForeground()) setAllQuestions(hydratedQuestions)
           }
         }
       }
@@ -481,13 +502,14 @@ export function useToeicExam(examId?: string, autoStart = false) {
       void queryClient.invalidateQueries({ queryKey: progressKeys.examHistory() })
       void queryClient.invalidateQueries({ queryKey: progressKeys.examProfile() })
       void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] })
       refreshGamificationAfterActivity(queryClient)
     } catch {
       toast.error('Không thể lưu kết quả bài thi lên hệ thống. Vui lòng kiểm tra kết nối và thử lại.')
       return false
     } finally {
       isSubmittingAttemptBackendRef.current = false
-      setIsSubmittingAttempt(false)
+      if (mountedRef.current) setIsSubmittingAttempt(false)
     }
 
     const computedRes = calculateToeicExamResults(hydratedQuestions, state.answers, nextEvalMap)
@@ -509,6 +531,15 @@ export function useToeicExam(examId?: string, autoStart = false) {
       mode: state.timedMode ? 'timed' : 'practice',
     })
 
+    if (!isForeground()) {
+      toast.info(
+        isVietnamese
+          ? 'Bài thi đã chấm xong! Bạn có thể xem kết quả trong Lịch sử bài kiểm tra hoặc mục Thông báo.'
+          : 'Your exam has been graded! You can view the result in Exam History or Notifications.'
+      )
+      return false
+    }
+
     setIsLoadingRecommendations(true)
     const weakSkills: string[] = []
     if (res.listeningTotal > 0 && res.listeningCorrect / res.listeningTotal < 0.6) weakSkills.push('LISTENING')
@@ -524,7 +555,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
         weak_skills: weakSkills,
       })
       .then((coursesRes) => {
-        if (coursesRes?.recommendations) {
+        if (mountedRef.current && coursesRes?.recommendations) {
           setRecommendedCourses(coursesRes.recommendations)
           setTargetBand(coursesRes.target_band || '')
           setLevelLabel(coursesRes.level_label || '')
@@ -532,11 +563,11 @@ export function useToeicExam(examId?: string, autoStart = false) {
       })
       .catch(() => {})
       .finally(() => {
-        setIsLoadingRecommendations(false)
+        if (mountedRef.current) setIsLoadingRecommendations(false)
       })
 
     return didSubmit
-  }, [allQuestions, evaluatedAnswers, examData, examId, queryClient, state.answers, state.timeRemaining, state.timedMode])
+  }, [allQuestions, evaluatedAnswers, examData, examId, isVietnamese, queryClient, state.answers, state.timeRemaining, state.timedMode])
 
   useEffect(() => {
     if (!state.submitted) return
@@ -556,9 +587,9 @@ export function useToeicExam(examId?: string, autoStart = false) {
     }
   }, [state.submitted, examData, examId, queryClient])
 
-  const handleSubmitAttemptAsync = useCallback(async (): Promise<boolean> => {
-    const submittedOk = await submitAttemptToBackend()
-    if (submittedOk) {
+  const handleSubmitAttemptAsync = useCallback(async (options?: { background?: boolean }): Promise<boolean> => {
+    const submittedOk = await submitAttemptToBackend(options)
+    if (submittedOk && mountedRef.current && !backgroundedSubmitRef.current) {
       setState((prev) => ({ ...prev, submitted: true, showAnswer: true }))
     }
     return submittedOk
@@ -707,6 +738,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
 
   const handleRetry = useCallback(() => {
     hasCompletedBackendSubmissionRef.current = false
+    backgroundedSubmitRef.current = false
     attemptIdRef.current = null
     expiresAtMsRef.current = null
     warnedFiveMinRef.current = false
@@ -754,6 +786,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     startExam,
     handleSubmit,
     handleSubmitAttemptAsync,
+    detachSubmittingToBackground,
     handleRetry,
     handleChooseAnother,
     calculateResults,

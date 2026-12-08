@@ -35,6 +35,7 @@ interface SpeakingDialogueWorkspaceProps {
   isVietnamese: boolean;
   initialTier?: DifficultyLevel;
   onBack: () => void;
+  onBackgroundExit?: () => void;
   onSubmit: (
     transcription: string,
     duration: number,
@@ -83,6 +84,7 @@ export function SpeakingDialogueWorkspace({
   isVietnamese,
   initialTier,
   onBack,
+  onBackgroundExit,
   onSubmit,
   isSubmitting = false,
   gradingProgress,
@@ -1288,7 +1290,7 @@ export function SpeakingDialogueWorkspace({
         isVietnamese={isVietnamese}
         skill="SPEAKING"
         progress={gradingProgress}
-        onBackgroundExit={onBack}
+        onBackgroundExit={onBackgroundExit ?? onBack}
       />
 
       <PracticeExitConfirmModal
