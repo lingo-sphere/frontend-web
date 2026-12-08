@@ -99,6 +99,7 @@ export function TestRunnerWritingSection({
     );
   };
 
+  const GLOBAL_MAX_WRITING_WORDS = 1000;
   const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
   const minWords =
     typeof profile?.min_words === "number" && profile.min_words > 0
@@ -110,13 +111,14 @@ export function TestRunnerWritingSection({
       : undefined;
   const isBelowMinWords =
     minWords !== undefined && wordCount > 0 && wordCount < minWords;
-  const isAboveMaxWords = maxWords !== undefined && wordCount > maxWords;
+  const isAboveRecommendedMaxWords = maxWords !== undefined && wordCount > maxWords;
+  const isAboveGlobalMaxWords = wordCount > GLOBAL_MAX_WRITING_WORDS;
 
   const submit = async () => {
     if (!sessionId || busy || processing || submitting.current) return;
-    if (isAboveMaxWords) {
+    if (isAboveGlobalMaxWords) {
       toast.error(
-        `Bài viết vượt quá giới hạn tối đa (${wordCount}/${maxWords} từ). Vui lòng rút gọn trước khi nộp.`,
+        `Bài viết vượt quá giới hạn tối đa (${wordCount}/${GLOBAL_MAX_WRITING_WORDS} từ). Vui lòng rút gọn trước khi nộp.`,
       );
       return;
     }
@@ -262,9 +264,14 @@ export function TestRunnerWritingSection({
                 Bài viết đang ngắn hơn mức tối thiểu ({wordCount}/{minWords} từ). Bạn nên viết thêm ít nhất {(minWords || 0) - wordCount} từ.
               </p>
             )}
-            {isAboveMaxWords && (
+            {isAboveGlobalMaxWords && (
               <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                Bài viết vượt quá giới hạn tối đa ({wordCount}/{maxWords} từ). Vui lòng rút gọn trước khi nộp.
+                Bài viết vượt quá giới hạn tối đa ({wordCount}/{GLOBAL_MAX_WRITING_WORDS} từ). Vui lòng rút gọn trước khi nộp.
+              </p>
+            )}
+            {!isAboveGlobalMaxWords && isAboveRecommendedMaxWords && (
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                Bài viết dài hơn mức gợi ý ({wordCount}/{maxWords} từ), bạn vẫn có thể nộp bình thường (giới hạn chung {GLOBAL_MAX_WRITING_WORDS} từ).
               </p>
             )}
           </div>
@@ -280,7 +287,7 @@ export function TestRunnerWritingSection({
               !sessionId ||
               !ready ||
               !text.trim() ||
-              isAboveMaxWords ||
+              isAboveGlobalMaxWords ||
               (!!inputLocked && !sent && !result)
             }
             onClick={submit}
