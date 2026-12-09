@@ -33,7 +33,7 @@ export function SkillEvaluationFeedback({
         policy={evaluation.score_policy}
         skill={
           skill ||
-          (evaluation.task_policy_version === "speaking-task-gate-v1"
+          (evaluation.task_policy_version?.startsWith("speaking-task-gate-")
             ? "SPEAKING"
             : "WRITING")
         }

@@ -120,7 +120,7 @@ export const practiceService = {
   ): Promise<Record<string, unknown>> {
     const saved = await api.post<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_SUBMIT, { ...payload, async_grading: true })
     if (!saved.request_id) return saved
-    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(saved.request_id))}`), SPEAKING_FOREGROUND_GRADING_MS, { intervalMs: 3000, onProgress, signal: options?.signal })
+    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(saved.request_id))}`), SPEAKING_FOREGROUND_GRADING_MS, { intervalMs: 1000, onProgress, signal: options?.signal })
   },
 
   async startSpeakingSession(payload: Record<string, unknown>): Promise<{ recording_session_id: string; counts: Record<string, number>; policy: { preparation_time_seconds: number; response_time_seconds: number; show_hints: boolean; max_record_attempts: number } }> {
@@ -139,7 +139,7 @@ export const practiceService = {
     formData.set('async_grading', 'true')
     const saved = await api.postForm<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_SUBMIT_AUDIO, formData)
     if (!saved.request_id) return saved
-    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(saved.request_id))}`), SPEAKING_FOREGROUND_GRADING_MS, { intervalMs: 3000, onProgress, signal: options?.signal })
+    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/speaking/grading/${encodeURIComponent(String(saved.request_id))}`), SPEAKING_FOREGROUND_GRADING_MS, { intervalMs: 1000, onProgress, signal: options?.signal })
   },
 
   async getSpeakingAnalysis(attemptId: string): Promise<any> {

@@ -62,6 +62,83 @@ export interface AttemptAiFeedback {
   mispronounced_words?: Array<AiMispronouncedWordItem | string>
   improved_version?: string
   evaluation_failed?: boolean
+  task_assessment?: {
+    outcome?: 'ON_TASK' | 'PARTIAL' | 'OFF_TOPIC' | 'UNGRADABLE' | 'UNCERTAIN' | string
+    reason?: string
+  }
+  score_policy?: {
+    pre_policy_score?: number
+    final_score?: number
+    applied_cap?: number | null
+    reason_code?: string
+    cap_reasons?: Array<{ code?: string; cap?: number; detail?: string }>
+  }
+}
+
+export function ExamTaskGateBanner({
+  feedback,
+  isVi = true,
+}: {
+  feedback?: AttemptAiFeedback
+  isVi?: boolean
+}) {
+  if (!feedback || feedback.evaluation_failed) return null
+  const taskAssessment = feedback.task_assessment
+  const scorePolicy = feedback.score_policy
+  const capReasons = Array.isArray(scorePolicy?.cap_reasons)
+    ? scorePolicy.cap_reasons.filter((r) => Boolean(r?.detail))
+    : []
+  const outcome = String(taskAssessment?.outcome || '').toUpperCase()
+  const showBanner =
+    Boolean(outcome && outcome !== 'ON_TASK') ||
+    capReasons.length > 0 ||
+    (typeof scorePolicy?.applied_cap === 'number' &&
+      typeof scorePolicy?.pre_policy_score === 'number' &&
+      scorePolicy.final_score !== scorePolicy.pre_policy_score)
+
+  if (!showBanner) return null
+
+  const isSevere = outcome === 'OFF_TOPIC' || outcome === 'UNGRADABLE'
+  const title =
+    outcome === 'OFF_TOPIC'
+      ? isVi ? 'Trả lời lạc đề' : 'Off-topic response'
+      : outcome === 'UNGRADABLE'
+        ? isVi ? 'Chưa đủ dữ liệu chấm điểm' : 'Insufficient speech / text'
+        : outcome === 'PARTIAL'
+          ? isVi ? 'Mới đáp ứng một phần đề bài' : 'Partially fulfilled task'
+          : isVi ? 'Áp dụng trần điểm theo quy chuẩn' : 'Score policy cap applied'
+
+  return (
+    <div
+      className={
+        isSevere
+          ? 'space-y-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-900 dark:text-rose-200'
+          : 'space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200'
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 font-extrabold">
+          <AlertTriangle size={14} />
+          <span>{title}</span>
+        </span>
+        {typeof scorePolicy?.applied_cap === 'number' && (
+          <span className="rounded-full border border-current/25 px-2 py-0.5 text-[11px] font-black tabular-nums">
+            {isVi ? `Trần ${scorePolicy.applied_cap}/100` : `Cap ${scorePolicy.applied_cap}/100`}
+          </span>
+        )}
+      </div>
+      {taskAssessment?.reason && (
+        <p className="leading-relaxed opacity-95">{taskAssessment.reason}</p>
+      )}
+      {capReasons.length > 0 && (
+        <ul className="list-disc space-y-0.5 pl-4 text-[11.5px] opacity-90">
+          {capReasons.map((cr, idx) => (
+            <li key={`${cr.code || 'cap'}-${idx}`}>{cr.detail}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 export interface AttemptAnswerDetail {
@@ -609,7 +686,9 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                         : 'Could not complete AI grading for this question.')}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <>
+                    <ExamTaskGateBanner feedback={aiFeedback} isVi={isVi} />
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {isSpeaking && aiFeedback.pronunciation_score !== undefined && (
                       <div className="rounded-xl border border-violet-200/60 bg-card p-2.5 text-center dark:border-violet-900/50">
                         <span className="block text-[10px] font-bold uppercase text-text-tertiary">
@@ -670,7 +749,8 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
                         </span>
                       </div>
                     )}
-                  </div>
+                    </div>
+                  </>
                 )}
 
                 {aiFeedback.detailed_comment && (
