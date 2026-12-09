@@ -205,6 +205,17 @@ export interface ToeicAnswer {
     mispronounced_words?: unknown[]
     improved_version?: string
     evaluation_failed?: boolean
+    task_assessment?: {
+      outcome?: 'ON_TASK' | 'PARTIAL' | 'OFF_TOPIC' | 'UNGRADABLE' | 'UNCERTAIN' | string
+      reason?: string
+    }
+    score_policy?: {
+      pre_policy_score?: number
+      final_score?: number
+      applied_cap?: number | null
+      reason_code?: string
+      cap_reasons?: Array<{ code?: string; cap?: number; detail?: string }>
+    }
   }
   createdAt?: string
 }
