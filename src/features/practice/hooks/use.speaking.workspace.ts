@@ -199,7 +199,7 @@ export function useSpeakingWorkspace() {
   }, [resultQuery.data, exerciseList])
 
   const stats: SpeakingStats = useMemo(() => {
-    const currentVersion = historyAttempts.find(item => !item.grading_version?.startsWith('teacher:'))?.grading_version || 'speaking-v2'
+    const currentVersion = historyAttempts.find(item => !item.grading_version?.startsWith('teacher:'))?.grading_version || 'speaking-v4'
     const comparableAttempts = historyAttempts.filter(item => item.grading_version === currentVersion)
     const total = Math.max(userSpeakingProfile?.total_attempts || 0, comparableAttempts.length)
 

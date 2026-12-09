@@ -4,6 +4,58 @@ import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
 import { resolveMediaUrl } from '@/utils/media.utils'
 
+const READ_ALOUD_SPEAKING_RE =
+  /^\[?\s*read a text aloud\b|\bread the following\b[^.\n]{0,80}\baloud\b/i
+
+function inferExamWritingMinWords(prompt: string, explicitMin?: unknown): number {
+  const num = Number(explicitMin)
+  if (Number.isFinite(num) && num > 0) return Math.round(num)
+  const text = (prompt || '').trim()
+  if (/^\[?\s*write a sentence based on a picture\b|\bwrite one complete sentence\b/i.test(text)) {
+    return 5
+  }
+  const match = text.match(
+    /(?:at least|minimum(?:\s+of)?|no fewer than|tối thiểu)\s+(\d{2,3})\s*(?:words|từ)|(\d{2,3})\s*[-–]\s*\d{2,3}\s*(?:words|từ)/i,
+  )
+  const parsed = Number(match?.[1] || match?.[2] || 0)
+  if (Number.isFinite(parsed) && parsed >= 5 && parsed <= 600) return parsed
+  if (/\b(write\s+an?\s+(email|e-mail|letter|reply|response)|respond\s+to\s+(the\s+|this\s+|a\s+)?(email|written\s+request|internal\s+request))\b/i.test(text)) {
+    return 80
+  }
+  return 100
+}
+
+function inferExamSpeakingTimings(
+  prompt: string,
+  explicitPrep?: unknown,
+  explicitResp?: unknown,
+): { prepTimeSeconds: number; responseTimeSeconds: number } {
+  const text = (prompt || '').trim()
+  const prepNum = Number(explicitPrep)
+  const respNum = Number(explicitResp)
+  const prepMatch = text.match(/(\d{1,3})\s*seconds?\s+to\s+prepare/i)
+  const respMatch = text.match(
+    /(\d{1,3})\s*seconds?\s+to\s+(?:speak|read|respond)|respond\s+in\s+(\d{1,3})\s*seconds?/i,
+  )
+  const parsedPrep = prepMatch ? Number(prepMatch[1]) : undefined
+  const parsedResp = respMatch ? Number(respMatch[1] || respMatch[2]) : undefined
+  const responseTimeSeconds =
+    Number.isFinite(respNum) && respNum > 0
+      ? Math.round(respNum)
+      : parsedResp && Number.isFinite(parsedResp) && parsedResp > 0
+        ? parsedResp
+        : 45
+  const prepTimeSeconds =
+    Number.isFinite(prepNum) && prepNum > 0
+      ? Math.round(prepNum)
+      : parsedPrep && Number.isFinite(parsedPrep) && parsedPrep > 0
+        ? parsedPrep
+        : responseTimeSeconds <= 30
+          ? 3
+          : 45
+  return { prepTimeSeconds, responseTimeSeconds }
+}
+
 export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: number[]): ToeicQuestion[] {
   if (examData.questions && Array.isArray(examData.questions) && examData.questions.length > 0) {
     const questions: ToeicQuestion[] = []
@@ -94,10 +146,12 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
                     ? 'LISTENING'
                     : 'READING'
 
+        const hideReadAloudSampleAudio =
+          finalSkillType === 'SPEAKING' && READ_ALOUD_SPEAKING_RE.test(qText)
         const rawAudio =
           finalSkillType === 'LISTENING'
             ? questionOwnAudio || examData.audio_full_url || examData.audio_url
-            : finalSkillType === 'READING'
+            : finalSkillType === 'READING' || hideReadAloudSampleAudio
               ? undefined
               : questionOwnAudio || undefined
         const rawImage = (q.image_url || '') as string
@@ -109,6 +163,14 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
           : isSpeaking
             ? 'SPEAKING'
             : 'MULTIPLE_CHOICE'
+
+        const speakingTimings = isSpeaking
+          ? inferExamSpeakingTimings(
+              qText,
+              q.prep_time_seconds ?? q.preparation_time_seconds,
+              q.response_time_seconds,
+            )
+          : undefined
 
         questions.push({
           id: String(q.id || `q-${idx + 1}`),
@@ -134,9 +196,9 @@ export function parseQuestionsFromExamData(examData: BackendToeicExam, parts: nu
           skillType: finalSkillType,
           hasPassage: !isWriting && !isSpeaking && hasGenuinePart && numericPartVal !== undefined && numericPartVal >= 6,
           status: 'PUBLISHED',
-          minWords: isWriting ? (Number(q.min_words) || 100) : undefined,
-          prepTimeSeconds: isSpeaking ? (Number(q.prep_time_seconds) || 45) : undefined,
-          responseTimeSeconds: isSpeaking ? (Number(q.response_time_seconds) || 60) : undefined,
+          minWords: isWriting ? inferExamWritingMinWords(qText, q.min_words) : undefined,
+          prepTimeSeconds: speakingTimings?.prepTimeSeconds,
+          responseTimeSeconds: speakingTimings?.responseTimeSeconds,
         })
         qIndex++
       }

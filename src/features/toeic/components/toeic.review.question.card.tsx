@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
-import type { AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
+import { ExamTaskGateBanner, type AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
 
 interface ToeicReviewQuestionCardProps {
   question: ToeicQuestion
@@ -355,7 +355,9 @@ export function ToeicReviewQuestionCard({
                 </div>
               )}
               {!aiFeedback.evaluation_failed && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <>
+                  <ExamTaskGateBanner feedback={aiFeedback} isVi />
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {!isWriting && aiFeedback.pronunciation_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
                       <span className="text-[10px] font-bold text-text-tertiary uppercase block">Phát âm</span>
@@ -404,7 +406,8 @@ export function ToeicReviewQuestionCard({
                       </span>
                     </div>
                   )}
-                </div>
+                  </div>
+                </>
               )}
 
               {!aiFeedback.evaluation_failed && aiFeedback.detailed_comment && (

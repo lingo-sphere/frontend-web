@@ -110,7 +110,8 @@ export const examService = {
     return api.post<ExamResult>(
       API_CONFIG.ENDPOINTS.EXAMS.SUBMIT(attemptId),
       { answers, time_spent_seconds: timeSpentSeconds },
-      ExamResultSchema
+      ExamResultSchema,
+      { timeout: 240000 }
     )
   },
 

@@ -1,5 +1,5 @@
 // Service API client kết nối backend hỗ trợ đa ngôn ngữ, correlation id và làm mới token an toàn.
-import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios'
 import i18n from '@/i18n/i18n.config'
 import { API_CONFIG } from '@/config/api.config'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
@@ -384,8 +384,8 @@ export const api = {
     return parseWithSchema<T>(raw, schema, url)
   },
 
-  async post<T>(url: string, data?: unknown, schema?: ZodType<T>): Promise<T> {
-    const res = await apiClient.post<ApiResponse<T> | T>(url, data)
+  async post<T>(url: string, data?: unknown, schema?: ZodType<T>, config?: AxiosRequestConfig): Promise<T> {
+    const res = await apiClient.post<ApiResponse<T> | T>(url, data, config)
     const raw = (res.data as ApiResponse<T>)?.data !== undefined ? (res.data as ApiResponse<T>).data : (res.data as T)
     return parseWithSchema<T>(raw, schema, url)
   },
