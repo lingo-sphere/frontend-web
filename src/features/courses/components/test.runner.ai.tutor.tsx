@@ -71,6 +71,14 @@ export function TestRunnerAiTutor({
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-200/80 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 font-semibold">
                 {wrongQuestionsList.length} câu chưa đúng
               </span>
+              {!isLoadingAi && (aiExplanations?.cached_count ?? 0) > 0 && (
+                <span
+                  className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-semibold"
+                  title="Lời giải thích đã có sẵn từ trước nên hiển thị ngay, không cần gọi AI"
+                >
+                  ⚡ {aiExplanations?.cached_count} câu có sẵn
+                </span>
+              )}
             </h5>
             <p className="text-[11px] text-purple-700 dark:text-purple-300 mt-0.5">
               {isLoadingAi
