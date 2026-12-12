@@ -2,6 +2,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLanguage } from '@/hooks/use.language'
 import { useNavigate } from '@/lib/navigation'
 import { DashboardSkeleton } from '@/components/skeletons/page.skeleton'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
@@ -23,6 +24,7 @@ import { GogoWeaknessStatusCard, type HomeWeaknessItem } from '@/features/dashbo
 import { GogoRecentAssessmentsCard } from '@/features/dashboard/components/gogo/gogo.recent.assessments.card'
 
 export default function HomeAppPage() {
+  const { isVietnamese: isVi } = useLanguage()
   const navigate = useNavigate()
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('7d')
 
@@ -39,6 +41,8 @@ export default function HomeAppPage() {
     writingScore,
     toeicAttempts,
     testAttempts,
+    testAttemptsLoading,
+    testAttemptsError,
     coursesMap,
     placementSkillsType,
   } = useProgressData(navigate)
@@ -69,6 +73,7 @@ export default function HomeAppPage() {
     ) || 0
 
   const growthAnalytics = useProgressGrowthAnalytics({
+    isVi,
     enrolledCourseCards,
     testAttempts,
     toeicAttempts,
@@ -175,17 +180,11 @@ export default function HomeAppPage() {
         <div className="lg:col-span-8 flex flex-col">
           <GogoGrowthChartCard
             data2K={growthAnalytics.chapter2SkillsPoints}
-            stats2K={{
-              latestScore: growthAnalytics.chapter2SkillsPoints.length > 0 ? growthAnalytics.latestChapter2SkillsScore : null,
-              avgScore: growthAnalytics.chapter2SkillsPoints.length > 0 ? growthAnalytics.avgChapter2SkillsScore : null,
-              passed: growthAnalytics.chapter2SkillsPoints.length > 0 ? growthAnalytics.passRateChapter2Skills >= 70 : null,
-            }}
+            stats2K={growthAnalytics.chapter2SkillsSummary}
             data4K={growthAnalytics.chapter4SkillsPoints}
-            stats4K={{
-              latestScore: growthAnalytics.chapter4SkillsPoints.length > 0 ? growthAnalytics.latestChapter4SkillsScore : null,
-              avgScore: growthAnalytics.chapter4SkillsPoints.length > 0 ? growthAnalytics.avgChapter4SkillsScore : null,
-              passed: growthAnalytics.chapter4SkillsPoints.length > 0 ? growthAnalytics.passRateChapter4Skills >= 70 : null,
-            }}
+            stats4K={growthAnalytics.chapter4SkillsSummary}
+            isLoading={testAttemptsLoading}
+            isError={testAttemptsError}
           />
         </div>
 

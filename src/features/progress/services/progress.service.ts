@@ -2,6 +2,7 @@
 
 import { api } from '@/services/api.client'
 import { API_CONFIG } from '@/config/api.config'
+import type { CourseTestAttemptItem } from '@/features/progress/types/course.test.attempt'
 import type { UserCourseProgressItem } from '@/types/api.types'
 
 export type { UserCourseProgressItem }
@@ -137,35 +138,10 @@ export const progressService = {
     }
   },
 
-  async getMyTestAttempts(): Promise<Array<{
-    attempt_id: string
-    test_type: string
-    course_id: string
-    module_id?: string
-    order_index?: number
-    score: number
-    correct_count: number
-    total_questions: number
-    is_passed: boolean
-    submitted_at: string
-  }>> {
-    try {
-      const res = await api.get<Array<{
-        attempt_id: string
-        test_type: string
-        course_id: string
-        module_id?: string
-        order_index?: number
-        score: number
-        correct_count: number
-        total_questions: number
-        is_passed: boolean
-        submitted_at: string
-      }>>(API_CONFIG.ENDPOINTS.PROGRESS.TEST_ATTEMPTS)
-      return Array.isArray(res) ? res : []
-    } catch {
-      return []
-    }
+  async getMyTestAttempts(): Promise<CourseTestAttemptItem[]> {
+    const res = await api.get<CourseTestAttemptItem[]>(API_CONFIG.ENDPOINTS.PROGRESS.TEST_ATTEMPTS)
+    if (!Array.isArray(res)) throw new Error('Invalid course attempt history response')
+    return res
   },
 
   // ============================================================================

@@ -4,6 +4,8 @@
 import { useState, useMemo, useCallback, useId } from 'react'
 
 export interface GrowthChartDataPoint {
+  id?: string
+  timestamp?: string
   label: string
   value: number
   date?: string
@@ -71,8 +73,10 @@ function getSmoothCurvePath(points: { x: number; y: number }[]): string {
     const dy1 = (p2.y - p0.y) * 0.18
     const dy2 = (p3.y - p1.y) * 0.18
 
-    const cp1y = p1.y + dy1
-    const cp2y = p2.y - dy2
+    const minY = Math.min(p1.y, p2.y)
+    const maxY = Math.max(p1.y, p2.y)
+    const cp1y = Math.max(minY, Math.min(maxY, p1.y + dy1))
+    const cp2y = Math.max(minY, Math.min(maxY, p2.y - dy2))
 
     d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
   }
@@ -211,12 +215,12 @@ export function GrowthAreaChart({
 
     activeSeriesList.forEach((s) => {
       s.data.forEach((p) => {
-        const key = p.date ? `${p.date}__${p.label}` : p.label
+        const key = p.id || (p.date ? `${p.date}__${p.label}` : p.label)
         if (!set.has(key)) {
           set.add(key)
           let sortVal = 0
-          if (p.date) {
-            const parsed = Date.parse(p.date)
+          if (p.timestamp || p.date) {
+            const parsed = Date.parse(p.timestamp || p.date!)
             if (!Number.isNaN(parsed)) sortVal = parsed
           }
           list.push({ key, label: p.label, date: p.date, sortVal })
@@ -276,7 +280,7 @@ export function GrowthAreaChart({
     return activeSeriesList.map((s) => {
       let lastX = paddingLeft - 1
       const coords: ChartCoordinate[] = s.data.map((item, idx) => {
-        const key = item.date ? `${item.date}__${item.label}` : item.label
+        const key = item.id || (item.date ? `${item.date}__${item.label}` : item.label)
         let x = timelineXMap.get(key) ?? paddingLeft
         if (x <= lastX) {
           x = lastX + 8
