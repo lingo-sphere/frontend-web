@@ -77,12 +77,6 @@ export function CartRecommendedSection({
     setAddingCourseId(courseId)
     try {
       await addToCart(courseId)
-      toast.success(
-        isVi
-          ? `Đã thêm "${course.title}" vào giỏ hàng!`
-          : `Added "${course.title}" to cart!`,
-        isVi ? 'Thành công' : 'Success'
-      )
     } catch {
       toast.error(
         isVi ? 'Không thể thêm vào giỏ hàng lúc này' : 'Failed to add to cart',

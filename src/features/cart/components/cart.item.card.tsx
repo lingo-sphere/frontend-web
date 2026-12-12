@@ -38,16 +38,6 @@ export function CartItemCard({ item, selected, onToggle, isVi, onRemove, onNavig
     }
     try {
       await toggleWishlist(item.course_id)
-      toast.success(
-        isFavorite
-          ? isVi
-            ? 'Đã xóa khỏi danh sách yêu thích'
-            : 'Removed from wishlist'
-          : isVi
-            ? 'Đã thêm vào danh sách yêu thích'
-            : 'Added to wishlist',
-        isVi ? 'Yêu thích' : 'Wishlist'
-      )
     } catch {
       toast.error(
         isVi ? 'Không thể cập nhật danh sách yêu thích' : 'Failed to update wishlist',

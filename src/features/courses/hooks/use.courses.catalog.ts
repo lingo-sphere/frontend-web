@@ -216,20 +216,8 @@ export function useCoursesCatalog() {
       setActiveMenuId(null)
       return
     }
-    const isAlreadyIn = isInWishlist(id)
     try {
       await toggleItemMutation(id)
-      if (!isAlreadyIn) {
-        toast.success(
-          isVi ? 'Đã thêm khóa học vào danh sách yêu thích!' : 'Added course to wishlist!',
-          isVi ? 'Yêu thích' : 'Wishlist'
-        )
-      } else {
-        toast.info(
-          isVi ? 'Đã xóa khóa học khỏi danh sách yêu thích.' : 'Removed course from wishlist.',
-          isVi ? 'Yêu thích' : 'Wishlist'
-        )
-      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Không thể cập nhật danh sách yêu thích'
       toast.error(msg, isVi ? 'Lỗi' : 'Error')

@@ -43,10 +43,6 @@ export function useCourseWorkspaceModals({
     setIsAddingToCart(true)
     try {
       await addToCart(course.id)
-      toast.success(
-        isVietnamese ? 'Đã thêm khóa học vào giỏ hàng thành công!' : 'Course added to cart successfully!',
-        isVietnamese ? 'Giỏ hàng' : 'Cart'
-      )
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : isVietnamese ? 'Không thể thêm vào giỏ hàng' : 'Could not add to cart'
       toast.error(msg, isVietnamese ? 'Lỗi' : 'Error')
