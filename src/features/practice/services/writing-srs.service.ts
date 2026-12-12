@@ -1,11 +1,19 @@
-import { api } from "@/services/api.client";
+// Service gọi API sổ tay ôn tập lỗi sai Writing theo chuẩn SRS.
+import { api, apiClient } from "@/services/api.client";
 import type {
   WritingSrsList,
   WritingSrsDetail,
   WritingSrsFilter,
   WritingReviewSession,
 } from "@/features/practice/types/writing-srs";
+
 const base = "/practice/writing/srs";
+
+async function apiClientPatch(url: string, body: unknown) {
+  const response = await apiClient.patch(url, body);
+  return response.data?.data ?? response.data;
+}
+
 export const writingSrsService = {
   list: (filters: WritingSrsFilter) => api.get<WritingSrsList>(base, filters),
   sync: () =>
@@ -26,9 +34,3 @@ export const writingSrsService = {
   hint: (id: string) =>
     api.post<WritingReviewSession>(`${base}/sessions/${id}/hint`, {}),
 };
-// Keep API response unwrapping consistent with api.get/post.
-import { apiClient } from "@/services/api.client";
-async function apiClientPatch(url: string, body: unknown) {
-  const response = await apiClient.patch(url, body);
-  return response.data?.data ?? response.data;
-}

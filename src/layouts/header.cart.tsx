@@ -89,10 +89,6 @@ export function HeaderCartHover({ isOpen }: HeaderCartHoverProps) {
                       e.stopPropagation()
                       try {
                         await removeFromCart(item.course_id)
-                        toast.info(
-                          isVi ? 'Đã xóa khóa học khỏi giỏ hàng' : 'Removed course from cart',
-                          isVi ? 'Giỏ hàng' : 'Cart'
-                        )
                       } catch (err: unknown) {
                         const msg =
                           err instanceof Error

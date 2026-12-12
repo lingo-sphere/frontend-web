@@ -186,14 +186,6 @@ export default function HomeAppPage() {
               avgScore: growthAnalytics.chapter4SkillsPoints.length > 0 ? growthAnalytics.avgChapter4SkillsScore : null,
               passed: growthAnalytics.chapter4SkillsPoints.length > 0 ? growthAnalytics.passRateChapter4Skills >= 70 : null,
             }}
-            toeicData={growthAnalytics.toeicTimelinePoints}
-            toeicStats={{
-              latestScore: growthAnalytics.toeicTimelinePoints.length > 0 ? growthAnalytics.latestToeicScore : null,
-              avgScore: growthAnalytics.toeicTimelinePoints.length > 0 ? growthAnalytics.avgToeicScore : null,
-              passed: growthAnalytics.toeicTimelinePoints.length > 0 ? (growthAnalytics.latestToeicScore ?? 0) >= 450 : null,
-            }}
-            toeicSeries={growthAnalytics.toeicChartSeries}
-            targetScore={metrics.targetScore}
           />
         </div>
 

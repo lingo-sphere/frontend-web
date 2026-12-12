@@ -31,7 +31,6 @@ interface CourseSidebarContentProps {
     testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test',
     isRetry?: boolean
   ) => void
-  onOpenPracticeQuiz?: (chapter: Chapter, lesson: Lesson) => void
 }
 
 export function CourseSidebarContent({
@@ -54,7 +53,6 @@ export function CourseSidebarContent({
   onSelectLesson,
   onToggleLessonComplete,
   onTakeTest,
-  onOpenPracticeQuiz,
 }: CourseSidebarContentProps) {
   const [activeResourceDropdown, setActiveResourceDropdown] = useState<string | null>(null)
 
@@ -204,7 +202,6 @@ export function CourseSidebarContent({
               setActiveResourceDropdown(activeResourceDropdown === lesId ? null : lesId)
             }
             onTakeTest={(isRetry) => onTakeTest?.(chapter, 'challenge', isRetry)}
-            onOpenPracticeQuiz={(les) => onOpenPracticeQuiz?.(chapter, les)}
           />
         )
       })}

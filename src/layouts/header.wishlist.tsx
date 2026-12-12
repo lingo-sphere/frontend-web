@@ -63,10 +63,6 @@ export function HeaderWishlistHover({ isOpen }: HeaderWishlistHoverProps) {
       title: courseItem?.title,
     })
     await addToCart(courseId)
-    toast.success(
-      isVi ? 'Đã thêm vào giỏ hàng!' : 'Added to cart!',
-      isVi ? 'Giỏ hàng' : 'Shopping Cart'
-    )
   }
 
   return (
@@ -202,10 +198,6 @@ export function HeaderWishlistHover({ isOpen }: HeaderWishlistHoverProps) {
                     onClick={(e) => {
                       e.stopPropagation()
                       removeFromWishlist(course.id)
-                      toast.info(
-                        isVi ? 'Đã xóa khỏi danh sách yêu thích' : 'Removed from wishlist',
-                        isVi ? 'Yêu thích' : 'Wishlist'
-                      )
                     }}
                     title={isVi ? 'Bỏ thích' : 'Remove'}
                     className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-md text-text-tertiary hover:text-red-500 hover:bg-red-500/10 cursor-pointer absolute top-2.5 right-2.5"

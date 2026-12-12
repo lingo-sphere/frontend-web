@@ -34,7 +34,6 @@ interface CourseSidebarChapterItemProps {
   onToggleLessonComplete: (lessonId: string, e: React.MouseEvent) => void
   onToggleResource: (lessonId: string, e: React.MouseEvent) => void
   onTakeTest?: (isRetry?: boolean) => void
-  onOpenPracticeQuiz?: (lesson: Lesson) => void
 }
 
 export function CourseSidebarChapterItem({
@@ -58,7 +57,6 @@ export function CourseSidebarChapterItem({
   onToggleLessonComplete,
   onToggleResource,
   onTakeTest,
-  onOpenPracticeQuiz,
 }: CourseSidebarChapterItemProps) {
   const chCompleted = chapter.lessons.filter(
     (l) => l.status === 'completed',
@@ -206,7 +204,6 @@ export function CourseSidebarChapterItem({
                   }
                   onToggleResource(lesson.id, e)
                 }}
-                onOpenPracticeQuiz={() => onOpenPracticeQuiz?.(lesson)}
               />
             ))}
           </div>

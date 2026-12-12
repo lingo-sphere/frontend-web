@@ -6,6 +6,7 @@ import type { CourseSkillProfile } from "../services/course.service";
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "@/components/button";
+import { RichTextContent } from "@/components/rich.text.content";
 import { CustomAudioPlayer } from "@/components/custom.audio.player";
 import { Mic, Square, RotateCcw, Clock, Play, CheckCircle2 } from "lucide-react";
 import { useSpeakingRecorder } from "@/features/practice/hooks/use.speaking.recorder";
@@ -451,7 +452,7 @@ export function TestRunnerSpeakingSection({
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
         <p className="font-semibold">Đề bài Speaking</p>
-        <p className="whitespace-pre-wrap text-sm">{prompt}</p>
+        <RichTextContent html={prompt} className="mt-1.5 text-sm text-text-primary" />
         <CourseSkillPromptContext profile={profile} />
         {resolvedFileUrl && (
           <div className="mt-3 space-y-2">

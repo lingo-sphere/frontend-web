@@ -5,6 +5,7 @@ import type { CourseSkillProfile } from "../services/course.service";
 
 import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/button";
+import { RichTextContent } from "@/components/rich.text.content";
 import {
   courseService,
   type WritingSubmissionResponse,
@@ -177,7 +178,7 @@ export function TestRunnerWritingSection({
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
         <p className="font-semibold">Đề bài Writing</p>
-        <p className="whitespace-pre-wrap text-sm">{prompt}</p>
+        <RichTextContent html={prompt} className="mt-1.5 text-sm text-text-primary" />
         <CourseSkillPromptContext profile={profile} />
         {resolvedFileUrl && (
           <div className="mt-3 space-y-2">

@@ -6,6 +6,7 @@ import { STORAGE_KEYS } from '@/lib/storage'
 import { CourseDetailClient } from '@/features/courses/components/course.detail.client'
 import { SITE_CONFIG } from '@/config/site.config'
 import { JsonLd } from '@/components/seo/json-ld'
+import { stripHtmlTags } from '@/utils/html.utils'
 
 interface CourseDetailPageProps {
   params: Promise<{ courseId: string }>
@@ -60,8 +61,9 @@ export async function generateMetadata({ params }: CourseDetailPageProps): Promi
   }
 
   const title = `${course.title} | LingoSphere - Luyện Thi TOEIC`
+  const plainDescription = stripHtmlTags(course.description)
   const description =
-    course.description ||
+    plainDescription ||
     `Khóa học ${course.title} tại LingoSphere với lộ trình tinh gọn, video bài giảng chuẩn ETS và gia sư AI đồng hành.`
   const canonicalUrl = `${SITE_CONFIG.url}/course/${rawParam}`
   const rawImage = course.thumbnail_url || course.thumbnail
@@ -121,7 +123,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     '@context': 'https://schema.org',
     '@type': 'Course',
     name: course.title,
-    description: course.description || course.title,
+    description: stripHtmlTags(course.description) || course.title,
     provider: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
@@ -168,7 +170,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       {course && course.title && (
         <article className="sr-only">
           <h1>{course.title}</h1>
-          <p>{course.description}</p>
+          <p>{stripHtmlTags(course.description)}</p>
           {course.author_name && <div>Giảng viên: {course.author_name}</div>}
           {course.target_score && <div>Mục tiêu: {course.target_score}+ điểm TOEIC</div>}
           {Array.isArray(course.modules) && course.modules.length > 0 && (

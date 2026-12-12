@@ -466,3 +466,113 @@
     line-height: 32px;
   }
 }
+
+.lingo-rich-text {
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.lingo-rich-text > * + * {
+  margin-top: 0.625rem;
+}
+
+.lingo-rich-text h1 {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.lingo-rich-text h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.lingo-rich-text h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.lingo-rich-text strong,
+.lingo-rich-text b {
+  font-weight: 700;
+}
+
+.lingo-rich-text em,
+.lingo-rich-text i {
+  font-style: italic;
+}
+
+.lingo-rich-text u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lingo-rich-text s,
+.lingo-rich-text strike {
+  text-decoration: line-through;
+}
+
+.lingo-rich-text ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+}
+
+.lingo-rich-text ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+}
+
+.lingo-rich-text li[data-list='bullet'] {
+  list-style-type: disc;
+}
+
+.lingo-rich-text li[data-list='ordered'] {
+  list-style-type: decimal;
+}
+
+.lingo-rich-text li + li {
+  margin-top: 0.25rem;
+}
+
+.lingo-rich-text blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 0.875rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.lingo-rich-text a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lingo-rich-text .ql-align-center {
+  text-align: center;
+}
+
+.lingo-rich-text .ql-align-right {
+  text-align: right;
+}
+
+.lingo-rich-text .ql-align-justify {
+  text-align: justify;
+}
+
+.lingo-rich-text .ql-indent-1 {
+  padding-left: 1.5rem;
+}
+
+.lingo-rich-text .ql-indent-2 {
+  padding-left: 3rem;
+}
+
+.lingo-rich-text .ql-indent-3 {
+  padding-left: 4.5rem;
+}
+
