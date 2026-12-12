@@ -3,6 +3,7 @@
 
 import { ChevronRight, Clock, Globe, Star, Users } from 'lucide-react'
 import type { Course } from '@/features/courses/types/course'
+import { stripHtmlTags } from '@/utils/html.utils'
 
 interface CourseLandingHeroProps {
   course: Course
@@ -57,9 +58,9 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
               {course.title}
             </h1>
 
-            {course.description && (
-              <p className="text-sm font-normal leading-relaxed text-slate-300 sm:text-base">
-                {course.description}
+            {stripHtmlTags(course.description) && (
+              <p className="line-clamp-3 text-sm font-normal leading-relaxed text-slate-300 sm:text-base">
+                {stripHtmlTags(course.description)}
               </p>
             )}
           </div>

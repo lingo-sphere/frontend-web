@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import type { Course } from '@/features/courses/types/course'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { RichTextContent } from '@/components/rich.text.content'
 
 interface CourseOverviewTabProps {
   course: Course
@@ -45,9 +46,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             {course.title}
           </h2>
           {course.description && (
-            <p className="text-sm leading-relaxed text-text-secondary">
-              {course.description}
-            </p>
+            <RichTextContent
+              html={course.description}
+              className="text-sm text-text-secondary"
+            />
           )}
         </div>
 

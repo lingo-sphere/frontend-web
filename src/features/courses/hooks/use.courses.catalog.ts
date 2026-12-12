@@ -12,6 +12,7 @@ import { toast } from '@/store/toast.store'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { useAllCoursesQuery, useUserEnrollments } from '@/features/courses/hooks/use.courses.query'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { stripHtmlTags } from '@/utils/html.utils'
 
 export function useCoursesCatalog() {
   const { i18n } = useTranslation()
@@ -146,7 +147,7 @@ export function useCoursesCatalog() {
         instructor: String(raw.author_name || raw.instructor_name || '').trim(),
         thumbnail: resolveMediaUrl(c.thumbnail_url) || '',
         category: c.category || 'TOEIC_2_SKILLS',
-        description: c.description || '',
+        description: stripHtmlTags(c.description),
         duration: durationText,
         totalLessons: Number(c.total_lessons) || 0,
         chapters:
