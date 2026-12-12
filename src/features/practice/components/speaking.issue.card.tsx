@@ -141,6 +141,24 @@ export function SpeakingIssueCard({
                   : 'Recording'}
             </span>
 
+            {issue.source_type === 'EXAM' || issue.source_type === 'COURSE' ? (
+              <span
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-black ${
+                  issue.source_type === 'EXAM'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300'
+                }`}
+              >
+                {issue.source_type === 'EXAM'
+                  ? vi
+                    ? 'Bài thi TOEIC'
+                    : 'TOEIC Exam'
+                  : vi
+                    ? 'Kiểm tra khóa học'
+                    : 'Course Test'}
+              </span>
+            ) : null}
+
             {issue.occurrences && issue.occurrences > 1 ? (
               <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-black text-amber-700 dark:text-amber-300">
                 <Repeat size={9} />
@@ -257,14 +275,17 @@ export function SpeakingIssueCard({
           </p>
         )}
 
-        {issue.kind === 'GRAMMAR' && !readOnly && (
-          <div>
-            <SpeakingGrammarActions
-              attemptId={attemptId || issue.attempt_id}
-              issue={issue}
-            />
-          </div>
-        )}
+        {issue.kind === 'GRAMMAR' &&
+          !readOnly &&
+          (issue.source_type || 'PRACTICE') === 'PRACTICE' &&
+          Boolean(attemptId || issue.attempt_id) && (
+            <div>
+              <SpeakingGrammarActions
+                attemptId={attemptId || issue.attempt_id}
+                issue={issue}
+              />
+            </div>
+          )}
       </div>
 
       <div className="relative z-10 mt-4 space-y-2.5">

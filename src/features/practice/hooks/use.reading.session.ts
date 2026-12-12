@@ -6,7 +6,7 @@ import { readSkillDraft, writeSkillDraft } from '@/features/practice/lib/skill-d
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import type { AIReadingExplanation, ReadingAttemptResultEnhanced, ReadingPassage, ReadingSession, SubmitReadingAttemptPayload } from '@/features/practice/types/reading'
 
-interface Draft { answers: Record<string, string>; revision: number; pending?: SubmitReadingAttemptPayload }
+interface Draft { answers: Record<string, string>; revision: number; pending?: SubmitReadingAttemptPayload; submitted_elapsed_seconds?: number; submitted_remaining_seconds?: number }
 const message = (error: unknown) => error instanceof Error ? error.message : 'Không kết nối được máy chủ'
 
 export function useReadingSession(passage: ReadingPassage, session?: ReadingSession, initialResult?: ReadingAttemptResultEnhanced) {
@@ -32,6 +32,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   const revisionRef = useRef(session?.revision || 0)
   const pendingRef = useRef<SubmitReadingAttemptPayload | undefined>(undefined)
   const frozenRef = useRef(Boolean(initial))
+  const submittedClockRef = useRef<{ elapsed: number; remaining: number } | undefined>(undefined)
   const submittingRef = useRef(false)
   const dirtyRef = useRef(false)
   const queueRef = useRef<Promise<unknown>>(Promise.resolve())
@@ -40,7 +41,8 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   const key = `reading:${userId}:${session?.session_id}`
 
   const persist = useCallback(() => {
-    const value: Draft = { answers: answersRef.current, revision: revisionRef.current, pending: pendingRef.current }
+    const value: Draft = { answers: answersRef.current, revision: revisionRef.current, pending: pendingRef.current,
+      submitted_elapsed_seconds: submittedClockRef.current?.elapsed, submitted_remaining_seconds: submittedClockRef.current?.remaining }
     localQueueRef.current = localQueueRef.current.catch(() => {}).then(() => writeSkillDraft(key, value)).catch(() => { setSaveError('Chưa lưu được trên thiết bị. Hãy giữ trang mở đến khi đồng bộ xong.') })
     return localQueueRef.current
   }, [key])
@@ -66,6 +68,12 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
         answersRef.current = local.answers; revisionRef.current = local.revision
         pendingRef.current = local.pending; frozenRef.current = Boolean(local.pending)
         setUserAnswers(local.answers); setPending(Boolean(local.pending)); dirtyRef.current = !local.pending
+        if (local.pending) {
+          const elapsed = local.submitted_elapsed_seconds ?? 0
+          const remaining = local.submitted_remaining_seconds ?? 0
+          submittedClockRef.current = { elapsed, remaining }
+          setElapsedSeconds(elapsed); setRemaining(remaining)
+        }
         if (local.pending) setError('Bản nộp trước chưa nhận được kết quả. Hãy thử gửi lại cùng lượt.')
       }
     }).catch(() => {}).finally(() => { if (active) { setReady(true); if (dirtyRef.current) void save() } })
@@ -73,13 +81,14 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   }, [key, session, initial, save])
 
   useEffect(() => {
-    if (!session || isSubmitted) return
+    if (!session || !ready || isSubmitted || isSubmitting || pending || frozenRef.current) return
     const timer = setInterval(() => {
+      if (frozenRef.current) return
       setRemaining(Number.isFinite(deadline) ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0)
       setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)))
     }, 1000)
     return () => clearInterval(timer)
-  }, [session, deadline, startedAt, isSubmitted])
+  }, [session, deadline, startedAt, ready, isSubmitted, isSubmitting, pending])
   useEffect(() => {
     const leave = (event: BeforeUnloadEvent) => { if (dirtyRef.current && !frozenRef.current) { event.preventDefault(); event.returnValue = '' } }
     window.addEventListener('beforeunload', leave)
@@ -103,6 +112,11 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   const [pollVersion, setPollVersion] = useState(0)
   const submit = useCallback(async () => {
     if (!session || !ready || submittingRef.current || isSubmitted) return
+    submittedClockRef.current ??= {
+      elapsed: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
+      remaining: Number.isFinite(deadline) ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : 0,
+    }
+    setElapsedSeconds(submittedClockRef.current.elapsed); setRemaining(submittedClockRef.current.remaining)
     submittingRef.current = true; frozenRef.current = true
     setIsSubmitting(true); setError('')
     if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -119,7 +133,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
       refreshGamificationAfterActivity(queryClient)
     } catch (error) { setPending(true); setError(`Chưa nhận được kết quả: ${message(error)}. Thử nộp lại sẽ không tạo thêm lượt.`); void persist() }
     finally { submittingRef.current = false; setIsSubmitting(false) }
-  }, [session, ready, isSubmitted, passage, persist, key, queryClient])
+  }, [session, ready, isSubmitted, passage, persist, key, queryClient, startedAt, deadline])
 
   useEffect(() => {
     if (!attemptResult?.wrong_count) return

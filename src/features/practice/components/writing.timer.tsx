@@ -11,13 +11,14 @@ interface WritingTimerProps {
   onTimeUp?: () => void
   onElapsedChange?: (seconds: number) => void
   isPaused?: boolean
+  initialElapsedSeconds?: number
   mode?: 'countdown' | 'countup'
 }
 
-export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused = false, mode = 'countdown' }: WritingTimerProps) {
+export function WritingTimer({ totalSeconds, onTimeUp, onElapsedChange, isPaused = false, initialElapsedSeconds = 0, mode = 'countdown' }: WritingTimerProps) {
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
-  const [elapsed, setElapsed] = useState(0)
+  const [elapsed, setElapsed] = useState(initialElapsedSeconds)
   const [hasTriggeredTimeUp, setHasTriggeredTimeUp] = useState(false)
 
   const isCountUp = mode === 'countup'

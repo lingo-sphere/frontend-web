@@ -40,6 +40,7 @@ import { TestRunnerSidebar } from '@/features/courses/components/test.runner.sid
 import { TestRunnerResultView } from '@/features/courses/components/test.runner.result.view'
 import { TestRunnerSpeakingSection } from '@/features/courses/components/test.runner.speaking.section'
 import { TestRunnerWritingSection } from '@/features/courses/components/test.runner.writing.section'
+import { CourseGradingPendingStatus } from '@/features/courses/components/course.grading.pending.status'
 import { TestRunnerHistoryModal } from '@/features/courses/components/test.runner.history.modal'
 import {
   TestRunnerExitConfirmModal,
@@ -281,9 +282,9 @@ export function CourseTestRunnerWorkspace({
       const score = submission.final_score ?? submission.ai_score
       return typeof score === 'number' ? `Đã chấm (${score}/100)` : 'Đã chấm'
     }
-    if (['PENDING', 'PROCESSING'].includes(submission.status)) return 'AI đang chấm'
+    if (['PENDING', 'PROCESSING', 'GRADING_FAILED', 'REVIEW_REQUIRED', 'WAITING_TEACHER'].includes(submission.status)) return 'AI đang chấm'
     if (
-      ['REVIEW_REQUIRED', 'WAITING_TEACHER', 'TEACHER_GRADING'].includes(
+      ['TEACHER_GRADING'].includes(
         submission.status,
       )
     ) {
@@ -434,7 +435,6 @@ export function CourseTestRunnerWorkspace({
 
   const handleHeaderSubmitClick = () => {
     if (awaitingGrading) {
-      setShowSubmitConfirm(true)
       return
     }
     if (isSequentialMultiStage && !isLastStage && nextStage) {
@@ -748,7 +748,9 @@ export function CourseTestRunnerWorkspace({
       : undefined
 
   const headerSubmitLabel =
-    !awaitingGrading && isSequentialMultiStage && !isLastStage && nextStage
+    awaitingGrading
+      ? isVietnamese ? 'Đã nộp bài' : 'Submitted'
+      : isSequentialMultiStage && !isLastStage && nextStage
       ? isVietnamese
         ? `Sang ${getStageName(nextStage)}`
         : `Next: ${getStageName(nextStage)}`
@@ -768,6 +770,8 @@ export function CourseTestRunnerWorkspace({
         stagePosition={headerStagePosition}
         stageTotal={headerStageTotal}
         submitLabel={headerSubmitLabel}
+        submitDisabled={awaitingGrading || isSaving || isStartingSession || !sessionInitDone}
+        timerPaused={awaitingGrading}
         timedMode
         timeRemaining={timeLeft}
         isVietnamese={isVietnamese}
@@ -917,21 +921,7 @@ export function CourseTestRunnerWorkspace({
         >
           {awaitingGrading && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-text-primary">
-                  Đã nộp bài — đang chờ kết quả chấm
-                </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                  <Loader2 size={12} className="animate-spin" />
-                  Đang đồng bộ điểm tự động
-                </span>
-              </div>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Bài thi được giữ ở trạng thái chờ cho đến khi các kỹ năng Speaking và
-                Writing có điểm hợp lệ. Bạn có thể rời trang để học tiếp — hệ thống sẽ
-                tự tổng hợp điểm và gửi thông báo khi chấm xong, hoặc xem lại trạng thái
-                bài nộp ngay bên dưới.
-              </p>
+              <CourseGradingPendingStatus submissions={skillSubmissions} />
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap gap-2">
                   {hasSpeakingPrompt && (
@@ -959,24 +949,14 @@ export function CourseTestRunnerWorkspace({
                   <ArrowLeft size={14} />
                   <span>
                     {isVietnamese
-                      ? 'Quay về khóa học & tiếp tục học khi chấm nền'
-                      : 'Back to course & continue while grading'}
+                      ? 'Quay về khóa học & tiếp tục học'
+                      : 'Back to course & continue learning'}
                   </span>
                 </Button>
               </div>
               {missingSkills.length > 0 && (
                 <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                   Phần chưa có kết quả: {missingSkills.join(', ')}
-                </p>
-              )}
-              {skillSubmissions.some((item) =>
-                ['REVIEW_REQUIRED', 'WAITING_TEACHER', 'TEACHER_GRADING'].includes(
-                  item.status,
-                ),
-              ) && (
-                <p className="text-xs text-text-secondary">
-                  Một phần bài nộp đã chuyển sang giáo viên chấm. Bạn có thể rời
-                  trang và sẽ nhận thông báo khi có đủ điểm.
                 </p>
               )}
             </>

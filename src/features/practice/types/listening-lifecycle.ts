@@ -74,6 +74,8 @@ export interface ListeningPracticeSession {
   }
 }
 export interface ListeningDraft {
+  /** Device-only marker: freeze timing while the same submission awaits confirmation. */
+  submission_pending?: boolean
   revision: number
   answers: Record<string, string>
   current_index: number

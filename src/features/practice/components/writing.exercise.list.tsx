@@ -11,7 +11,6 @@ import {
   Image,
   Mail,
   Play,
-  Layers,
 } from 'lucide-react'
 import { Pagination } from '@/components/pagination'
 import { PracticeFilterBar } from '@/features/practice/components/practice.filter.bar'
@@ -24,6 +23,7 @@ import { resolvePracticeDifficulty, practiceDifficultyLabel } from '@/features/p
 import type { WritingExercise } from '@/features/practice/types/writing'
 
 const ITEMS_PER_PAGE = 9
+const WRITING_TYPE_ORDER = ['DESCRIBE_PICTURE', 'WRITE_EMAIL', 'EXPRESS_OPINION'] as const
 
 interface WritingExerciseListProps {
   exercises: WritingExercise[]
@@ -40,59 +40,23 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
   const [contextFilter, setContextFilter] = useState('')
   const [levelFilters, setLevelFilters] = useState<string[]>([])
   const [cefrFilters, setCefrFilters] = useState<string[]>([])
-  const [typeFilter, setTypeFilter] = useState<string | 'all'>('all')
+  const [typeFilter, setTypeFilter] = useState<string>('')
   const [page, setPage] = useState(1)
   const { data: allContexts = [] } = usePracticeContextsQuery({ domain: 'WRITING' })
-
-  const filteredExercises = useMemo(() => {
-    return exercises.filter((ex) => {
-      if (searchQuery.trim()) {
-        const query = searchQuery.trim().toLowerCase()
-        const matchesSearch =
-          ex.title.toLowerCase().includes(query) ||
-          ex.title_vi?.toLowerCase().includes(query) ||
-          ex.description?.toLowerCase().includes(query) ||
-          ex.topic_name?.toLowerCase().includes(query)
-        if (!matchesSearch) return false
-      }
-      if (contextFilter && !matchesPracticeContext(ex, contextFilter, allContexts)) {
-        return false
-      }
-      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
-      if (
-        levelFilters.length > 0 &&
-        !levelFilters.includes(resolvePracticeDifficulty(ex.difficulty_level, ex.writing_level, ex.cefr_level))
-      ) {
-        return false
-      }
-      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
-      return true
-    })
-  }, [exercises, searchQuery, contextFilter, allContexts, typeFilter, levelFilters, cefrFilters])
-
-  const totalPages = Math.max(1, Math.ceil(filteredExercises.length / ITEMS_PER_PAGE))
-  const currentPage = Math.min(page, totalPages)
-  const visibleExercises = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE
-    return filteredExercises.slice(start, start + ITEMS_PER_PAGE)
-  }, [filteredExercises, currentPage])
-
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
-  )
-
-  const typeLabels: Record<string, { en: string; vi: string }> = {
-    DESCRIBE_PICTURE: { en: 'Part 1: Write a Sentence Based on a Picture', vi: 'Part 1: Viết câu mô tả hình ảnh' },
-    WRITE_EMAIL: { en: 'Part 2: Respond to a Written Request (Email)', vi: 'Part 2: Phản hồi email' },
-    EXPRESS_OPINION: { en: 'Part 3: Write an Opinion Essay', vi: 'Part 3: Viết bài luận' },
-  }
 
   const availableTypes = useMemo(() => {
     const types = new Set<string>()
     exercises.forEach((ex) => {
       if (ex.exercise_type) types.add(ex.exercise_type)
     })
-    return Array.from(types)
+    return Array.from(types).sort((a, b) => {
+      const idxA = WRITING_TYPE_ORDER.indexOf(a as (typeof WRITING_TYPE_ORDER)[number])
+      const idxB = WRITING_TYPE_ORDER.indexOf(b as (typeof WRITING_TYPE_ORDER)[number])
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB
+      if (idxA !== -1) return -1
+      if (idxB !== -1) return 1
+      return a.localeCompare(b)
+    })
   }, [exercises])
 
   const writingModeItems = useMemo<PracticeModeItem<string>[]>(() => {
@@ -105,7 +69,7 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
         descVi: 'Viết 1 câu hoàn chỉnh mô tả bức tranh sử dụng đúng từ khóa cho sẵn.',
         descEn: 'Write a sentence describing a picture using the given keywords.',
         icon: Image,
-        tone: 'emerald',
+        tone: 'indigo',
       },
       WRITE_EMAIL: {
         label: 'TOEIC Part 2',
@@ -115,7 +79,7 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
         descVi: 'Đọc yêu cầu công việc và viết email phản hồi chuyên nghiệp, đúng trọng tâm.',
         descEn: 'Read a written request and compose a clear, professional email reply.',
         icon: Mail,
-        tone: 'teal',
+        tone: 'emerald',
       },
       EXPRESS_OPINION: {
         label: 'TOEIC Part 3',
@@ -128,21 +92,8 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
         tone: 'amber',
       },
     }
-    const items: PracticeModeItem<string>[] = [
-      {
-        id: 'all',
-        label: isVietnamese ? 'Tất cả bài viết' : 'All Writing',
-        eyebrow: isVietnamese ? 'Tổng hợp dạng bài' : 'All Types',
-        tag: isVietnamese ? 'Tất cả' : 'All',
-        description: isVietnamese
-          ? 'Xem toàn bộ các dạng bài luyện viết từ mô tả tranh, phản hồi email đến bài luận.'
-          : 'Browse all writing exercises from picture sentences to emails and opinion essays.',
-        icon: Layers,
-        tone: 'indigo',
-        count: exercises.length,
-      },
-    ]
-    const fallbackTones: PracticeModeTone[] = ['emerald', 'teal', 'amber', 'violet', 'rose']
+    const items: PracticeModeItem<string>[] = []
+    const fallbackTones: PracticeModeTone[] = ['indigo', 'emerald', 'amber', 'teal', 'violet', 'rose']
     availableTypes.forEach((key, idx) => {
       const m = meta[key]
       const count = exercises.filter((e) => e.exercise_type === key).length
@@ -159,12 +110,56 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
             ? 'Luyện viết theo dạng bài chuyên sâu và nhận phản hồi AI.'
             : 'Practice this writing task type with detailed AI feedback.',
         icon: m ? m.icon : FileText,
-        tone: m ? m.tone : fallbackTones[idx % fallbackTones.length],
+        tone: idx === 0 ? 'indigo' : m ? m.tone : fallbackTones[idx % fallbackTones.length],
         count,
       })
     })
     return items
   }, [availableTypes, exercises, isVietnamese])
+
+  const activeType = useMemo(() => {
+    if (typeFilter && writingModeItems.some((item) => item.id === typeFilter)) {
+      return typeFilter
+    }
+    return writingModeItems[0]?.id ?? ''
+  }, [typeFilter, writingModeItems])
+
+  const filteredExercises = useMemo(() => {
+    return exercises.filter((ex) => {
+      if (searchQuery.trim()) {
+        const query = searchQuery.trim().toLowerCase()
+        const matchesSearch =
+          ex.title.toLowerCase().includes(query) ||
+          ex.title_vi?.toLowerCase().includes(query) ||
+          ex.description?.toLowerCase().includes(query) ||
+          ex.topic_name?.toLowerCase().includes(query)
+        if (!matchesSearch) return false
+      }
+      if (contextFilter && !matchesPracticeContext(ex, contextFilter, allContexts)) {
+        return false
+      }
+      if (activeType && ex.exercise_type !== activeType) return false
+      if (
+        levelFilters.length > 0 &&
+        !levelFilters.includes(resolvePracticeDifficulty(ex.difficulty_level, ex.writing_level, ex.cefr_level))
+      ) {
+        return false
+      }
+      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
+      return true
+    })
+  }, [exercises, searchQuery, contextFilter, allContexts, activeType, levelFilters, cefrFilters])
+
+  const totalPages = Math.max(1, Math.ceil(filteredExercises.length / ITEMS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const visibleExercises = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE
+    return filteredExercises.slice(start, start + ITEMS_PER_PAGE)
+  }, [filteredExercises, currentPage])
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
+  )
 
   return (
     <section className={embedded ? 'w-full' : 'w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8'}>
@@ -187,13 +182,15 @@ export function WritingExerciseList({ exercises, onSelectExercise, onBack, embed
       )}
 
       <div className="mb-4 space-y-4">
-        <PracticeModeCards
-          items={writingModeItems}
-          activeId={typeFilter}
-          isVi={isVietnamese}
-          ariaLabel={isVietnamese ? 'Chế độ luyện viết Writing' : 'Writing practice modes'}
-          onSelect={(val) => { setTypeFilter(val); setPage(1) }}
-        />
+        {writingModeItems.length > 0 && (
+          <PracticeModeCards
+            items={writingModeItems}
+            activeId={activeType}
+            isVi={isVietnamese}
+            ariaLabel={isVietnamese ? 'Chế độ luyện viết Writing' : 'Writing practice modes'}
+            onSelect={(val) => { setTypeFilter(val); setPage(1) }}
+          />
+        )}
 
         <PracticeFilterBar
           isVietnamese={isVietnamese}

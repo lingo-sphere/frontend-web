@@ -104,6 +104,29 @@ export function WritingMistakeCard({
         ? MessageSquare
         : PenTool
 
+  const sourceType =
+    item.writing.last_error_source_type ||
+    item.writing.last_source_type ||
+    'PRACTICE'
+  const sourceBadge =
+    sourceType === 'EXAM'
+      ? {
+          label: vi ? 'Bài thi TOEIC' : 'TOEIC Exam',
+          className:
+            'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300',
+        }
+      : sourceType === 'COURSE'
+        ? {
+            label: vi ? 'Kiểm tra khóa học' : 'Course Test',
+            className:
+              'border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300',
+          }
+        : {
+            label: vi ? 'Luyện viết' : 'Practice',
+            className:
+              'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+          }
+
   return (
     <article
       className={`group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${tone.accent}`}
@@ -147,11 +170,17 @@ export function WritingMistakeCard({
           <h3 className="text-[15px] font-black tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[40px]">
             {label}
           </h3>
-          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">
-            <span className="truncate">{kindLabel}</span>
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">
+            <span
+              className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[9.5px] font-extrabold normal-case tracking-normal ${sourceBadge.className}`}
+            >
+              {sourceBadge.label}
+            </span>
             <span className="opacity-40">•</span>
             <span className="truncate">
-              {vi ? 'ÔN WRITING SRS' : 'WRITING SRS'}
+              {item.writing.last_error_exercise_title ||
+                item.writing.last_exercise_title ||
+                (vi ? 'ÔN WRITING SRS' : 'WRITING SRS')}
             </span>
           </div>
         </div>

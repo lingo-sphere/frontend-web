@@ -224,6 +224,17 @@ export interface AIEvaluationResult extends SkillEvaluation {
   processing_time_ms?: number
 }
 
+export type SpeakingSrsSourceType = 'PRACTICE' | 'EXAM' | 'COURSE'
+
+export interface SpeakingSrsSourceMeta {
+  exam_id?: string
+  attempt_id?: string
+  question_number?: number
+  course_id?: string
+  session_id?: string
+  test_type?: string
+}
+
 export interface SpeakingLearningIssue {
   attempt_id?: string
   kind: 'PRONUNCIATION' | 'GRAMMAR' | 'VOCABULARY'
@@ -242,6 +253,9 @@ export interface SpeakingLearningIssue {
   occurred_at?: string
   review_due_at?: string
   occurrences?: number
+  source_type?: SpeakingSrsSourceType
+  source_meta?: SpeakingSrsSourceMeta | null
+  recommended_exercise_id?: string | null
 }
 
 export interface SpeakingStats {

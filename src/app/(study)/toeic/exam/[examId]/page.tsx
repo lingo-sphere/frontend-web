@@ -365,6 +365,10 @@ export default function ToeicExamAppPage() {
   ).length
 
   const handleBackClick = () => {
+    if (isSubmittingAttempt) {
+      handleBackgroundExitWhileGrading()
+      return
+    }
     if (!state.submitted) {
       setShowExitConfirm(true)
     } else {
@@ -641,9 +645,12 @@ export default function ToeicExamAppPage() {
         stageTotal={showStageIntro ? undefined : activeStageTotal}
         timedMode={state.timedMode}
         timeRemaining={safeRemainingSeconds}
+        timerPaused={isSubmittingAttempt}
+        submitDisabled={isSubmittingAttempt}
+        submitLabel={isSubmittingAttempt ? (isVietnamese ? 'Đã nộp bài' : 'Submitted') : undefined}
         isVietnamese={isVietnamese}
         onBackToModeSelect={handleBackClick}
-        onSubmit={() => setShowSubmitConfirm(true)}
+        onSubmit={() => { if (!isSubmittingAttempt) setShowSubmitConfirm(true) }}
       />
 
       <ToeicExamStepper
