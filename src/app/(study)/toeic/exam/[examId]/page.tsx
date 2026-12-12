@@ -461,17 +461,28 @@ export default function ToeicExamAppPage() {
       Math.max(0, newListening + newReading || Number(results.estimatedTotal || 0))
     )
 
+    const isPlacementExam = Boolean(
+      examData?.is_system_placement ||
+        examData?.exam_type === 'DIAGNOSTIC_TEST' ||
+        String(examId || '').startsWith('placement_')
+    )
+    const newSwTotal = newSpeaking + newWriting
+    const currentSwTotal = currentSpeaking + currentWriting
+    // So sánh theo TỔNG điểm (L&R, và S&W với đề 4 kỹ năng), không theo từng kỹ năng lẻ
     const isHigher =
-      newTotal > currentTotal ||
-      newListening > currentListening ||
-      newReading > currentReading ||
-      (is4SkillsExam && newSpeaking > currentSpeaking) ||
-      (is4SkillsExam && newWriting > currentWriting)
+      newTotal > currentTotal || (is4SkillsExam && newSwTotal > currentSwTotal)
+    const isDifferent =
+      newTotal !== currentTotal ||
+      newListening !== currentListening ||
+      newReading !== currentReading ||
+      (is4SkillsExam && (newSpeaking !== currentSpeaking || newWriting !== currentWriting))
 
+    // Bài test đầu vào phản ánh trình độ hiện tại nên luôn đề xuất cập nhật hồ sơ (kể cả khi thấp hơn);
+    // đề luyện thi thường chỉ đề xuất khi tổng điểm cao hơn hồ sơ
     const shouldShowUpgradeModal =
       !hasDismissedUpgrade &&
       Boolean(user) &&
-      isHigher &&
+      (isPlacementExam ? isDifferent : isHigher) &&
       (newTotal > 0 || (is4SkillsExam && (newSpeaking > 0 || newWriting > 0)))
 
     return (
@@ -486,11 +497,7 @@ export default function ToeicExamAppPage() {
           targetBand={targetBand}
           levelLabel={levelLabel}
           isLoadingRecommendations={isLoadingRecommendations}
-          isPlacement={Boolean(
-            examData?.is_system_placement ||
-            examData?.exam_type === 'DIAGNOSTIC_TEST' ||
-            String(examId || '').startsWith('placement_')
-          )}
+          isPlacement={isPlacementExam}
           onRetry={handleRetryExam}
           onChooseAnother={handleChooseAnother}
         />
@@ -498,6 +505,7 @@ export default function ToeicExamAppPage() {
           <UserScoreUpgradeModal
             open={shouldShowUpgradeModal}
             onClose={() => setHasDismissedUpgrade(true)}
+            variant={isPlacementExam ? 'placement' : 'record'}
             examTitle={examData?.title || 'Đề thi TOEIC'}
             currentScores={{
               total: currentTotal,
