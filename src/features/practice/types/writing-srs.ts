@@ -6,6 +6,7 @@ export type WritingSrsFilter = {
   context_id: string;
   search: string;
   page: number;
+  limit?: number;
 };
 export interface WritingSrsItem {
   _id: string;
