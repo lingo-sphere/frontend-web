@@ -114,20 +114,6 @@ export function CourseResourcesTab({
           })
         }
 
-        if (ch.test_audio_url || ch.challenge_audio_url || ch.audio_url) {
-          const audioUrl = ch.test_audio_url || ch.challenge_audio_url || ch.audio_url || ''
-          list.push({
-            id: `ch-audio-${ch.id || chIdx}`,
-            title: `Audio kiểm tra Chương ${ch.order || chIdx + 1}: ${ch.title}`,
-            url: audioUrl,
-            size: 'Audio kiểm tra',
-            type: 'audio',
-            format: 'audio',
-            category: 'chapter',
-            chapterTitle: ch.title,
-          })
-        }
-
         ch.lessons?.forEach((les) => {
           if (les.id !== currentLesson?.id && Array.isArray(les.resources)) {
             les.resources.forEach((r, rIdx) => {
@@ -148,14 +134,14 @@ export function CourseResourcesTab({
       })
     }
 
-    return list
+    // Chỉ hiển thị tài liệu (PDF, slide, văn bản...), không hiển thị file audio (audio đề kiểm tra không được lộ ra đây)
+    return list.filter((r) => r.format !== 'audio')
   }, [currentLesson, course])
 
   const filteredResources = useMemo(() => {
     return allResources.filter((r) => {
       if (filterType === 'current' && r.category !== 'lesson') return false
       if (filterType === 'pdf' && r.format !== 'pdf') return false
-      if (filterType === 'audio' && r.format !== 'audio') return false
       if (filterType === 'slide' && r.format !== 'slide') return false
 
       if (searchQuery.trim()) {

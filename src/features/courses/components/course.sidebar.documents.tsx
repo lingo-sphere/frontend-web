@@ -1,4 +1,4 @@
-// Quản lý hiển thị tài liệu toàn khóa và tài liệu lý thuyết, audio theo từng chương học trong thanh bên.
+// Quản lý hiển thị tài liệu toàn khóa và tài liệu lý thuyết theo từng chương học trong thanh bên (không hiển thị audio).
 'use client'
 
 import { useMemo, useState } from 'react'
@@ -9,7 +9,6 @@ import {
   Folder,
   Lock,
   Search,
-  Volume2,
 } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
@@ -23,7 +22,7 @@ interface CourseSidebarDocumentsProps {
   onOpenCheckout?: () => void
 }
 
-type DocFilterType = 'all' | 'theory' | 'audio'
+type DocFilterType = 'all' | 'theory'
 
 export function CourseSidebarDocuments({
   course,
@@ -79,11 +78,9 @@ export function CourseSidebarDocuments({
     const q = searchQuery.trim().toLowerCase()
     return course.chapters.filter((ch) => {
       const hasTheory = Boolean(ch.theory_file_url)
-      const hasAudio = Boolean(ch.audio_url)
 
       if (filterType === 'theory' && !hasTheory) return false
-      if (filterType === 'audio' && !hasAudio) return false
-      if (filterType === 'all' && !hasTheory && !hasAudio) return false
+      if (filterType === 'all' && !hasTheory) return false
 
       if (!q) return true
       return (
@@ -105,8 +102,8 @@ export function CourseSidebarDocuments({
             type="text"
             placeholder={
               isVi
-                ? 'Tìm tài liệu lý thuyết, audio theo chương...'
-                : 'Search chapter theory or audio...'
+                ? 'Tìm tài liệu lý thuyết theo chương...'
+                : 'Search chapter theory documents...'
             }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -137,18 +134,6 @@ export function CourseSidebarDocuments({
           >
             <FileText size={11} />
             <span>{isVi ? 'Lý thuyết chương' : 'Chapter Theory'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterType('audio')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-              filterType === 'audio'
-                ? 'bg-purple-600 text-white shadow-xs'
-                : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <Volume2 size={11} />
-            <span>{isVi ? 'Audio chương' : 'Chapter Audio'}</span>
           </button>
         </div>
       </div>
@@ -408,28 +393,6 @@ export function CourseSidebarDocuments({
                     </div>
                   ))}
 
-                {ch.audio_url &&
-                  (filterType === 'all' || filterType === 'audio') && (
-                    <div className="p-2.5 rounded-xl border border-border bg-surface flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Volume2 size={13} className="text-primary shrink-0" />
-                        <span className="truncate text-[11px] font-medium text-text-primary">
-                          {isVi
-                            ? `Audio bài nghe Chương ${ch.order || 1}`
-                            : `Audio track Chapter ${ch.order || 1}`}
-                        </span>
-                      </div>
-                      <a
-                        href={ch.audio_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1 text-primary hover:text-primary-focus cursor-pointer"
-                        title={isVi ? 'Mở nghe' : 'Listen'}
-                      >
-                        <ExternalLink size={12} />
-                      </a>
-                    </div>
-                  )}
               </div>
             )
           })
