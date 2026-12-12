@@ -8,11 +8,10 @@ import {
   BookOpen,
   Search,
   Sparkles,
-  Volume2,
   X,
 } from 'lucide-react'
 import { Pagination } from '@/components/pagination'
-import { SpeakingGrammarActions } from '@/features/practice/components/speaking.grammar.actions'
+import { SpeakingIssueCard } from '@/features/practice/components/speaking.issue.card'
 import type {
   AIEvaluationResult,
   SpeakingLearningIssue,
@@ -30,28 +29,6 @@ interface SpeakingLearningFeedbackProps {
   pageSize?: number
 }
 
-function getAccuracyTone(accuracy: number) {
-  if (accuracy < 50) {
-    return {
-      badge:
-        'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
-      bar: 'bg-rose-500',
-    }
-  }
-  if (accuracy < 75) {
-    return {
-      badge:
-        'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
-      bar: 'bg-amber-500',
-    }
-  }
-  return {
-    badge:
-      'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
-    bar: 'bg-emerald-500',
-  }
-}
-
 export function SpeakingLearningFeedback({
   issues,
   assessments,
@@ -60,7 +37,7 @@ export function SpeakingLearningFeedback({
   attemptId,
   className,
   readOnly = false,
-  pageSize = 8,
+  pageSize = 6,
 }: SpeakingLearningFeedbackProps) {
   const { i18n } = useTranslation()
   const vi = i18n.language.startsWith('vi')
@@ -74,15 +51,6 @@ export function SpeakingLearningFeedback({
     PRONUNCIATION: vi ? 'Phát âm' : 'Pronunciation',
     GRAMMAR: vi ? 'Ngữ pháp' : 'Grammar',
     VOCABULARY: vi ? 'Từ vựng' : 'Vocabulary',
-  }
-
-  const categoryBadges: Record<string, string> = {
-    PRONUNCIATION:
-      'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60',
-    GRAMMAR:
-      'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/60',
-    VOCABULARY:
-      'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60',
   }
 
   const countsByKind = useMemo(() => {
@@ -297,138 +265,19 @@ export function SpeakingLearningFeedback({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            {paginatedIssues.map((issue, index) => {
-              const badgeClass =
-                categoryBadges[issue.kind] ||
-                'bg-surface-secondary text-text-secondary border-border'
-              const accuracyTone =
-                issue.accuracy != null ? getAccuracyTone(issue.accuracy) : null
-
-              return (
-                <article
-                  key={`${issue.exercise_id || ''}:${issue.turn_number}:${issue.kind}:${safePage}:${index}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-500/35 hover:shadow-md"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
-                        <span
-                          className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 font-bold ${badgeClass}`}
-                        >
-                          {labels[issue.kind]}
-                        </span>
-                        <span className="rounded-lg bg-surface-secondary px-2 py-0.5 font-medium text-text-secondary">
-                          {issue.turn_number
-                            ? `${vi ? 'Lượt' : 'Turn'} ${issue.turn_number}`
-                            : vi
-                              ? 'Bản thu'
-                              : 'Recording'}
-                        </span>
-                        <span className="text-text-tertiary">
-                          {issue.source === 'AZURE_SPEECH'
-                            ? 'Azure Speech'
-                            : 'AI Analysis'}
-                        </span>
-                        {issue.occurrences && issue.occurrences > 1 ? (
-                          <span className="rounded-lg bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
-                            {vi
-                              ? `Lặp ${issue.occurrences} lần`
-                              : `${issue.occurrences}x`}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        {issue.accuracy != null && accuracyTone && (
-                          <span
-                            className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-[11px] font-bold tabular-nums ${accuracyTone.badge}`}
-                          >
-                            {issue.accuracy}/100
-                          </span>
-                        )}
-                        {issue.kind === 'PRONUNCIATION' &&
-                          renderSaveAction?.(issue)}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2 break-words text-sm">
-                        <span
-                          className={`inline-flex items-center rounded-xl px-3 py-1 font-bold text-sm ${
-                            issue.kind === 'PRONUNCIATION'
-                              ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20'
-                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/80'
-                          }`}
-                        >
-                          “{issue.original}”
-                        </span>
-                        {issue.kind !== 'PRONUNCIATION' && issue.corrected && (
-                          <>
-                            <span className="text-text-tertiary font-bold">→</span>
-                            <span className="inline-flex items-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 font-semibold text-emerald-700 dark:text-emerald-300 text-sm">
-                              “{issue.corrected}”
-                            </span>
-                          </>
-                        )}
-                      </div>
-
-                      {issue.accuracy != null && accuracyTone && (
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
-                          <div
-                            className={`h-full rounded-full transition-all ${accuracyTone.bar}`}
-                            style={{
-                              width: `${Math.min(100, Math.max(6, issue.accuracy))}%`,
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    {issue.explanation && (
-                      <p className="text-xs sm:text-[13px] text-text-secondary leading-relaxed">
-                        {issue.explanation}
-                      </p>
-                    )}
-
-                    {issue.kind === 'GRAMMAR' && !readOnly && (
-                      <div>
-                        <SpeakingGrammarActions
-                          attemptId={attemptId || issue.attempt_id}
-                          issue={issue}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-3.5 space-y-2.5">
-                    {issue.practice && (
-                      <div className="rounded-xl border border-indigo-500/15 bg-indigo-500/[0.06] dark:bg-indigo-950/35 px-3.5 py-2.5 text-xs text-text-primary leading-relaxed">
-                        <span className="font-bold text-indigo-600 dark:text-indigo-400">
-                          {vi ? 'Luyện tập đúng lỗi: ' : 'Focused practice: '}
-                        </span>
-                        {issue.practice}
-                      </div>
-                    )}
-
-                    {onPlay && issue.offset_seconds != null && (
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
-                        <button
-                          type="button"
-                          onClick={() => onPlay(issue)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface-secondary/70 hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary transition cursor-pointer"
-                        >
-                          <Volume2 size={13} className="text-indigo-600 dark:text-indigo-400" />
-                          {vi
-                            ? `Nghe tại ${issue.offset_seconds.toFixed(1)}s`
-                            : `Replay at ${issue.offset_seconds.toFixed(1)}s`}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {paginatedIssues.map((issue, index) => (
+              <SpeakingIssueCard
+                key={`${issue.exercise_id || ''}:${issue.turn_number}:${issue.kind}:${safePage}:${index}`}
+                issue={issue}
+                vi={vi}
+                categoryLabel={labels[issue.kind] || issue.kind}
+                attemptId={attemptId}
+                readOnly={readOnly}
+                onPlay={onPlay}
+                renderSaveAction={renderSaveAction}
+              />
+            ))}
           </div>
 
           <Pagination

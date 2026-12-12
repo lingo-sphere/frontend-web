@@ -9,12 +9,9 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
-  Clock,
   Loader2,
-  Pause,
   PauseCircle,
   PenTool,
-  Play,
   RefreshCw,
   RotateCcw,
   Search,
@@ -33,6 +30,7 @@ import {
 } from "@/components/sheet";
 import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
 import { WritingCorrections } from "@/features/practice/components/writing.corrections";
+import { WritingMistakeCard } from "@/features/practice/components/writing.mistake.card";
 import {
   useWritingSrsDetail,
   useWritingSrsQuery,
@@ -48,28 +46,6 @@ import { useNavigate, useSearchParams } from "@/lib/navigation";
 
 const WRITING_PAGE_SIZE = 6;
 
-const KIND_BADGE_CLASSES: Record<string, string> = {
-  GRAMMAR:
-    "bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60",
-  VOCABULARY:
-    "bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/60",
-  COMMUNICATION:
-    "bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60",
-};
-
-const STATE_BADGE_CLASSES: Record<string, string> = {
-  NEEDS_PRACTICE:
-    "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60",
-  IMPROVING:
-    "bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60",
-  STABLE:
-    "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60",
-  MONITORING:
-    "bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
-  PAUSED:
-    "bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-};
-
 export function WritingMistakesView() {
   const mounted = useMounted();
   const { i18n } = useTranslation();
@@ -80,6 +56,7 @@ export function WritingMistakesView() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
+  const [renderedAtMs] = useState(() => Date.now());
 
   const rawStatusParam = params.get("w_status");
   const selectedStatuses =
@@ -593,132 +570,31 @@ export function WritingMistakesView() {
         ) : (
           <>
             <div
-              className={`grid gap-4 lg:grid-cols-2 transition-opacity duration-200 ${
+              className={`grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 transition-opacity duration-200 ${
                 query.isFetching ? "opacity-70" : "opacity-100"
               }`}
             >
-              {query.data.items.map((item) => {
-                const kindBadgeClass =
-                  KIND_BADGE_CLASSES[item.writing.kind] ||
-                  "bg-surface-secondary text-text-secondary border-border";
-                const stateKey =
-                  item.status === "PAUSED" ? "PAUSED" : item.writing.state;
-                const stateBadgeClass =
-                  STATE_BADGE_CLASSES[stateKey] ||
-                  "bg-surface-secondary text-text-secondary border-border";
-
-                return (
-                  <article
-                    key={item._id}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-md"
-                  >
-                    <div className="space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span
-                          className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${kindBadgeClass}`}
-                        >
-                          {kindName(item.writing.kind)}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${stateBadgeClass}`}
-                        >
-                          {item.status === "PAUSED"
-                            ? vi
-                              ? "Tạm dừng"
-                              : "Paused"
-                            : stateName(item.writing.state)}
-                        </span>
-                      </div>
-
-                      <h3 className="text-base font-bold text-text-primary leading-snug">
-                        {label(item)}
-                      </h3>
-
-                      {item.writing.original && (
-                        <blockquote className="rounded-xl border border-amber-500/20 border-l-4 border-l-amber-500 bg-amber-500/[0.06] dark:bg-amber-950/30 px-3.5 py-2.5 text-sm text-text-primary italic leading-relaxed">
-                          “{item.writing.original}”
-                        </blockquote>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="rounded-xl border border-border/70 bg-surface-secondary/50 px-3 py-2">
-                          <span className="block text-[11px] text-text-tertiary">
-                            {vi ? "Lỗi ghi nhận" : "Recorded errors"}
-                          </span>
-                          <span className="text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums">
-                            {item.writing.error_count}
-                          </span>
-                        </div>
-                        <div className="rounded-xl border border-border/70 bg-surface-secondary/50 px-3 py-2">
-                          <span className="block text-[11px] text-text-tertiary">
-                            {vi
-                              ? "Vận dụng độc lập"
-                              : "Independent successes"}
-                          </span>
-                          <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                            {item.writing.independent_successes}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 space-y-3">
-                      <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                        <Clock size={13} className="text-text-tertiary shrink-0" />
-                        <span>
-                          {vi ? "Lịch ôn tiếp theo:" : "Next review:"}{" "}
-                          <strong className="font-semibold text-text-primary">
-                            {formatDate(item.due_at)}
-                          </strong>
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3.5">
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setActionError("");
-                            setDetailId(item._id);
-                          }}
-                          className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold gap-1.5 cursor-pointer shadow-xs"
-                        >
-                          <span>
-                            {vi ? "Chi tiết & luyện lại" : "Details & practice"}
-                          </span>
-                          <ArrowRight size={14} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={busy}
-                          className="rounded-xl text-text-secondary hover:text-text-primary gap-1.5 cursor-pointer"
-                          onClick={() =>
-                            pause.mutate({
-                              id: item._id,
-                              paused: item.status !== "PAUSED",
-                            })
-                          }
-                        >
-                          {item.status === "PAUSED" ? (
-                            <Play size={14} />
-                          ) : (
-                            <Pause size={14} />
-                          )}
-                          <span>
-                            {item.status === "PAUSED"
-                              ? vi
-                                ? "Tiếp tục theo dõi"
-                                : "Resume"
-                              : vi
-                                ? "Tạm dừng"
-                                : "Pause"}
-                          </span>
-                        </Button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {query.data.items.map((item) => (
+                <WritingMistakeCard
+                  key={item._id}
+                  item={item}
+                  vi={vi}
+                  busy={busy}
+                  isDueNow={
+                    item.status !== "PAUSED" &&
+                    new Date(item.due_at).getTime() <= renderedAtMs
+                  }
+                  label={label(item)}
+                  kindLabel={kindName(item.writing.kind)}
+                  stateLabel={stateName(item.writing.state)}
+                  formattedDueDate={formatDate(item.due_at)}
+                  onOpenDetail={(id) => {
+                    setActionError("");
+                    setDetailId(id);
+                  }}
+                  onTogglePause={(id, paused) => pause.mutate({ id, paused })}
+                />
+              ))}
             </div>
 
             <Pagination

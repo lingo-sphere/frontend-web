@@ -524,66 +524,87 @@ export function SpeakingMistakesView() {
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                           {pagedExercises.items.map((ex) => (
                             <div
                               key={ex.srs_id}
-                              className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-md"
+                              className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10"
                             >
-                              <div className="space-y-2.5">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="rounded-lg bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                              <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
+                              <div
+                                className={`pointer-events-none absolute top-8 right-0 h-20 w-2 rounded-l-md bg-gradient-to-b shadow-xs ${
+                                  ex.is_due
+                                    ? 'from-rose-500 to-pink-600'
+                                    : 'from-indigo-500 to-blue-600'
+                                }`}
+                              />
+
+                              <div className="relative z-10 space-y-3">
+                                <div className="flex flex-wrap items-center gap-1.5 pr-2">
+                                  <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                                     {ex.exercise_type}
                                   </span>
-                                  <span className="rounded-lg bg-surface-secondary px-2 py-0.5 text-[11px] font-bold text-text-secondary">
+                                  <span className="rounded-full bg-surface-secondary border border-border/70 px-2 py-0.5 text-[10px] font-black text-text-secondary">
                                     {ex.cefr_level}
                                   </span>
                                   {ex.is_due ? (
-                                    <span className="rounded-lg bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                                      {vi ? 'Đến hạn ôn tập' : 'Due now'}
+                                    <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white shadow-xs">
+                                      {vi ? 'Đến hạn' : 'Due'}
                                     </span>
                                   ) : (
-                                    <span className="rounded-lg bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-text-tertiary">
+                                    <span className="rounded-full bg-surface-secondary border border-border/70 px-2 py-0.5 text-[10px] font-bold text-text-tertiary">
                                       {vi
                                         ? `Chu kỳ ${ex.interval_days} ngày`
-                                        : `${ex.interval_days}-day interval`}
+                                        : `${ex.interval_days}d interval`}
                                     </span>
                                   )}
                                 </div>
 
-                                <h4 className="font-bold text-base text-text-primary leading-snug">
+                                <h4 className="font-black text-[15px] tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2">
                                   {ex.title}
                                 </h4>
 
+                                <div className="flex items-center gap-1.5">
+                                  <div className="h-[2.5px] w-20 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                                  <div className="h-[2.5px] w-6 -skew-x-25 rounded-xs bg-indigo-500" />
+                                  <div className="h-[1px] flex-1 bg-border/40" />
+                                </div>
+
                                 {ex.prompt_text_en && (
-                                  <p className="rounded-xl border border-border/60 bg-surface-secondary/45 px-3.5 py-2.5 text-xs text-text-secondary line-clamp-2 italic">
+                                  <p className="rounded-xl border border-indigo-500/15 border-l-[3px] border-l-indigo-500 bg-indigo-500/[0.05] dark:bg-indigo-950/30 px-3 py-2.5 text-xs text-text-secondary line-clamp-2 italic leading-relaxed">
                                     “{ex.prompt_text_en}”
                                   </p>
                                 )}
                               </div>
 
-                              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3.5">
-                                <div className="flex flex-wrap items-center gap-3 text-xs text-text-tertiary">
+                              <div className="relative z-10 space-y-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-tertiary">
                                   {ex.last_score != null && (
-                                    <span className="font-medium text-text-secondary">
+                                    <span className="font-semibold text-text-secondary">
                                       {vi ? 'Điểm gần nhất:' : 'Last score:'}{' '}
                                       <strong
-                                        className={
+                                        className={`font-black tabular-nums ${
                                           ex.last_score >= 75
                                             ? 'text-emerald-600 dark:text-emerald-400'
                                             : 'text-amber-600 dark:text-amber-400'
-                                        }
+                                        }`}
                                       >
                                         {ex.last_score}/100
                                       </strong>
                                     </span>
                                   )}
                                   <span>
-                                    {vi ? 'Lần ôn đúng:' : 'Repetitions:'}{' '}
-                                    <strong className="text-text-primary">
+                                    {vi ? 'Lần ôn đúng:' : 'Reps:'}{' '}
+                                    <strong className="font-black text-text-primary tabular-nums">
                                       {ex.repetitions}
                                     </strong>
                                   </span>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <div className="h-[2px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                                  <div className="h-[2px] w-5 -skew-x-25 rounded-xs bg-indigo-500" />
+                                  <div className="h-[1px] flex-1 bg-border/40" />
                                 </div>
 
                                 <Button
@@ -593,9 +614,9 @@ export function SpeakingMistakesView() {
                                       `/speaking?exercise_id=${ex.exercise_id}`
                                     )
                                   }
-                                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl gap-1.5 cursor-pointer shadow-sm shadow-indigo-600/20"
+                                  className="w-full h-9 bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs rounded-xl gap-1.5 cursor-pointer shadow-md shadow-indigo-900/20"
                                 >
-                                  <Mic size={14} />
+                                  <Mic size={13} />
                                   <span>
                                     {vi ? 'Luyện nói lại' : 'Practice again'}
                                   </span>
@@ -683,16 +704,19 @@ export function SpeakingMistakesView() {
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                           {pagedWords.items.map((item, idx) => (
                             <div
                               key={`${item.word}-${pagedWords.safePage}-${idx}`}
-                              className="flex flex-col justify-between p-4 rounded-2xl bg-surface border border-border space-y-3 hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-md transition-all shadow-2xs"
+                              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/10"
                             >
-                              <div className="space-y-3">
-                                <div className="flex items-center justify-between gap-2">
+                              <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
+                              <div className="pointer-events-none absolute top-8 right-0 h-16 w-2 rounded-l-md bg-gradient-to-b from-amber-500 to-orange-600 shadow-xs" />
+
+                              <div className="relative z-10 space-y-3">
+                                <div className="flex items-center justify-between gap-2 pr-2">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="truncate text-lg font-black text-text-primary tracking-tight">
+                                    <span className="truncate text-lg font-black text-slate-900 dark:text-white tracking-tight">
                                       {item.word}
                                     </span>
                                     {actions.renderSaveButton({
@@ -703,10 +727,10 @@ export function SpeakingMistakesView() {
                                     <button
                                       type="button"
                                       onClick={() => handlePlayWord(item.word)}
-                                      className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                                      className={`p-1.5 rounded-xl transition-all cursor-pointer ${
                                         playingWord === item.word
                                           ? 'bg-indigo-600 text-white animate-pulse'
-                                          : 'bg-surface-secondary text-text-secondary hover:text-indigo-600'
+                                          : 'bg-surface-secondary text-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600'
                                       }`}
                                       title={
                                         vi
@@ -714,13 +738,19 @@ export function SpeakingMistakesView() {
                                           : 'Listen to US pronunciation'
                                       }
                                     >
-                                      <Volume2 size={15} />
+                                      <Volume2 size={14} />
                                     </button>
                                   </div>
 
-                                  <span className="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                                  <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[10px] font-black uppercase">
                                     {vi ? `Sai ${item.count} lần` : `${item.count}x`}
                                   </span>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <div className="h-[2.5px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                                  <div className="h-[2.5px] w-5 -skew-x-25 rounded-xs bg-amber-500" />
+                                  <div className="h-[1px] flex-1 bg-border/40" />
                                 </div>
 
                                 <div className="space-y-1.5 text-xs">
@@ -729,7 +759,7 @@ export function SpeakingMistakesView() {
                                       <span className="text-text-tertiary">
                                         {vi ? 'Chuẩn:' : 'Expected:'}
                                       </span>
-                                      <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
+                                      <span className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">
                                         {item.phonetic_expected}
                                       </span>
                                     </div>
@@ -739,7 +769,7 @@ export function SpeakingMistakesView() {
                                       <span className="text-text-tertiary">
                                         {vi ? 'Bạn đọc:' : 'You said:'}
                                       </span>
-                                      <span className="font-mono text-rose-500 font-semibold line-through">
+                                      <span className="font-mono text-rose-500 font-bold line-through">
                                         {item.phonetic_actual}
                                       </span>
                                     </div>
@@ -753,11 +783,11 @@ export function SpeakingMistakesView() {
                                 </div>
                               </div>
 
-                              <div className="pt-2.5 border-t border-border/60 flex items-center justify-between">
+                              <div className="relative z-10 pt-2.5 border-t border-border/50 flex items-center justify-between">
                                 <button
                                   type="button"
                                   onClick={() => navigate('/practice/ipa')}
-                                  className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
+                                  className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <span>
                                     {vi
@@ -823,20 +853,23 @@ export function SpeakingMistakesView() {
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                           {pagedPhonemes.items.map((pe, idx) => (
                             <div
                               key={`${pe.phoneme}-${pagedPhonemes.safePage}-${idx}`}
-                              className="flex flex-col justify-between p-4 rounded-2xl bg-surface border border-border space-y-3 hover:-translate-y-0.5 hover:border-purple-500/40 hover:shadow-md transition-all shadow-2xs"
+                              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/10"
                             >
-                              <div className="space-y-3">
-                                <div className="flex items-center justify-between gap-2">
+                              <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
+                              <div className="pointer-events-none absolute top-8 right-0 h-16 w-2 rounded-l-md bg-gradient-to-b from-purple-500 to-indigo-600 shadow-xs" />
+
+                              <div className="relative z-10 space-y-3">
+                                <div className="flex items-center justify-between gap-2 pr-2">
                                   <div className="flex items-center gap-2.5">
-                                    <span className="w-11 h-11 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-mono font-black text-xl flex items-center justify-center border border-purple-500/20">
+                                    <span className="w-11 h-11 rounded-2xl bg-purple-500/12 text-purple-600 dark:text-purple-400 font-mono font-black text-xl flex items-center justify-center border border-purple-500/25">
                                       {pe.phoneme}
                                     </span>
                                     <div>
-                                      <h4 className="font-bold text-sm text-text-primary">
+                                      <h4 className="font-black text-sm text-slate-900 dark:text-white">
                                         {vi
                                           ? `Âm vị ${pe.phoneme}`
                                           : `Phoneme ${pe.phoneme}`}
@@ -850,10 +883,10 @@ export function SpeakingMistakesView() {
                                   </div>
 
                                   <span
-                                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                                    className={`px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase ${
                                       pe.status === 'CRITICAL'
-                                        ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                                        ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30'
                                     }`}
                                   >
                                     {pe.status === 'CRITICAL'
@@ -866,18 +899,24 @@ export function SpeakingMistakesView() {
                                   </span>
                                 </div>
 
+                                <div className="flex items-center gap-1.5">
+                                  <div className="h-[2.5px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                                  <div className="h-[2.5px] w-5 -skew-x-25 rounded-xs bg-purple-500" />
+                                  <div className="h-[1px] flex-1 bg-border/40" />
+                                </div>
+
                                 <div className="space-y-1.5">
                                   <div className="flex items-center justify-between text-xs">
                                     <span className="text-text-tertiary">
                                       {vi ? 'Độ thành thục:' : 'Mastery:'}
                                     </span>
-                                    <span className="font-bold text-text-primary tabular-nums">
+                                    <span className="font-black text-text-primary tabular-nums">
                                       {pe.mastery_score}%
                                     </span>
                                   </div>
                                   <div className="h-1.5 rounded-full bg-surface-secondary overflow-hidden">
                                     <div
-                                      className="h-full bg-purple-600 rounded-full transition-all"
+                                      className="h-full bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full transition-all"
                                       style={{
                                         width: `${Math.max(5, pe.mastery_score)}%`,
                                       }}
@@ -907,7 +946,7 @@ export function SpeakingMistakesView() {
                                 onClick={() => navigate('/practice/ipa')}
                                 variant="outline"
                                 size="sm"
-                                className="w-full rounded-xl text-xs font-bold gap-1 cursor-pointer"
+                                className="relative z-10 w-full h-9 rounded-xl border-purple-500/30 hover:bg-purple-500/10 text-xs font-black text-purple-700 dark:text-purple-300 gap-1 cursor-pointer"
                               >
                                 <span>
                                   {vi
@@ -961,15 +1000,18 @@ export function SpeakingMistakesView() {
                       </div>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                           {pagedGrammar.items.map((ge, idx) => (
                             <div
                               key={`grammar-err-${pagedGrammar.safePage}-${idx}`}
-                              className="flex flex-col justify-between p-5 rounded-2xl bg-surface border border-border space-y-3.5 hover:-translate-y-0.5 hover:border-blue-500/40 hover:shadow-md transition-all shadow-2xs"
+                              className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10"
                             >
-                              <div className="space-y-3">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="px-2.5 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
+                              <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
+                              <div className="pointer-events-none absolute top-8 right-0 h-20 w-2 rounded-l-md bg-gradient-to-b from-blue-500 to-indigo-600 shadow-xs" />
+
+                              <div className="relative z-10 space-y-3">
+                                <div className="flex items-center justify-between gap-2 pr-2">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-wider">
                                     {ge.error_category}
                                   </span>
                                   {ge.exercise_title && (
@@ -980,9 +1022,15 @@ export function SpeakingMistakesView() {
                                   )}
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div className="flex items-center gap-1.5">
+                                  <div className="h-[2.5px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                                  <div className="h-[2.5px] w-5 -skew-x-25 rounded-xs bg-blue-500" />
+                                  <div className="h-[1px] flex-1 bg-border/40" />
+                                </div>
+
+                                <div className="space-y-2">
                                   <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs space-y-1">
-                                    <span className="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">
+                                    <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400">
                                       {vi ? 'Câu bạn nói:' : 'You said:'}
                                     </span>
                                     <p className="font-semibold text-rose-700 dark:text-rose-300">
@@ -991,7 +1039,7 @@ export function SpeakingMistakesView() {
                                   </div>
 
                                   <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-1">
-                                    <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                                    <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                                       <Sparkles size={11} />
                                       <span>
                                         {vi ? 'Câu sửa mẫu:' : 'Suggested:'}
@@ -1013,7 +1061,7 @@ export function SpeakingMistakesView() {
                                 )}
                               </div>
 
-                              <div className="pt-1 border-t border-border/60">
+                              <div className="relative z-10 pt-2 border-t border-border/50">
                                 <SpeakingGrammarActions
                                   attemptId={ge.attempt_id}
                                   issue={{
@@ -1051,20 +1099,29 @@ export function SpeakingMistakesView() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                       {pagedContexts.items.map((ci) => (
                         <div
                           key={ci.context_id}
-                          className="flex flex-col justify-between p-4 rounded-2xl bg-surface border border-border space-y-3 hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md transition-all shadow-2xs"
+                          className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/50 hover:shadow-xl hover:shadow-sky-500/10"
                         >
-                          <div className="space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <h4 className="font-bold text-sm text-text-primary">
+                          <div className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#000,#000_1px,transparent_1px,transparent_8px)] dark:[background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_8px)]" />
+                          <div className="pointer-events-none absolute top-8 right-0 h-16 w-2 rounded-l-md bg-gradient-to-b from-sky-500 to-indigo-600 shadow-xs" />
+
+                          <div className="relative z-10 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 pr-2">
+                              <h4 className="font-black text-[15px] text-slate-900 dark:text-white tracking-tight">
                                 {ci.context_name}
                               </h4>
-                              <span className="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold tabular-nums">
+                              <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-black tabular-nums">
                                 {ci.avg_score}/100
                               </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <div className="h-[2.5px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
+                              <div className="h-[2.5px] w-5 -skew-x-25 rounded-xs bg-sky-500" />
+                              <div className="h-[1px] flex-1 bg-border/40" />
                             </div>
 
                             <p className="text-xs text-text-secondary leading-relaxed">
@@ -1077,7 +1134,7 @@ export function SpeakingMistakesView() {
                           <Button
                             onClick={() => navigate('/speaking')}
                             size="sm"
-                            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold gap-1 cursor-pointer"
+                            className="relative z-10 w-full h-9 bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white rounded-xl text-xs font-black gap-1 cursor-pointer shadow-md shadow-indigo-900/20"
                           >
                             <span>
                               {vi ? 'Luyện chủ đề này' : 'Practice topic'}
