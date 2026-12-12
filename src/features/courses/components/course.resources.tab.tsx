@@ -73,18 +73,6 @@ export function CourseResourcesTab({
     const list: EnrichedResource[] = []
 
     if (currentLesson) {
-      if (currentLesson.theory_file_url) {
-        list.push({
-          id: `les-theory-${currentLesson.id}`,
-          title: currentLesson.theory_file_name || `Tài liệu lý thuyết / Slide: ${currentLesson.title}`,
-          url: currentLesson.theory_file_url,
-          size: 'Tài liệu bài học',
-          format: detectFormat(currentLesson.theory_file_url, currentLesson.theory_file_name || currentLesson.title),
-          category: 'lesson',
-          lessonTitle: currentLesson.title,
-        })
-      }
-
       if (Array.isArray(currentLesson.resources) && currentLesson.resources.length > 0) {
         currentLesson.resources.forEach((r, idx) => {
           list.push({
@@ -126,62 +114,34 @@ export function CourseResourcesTab({
           })
         }
 
-        if (ch.test_audio_url || ch.challenge_audio_url || ch.audio_url) {
-          const audioUrl = ch.test_audio_url || ch.challenge_audio_url || ch.audio_url || ''
-          list.push({
-            id: `ch-audio-${ch.id || chIdx}`,
-            title: `Audio kiểm tra Chương ${ch.order || chIdx + 1}: ${ch.title}`,
-            url: audioUrl,
-            size: 'Audio kiểm tra',
-            type: 'audio',
-            format: 'audio',
-            category: 'chapter',
-            chapterTitle: ch.title,
-          })
-        }
-
         ch.lessons?.forEach((les) => {
-          if (les.id !== currentLesson?.id) {
-            if (les.theory_file_url) {
+          if (les.id !== currentLesson?.id && Array.isArray(les.resources)) {
+            les.resources.forEach((r, rIdx) => {
               list.push({
-                id: `les-theory-${les.id}`,
-                title: les.theory_file_name || `Đề lý thuyết: Bài ${les.order || 1} - ${les.title}`,
-                url: les.theory_file_url,
-                size: 'Tài liệu bài học',
-                format: detectFormat(les.theory_file_url, les.theory_file_name || les.title),
+                id: r.id || `les-res-${les.id}-${rIdx}`,
+                title: r.title || `Tài liệu: Bài ${les.order || 1} - ${les.title}`,
+                url: r.url || '#',
+                size: r.size || 'Tài liệu bài học',
+                type: r.type,
+                format: detectFormat(r.url || '', r.title || ''),
                 category: 'lesson',
                 lessonTitle: les.title,
                 chapterTitle: ch.title,
               })
-            }
-            if (Array.isArray(les.resources)) {
-              les.resources.forEach((r, rIdx) => {
-                list.push({
-                  id: r.id || `les-res-${les.id}-${rIdx}`,
-                  title: r.title || `Tài liệu: Bài ${les.order || 1} - ${les.title}`,
-                  url: r.url || '#',
-                  size: r.size || 'Tài liệu bài học',
-                  type: r.type,
-                  format: detectFormat(r.url || '', r.title || ''),
-                  category: 'lesson',
-                  lessonTitle: les.title,
-                  chapterTitle: ch.title,
-                })
-              })
-            }
+            })
           }
         })
       })
     }
 
-    return list
+    // Chỉ hiển thị tài liệu (PDF, slide, văn bản...), không hiển thị file audio (audio đề kiểm tra không được lộ ra đây)
+    return list.filter((r) => r.format !== 'audio')
   }, [currentLesson, course])
 
   const filteredResources = useMemo(() => {
     return allResources.filter((r) => {
       if (filterType === 'current' && r.category !== 'lesson') return false
       if (filterType === 'pdf' && r.format !== 'pdf') return false
-      if (filterType === 'audio' && r.format !== 'audio') return false
       if (filterType === 'slide' && r.format !== 'slide') return false
 
       if (searchQuery.trim()) {
@@ -313,7 +273,7 @@ export function CourseResourcesTab({
               Không tìm thấy tài liệu phù hợp
             </h4>
             <p className="text-xs text-text-secondary">
-              Hãy thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc "Tất cả".
+              Hãy thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc &ldquo;Tất cả&rdquo;.
             </p>
           </div>
           <button

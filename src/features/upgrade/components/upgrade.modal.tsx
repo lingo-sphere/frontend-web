@@ -105,9 +105,9 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
       />
 
       <div className="flex min-h-full items-center justify-center p-3 sm:p-5 lg:p-6">
-        <div className="relative w-full max-w-[960px] overflow-hidden rounded-[28px] border border-white/15 bg-surface text-left shadow-[0_32px_90px_-16px_rgba(15,23,42,0.55)] transition-all duration-300 animate-in zoom-in-95 fade-in">
+        <div className="relative w-full max-w-[960px] overflow-hidden rounded-[28px] bg-transparent text-left shadow-[0_32px_90px_-16px_rgba(15,23,42,0.55)] transition-all duration-300 animate-in zoom-in-95 fade-in">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#121036] via-[#1c1a54] to-[#2b2068] p-6 text-white sm:p-7 lg:col-span-5">
+            <aside className="relative flex flex-col justify-between overflow-hidden rounded-t-[28px] lg:rounded-t-none lg:rounded-l-[28px] bg-gradient-to-br from-[#121036] via-[#1c1a54] to-[#2b2068] p-6 text-white sm:p-7 lg:col-span-5">
               <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-amber-400/25 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-20 -left-16 h-60 w-60 rounded-full bg-indigo-500/30 blur-3xl" />
               <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
@@ -218,7 +218,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
               </div>
             </aside>
 
-            <section className="flex flex-col bg-surface lg:col-span-7">
+            <section className="flex flex-col rounded-b-[28px] lg:rounded-b-none lg:rounded-r-[28px] bg-surface lg:col-span-7">
               <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-7">
                 <div className="flex items-center gap-2.5">
                   {step === 'PAYMENT_QR' && (

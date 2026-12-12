@@ -4,14 +4,11 @@
 import {
   Check,
   Download,
-  FileText,
   FolderDown,
-  HelpCircle,
   Lock,
   PlayCircle,
 } from 'lucide-react'
 import type { Lesson } from '@/features/courses/types/course'
-import { toast } from '@/store/toast.store'
 
 interface CourseSidebarLessonRowProps {
   lesson: Lesson
@@ -22,7 +19,6 @@ interface CourseSidebarLessonRowProps {
   onSelect: () => void
   onToggleComplete: (e: React.MouseEvent) => void
   onToggleResource: (e: React.MouseEvent) => void
-  onOpenPracticeQuiz?: () => void
 }
 
 export function CourseSidebarLessonRow({
@@ -34,7 +30,6 @@ export function CourseSidebarLessonRow({
   onSelect,
   onToggleComplete,
   onToggleResource,
-  onOpenPracticeQuiz,
 }: CourseSidebarLessonRowProps) {
   const isDone = lesson.status === 'completed'
 
@@ -109,75 +104,6 @@ export function CourseSidebarLessonRow({
             )}
             <span>{Math.round(lesson.duration / 60)} phút</span>
           </span>
-
-          {lesson.theory_file_url &&
-            (isChapterLocked || !isEnrolled ? (
-              <span
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toast.warning(
-                    isChapterLocked
-                      ? 'Chương này đang bị khóa! Vui lòng hoàn thành bài test của chương trước để mở khóa tài liệu lý thuyết.'
-                      : 'Vui lòng đăng ký khóa học để tải tài liệu lý thuyết!',
-                    'Chương đang khóa',
-                  )
-                }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border/60 bg-surface-subtle px-1.5 py-0.5 text-[10px] font-bold text-text-tertiary opacity-70 cursor-not-allowed"
-                title="Tài liệu lý thuyết bị khóa"
-              >
-                <Lock size={9} />
-                <span>Lý thuyết</span>
-              </span>
-            ) : (
-              <a
-                href={lesson.theory_file_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-sky-200/80 bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 transition hover:bg-sky-100 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300 cursor-pointer"
-                title={
-                  lesson.theory_file_name ||
-                  'Xem file đề lý thuyết của bài học'
-                }
-              >
-                <FileText size={10} />
-                <span>Lý thuyết</span>
-              </a>
-            ))}
-
-          {Array.isArray(lesson.questions) &&
-            lesson.questions.length > 0 &&
-            (isChapterLocked || !isEnrolled ? (
-              <span
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toast.warning(
-                    isChapterLocked
-                      ? 'Chương này đang bị khóa! Vui lòng hoàn thành bài test của chương trước để mở khóa bài luyện tập.'
-                      : 'Vui lòng đăng ký khóa học để làm bài luyện tập!',
-                    'Chương đang khóa',
-                  )
-                }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border/60 bg-surface-subtle px-1.5 py-0.5 text-[10px] font-bold text-text-tertiary opacity-70 cursor-not-allowed"
-                title="Bài luyện tập bị khóa"
-              >
-                <Lock size={9} />
-                <span>Luyện tập ({lesson.questions.length})</span>
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onOpenPracticeQuiz?.()
-                }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-indigo-200/80 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300 cursor-pointer"
-                title={`Luyện tập trắc nghiệm bài học: ${lesson.questions.length} câu`}
-              >
-                <HelpCircle size={10} />
-                <span>Luyện tập ({lesson.questions.length})</span>
-              </button>
-            ))}
 
           {lesson.resources && lesson.resources.length > 0 && (
             <div className="relative shrink-0">

@@ -1,10 +1,9 @@
-// Hiển thị các tab nội dung phòng học: Tổng quan, Luyện tập, Tài liệu, Hỏi đáp, Ghi chú và Đánh giá.
+// Hiển thị các tab nội dung phòng học: Tổng quan, Tài liệu, Hỏi đáp, Ghi chú và Đánh giá.
 'use client'
 
 import {
   BookOpen,
   FolderDown,
-  HelpCircle,
   MessageSquare,
   Star,
   StickyNote,
@@ -14,7 +13,6 @@ import { CourseResourcesTab } from '@/features/courses/components/course.resourc
 import { CourseQnATab } from '@/features/courses/components/course.qna.tab'
 import { CourseNotesTab } from '@/features/courses/components/course.notes.tab'
 import { CourseReviewsTab } from '@/features/courses/components/course.reviews.tab'
-import { LessonPracticeQuizView } from '@/features/courses/components/lesson.practice.quiz.view'
 import { KeepAliveTabPanels, TabIndicator } from '@/components/motion/tab.transition'
 import { useLanguage } from '@/hooks/use.language'
 import type {
@@ -24,7 +22,6 @@ import type {
 
 export type BottomTab =
   | 'overview'
-  | 'quiz'
   | 'resources'
   | 'qna'
   | 'notes'
@@ -68,18 +65,11 @@ export function CourseWorkspaceTabs({
   onAddReview,
 }: CourseWorkspaceTabsProps) {
   const { isVietnamese: isVi } = useLanguage()
-  const quizCount = currentLesson?.questions?.length ?? 0
   const qnaCount = course.qna?.length ?? 0
   const notesCount = course.notes?.length ?? 0
 
   const tabsList = [
     { id: 'overview' as const, label: isVi ? 'Tổng quan' : 'Overview', icon: BookOpen, count: 0 },
-    {
-      id: 'quiz' as const,
-      label: isVi ? 'Luyện tập' : 'Practice',
-      icon: HelpCircle,
-      count: quizCount,
-    },
     { id: 'resources' as const, label: isVi ? 'Tài liệu' : 'Resources', icon: FolderDown, count: 0 },
     {
       id: 'qna' as const,
@@ -151,15 +141,6 @@ export function CourseWorkspaceTabs({
           {
             key: 'overview',
             render: () => <CourseOverviewTab course={course} />,
-          },
-          {
-            key: 'quiz',
-            render: () => (
-              <LessonPracticeQuizView
-                questions={currentLesson?.questions}
-                lessonTitle={currentLesson?.title}
-              />
-            ),
           },
           {
             key: 'resources',

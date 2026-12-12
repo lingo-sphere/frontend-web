@@ -1,4 +1,4 @@
-// Modal xác nhận cập nhật điểm số mới cao hơn vào hồ sơ năng lực học viên
+// Modal xác nhận cập nhật điểm số mới vào hồ sơ năng lực học viên (kỷ lục mới hoặc kết quả test đầu vào)
 'use client'
 
 import { useState } from 'react'
@@ -6,6 +6,8 @@ import {
   Trophy,
   Sparkles,
   ArrowUpRight,
+  ArrowDownRight,
+  ClipboardCheck,
   Headphones,
   BookOpen,
   Mic,
@@ -34,6 +36,8 @@ interface UserScoreUpgradeModalProps {
   newScores: UpgradeScoreBreakdown
   currentTargetScore?: number
   onConfirm: () => Promise<void> | void
+  /** record: điểm cao hơn hồ sơ (kỷ lục mới); placement: kết quả test đầu vào, có thể cao hoặc thấp hơn */
+  variant?: 'record' | 'placement'
 }
 
 export function UserScoreUpgradeModal({
@@ -44,6 +48,7 @@ export function UserScoreUpgradeModal({
   newScores,
   currentTargetScore,
   onConfirm,
+  variant = 'record',
 }: UserScoreUpgradeModalProps) {
   const { isVietnamese: isVi } = useLanguage()
   const [isUpdating, setIsUpdating] = useState(false)
@@ -81,6 +86,9 @@ export function UserScoreUpgradeModal({
 
   const lrDiff = newLrTotal - currentLrTotal
   const swDiff = newSwTotal - currentSwTotal
+  const isImproved = lrDiff > 0 || (is4Skills && swDiff > 0 && lrDiff >= 0)
+  const isLower = !isImproved && (lrDiff < 0 || (is4Skills && swDiff < 0))
+  const isRecord = variant === 'record' && isImproved
   const maxLrScore = 990
 
   const normalizedTarget =
@@ -119,26 +127,58 @@ export function UserScoreUpgradeModal({
         </button>
 
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20 shadow-xs">
-            <Trophy size={24} />
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-xs ${
+              isRecord
+                ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                : 'bg-primary/10 text-primary border-primary/20'
+            }`}
+          >
+            {isRecord ? <Trophy size={24} /> : <ClipboardCheck size={24} />}
           </div>
           <div className="space-y-1 pr-6">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">
-                <Sparkles size={11} /> {isVi ? 'Kỷ lục mới' : 'New Record'}
-              </span>
+              {isRecord ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                  <Sparkles size={11} /> {isVi ? 'Kỷ lục mới' : 'New Record'}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                  <ClipboardCheck size={11} /> {isVi ? 'Kết quả test đầu vào' : 'Placement result'}
+                </span>
+              )}
             </div>
             <h3 className="text-lg font-black text-text-primary tracking-tight">
               {isVi ? 'Cập nhật điểm mới vào hồ sơ?' : 'Update your profile with this score?'}
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              {isVi ? (
+              {isRecord ? (
+                isVi ? (
+                  <>
+                    Bạn vừa hoàn thành xuất sắc <strong className="text-text-primary">{examTitle}</strong> với điểm số vượt trội so với hồ sơ hiện tại.
+                  </>
+                ) : (
+                  <>
+                    You just excelled in <strong className="text-text-primary">{examTitle}</strong> with a higher score than your current profile record.
+                  </>
+                )
+              ) : isVi ? (
                 <>
-                  Bạn vừa hoàn thành xuất sắc <strong className="text-text-primary">{examTitle}</strong> với điểm số vượt trội so với hồ sơ hiện tại.
+                  Bạn vừa hoàn thành <strong className="text-text-primary">{examTitle}</strong>.{' '}
+                  {isLower
+                    ? 'Kết quả lần này thấp hơn điểm hồ sơ hiện tại. Cập nhật để lộ trình và khóa học gợi ý sát với trình độ thực tế của bạn.'
+                    : isImproved
+                      ? 'Kết quả lần này cao hơn điểm hồ sơ hiện tại. Cập nhật để hồ sơ phản ánh đúng trình độ mới.'
+                      : 'Cập nhật để hồ sơ phản ánh đúng kết quả bài test đầu vào mới nhất.'}
                 </>
               ) : (
                 <>
-                  You just excelled in <strong className="text-text-primary">{examTitle}</strong> with a higher score than your current profile record.
+                  You just completed <strong className="text-text-primary">{examTitle}</strong>.{' '}
+                  {isLower
+                    ? 'This result is lower than your current profile score. Update it so your study path matches your actual level.'
+                    : isImproved
+                      ? 'This result is higher than your current profile score. Update your profile to reflect your new level.'
+                      : 'Update your profile with your latest placement result.'}
                 </>
               )}
             </p>
@@ -228,6 +268,18 @@ export function UserScoreUpgradeModal({
                 {isVi ? 'Điểm bài thi mới' : 'New Exam Score'}
               </span>
               <div className="flex items-center gap-1 flex-wrap">
+                {lrDiff < 0 && (
+                  <span className="inline-flex items-center text-[10px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/10 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-md tabular-nums">
+                    <ArrowDownRight size={11} />
+                    {is4Skills ? `L&R ${lrDiff}` : `${lrDiff}${isVi ? 'đ' : ' pts'}`}
+                  </span>
+                )}
+                {is4Skills && swDiff < 0 && (
+                  <span className="inline-flex items-center text-[10px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/10 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-md tabular-nums">
+                    <ArrowDownRight size={11} />
+                    S&W {swDiff}
+                  </span>
+                )}
                 {lrDiff > 0 && (
                   <span className="inline-flex items-center text-[10px] font-black text-indigo-600 bg-indigo-500/10 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded-md tabular-nums">
                     <ArrowUpRight size={11} />

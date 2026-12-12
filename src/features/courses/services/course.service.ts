@@ -485,6 +485,8 @@ export const courseService = {
       test_type?: string
       wrong_questions: Array<{
         question_number?: number
+        question_id?: string
+        context_id?: string
         question_text?: string
         user_selected_answer?: string
         correct_answer?: string
@@ -504,7 +506,9 @@ export const courseService = {
       recommended_topic: string
       study_focus?: string
       trap_identified?: string
+      from_cache?: boolean
     }>
+    cached_count?: number
   }> {
     return api.post(`/progress/courses/${courseId}/explain-errors`, data)
   },

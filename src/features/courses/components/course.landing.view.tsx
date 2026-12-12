@@ -12,6 +12,8 @@ import { CourseLandingInstructor } from '@/features/courses/components/course.la
 import { CourseLandingPreviewModal } from '@/features/courses/components/course.landing.preview.modal'
 import { toast } from '@/store/toast.store'
 import { useLanguage } from '@/hooks/use.language'
+import { RichTextContent } from '@/components/rich.text.content'
+import { stripHtmlTags } from '@/utils/html.utils'
 
 interface CourseLandingViewProps {
   course: Course
@@ -34,7 +36,7 @@ export function CourseLandingView({
   const { isVietnamese } = useLanguage()
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null)
   const [isDescExpanded, setIsDescExpanded] = useState(false)
-  const isLongDesc = (course.description?.trim().length || 0) > 400
+  const isLongDesc = stripHtmlTags(course.description).length > 400
 
   const learningOutcomes =
     course.whatYouWillLearn && course.whatYouWillLearn.length > 0
@@ -150,13 +152,13 @@ export function CourseLandingView({
                 </h2>
                 <div className="relative">
                   <div
-                    className={`whitespace-pre-line text-xs leading-relaxed text-slate-600 transition-all dark:text-slate-300 sm:text-sm ${
+                    className={`text-xs leading-relaxed text-slate-600 transition-all dark:text-slate-300 sm:text-sm ${
                       !isDescExpanded && isLongDesc
                         ? 'mask-fade-bottom max-h-48 overflow-hidden'
                         : ''
                     }`}
                   >
-                    <p>{course.description}</p>
+                    <RichTextContent html={course.description} />
                   </div>
 
                   {isLongDesc && (

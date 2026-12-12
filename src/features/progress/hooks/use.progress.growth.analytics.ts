@@ -5,19 +5,9 @@ import { useState, useMemo } from 'react'
 import type { GrowthChartDataPoint, GrowthChartSeries } from '@/components/growth.area.chart'
 import type { UnifiedCourseCardItem } from '@/features/progress/hooks/use.progress.data'
 import type { Course } from '@/types/api.types'
-
-export interface ChapterTestAttemptItem {
-  attempt_id: string
-  test_type: string
-  course_id: string
-  module_id?: string
-  order_index?: number
-  score: number
-  correct_count: number
-  total_questions: number
-  is_passed: boolean
-  submitted_at: string
-}
+import { buildChapterAnalytics, getCourseSkillsMode } from '@/features/progress/utils/course.chapter.analytics'
+import type { CourseTestAttemptItem as ChapterTestAttemptItem } from '@/features/progress/types/course.test.attempt'
+export type { CourseTestAttemptItem as ChapterTestAttemptItem } from '@/features/progress/types/course.test.attempt'
 
 export interface ToeicExamAttemptItem {
   _id: string
@@ -46,6 +36,7 @@ export interface UseProgressGrowthAnalyticsProps {
   speakingScore?: number
   writingScore?: number
   placementSkillsType?: '2SKILLS' | '4SKILLS'
+  isVi?: boolean
 }
 
 function formatDateLabel(isoString?: string): string {
@@ -75,14 +66,7 @@ function formatFullDate(isoString?: string): string {
 }
 
 export function isCourse4Skills(course?: Course | UnifiedCourseCardItem): boolean {
-  if (!course) return false
-  const cat = (course as Course).category
-  if (cat === 'TOEIC_4_SKILLS' || cat === 'IELTS_4_SKILLS' || cat === '4_SKILLS') return true
-  const skills = (course as Course).skills
-  if (Array.isArray(skills) && (skills.includes('SPEAKING') || skills.includes('WRITING') || skills.length >= 4)) return true
-  const title = course.title || ''
-  if (/4\s*(kỹ\s*năng|skills)/i.test(title)) return true
-  return false
+  return getCourseSkillsMode(course) === '4SKILLS'
 }
 
 export function isToeicAttempt4Skills(exam: ToeicExamAttemptItem): boolean {
@@ -104,161 +88,45 @@ export function useProgressGrowthAnalytics({
   speakingScore = 0,
   writingScore = 0,
   placementSkillsType = '2SKILLS',
+  isVi = true,
 }: UseProgressGrowthAnalyticsProps) {
   const [selectedChapterCourseId, setSelectedChapterCourseId] = useState<string>('all')
   const [selectedChapter2SkillsCourseId, setSelectedChapter2SkillsCourseId] = useState<string>('all')
   const [selectedChapter4SkillsCourseId, setSelectedChapter4SkillsCourseId] = useState<string>('all')
 
   const enrolled2SkillsCards = useMemo(() => {
-    return enrolledCourseCards.filter((c) => !isCourse4Skills(coursesMap?.get(c.course_id) || c))
+    return enrolledCourseCards.filter((c) => getCourseSkillsMode(coursesMap?.get(c.course_id) || c) === '2SKILLS')
   }, [enrolledCourseCards, coursesMap])
 
   const enrolled4SkillsCards = useMemo(() => {
     return enrolledCourseCards.filter((c) => isCourse4Skills(coursesMap?.get(c.course_id) || c))
   }, [enrolledCourseCards, coursesMap])
 
-  const mapAttemptToPoint = (
-    item: ChapterTestAttemptItem,
-    idx: number,
-    isFilterAll: boolean,
-    currentAttempt: number = 1,
-    totalForChapter: number = 1
-  ): GrowthChartDataPoint => {
-    const courseMeta = coursesMap?.get(item.course_id)
-    const enrolledMeta = enrolledCourseCards.find((c) => c.course_id === item.course_id)
-    const courseTitle = courseMeta?.title || enrolledMeta?.title || 'Khóa học'
-    const is4K = isCourse4Skills(courseMeta || enrolledMeta)
-    const orderNum = item.order_index ?? (idx + 1)
-    const actualScore = Math.min(100, Math.max(0, Math.round(item.score || 0)))
-
-    const attemptSuffix = totalForChapter > 1 ? ` - L${currentAttempt}` : ''
-    const label = `${formatDateLabel(item.submitted_at)} (Ch.${orderNum}${attemptSuffix})`
-
-    const detailsList = [
-      ...(isFilterAll ? [{ label: 'Khóa học', value: courseTitle }] : []),
-      { label: 'Hệ kỹ năng', value: is4K ? '4 Kỹ Năng' : '2 Kỹ Năng' },
-      ...(totalForChapter > 1 ? [{ label: 'Lần làm bài', value: `Lần ${currentAttempt}/${totalForChapter}` }] : []),
-      { label: 'Điểm thực tế', value: `${actualScore}%` },
-      { label: 'Số câu đúng', value: `${item.correct_count ?? 0}/${item.total_questions ?? 0} câu` },
-      { label: 'Trạng thái', value: item.is_passed ? 'Đạt chuẩn' : 'Chưa đạt' },
-      { label: 'Ngày nộp', value: formatFullDate(item.submitted_at) },
-    ]
-
+  const chapterAnalytics = useMemo(() => {
+    const metadata = new Map(enrolledCourseCards.map(course => [course.course_id, course]))
+    const resolvedCourses = new Map<string, { title: string; category?: string; skills?: string[] }>(metadata)
+    coursesMap?.forEach((course, id) => resolvedCourses.set(id, course))
     return {
-      label,
-      value: actualScore,
-      date: formatFullDate(item.submitted_at),
-      tag: `${is4K ? '4KN' : '2KN'} - Chương ${orderNum}${attemptSuffix}`,
-      tooltipTitle: isFilterAll
-        ? `${courseTitle} - Chương ${orderNum}${totalForChapter > 1 ? ` (Lần ${currentAttempt})` : ''}`
-        : `Kiểm tra Chương ${orderNum}${totalForChapter > 1 ? ` (Lần ${currentAttempt})` : ''}`,
-      tooltipSubtitle: `${courseTitle} (${is4K ? '4 Kỹ Năng' : '2 Kỹ Năng'})`,
-      details: detailsList,
+      all: buildChapterAnalytics(testAttempts, resolvedCourses, { courseId: selectedChapterCourseId, isVi }),
+      two: buildChapterAnalytics(testAttempts, resolvedCourses, { mode: '2SKILLS', courseId: selectedChapter2SkillsCourseId, isVi }),
+      four: buildChapterAnalytics(testAttempts, resolvedCourses, { mode: '4SKILLS', courseId: selectedChapter4SkillsCourseId, isVi }),
     }
-  }
-
-  const mapAttemptsWithAttemptCount = (list: ChapterTestAttemptItem[], isFilterAll: boolean) => {
-    const totalCountPerChapter = new Map<number, number>()
-    list.forEach((item, idx) => {
-      const orderNum = item.order_index ?? (idx + 1)
-      totalCountPerChapter.set(orderNum, (totalCountPerChapter.get(orderNum) || 0) + 1)
-    })
-
-    const runningIndexPerChapter = new Map<number, number>()
-    return list.map((item, idx) => {
-      const orderNum = item.order_index ?? (idx + 1)
-      const currentAttempt = (runningIndexPerChapter.get(orderNum) || 0) + 1
-      runningIndexPerChapter.set(orderNum, currentAttempt)
-      const totalForThisChapter = totalCountPerChapter.get(orderNum) || 1
-
-      return mapAttemptToPoint(item, idx, isFilterAll, currentAttempt, totalForThisChapter)
-    })
-  }
-
-  const {
-    chapterTimelinePoints,
-    chapter2SkillsPoints,
-    chapter4SkillsPoints,
-    latestChapterScore,
-    avgChapterScore,
-    latestChapter2SkillsScore,
-    avgChapter2SkillsScore,
-    passRateChapter2Skills,
-    totalChapter2SkillsTests,
-    latestChapter4SkillsScore,
-    avgChapter4SkillsScore,
-    passRateChapter4Skills,
-    totalChapter4SkillsTests,
-  } = useMemo(() => {
-    const chapterAttempts = testAttempts.filter((t) => t.test_type !== 'final-test')
-
-    const sortedAll = [...chapterAttempts].sort(
-      (a, b) => new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime()
-    )
-
-    const allFiltered =
-      selectedChapterCourseId === 'all'
-        ? sortedAll
-        : sortedAll.filter((t) => t.course_id === selectedChapterCourseId)
-    const allPts = mapAttemptsWithAttemptCount(allFiltered, selectedChapterCourseId === 'all')
-
-    const attempts2K = sortedAll.filter(
-      (t) => !isCourse4Skills(coursesMap?.get(t.course_id) || enrolledCourseCards.find((c) => c.course_id === t.course_id))
-    )
-    const filtered2K =
-      selectedChapter2SkillsCourseId === 'all'
-        ? attempts2K
-        : attempts2K.filter((t) => t.course_id === selectedChapter2SkillsCourseId)
-    const pts2K = mapAttemptsWithAttemptCount(filtered2K, selectedChapter2SkillsCourseId === 'all')
-
-    const attempts4K = sortedAll.filter(
-      (t) => isCourse4Skills(coursesMap?.get(t.course_id) || enrolledCourseCards.find((c) => c.course_id === t.course_id))
-    )
-    const filtered4K =
-      selectedChapter4SkillsCourseId === 'all'
-        ? attempts4K
-        : attempts4K.filter((t) => t.course_id === selectedChapter4SkillsCourseId)
-    const pts4K = mapAttemptsWithAttemptCount(filtered4K, selectedChapter4SkillsCourseId === 'all')
-
-    const latestAll = allPts.length > 0 ? allPts[allPts.length - 1].value : 0
-    const avgAll =
-      allPts.length > 0 ? Math.round(allPts.reduce((acc, curr) => acc + curr.value, 0) / allPts.length) : 0
-
-    const latest2K = pts2K.length > 0 ? pts2K[pts2K.length - 1].value : 0
-    const avg2K =
-      pts2K.length > 0 ? Math.round(pts2K.reduce((acc, curr) => acc + curr.value, 0) / pts2K.length) : 0
-    const passCount2K = filtered2K.filter((t) => t.is_passed || t.score >= 70).length
-    const passRate2K = pts2K.length > 0 ? Math.round((passCount2K / pts2K.length) * 100) : 0
-
-    const latest4K = pts4K.length > 0 ? pts4K[pts4K.length - 1].value : 0
-    const avg4K =
-      pts4K.length > 0 ? Math.round(pts4K.reduce((acc, curr) => acc + curr.value, 0) / pts4K.length) : 0
-    const passCount4K = filtered4K.filter((t) => t.is_passed || t.score >= 70).length
-    const passRate4K = pts4K.length > 0 ? Math.round((passCount4K / pts4K.length) * 100) : 0
-
-    return {
-      chapterTimelinePoints: allPts,
-      chapter2SkillsPoints: pts2K,
-      chapter4SkillsPoints: pts4K,
-      latestChapterScore: latestAll,
-      avgChapterScore: avgAll,
-      latestChapter2SkillsScore: latest2K,
-      avgChapter2SkillsScore: avg2K,
-      passRateChapter2Skills: passRate2K,
-      totalChapter2SkillsTests: pts2K.length,
-      latestChapter4SkillsScore: latest4K,
-      avgChapter4SkillsScore: avg4K,
-      passRateChapter4Skills: passRate4K,
-      totalChapter4SkillsTests: pts4K.length,
-    }
-  }, [
-    testAttempts,
-    selectedChapterCourseId,
-    selectedChapter2SkillsCourseId,
-    selectedChapter4SkillsCourseId,
-    coursesMap,
-    enrolledCourseCards,
-  ])
+  }, [testAttempts, enrolledCourseCards, coursesMap, selectedChapterCourseId, selectedChapter2SkillsCourseId, selectedChapter4SkillsCourseId, isVi])
+  const chapterTimelinePoints = chapterAnalytics.all.points
+  const chapter2SkillsPoints = chapterAnalytics.two.points
+  const chapter4SkillsPoints = chapterAnalytics.four.points
+  const latestChapterScore = chapterAnalytics.all.summary.latestScore ?? 0
+  const avgChapterScore = chapterAnalytics.all.summary.avgScore ?? 0
+  const chapter2SkillsSummary = chapterAnalytics.two.summary
+  const chapter4SkillsSummary = chapterAnalytics.four.summary
+  const latestChapter2SkillsScore = chapter2SkillsSummary.latestScore ?? 0
+  const avgChapter2SkillsScore = chapter2SkillsSummary.avgScore ?? 0
+  const passRateChapter2Skills = chapter2SkillsSummary.passRate
+  const totalChapter2SkillsTests = chapter2SkillsSummary.totalTests
+  const latestChapter4SkillsScore = chapter4SkillsSummary.latestScore ?? 0
+  const avgChapter4SkillsScore = chapter4SkillsSummary.avgScore ?? 0
+  const passRateChapter4Skills = chapter4SkillsSummary.passRate
+  const totalChapter4SkillsTests = chapter4SkillsSummary.totalTests
 
   const chapterChartSeries = useMemo<GrowthChartSeries[]>(() => {
     const list: GrowthChartSeries[] = []
@@ -586,6 +454,8 @@ export function useProgressGrowthAnalytics({
     enrolled2SkillsCards,
     enrolled4SkillsCards,
     chapterTimelinePoints,
+    chapter2SkillsSummary,
+    chapter4SkillsSummary,
     chapter2SkillsPoints,
     chapter4SkillsPoints,
     chapterChartSeries,

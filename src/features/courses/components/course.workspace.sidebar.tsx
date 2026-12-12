@@ -37,7 +37,6 @@ interface CourseWorkspaceSidebarProps {
     testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test',
     isRetry?: boolean,
   ) => void
-  onOpenPracticeQuiz?: (chapter: Chapter, lesson: Lesson) => void
 }
 
 export function CourseWorkspaceSidebar({
@@ -55,7 +54,6 @@ export function CourseWorkspaceSidebar({
   onSelectLesson,
   onToggleLessonComplete,
   onTakeTest,
-  onOpenPracticeQuiz,
 }: CourseWorkspaceSidebarProps) {
   if (!isOpen) return null
 
@@ -157,7 +155,6 @@ export function CourseWorkspaceSidebar({
           onSelectLesson={onSelectLesson}
           onToggleLessonComplete={onToggleLessonComplete}
           onTakeTest={onTakeTest}
-          onOpenPracticeQuiz={onOpenPracticeQuiz}
         />
       ) : (
         <CourseSidebarDocuments
@@ -165,8 +162,6 @@ export function CourseWorkspaceSidebar({
           currentLesson={currentLesson}
           isEnrolled={isEnrolled}
           lockedChapterIds={lockedChapterIds}
-          onSelectLesson={onSelectLesson}
-          onOpenPracticeQuiz={onOpenPracticeQuiz}
         />
       )}
     </aside>

@@ -120,6 +120,7 @@ export default function ToeicExamAppPage() {
   const [showStageAdvanceConfirm, setShowStageAdvanceConfirm] = useState(false)
   const appliedRestoreVersionRef = useRef<number>(0)
   const pageMountedRef = useRef(true)
+  const contentScrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     pageMountedRef.current = true
@@ -201,10 +202,12 @@ export default function ToeicExamAppPage() {
     writePersistedToeicStage(examId, nextIdx)
     setShowStageIntro(true)
     goToQuestion(targetStage.firstIndex)
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+    contentScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [safeActiveStageIndex, stages, examId, goToQuestion])
+
+  useEffect(() => {
+    contentScrollRef.current?.scrollTo({ top: 0 })
+  }, [state.currentQuestionIndex, showStageIntro])
 
   const handleRetryExam = useCallback(() => {
     clearPersistedToeicStage(examId)
@@ -461,17 +464,28 @@ export default function ToeicExamAppPage() {
       Math.max(0, newListening + newReading || Number(results.estimatedTotal || 0))
     )
 
+    const isPlacementExam = Boolean(
+      examData?.is_system_placement ||
+        examData?.exam_type === 'DIAGNOSTIC_TEST' ||
+        String(examId || '').startsWith('placement_')
+    )
+    const newSwTotal = newSpeaking + newWriting
+    const currentSwTotal = currentSpeaking + currentWriting
+    // So sánh theo TỔNG điểm (L&R, và S&W với đề 4 kỹ năng), không theo từng kỹ năng lẻ
     const isHigher =
-      newTotal > currentTotal ||
-      newListening > currentListening ||
-      newReading > currentReading ||
-      (is4SkillsExam && newSpeaking > currentSpeaking) ||
-      (is4SkillsExam && newWriting > currentWriting)
+      newTotal > currentTotal || (is4SkillsExam && newSwTotal > currentSwTotal)
+    const isDifferent =
+      newTotal !== currentTotal ||
+      newListening !== currentListening ||
+      newReading !== currentReading ||
+      (is4SkillsExam && (newSpeaking !== currentSpeaking || newWriting !== currentWriting))
 
+    // Bài test đầu vào phản ánh trình độ hiện tại nên luôn đề xuất cập nhật hồ sơ (kể cả khi thấp hơn);
+    // đề luyện thi thường chỉ đề xuất khi tổng điểm cao hơn hồ sơ
     const shouldShowUpgradeModal =
       !hasDismissedUpgrade &&
       Boolean(user) &&
-      isHigher &&
+      (isPlacementExam ? isDifferent : isHigher) &&
       (newTotal > 0 || (is4SkillsExam && (newSpeaking > 0 || newWriting > 0)))
 
     return (
@@ -486,11 +500,7 @@ export default function ToeicExamAppPage() {
           targetBand={targetBand}
           levelLabel={levelLabel}
           isLoadingRecommendations={isLoadingRecommendations}
-          isPlacement={Boolean(
-            examData?.is_system_placement ||
-            examData?.exam_type === 'DIAGNOSTIC_TEST' ||
-            String(examId || '').startsWith('placement_')
-          )}
+          isPlacement={isPlacementExam}
           onRetry={handleRetryExam}
           onChooseAnother={handleChooseAnother}
         />
@@ -498,6 +508,7 @@ export default function ToeicExamAppPage() {
           <UserScoreUpgradeModal
             open={shouldShowUpgradeModal}
             onClose={() => setHasDismissedUpgrade(true)}
+            variant={isPlacementExam ? 'placement' : 'record'}
             examTitle={examData?.title || 'Đề thi TOEIC'}
             currentScores={{
               total: currentTotal,
@@ -618,7 +629,9 @@ export default function ToeicExamAppPage() {
   const safeRemainingSeconds = Math.max(0, state.timeRemaining)
 
   return (
-    <div className="min-h-screen bg-surface-secondary">
+    // Khóa chiều cao theo màn hình (trừ thanh header 72px của app): header đề thi + đồng hồ + stepper
+    // luôn cố định, chỉ vùng câu hỏi cuộn bên trong khi nội dung dài
+    <div className="flex h-[calc(100dvh-72px)] flex-col overflow-hidden bg-surface-secondary">
       <ToeicExamHeader
         title={examData?.title || 'TOEIC Exam'}
         currentQuestionIndex={effectiveQuestionIndex}
@@ -644,6 +657,7 @@ export default function ToeicExamAppPage() {
         onRequestSubmitExam={() => setShowSubmitConfirm(true)}
       />
 
+      <div ref={contentScrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {showStageIntro && activeStage ? (
         <ToeicStageIntroCard
           stage={activeStage}
@@ -702,6 +716,7 @@ export default function ToeicExamAppPage() {
           />
         </div>
       )}
+      </div>
 
       {activeStage && nextStage && (
         <ToeicStageAdvanceModal

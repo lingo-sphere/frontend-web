@@ -3,6 +3,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import type { CourseTestAttemptItem } from '@/features/progress/types/course.test.attempt'
 import {
   progressService,
   type UserCourseProgressItem,
@@ -56,22 +57,11 @@ export function useGamificationProfileQuery(enabled = true) {
 }
 
 export function useTestAttemptsQuery(enabled = true) {
-  return useQuery<Array<{
-    attempt_id: string
-    test_type: string
-    course_id: string
-    module_id?: string
-    order_index?: number
-    score: number
-    correct_count: number
-    total_questions: number
-    is_passed: boolean
-    submitted_at: string
-  }>>({
+  return useQuery<CourseTestAttemptItem[]>({
     queryKey: progressKeys.testAttempts(),
     queryFn: async () => {
       const res = await progressService.getMyTestAttempts()
-      return Array.isArray(res) ? res : []
+      return res
     },
     enabled,
     staleTime: 60 * 1000,

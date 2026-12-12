@@ -1,54 +1,63 @@
-// Giao diện xem và ôn tập các câu sai Writing theo chu kỳ lặp lại ngắt quãng SRS.
+// Giao diện xem và ôn tập các lỗi sai Writing theo chu kỳ lặp lại ngắt quãng SRS có phân trang.
 "use client";
-import { WritingCorrections } from '@/features/practice/components/writing.corrections';
-import { useMounted } from "@/hooks/use.mounted";
+
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  Loader2,
-  RefreshCw,
-  Search,
-  PenTool,
+  AlertCircle,
   ArrowRight,
-  Pause,
-  Play,
   Calendar,
-  Target,
   CheckCircle2,
+  Loader2,
   PauseCircle,
+  PenTool,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Target,
 } from "lucide-react";
-import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
 import { Button } from "@/components/button";
 import { Pagination } from "@/components/pagination";
 import { AppSelect } from "@/components/select";
-import { Card, CardContent } from "@/components/card";
 import {
   Sheet as Dialog,
   SheetContent as DialogContent,
+  SheetDescription as DialogDescription,
   SheetHeader as DialogHeader,
   SheetTitle as DialogTitle,
-  SheetDescription as DialogDescription,
 } from "@/components/sheet";
-import { useNavigate, useSearchParams } from "@/lib/navigation";
+import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
+import { WritingCorrections } from "@/features/practice/components/writing.corrections";
+import { WritingMistakeCard } from "@/features/practice/components/writing.mistake.card";
 import {
-  useWritingSrsQuery,
   useWritingSrsDetail,
+  useWritingSrsQuery,
   writingSrsKey,
 } from "@/features/practice/hooks/use.writing.srs";
 import { writingSrsService } from "@/features/practice/services/writing-srs.service";
-import type { WritingSrsFilter, WritingSrsItem } from "@/features/practice/types/writing-srs";
-const field =
-  "rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary";
+import type {
+  WritingSrsFilter,
+  WritingSrsItem,
+} from "@/features/practice/types/writing-srs";
+import { useMounted } from "@/hooks/use.mounted";
+import { useNavigate, useSearchParams } from "@/lib/navigation";
+
+const WRITING_PAGE_SIZE = 6;
+
 export function WritingMistakesView() {
   const mounted = useMounted();
-  const { i18n } = useTranslation(),
-    vi = i18n.language === "vi";
-  const navigate = useNavigate(),
-    params = useSearchParams(),
-    queryClient = useQueryClient();
+  const { i18n } = useTranslation();
+  const vi = i18n.language.startsWith("vi");
+  const navigate = useNavigate();
+  const params = useSearchParams();
+  const queryClient = useQueryClient();
+  const listRef = useRef<HTMLDivElement | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
+  const [renderedAtMs] = useState(() => Date.now());
+
   const rawStatusParam = params.get("w_status");
   const selectedStatuses =
     rawStatusParam === null
@@ -60,20 +69,26 @@ export function WritingMistakesView() {
   const selectedKinds = (params.get("w_kind") || "")
     .split(",")
     .map((item) => item.trim())
-    .filter((item) => ["GRAMMAR", "VOCABULARY", "COMMUNICATION"].includes(item));
+    .filter((item) =>
+      ["GRAMMAR", "VOCABULARY", "COMMUNICATION"].includes(item),
+    );
   const selectedContexts = (params.get("w_context") || "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+
   const filters: WritingSrsFilter = {
     status: selectedStatuses.length > 0 ? selectedStatuses.join(",") : "ALL",
     kind: selectedKinds.join(","),
     context_id: selectedContexts.join(","),
     search: params.get("w_search") || "",
     page: Math.max(1, Number(params.get("w_page")) || 1),
+    limit: WRITING_PAGE_SIZE,
   };
-  const query = useWritingSrsQuery(filters),
-    detail = useWritingSrsDetail(detailId);
+
+  const query = useWritingSrsQuery(filters);
+  const detail = useWritingSrsDetail(detailId);
+
   const change = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
     next.set("section", "WRITING");
@@ -83,12 +98,14 @@ export function WritingMistakesView() {
     }
     navigate(`/practice/mistakes?${next}`);
   };
+
   const errorText = (error: unknown) =>
     error instanceof Error
       ? error.message
       : vi
-      ? "Không thực hiện được thao tác. Hãy thử lại."
-      : "The action failed. Please retry.";
+        ? "Không thực hiện được thao tác. Hãy thử lại."
+        : "The action failed. Please retry.";
+
   const sync = useMutation({
     mutationFn: writingSrsService.sync,
     onSuccess: (result) => {
@@ -103,6 +120,7 @@ export function WritingMistakesView() {
     },
     onError: (error) => setActionError(errorText(error)),
   });
+
   const autoSynced = useRef(false);
   const syncEvidence = sync.mutate;
   useEffect(() => {
@@ -111,6 +129,7 @@ export function WritingMistakesView() {
       syncEvidence();
     }
   }, [query.data?.pending_submissions, syncEvidence]);
+
   const start = useMutation({
     mutationFn: ({
       id,
@@ -127,6 +146,7 @@ export function WritingMistakesView() {
       ),
     onError: (error) => setActionError(errorText(error)),
   });
+
   const pause = useMutation({
     mutationFn: ({ id, paused }: { id: string; paused: boolean }) =>
       writingSrsService.pause(id, paused),
@@ -136,6 +156,7 @@ export function WritingMistakesView() {
     },
     onError: (error) => setActionError(errorText(error)),
   });
+
   const kindName = (kind: string) =>
     ({
       GRAMMAR: vi ? "Ngữ pháp" : "Grammar",
@@ -144,6 +165,7 @@ export function WritingMistakesView() {
         ? "Giao tiếp theo ngữ cảnh"
         : "Communication in context",
     })[kind] || kind;
+
   const stateName = (state: string) =>
     ({
       MONITORING: vi ? "Mới ghi nhận" : "Monitoring",
@@ -151,17 +173,21 @@ export function WritingMistakesView() {
       IMPROVING: vi ? "Đang cải thiện" : "Improving",
       STABLE: vi ? "Vận dụng ổn định" : "Stable application",
     })[state] || state;
-  const date = (value: string) =>
+
+  const formatDate = (value: string) =>
     new Date(value).toLocaleString(vi ? "vi-VN" : "en-US", {
       dateStyle: "medium",
       timeStyle: "short",
     });
+
   const label = (item: WritingSrsItem) =>
     vi ? item.writing.label : item.writing.label_en;
+
   const busy = start.isPending || pause.isPending;
   const totalPages = query.data
     ? Math.ceil(query.data.total / query.data.limit)
     : 0;
+
   const reason = (key: string) =>
     ({
       NEEDS_CLASSIFICATION: vi
@@ -183,34 +209,67 @@ export function WritingMistakesView() {
         ? "Bằng chứng cũ, giữ nguyên lịch mới hơn"
         : "Older evidence; newer schedule retained",
     })[key] || key;
+
+  const handlePageChange = (nextPage: number) => {
+    change({ w_page: String(nextPage) });
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const classifiedContexts = (query.data?.contexts || []).filter((ctx) => {
+    const key = String(ctx._id || "")
+      .trim()
+      .toLowerCase();
+    return (
+      Boolean(key) &&
+      key !== "general" &&
+      key !== "unknown" &&
+      key !== "unclassified"
+    );
+  });
+
   return (
     <section
-      className="space-y-5"
+      className="space-y-6"
       aria-label={vi ? "Ôn tập Writing" : "Writing review"}
     >
-      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <PenTool size={22} />
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-3xl border border-amber-500/20 bg-gradient-to-r from-slate-900 via-amber-950/95 to-slate-900 p-6 sm:p-7 text-white shadow-xl">
+        <div className="space-y-2 max-w-3xl">
+          <div className="flex items-center gap-2">
+            <span className="p-2 rounded-xl bg-white/10 text-amber-200 border border-white/10">
+              <PenTool size={19} />
+            </span>
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+              Writing Spaced Repetition & Transfer Evidence (SRS)
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
             {vi
               ? "Ôn Writing theo lỗi và ngữ cảnh"
-              : "Writing review by error and context"}
+              : "Writing Review by Error & Context"}
           </h2>
+          <p className="text-xs sm:text-sm text-amber-50/85 leading-relaxed">
+            {vi
+              ? "Theo dõi cách bạn dùng ngữ pháp, từ vựng và hoàn thành mục đích giao tiếp. Sửa bài cũ giúp hiểu lỗi; vận dụng đúng trong các bài mới cách ngày giúp xác nhận tiến bộ. Điểm TOEIC được giữ riêng."
+              : "Track grammar, vocabulary and communication goals. Revision helps you understand errors; correct use in new tasks on later days provides evidence of progress. TOEIC scores stay separate."}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2.5 self-start md:self-center">
           <Button
             variant="outline"
             onClick={() => query.refetch()}
             disabled={query.isFetching}
+            className="rounded-2xl border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white gap-2 font-bold cursor-pointer backdrop-blur-xs"
           >
-            <RefreshCw size={16} />
-            {vi ? "Làm mới" : "Refresh"}
+            <RefreshCw
+              size={15}
+              className={query.isFetching ? "animate-spin" : ""}
+            />
+            <span>{vi ? "Làm mới" : "Refresh"}</span>
           </Button>
         </div>
-        <p className="mt-2 max-w-3xl text-sm text-text-secondary">
-          {vi
-            ? "Theo dõi cách bạn dùng ngữ pháp, từ vựng và hoàn thành mục đích giao tiếp. Sửa bài cũ giúp hiểu lỗi; vận dụng đúng trong các bài mới cách ngày giúp xác nhận tiến bộ. Điểm TOEIC được giữ riêng."
-            : "Track grammar, vocabulary and communication goals. Revision helps you understand errors; correct use in new tasks on later days provides evidence of progress. TOEIC scores stay separate."}
-        </p>
       </div>
+
       {query.data && (
         <MistakeStatCards
           items={[
@@ -227,8 +286,8 @@ export function WritingMistakesView() {
                     ? "▲ Ưu tiên"
                     : "▲ Priority"
                   : vi
-                  ? "✓ Xong"
-                  : "✓ Done",
+                    ? "✓ Xong"
+                    : "✓ Done",
               badgeTone: query.data.summary.due > 0 ? "danger" : "positive",
               icon: Calendar,
               tone: "rose",
@@ -254,7 +313,10 @@ export function WritingMistakesView() {
                 : "Applied independently in new tasks",
               badge:
                 query.data.summary.total > 0
-                  ? `${Math.round((query.data.summary.stable / query.data.summary.total) * 100)}%`
+                  ? `${Math.round(
+                      (query.data.summary.stable / query.data.summary.total) *
+                        100,
+                    )}%`
                   : "0%",
               badgeTone: "positive",
               icon: CheckCircle2,
@@ -273,23 +335,31 @@ export function WritingMistakesView() {
           ]}
         />
       )}
+
       {query.data?.pending_submissions || sync.isPending ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/35 px-4 py-3.5 text-sm text-amber-950 dark:text-amber-200"
         >
-          <p>
-            {sync.isPending
-              ? vi
-                ? "Đang đồng bộ bằng chứng từ bài đã chấm…"
-                : "Syncing evidence from graded submissions…"
-              : vi
-              ? `Còn ${query.data?.pending_submissions} bài chưa đồng bộ. Điểm bài đã được lưu; lịch ôn có thể chưa cập nhật đủ.`
-              : `${query.data?.pending_submissions} submissions are awaiting sync. Grades are saved; review schedules may be incomplete.`}
-          </p>
+          <div className="flex items-start gap-2.5">
+            <Sparkles
+              size={17}
+              className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
+            />
+            <p className="leading-relaxed">
+              {sync.isPending
+                ? vi
+                  ? "Đang đồng bộ bằng chứng từ bài đã chấm…"
+                  : "Syncing evidence from graded submissions…"
+                : vi
+                  ? `Còn ${query.data?.pending_submissions} bài chưa đồng bộ. Điểm bài đã được lưu; lịch ôn có thể chưa cập nhật đủ.`
+                  : `${query.data?.pending_submissions} submissions are awaiting sync. Grades are saved; review schedules may be incomplete.`}
+            </p>
+          </div>
           <Button
             variant="outline"
-            className="mt-2"
+            size="sm"
+            className="shrink-0 rounded-xl border-amber-400/60 bg-surface font-semibold cursor-pointer"
             onClick={() => sync.mutate()}
             disabled={sync.isPending}
           >
@@ -297,16 +367,19 @@ export function WritingMistakesView() {
           </Button>
         </div>
       ) : null}
+
       {actionError && (
-        <p
+        <div
           role="alert"
-          className="rounded-lg border border-red-300 p-3 text-sm text-red-700"
+          className="flex items-center gap-2.5 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
         >
-          {actionError}
-        </p>
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{actionError}</span>
+        </div>
       )}
+
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="rounded-2xl border border-border bg-surface p-4 shadow-xs"
         onSubmit={(event) => {
           event.preventDefault();
           change({
@@ -316,259 +389,276 @@ export function WritingMistakesView() {
           });
         }}
       >
-        <div className="grid gap-1 text-xs text-text-secondary">
-          <span>{vi ? "Trạng thái" : "Status"}</span>
-          <AppSelect
-            multiple
-            allowClear
-            ariaLabel={vi ? "Trạng thái" : "Status"}
-            placeholder={vi ? "Trạng thái" : "Status"}
-            className="w-full"
-            triggerClassName="w-full h-9"
-            values={selectedStatuses}
-            onValuesChange={(vals) =>
-              change({ w_status: vals.length > 0 ? vals.join(",") : "ALL" })
-            }
-            options={[
-              { value: "DUE", label: vi ? "Đến hạn" : "Due" },
-              { value: "STABLE", label: vi ? "Ổn định" : "Stable" },
-              { value: "PAUSED", label: vi ? "Tạm dừng" : "Paused" },
-            ]}
-          />
-        </div>
-        <div className="grid gap-1 text-xs text-text-secondary">
-          <span>{vi ? "Nhóm mục tiêu" : "Target group"}</span>
-          <AppSelect
-            multiple
-            allowClear
-            ariaLabel={vi ? "Nhóm mục tiêu" : "Target group"}
-            placeholder={vi ? "Nhóm mục tiêu" : "Target groups"}
-            className="w-full"
-            triggerClassName="w-full h-9"
-            values={selectedKinds}
-            onValuesChange={(vals) => change({ w_kind: vals.join(",") })}
-            options={["GRAMMAR", "VOCABULARY", "COMMUNICATION"].map((kind) => ({
-              value: kind,
-              label: kindName(kind),
-            }))}
-          />
-        </div>
-        <div className="grid min-w-40 gap-1 text-xs text-text-secondary">
-          <span>{vi ? "Ngữ cảnh" : "Context"}</span>
-          <AppSelect
-            multiple
-            allowClear
-            ariaLabel={vi ? "Ngữ cảnh" : "Context"}
-            placeholder={vi ? "Ngữ cảnh" : "Contexts"}
-            className="w-full"
-            triggerClassName="w-full h-9"
-            values={selectedContexts}
-            onValuesChange={(vals) => change({ w_context: vals.join(",") })}
-            options={(query.data?.contexts || [])
-              .filter((ctx) => ctx._id !== "GENERAL")
-              .map((ctx) => ({
-                value: ctx._id,
-                label:
-                  (vi ? ctx.name : ctx.name_en) ||
-                  ctx.name ||
-                  (vi ? "Ngữ cảnh đã lưu" : "Saved context"),
-              }))}
-          />
-        </div>
-        <label className="grid min-w-48 flex-1 gap-1 text-xs text-text-secondary">
-          {vi ? "Tìm mục tiêu hoặc câu sai" : "Find a target or error"}
-          <input
-            className={field}
-            key={filters.search}
-            name="search"
-            defaultValue={filters.search}
-            maxLength={120}
-          />
-        </label>
-        <Button type="submit" variant="outline">
-          <Search size={16} />
-          {vi ? "Tìm" : "Search"}
-        </Button>
-        <Button
-          type="reset"
-          variant="ghost"
-          onClick={() =>
-            change({ w_status: "DUE", w_kind: "", w_context: "", w_search: "" })
-          }
-        >
-          {vi ? "Đặt lại" : "Reset"}
-        </Button>
-      </form>
-      {!mounted || query.isLoading ? (
-        <p role="status" className="flex items-center gap-2 p-6">
-          <Loader2 className="animate-spin" />
-          {vi ? "Đang tải lịch ôn…" : "Loading reviews…"}
-        </p>
-      ) : query.isError ? (
-        <div role="alert" className="rounded-xl border border-red-300 p-5">
-          <p>{errorText(query.error)}</p>
-          <Button variant="outline" onClick={() => query.refetch()}>
-            {vi ? "Thử lại" : "Retry"}
-          </Button>
-        </div>
-      ) : !query.data?.items.length ? (
-        <div className="rounded-xl border border-border p-8 text-center">
-          <h3 className="font-semibold">
-            {query.data?.summary.total
-              ? vi
-                ? "Không có mục phù hợp bộ lọc"
-                : "No targets match these filters"
-              : vi
-              ? "Chưa có lỗi Writing cần theo dõi"
-              : "No writing targets yet"}
-          </h3>
-          <p className="mt-2 text-sm text-text-secondary">
-            {vi
-              ? "Mục tiêu được ghi nhận từ bài viết đã chấm. Không có lỗi được ghi nhận chưa đủ để kết luận đã thành thạo."
-              : "Targets come from graded writing. No recorded errors alone does not establish mastery."}
-          </p>
-          <Button
-            className="mt-4"
-            onClick={() => navigate("/writing/exercises")}
-          >
-            {vi ? "Luyện viết" : "Practice writing"}
-            <ArrowRight size={16} />
-          </Button>
-        </div>
-      ) : (
-        <>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {query.data.items.map((item) => (
-              <Card key={item._id}>
-                <CardContent className="space-y-3 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="rounded-full bg-primary/10 px-2 py-1">
-                      {kindName(item.writing.kind)}
-                    </span>
-                    <span>
-                      {item.status === "PAUSED"
-                        ? vi
-                          ? "Tạm dừng"
-                          : "Paused"
-                        : stateName(item.writing.state)}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold">{label(item)}</h3>
-                  {item.writing.original && (
-                    <blockquote className="border-l-2 border-amber-400 pl-3 text-sm">
-                      “{item.writing.original}”
-                    </blockquote>
-                  )}
-                  <p className="text-sm text-text-secondary">
-                    {vi ? "Lỗi ghi nhận" : "Recorded errors"}:{" "}
-                    {item.writing.error_count} ·{" "}
-                    {vi
-                      ? "Lượt vận dụng độc lập đủ điều kiện"
-                      : "Eligible independent applications"}
-                    : {item.writing.independent_successes}
-                  </p>
-                  <p className="text-xs text-text-secondary">
-                    {vi ? "Lịch tiếp theo" : "Next review"}: {date(item.due_at)}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setActionError("");
-                        setDetailId(item._id);
-                      }}
-                    >
-                      {vi ? "Chi tiết & luyện lại" : "Details & practice"}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() =>
-                        pause.mutate({
-                          id: item._id,
-                          paused: item.status !== "PAUSED",
-                        })
-                      }
-                    >
-                      {item.status === "PAUSED" ? (
-                        <Play size={14} />
-                      ) : (
-                        <Pause size={14} />
-                      )}{" "}
-                      {item.status === "PAUSED"
-                        ? vi
-                          ? "Tiếp tục theo dõi"
-                          : "Resume"
-                        : vi
-                        ? "Tạm dừng"
-                        : "Pause"}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+          <div className="space-y-1.5 lg:col-span-2">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">
+              {vi ? "Trạng thái" : "Status"}
+            </span>
+            <AppSelect
+              multiple
+              allowClear
+              ariaLabel={vi ? "Trạng thái" : "Status"}
+              placeholder={vi ? "Trạng thái" : "Status"}
+              className="w-full"
+              triggerClassName="w-full h-10 rounded-xl"
+              values={selectedStatuses}
+              onValuesChange={(vals) =>
+                change({ w_status: vals.length > 0 ? vals.join(",") : "ALL" })
+              }
+              options={[
+                { value: "DUE", label: vi ? "Đến hạn" : "Due" },
+                { value: "STABLE", label: vi ? "Ổn định" : "Stable" },
+                { value: "PAUSED", label: vi ? "Tạm dừng" : "Paused" },
+              ]}
+            />
           </div>
-          <Pagination
-            currentPage={filters.page}
-            totalPages={totalPages}
-            itemsPerPage={query.data.limit}
-            totalItems={query.data.total}
-            itemLabel={vi ? "mục" : "targets"}
-            onPageChange={(nextPage) => change({ w_page: String(nextPage) })}
-          />
-        </>
-      )}
-      {(() => {
-        const classifiedContexts = (query.data?.contexts || []).filter((ctx) => {
-          const k = String(ctx._id || "").trim().toLowerCase();
-          return Boolean(k) && k !== "general" && k !== "unknown" && k !== "unclassified";
-        });
-        if (!classifiedContexts.length) return null;
-        return (
-          <details className="rounded-xl border border-border p-4">
-            <summary className="cursor-pointer font-semibold">
-              {vi ? "Bằng chứng theo ngữ cảnh" : "Evidence by context"}
-            </summary>
-            <p className="my-2 text-xs text-text-secondary">
-              {vi
-                ? "Đây là số lượt quan sát, không phải phần trăm thành thạo. Một bài có thể có nhiều mục tiêu."
-                : "These are observation counts, not mastery percentages. One response may contain several targets."}
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr>
-                    {[
-                      vi ? "Ngữ cảnh" : "Context",
-                      vi ? "Lỗi" : "Errors",
-                      vi ? "Dùng đúng được quan sát" : "Observed correct use",
-                      vi ? "Độc lập đủ điều kiện" : "Eligible independent use",
-                    ].map((text) => (
-                      <th key={text} className="p-2">
-                        {text}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {classifiedContexts.map((ctx) => (
-                    <tr key={ctx._id} className="border-t border-border">
-                      <td className="p-2">
-                        {(vi ? ctx.name : ctx.name_en) ||
-                          ctx.name ||
-                          (vi ? "Ngữ cảnh đã lưu" : "Saved context")}
-                      </td>
-                      <td className="p-2">{ctx.errors}</td>
-                      <td className="p-2">{ctx.applications}</td>
-                      <td className="p-2">{ctx.independent_successes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+          <div className="space-y-1.5 lg:col-span-2">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">
+              {vi ? "Nhóm mục tiêu" : "Target group"}
+            </span>
+            <AppSelect
+              multiple
+              allowClear
+              ariaLabel={vi ? "Nhóm mục tiêu" : "Target group"}
+              placeholder={vi ? "Nhóm mục tiêu" : "Target groups"}
+              className="w-full"
+              triggerClassName="w-full h-10 rounded-xl"
+              values={selectedKinds}
+              onValuesChange={(vals) => change({ w_kind: vals.join(",") })}
+              options={["GRAMMAR", "VOCABULARY", "COMMUNICATION"].map(
+                (kind) => ({
+                  value: kind,
+                  label: kindName(kind),
+                }),
+              )}
+            />
+          </div>
+
+          <div className="space-y-1.5 lg:col-span-2">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">
+              {vi ? "Ngữ cảnh" : "Context"}
+            </span>
+            <AppSelect
+              multiple
+              allowClear
+              ariaLabel={vi ? "Ngữ cảnh" : "Context"}
+              placeholder={vi ? "Ngữ cảnh" : "Contexts"}
+              className="w-full"
+              triggerClassName="w-full h-10 rounded-xl"
+              values={selectedContexts}
+              onValuesChange={(vals) => change({ w_context: vals.join(",") })}
+              options={(query.data?.contexts || [])
+                .filter((ctx) => ctx._id !== "GENERAL")
+                .map((ctx) => ({
+                  value: ctx._id,
+                  label:
+                    (vi ? ctx.name : ctx.name_en) ||
+                    ctx.name ||
+                    (vi ? "Ngữ cảnh đã lưu" : "Saved context"),
+                }))}
+            />
+          </div>
+
+          <label className="space-y-1.5 sm:col-span-2 lg:col-span-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">
+              {vi ? "Tìm mục tiêu hoặc câu sai" : "Find a target or error"}
+            </span>
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-tertiary"
+              />
+              <input
+                className="h-10 w-full rounded-xl border border-border bg-surface-secondary/70 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-amber-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-amber-500/15 transition"
+                key={filters.search}
+                name="search"
+                defaultValue={filters.search}
+                placeholder={
+                  vi
+                    ? "Nhập từ khóa ngữ pháp hoặc trích đoạn câu..."
+                    : "Search grammar rule or error quote..."
+                }
+                maxLength={120}
+              />
             </div>
-          </details>
-        );
-      })()}
+          </label>
+
+          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-2">
+            <Button
+              type="submit"
+              className="h-10 flex-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Search size={15} />
+              <span>{vi ? "Tìm" : "Search"}</span>
+            </Button>
+            <Button
+              type="reset"
+              variant="outline"
+              onClick={() =>
+                change({
+                  w_status: "DUE",
+                  w_kind: "",
+                  w_context: "",
+                  w_search: "",
+                })
+              }
+              title={vi ? "Đặt lại bộ lọc" : "Reset filters"}
+              className="h-10 rounded-xl px-3 text-text-secondary hover:text-text-primary cursor-pointer"
+            >
+              <RotateCcw size={15} />
+            </Button>
+          </div>
+        </div>
+      </form>
+
+      <div ref={listRef} className="space-y-4">
+        {!mounted || query.isLoading ? (
+          <div
+            role="status"
+            className="flex flex-col items-center justify-center rounded-3xl border border-border bg-surface py-16 space-y-3"
+          >
+            <Loader2 size={28} className="animate-spin text-amber-600" />
+            <p className="text-xs font-medium text-text-secondary">
+              {vi ? "Đang tải lịch ôn Writing…" : "Loading writing reviews…"}
+            </p>
+          </div>
+        ) : query.isError ? (
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-center rounded-3xl border border-rose-300 dark:border-rose-800 bg-surface p-8 text-center space-y-3"
+          >
+            <AlertCircle size={28} className="text-rose-500" />
+            <p className="text-sm font-medium text-text-primary">
+              {errorText(query.error)}
+            </p>
+            <Button
+              variant="outline"
+              className="rounded-xl cursor-pointer"
+              onClick={() => query.refetch()}
+            >
+              {vi ? "Thử lại" : "Retry"}
+            </Button>
+          </div>
+        ) : !query.data?.items.length ? (
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-surface px-8 py-14 text-center space-y-3">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <PenTool size={28} />
+            </div>
+            <h3 className="text-base font-bold text-text-primary">
+              {query.data?.summary.total
+                ? vi
+                  ? "Không có mục phù hợp bộ lọc"
+                  : "No targets match these filters"
+                : vi
+                  ? "Chưa có lỗi Writing cần theo dõi"
+                  : "No writing targets yet"}
+            </h3>
+            <p className="max-w-md text-xs sm:text-sm text-text-secondary leading-relaxed">
+              {vi
+                ? "Mục tiêu được ghi nhận từ bài viết đã chấm. Không có lỗi được ghi nhận chưa đủ để kết luận đã thành thạo."
+                : "Targets come from graded writing. No recorded errors alone does not establish mastery."}
+            </p>
+            <Button
+              className="mt-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold gap-2 cursor-pointer"
+              onClick={() => navigate("/writing/exercises")}
+            >
+              <span>{vi ? "Luyện viết ngay" : "Practice writing"}</span>
+              <ArrowRight size={16} />
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div
+              className={`grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 transition-opacity duration-200 ${
+                query.isFetching ? "opacity-70" : "opacity-100"
+              }`}
+            >
+              {query.data.items.map((item) => (
+                <WritingMistakeCard
+                  key={item._id}
+                  item={item}
+                  vi={vi}
+                  busy={busy}
+                  isDueNow={
+                    item.status !== "PAUSED" &&
+                    new Date(item.due_at).getTime() <= renderedAtMs
+                  }
+                  label={label(item)}
+                  kindLabel={kindName(item.writing.kind)}
+                  stateLabel={stateName(item.writing.state)}
+                  formattedDueDate={formatDate(item.due_at)}
+                  onOpenDetail={(id) => {
+                    setActionError("");
+                    setDetailId(id);
+                  }}
+                  onTogglePause={(id, paused) => pause.mutate({ id, paused })}
+                />
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={filters.page}
+              totalPages={totalPages}
+              itemsPerPage={query.data.limit}
+              totalItems={query.data.total}
+              itemLabel={vi ? "mục" : "targets"}
+              onPageChange={handlePageChange}
+            />
+          </>
+        )}
+      </div>
+
+      {classifiedContexts.length > 0 && (
+        <details className="rounded-2xl border border-border bg-surface p-4 shadow-2xs">
+          <summary className="cursor-pointer text-sm font-bold text-text-primary hover:text-amber-600 dark:hover:text-amber-400 transition">
+            {vi ? "Bằng chứng theo ngữ cảnh" : "Evidence by context"}
+          </summary>
+          <p className="my-2 text-xs text-text-secondary">
+            {vi
+              ? "Đây là số lượt quan sát, không phải phần trăm thành thạo. Một bài có thể có nhiều mục tiêu."
+              : "These are observation counts, not mastery percentages. One response may contain several targets."}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="text-xs text-text-tertiary">
+                  {[
+                    vi ? "Ngữ cảnh" : "Context",
+                    vi ? "Lỗi" : "Errors",
+                    vi ? "Dùng đúng được quan sát" : "Observed correct use",
+                    vi ? "Độc lập đủ điều kiện" : "Eligible independent use",
+                  ].map((text) => (
+                    <th key={text} className="p-2.5 font-semibold">
+                      {text}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {classifiedContexts.map((ctx) => (
+                  <tr
+                    key={ctx._id}
+                    className="border-t border-border/70 text-text-primary"
+                  >
+                    <td className="p-2.5 font-medium">
+                      {(vi ? ctx.name : ctx.name_en) ||
+                        ctx.name ||
+                        (vi ? "Ngữ cảnh đã lưu" : "Saved context")}
+                    </td>
+                    <td className="p-2.5 tabular-nums">{ctx.errors}</td>
+                    <td className="p-2.5 tabular-nums">{ctx.applications}</td>
+                    <td className="p-2.5 tabular-nums">
+                      {ctx.independent_successes}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+
       <Dialog
         open={!!detailId}
         onOpenChange={(open) => {
@@ -581,8 +671,8 @@ export function WritingMistakesView() {
               {detail.data
                 ? label(detail.data.item)
                 : vi
-                ? "Chi tiết mục ôn"
-                : "Review target details"}
+                  ? "Chi tiết mục ôn"
+                  : "Review target details"}
             </DialogTitle>
             <DialogDescription>
               {vi
@@ -591,11 +681,15 @@ export function WritingMistakesView() {
             </DialogDescription>
           </DialogHeader>
           {detail.isLoading ? (
-            <Loader2 className="animate-spin" />
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="animate-spin text-amber-600" />
+            </div>
           ) : detail.isError ? (
-            <div role="alert">
-              <p>{errorText(detail.error)}</p>
-              <Button onClick={() => detail.refetch()}>
+            <div role="alert" className="space-y-3 py-4">
+              <p className="text-sm text-rose-600 dark:text-rose-400">
+                {errorText(detail.error)}
+              </p>
+              <Button variant="outline" onClick={() => detail.refetch()}>
                 {vi ? "Thử lại" : "Retry"}
               </Button>
             </div>
@@ -603,25 +697,28 @@ export function WritingMistakesView() {
             detail.data && (
               <div className="space-y-5">
                 {actionError && (
-                  <p role="alert" className="text-sm text-red-700">
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-sm text-rose-700 dark:text-rose-300"
+                  >
                     {actionError}
                   </p>
                 )}
-                <section className="space-y-2 rounded-xl bg-surface-subtle p-4">
+                <section className="space-y-2.5 rounded-2xl border border-border bg-surface-secondary/50 p-4">
                   {detail.data.item.writing.original && (
-                    <p className="whitespace-pre-wrap text-sm">
+                    <p className="whitespace-pre-wrap text-sm text-text-primary">
                       {detail.data.item.writing.original}
                     </p>
                   )}
                   {detail.data.item.writing.corrected && (
-                    <p className="whitespace-pre-wrap text-sm font-medium text-indigo-700">
+                    <p className="whitespace-pre-wrap text-sm font-semibold text-indigo-600 dark:text-indigo-400">
                       → {detail.data.item.writing.corrected}
                     </p>
                   )}
-                  <p className="text-sm">
+                  <p className="text-sm text-text-secondary leading-relaxed">
                     {detail.data.item.writing.explanation}
                   </p>
-                  <p className="text-xs text-text-secondary">
+                  <p className="text-xs text-text-tertiary">
                     {vi ? "Nguồn" : "Source"}:{" "}
                     {detail.data.item.writing.last_error_exercise_title ||
                       detail.data.item.writing.last_exercise_title ||
@@ -629,6 +726,8 @@ export function WritingMistakesView() {
                   </p>
                   <Button
                     variant="ghost"
+                    size="sm"
+                    className="rounded-xl cursor-pointer"
                     onClick={() =>
                       navigate(
                         `/writing/result/${
@@ -641,22 +740,42 @@ export function WritingMistakesView() {
                     {vi ? "Xem bài nộp nguồn" : "View source submission"}
                   </Button>
                 </section>
-                {detail.data.item.writing.original && detail.data.item.writing.corrected && ['GRAMMAR', 'VOCABULARY'].includes(detail.data.item.writing.kind) && (
-                  <WritingCorrections compact submissionId={detail.data.item.writing.last_error_submission_id || detail.data.item.writing.last_submission_id}
-                    errors={[{ type: detail.data.item.writing.kind === 'GRAMMAR' ? 'GRAMMAR' : 'VOCABULARY', original: detail.data.item.writing.original,
-                      correction: detail.data.item.writing.corrected, explanation: detail.data.item.writing.explanation }]} />
-                )}
+                {detail.data.item.writing.original &&
+                  detail.data.item.writing.corrected &&
+                  ["GRAMMAR", "VOCABULARY"].includes(
+                    detail.data.item.writing.kind,
+                  ) && (
+                    <WritingCorrections
+                      compact
+                      submissionId={
+                        detail.data.item.writing.last_error_submission_id ||
+                        detail.data.item.writing.last_submission_id
+                      }
+                      errors={[
+                        {
+                          type:
+                            detail.data.item.writing.kind === "GRAMMAR"
+                              ? "GRAMMAR"
+                              : "VOCABULARY",
+                          original: detail.data.item.writing.original,
+                          correction: detail.data.item.writing.corrected,
+                          explanation: detail.data.item.writing.explanation,
+                        },
+                      ]}
+                    />
+                  )}
                 <section className="space-y-3">
-                  <h3 className="font-semibold">
+                  <h3 className="font-bold text-text-primary">
                     {vi ? "Luyện lại có mục tiêu" : "Targeted practice"}
                   </h3>
-                  <p className="text-sm text-text-secondary">
+                  <p className="text-sm text-text-secondary leading-relaxed">
                     {vi
                       ? "Sửa bài cũ không tăng mức ổn định. Để xác nhận tiến bộ cần vận dụng đúng ở ít nhất hai bài khác, cách nhau tối thiểu 24 giờ và không mở gợi ý trong lượt ôn. Bài cùng ngữ cảnh chỉ được ghi nhận nếu có cơ hội dùng đúng mục tiêu."
                       : "Revising the original does not establish stability. Progress requires correct use in at least two different tasks, at least 24 hours apart, without in-session hints. Related tasks count only when they provide a genuine opportunity to use the target."}
                   </p>
                   <Button
                     variant="outline"
+                    className="rounded-xl cursor-pointer"
                     disabled={
                       busy ||
                       detail.data.item.status === "PAUSED" ||
@@ -669,7 +788,7 @@ export function WritingMistakesView() {
                     {vi ? "Sửa lại bài gốc" : "Revise original"}
                   </Button>
                   {!detail.data.can_rewrite && (
-                    <p className="text-xs text-amber-700">
+                    <p className="text-xs text-amber-700 dark:text-amber-400">
                       {vi
                         ? "Bài gốc không còn khả dụng hoặc thiếu dữ kiện để chấm."
                         : "The original task is unavailable or lacks grading context."}
@@ -680,10 +799,10 @@ export function WritingMistakesView() {
                       {detail.data.candidates.map((candidate) => (
                         <div
                           key={candidate.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3.5"
                         >
                           <div>
-                            <p className="text-sm font-medium">
+                            <p className="text-sm font-semibold text-text-primary">
                               {vi
                                 ? candidate.title_vi || candidate.title
                                 : candidate.title}
@@ -695,12 +814,13 @@ export function WritingMistakesView() {
                                   ? "Cùng ngữ cảnh"
                                   : "Related context"
                                 : vi
-                                ? "Có mục tiêu liên quan"
-                                : "Related target"}
+                                  ? "Có mục tiêu liên quan"
+                                  : "Related target"}
                             </p>
                           </div>
                           <Button
                             size="sm"
+                            className="rounded-xl cursor-pointer"
                             disabled={
                               busy || detail.data!.item.status === "PAUSED"
                             }
@@ -718,7 +838,7 @@ export function WritingMistakesView() {
                       ))}
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-border p-3 text-sm">
+                    <p className="rounded-xl border border-border p-3.5 text-sm text-text-secondary">
                       {vi
                         ? "Chưa có bài khác phù hợp trong ngân hàng hiện tại. Bạn vẫn có thể sửa bài gốc hoặc luyện Writing; hệ thống không giả định đã tiến bộ vì thiếu bài kiểm chứng."
                         : "No related alternative is available in the current bank. You can revise the original or practice writing; a lack of test opportunities is not counted as progress."}
@@ -726,25 +846,29 @@ export function WritingMistakesView() {
                   )}
                 </section>
                 <section className="space-y-3">
-                  <h3 className="font-semibold">
+                  <h3 className="font-bold text-text-primary">
                     {vi ? "Lịch sử bằng chứng gần đây" : "Recent evidence"}
                   </h3>
                   {detail.data.history.map((entry) => (
                     <div
                       key={entry.submission_id}
-                      className="rounded-lg border border-border p-3 text-sm"
+                      className="rounded-xl border border-border bg-surface p-3.5 text-sm space-y-2"
                     >
-                      <p className="mb-1 text-xs text-text-secondary">
-                        {date(entry.created_at)}
+                      <p className="text-xs font-medium text-text-tertiary">
+                        {formatDate(entry.created_at)}
                       </p>
                       {entry.observations.map((ob, index) => (
                         <div key={index} className="space-y-1">
-                          <p className="font-medium">{reason(ob.reason)}</p>
-                          <p>{ob.explanation}</p>
+                          <p className="font-semibold text-text-primary">
+                            {reason(ob.reason)}
+                          </p>
+                          <p className="text-text-secondary">
+                            {ob.explanation}
+                          </p>
                           {ob.evidence.map((quote, i) => (
                             <blockquote
                               key={i}
-                              className="border-l-2 border-primary/40 pl-3"
+                              className="border-l-2 border-indigo-500/40 pl-3 text-text-primary italic"
                             >
                               “{quote}”
                             </blockquote>

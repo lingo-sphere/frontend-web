@@ -2,8 +2,8 @@
 
 'use client'
 
-import { useState, useMemo, useRef } from 'react'
-import { FileText } from 'lucide-react'
+import { useState, useMemo, useRef, useEffect } from 'react'
+import { FileText, ListOrdered } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Card, CardContent } from '@/components/card'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
@@ -35,6 +35,8 @@ export function ToeicQuestionsReview({
   const [reviewFilter, setReviewFilter] = useState<'ALL' | 'CORRECT' | 'WRONG'>('ALL')
   const [expandedQuestions, setExpandedQuestions] = useState<Record<number, boolean>>({})
   const parentRef = useRef<HTMLDivElement>(null)
+  // Câu cần nhảy tới sau khi đổi bộ lọc (câu không nằm trong bộ lọc hiện tại)
+  const pendingJumpRef = useRef<number | null>(null)
 
   const toggleQuestionExpand = (qNum: number) => {
     setExpandedQuestions((prev) => ({ ...prev, [qNum]: !prev[qNum] }))
@@ -87,6 +89,32 @@ export function ToeicQuestionsReview({
     return { correctList: correct, incorrectList: incorrect }
   }, [questions, userAnswers, evaluatedAnswers])
 
+  const statusByNumber = useMemo(() => {
+    const map: Record<number, 'correct' | 'wrong' | 'skipped'> = {}
+    correctList.forEach((q) => {
+      map[q.questionNumber] = 'correct'
+    })
+    incorrectList.forEach((q) => {
+      const selected = userAnswers[q.questionNumber]
+      const isAnswered = selected !== undefined && selected !== ''
+      map[q.questionNumber] = isAnswered || evaluatedAnswers[q.questionNumber] ? 'wrong' : 'skipped'
+    })
+    return map
+  }, [correctList, incorrectList, userAnswers, evaluatedAnswers])
+
+  // Nhóm số câu theo Part để bảng điều hướng dễ dò
+  const navGroups = useMemo(() => {
+    const groups: { label: string; items: ToeicQuestion[] }[] = []
+    ;(questions || []).forEach((q) => {
+      const raw = String(q.partNumber ?? '').trim()
+      const label = /^\d+$/.test(raw) ? `Part ${raw}` : raw || (isVietnamese ? 'Khác' : 'Other')
+      const last = groups[groups.length - 1]
+      if (last && last.label === label) last.items.push(q)
+      else groups.push({ label, items: [q] })
+    })
+    return groups
+  }, [questions, isVietnamese])
+
   const filteredQuestions = useMemo(() => {
     if (reviewFilter === 'CORRECT') return correctList
     if (reviewFilter === 'WRONG') return incorrectList
@@ -100,7 +128,42 @@ export function ToeicQuestionsReview({
     overscan: 5,
   })
 
+  useEffect(() => {
+    const target = pendingJumpRef.current
+    if (target === null) return
+    const index = filteredQuestions.findIndex((q) => q.questionNumber === target)
+    pendingJumpRef.current = null
+    if (index >= 0) rowVirtualizer.scrollToIndex(index, { align: 'start' })
+  }, [filteredQuestions, rowVirtualizer])
+
+  const jumpToQuestion = (qNum: number) => {
+    const index = filteredQuestions.findIndex((q) => q.questionNumber === qNum)
+    if (index >= 0) {
+      rowVirtualizer.scrollToIndex(index, { align: 'start', behavior: 'smooth' })
+      return
+    }
+    // Câu không thuộc bộ lọc đang chọn: chuyển về "Tất cả" rồi nhảy tới
+    pendingJumpRef.current = qNum
+    setReviewFilter('ALL')
+  }
+
+  // Câu đang hiển thị ở đầu khung cuộn để tô sáng trên bảng số
+  const scrollOffset = rowVirtualizer.scrollOffset ?? 0
+  const activeVirtual = rowVirtualizer
+    .getVirtualItems()
+    .find((item) => item.end > scrollOffset + 24)
+  const activeQuestionNumber =
+    activeVirtual !== undefined ? filteredQuestions[activeVirtual.index]?.questionNumber : undefined
+
   if (!questions || questions.length === 0) return null
+
+  const navTone: Record<'correct' | 'wrong' | 'skipped', string> = {
+    correct:
+      'bg-emerald-500/12 text-emerald-700 border-emerald-500/30 hover:bg-emerald-500/20 dark:text-emerald-400',
+    wrong: 'bg-rose-500/12 text-rose-700 border-rose-500/30 hover:bg-rose-500/20 dark:text-rose-400',
+    skipped:
+      'bg-surface-subtle text-text-tertiary border-border hover:border-text-tertiary/50 hover:text-text-secondary',
+  }
 
   return (
     <Card className="dashboard-card overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-surface shadow-sm">
@@ -166,6 +229,7 @@ export function ToeicQuestionsReview({
               : 'No questions match the selected filter.'}
           </div>
         ) : (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
           <div ref={parentRef} className="max-h-[750px] overflow-y-auto pr-1">
             <div
               style={{
@@ -205,6 +269,67 @@ export function ToeicQuestionsReview({
                 )
               })}
             </div>
+          </div>
+
+          <aside className="order-first lg:order-none rounded-2xl border border-border bg-surface-secondary/60 p-4 lg:max-h-[750px] flex flex-col min-h-0">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
+              <div className="flex items-center gap-2 text-xs font-bold text-text-primary">
+                <ListOrdered size={15} className="text-primary" />
+                {isVietnamese ? 'Danh sách câu hỏi' : 'Question list'}
+              </div>
+              <span className="text-[11px] font-semibold text-text-tertiary tabular-nums">
+                {questions.length} {isVietnamese ? 'câu' : 'items'}
+              </span>
+            </div>
+
+            <div className="mt-3 min-h-0 flex-1 overflow-y-auto max-h-48 lg:max-h-none pr-1 space-y-3.5">
+              {navGroups.map((group, groupIndex) => (
+                <div key={`${group.label}-${groupIndex}`}>
+                  <p className="mb-1.5 text-[10px] font-black uppercase tracking-wider text-text-tertiary">
+                    {group.label}
+                  </p>
+                  <div className="grid grid-cols-6 lg:grid-cols-5 gap-1.5">
+                    {group.items.map((q) => {
+                      const status = statusByNumber[q.questionNumber] ?? 'skipped'
+                      const isActive = q.questionNumber === activeQuestionNumber
+                      return (
+                        <button
+                          key={q.questionNumber}
+                          type="button"
+                          onClick={() => jumpToQuestion(q.questionNumber)}
+                          title={
+                            isVietnamese
+                              ? `Câu ${q.questionNumber}`
+                              : `Question ${q.questionNumber}`
+                          }
+                          className={`h-8 rounded-lg border text-[11px] font-bold tabular-nums transition-all duration-150 cursor-pointer active:scale-95 ${navTone[status]} ${
+                            isActive ? 'ring-2 ring-primary ring-offset-1 ring-offset-surface' : ''
+                          }`}
+                        >
+                          {q.questionNumber}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 pt-3 border-t border-border flex flex-wrap gap-x-3 gap-y-1.5 text-[10px] font-semibold text-text-secondary">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/60" />
+                {isVietnamese ? 'Đúng' : 'Correct'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-rose-500/60" />
+                {isVietnamese ? 'Sai' : 'Wrong'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border border-border bg-surface-subtle" />
+                {isVietnamese ? 'Bỏ trống' : 'Skipped'}
+              </span>
+            </div>
+          </aside>
           </div>
         )}
       </CardContent>

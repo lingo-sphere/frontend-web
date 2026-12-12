@@ -485,6 +485,38 @@ export function useCourseTestRunner({
     anchorExamDeadline,
   ])
 
+  // Backend tự lấy lời giải thích đã lưu trong DB, chỉ gọi AI cho câu chưa có
+  const requestAiExplanations = useCallback(
+    (wrongs: WrongQuestionItem[]) => {
+      if (wrongs.length === 0) return
+      setIsLoadingAi(true)
+      setShowAiDetails(true)
+      courseService
+        .explainTestMistakes(courseId, {
+          test_title: testTitle,
+          test_type: testType,
+          wrong_questions: wrongs,
+        })
+        .then((res: { data?: AiExplanationsData } | AiExplanationsData) => {
+          if (!mountedRef.current) return
+          const data = 'data' in res && res.data ? res.data : (res as AiExplanationsData)
+          setAiExplanations(data)
+        })
+        .catch(() => {
+          if (mountedRef.current) setAiExplanations(null)
+        })
+        .finally(() => {
+          if (mountedRef.current) setIsLoadingAi(false)
+        })
+    },
+    [courseId, testTitle, testType]
+  )
+
+  const handleExplainMistakes = useCallback(() => {
+    if (isLoadingAi) return
+    requestAiExplanations(wrongQuestionsList)
+  }, [isLoadingAi, requestAiExplanations, wrongQuestionsList])
+
   const handleSubmitTest = useCallback(
     async (
       isTimeout = false,
@@ -737,6 +769,7 @@ export function useCourseTestRunner({
           const rawQ = effectiveQuestions[qIdx]
           return {
             ...w,
+            question_id: w.question_id || rawQ?.id || rawQ?._id,
             domain: courseMistakeDomain(rawQ, w),
             context_id: rawQ?.context_id,
             exercise_type: rawQ?.exercise_type,
@@ -810,28 +843,7 @@ export function useCourseTestRunner({
           })
         }
 
-        if (enrichedWrongs.length > 0) {
-          setIsLoadingAi(true)
-          setShowAiDetails(true)
-          courseService
-            .explainTestMistakes(courseId, {
-              test_title: testTitle,
-              test_type: testType,
-              wrong_questions: enrichedWrongs,
-            })
-            .then((res: { data?: AiExplanationsData } | AiExplanationsData) => {
-              if (!mountedRef.current) return
-              const data = 'data' in res && res.data ? res.data : (res as AiExplanationsData)
-              setAiExplanations(data)
-
-            })
-            .catch(() => {
-              if (mountedRef.current) setAiExplanations(null)
-            })
-            .finally(() => {
-              if (mountedRef.current) setIsLoadingAi(false)
-            })
-        }
+        requestAiExplanations(enrichedWrongs)
 
         onComplete?.(finalScore, finalPassed, completeRes)
       } catch (error) {
@@ -851,6 +863,7 @@ export function useCourseTestRunner({
       testType,
       testTitle,
       onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient,
+      requestAiExplanations,
     ]
   )
 
@@ -1147,6 +1160,7 @@ export function useCourseTestRunner({
     setShowAiDetails,
     aiExplanations,
     wrongQuestionsList,
+    handleExplainMistakes,
     showExitConfirm,
     setShowExitConfirm,
     showSubmitConfirm,

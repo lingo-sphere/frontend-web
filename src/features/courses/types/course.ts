@@ -56,35 +56,20 @@ export interface LessonResource {
   size?: string
 }
 
-export interface LessonQuestion {
-  _id?: string
-  id?: string
-  question_text: string
-  options: string[]
-  correct_answer: string
-  explanation?: string | null
-  media_url?: string | null
-  audio_url?: string | null
-  image_url?: string | null
-}
-
 export interface Lesson {
   id: string
   chapterId: string
   order: number
   title: string
   type: 'video' | 'audio' | 'reading' | 'mixed'
-  duration: number 
+  duration: number
   status: LessonStatus
-  progress: number 
+  progress: number
   videoUrl?: string
   is_free_preview?: boolean
   is_preview?: boolean
   resources?: LessonResource[]
   content: LessonContent
-  theory_file_url?: string
-  theory_file_name?: string
-  questions?: LessonQuestion[]
 }
 
 export interface LessonContent {

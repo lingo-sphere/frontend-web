@@ -181,10 +181,6 @@ export function CourseCard({
     setIsAdding(true)
     try {
       await addToCart(course.id)
-      toast.success(
-        isVi ? 'Đã thêm khóa học vào giỏ hàng thành công!' : 'Course added to cart successfully!',
-        isVi ? 'Giỏ hàng' : 'Shopping Cart'
-      )
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : isVi ? 'Không thể thêm vào giỏ hàng' : 'Failed to add to cart'

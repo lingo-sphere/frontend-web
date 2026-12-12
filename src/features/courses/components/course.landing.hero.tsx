@@ -57,11 +57,6 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
               {course.title}
             </h1>
 
-            {course.description && (
-              <p className="text-sm font-normal leading-relaxed text-slate-300 sm:text-base">
-                {course.description}
-              </p>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
