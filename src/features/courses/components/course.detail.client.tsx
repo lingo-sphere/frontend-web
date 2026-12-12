@@ -1,10 +1,10 @@
 // Component giao diện không gian học tập trực tuyến Client cho học viên LingoSphere
 'use client'
 
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@/lib/navigation'
-import { ExternalLink, FileText, FolderDown, HelpCircle, Lock } from 'lucide-react'
+import { FolderDown } from 'lucide-react'
 import { AppResult } from '@/components/status/app.result'
 import { CourseWorkspaceHeader } from '@/features/courses/components/course.workspace.header'
 import { CourseRatingModal } from '@/features/courses/components/course.rating.modal'
@@ -13,7 +13,6 @@ import { LessonPlayer } from '@/features/courses/components/lesson.player'
 import { CourseLockedPlayer } from '@/features/courses/components/course.locked.player'
 import { CourseCheckoutModal } from '@/features/courses/components/course.checkout.modal'
 import { CoursePlacementPromptModal } from '@/features/courses/components/course.placement.prompt.modal'
-import { LessonPracticeQuizModal } from '@/features/courses/components/lesson.practice.quiz.modal'
 import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
 import { getQueryClient } from '@/config/query.config'
 import { courseKeys } from '@/features/courses/keys/course.keys'
@@ -28,7 +27,6 @@ import { courseService } from '@/features/courses/services/course.service'
 import { courseMiniPlayerStore } from '@/features/courses/store/course.mini.player.store'
 import { useCourseWorkspace } from '@/features/courses/hooks/use.course.workspace'
 import { getCourseEffectivePrice } from '@/features/courses/helpers/course.workspace.adapter'
-import type { Chapter, Lesson } from '@/features/courses/types/course'
 
 export interface CourseDetailClientProps {
   rawParam: string
@@ -107,7 +105,6 @@ export function CourseDetailClient({
 
   const [showScheduleBanner, setShowScheduleBanner] = useState(true)
   const [showScheduleModal, setShowScheduleModal] = useState(false)
-  const [showPracticeModal, setShowPracticeModal] = useState(false)
 
   const coursePlaylist = useMemo(() => {
     if (!course?.chapters) return []
@@ -145,34 +142,6 @@ export function CourseDetailClient({
       }
     }
   }, [currentLesson, coursePlaylist, courseId])
-
-  const handleOpenPracticeQuiz = useCallback(
-    (chapter?: Chapter, lesson?: Lesson) => {
-      const targetLesson = lesson || currentLesson
-      const targetChapter =
-        chapter || course?.chapters.find((ch) => ch.lessons.some((l) => l.id === targetLesson?.id))
-      const isLocked =
-        (targetChapter && lockedChapterIdSet.has(targetChapter.id)) ||
-        (!hasFullAccess && !Boolean(targetLesson?.is_free_preview || targetLesson?.is_preview))
-
-      if (isLocked) {
-        toast.warning(
-          targetChapter && lockedChapterIdSet.has(targetChapter.id)
-            ? 'Chương này đang bị khóa! Vui lòng vượt qua bài kiểm tra của chương trước để mở khóa bài luyện tập.'
-            : 'Vui lòng đăng ký khóa học để làm bài luyện tập!',
-          'Chương đang khóa'
-        )
-        return
-      }
-
-      if (chapter && lesson) {
-        handleSelectLesson(chapter, lesson)
-      }
-      setActiveBottomTab('quiz')
-      setShowPracticeModal(true)
-    },
-    [handleSelectLesson, setActiveBottomTab, currentLesson, course, lockedChapterIdSet, hasFullAccess]
-  )
 
   const handleBack = () => {
     courseMiniPlayerStore.getState().setIsPlaying(false)
@@ -353,100 +322,6 @@ export function CourseDetailClient({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {(() => {
-                    const currentChapter = course?.chapters.find((ch) =>
-                      ch.lessons.some((l) => l.id === currentLesson.id)
-                    )
-                    const isCurrentChapterLocked = currentChapter
-                      ? lockedChapterIdSet.has(currentChapter.id)
-                      : false
-                    const isCurrentLessonLocked =
-                      isCurrentChapterLocked ||
-                      (!isEnrolled &&
-                        !Boolean(currentLesson.is_free_preview || currentLesson.is_preview))
-
-                    return (
-                      <>
-                        {currentLesson.theory_file_url &&
-                          (isCurrentLessonLocked ? (
-                            <span
-                              onClick={() => {
-                                toast.warning(
-                                  isCurrentChapterLocked
-                                    ? 'Chương này đang bị khóa! Vui lòng hoàn thành bài test của chương trước để mở khóa tài liệu lý thuyết.'
-                                    : 'Vui lòng đăng ký khóa học để xem tài liệu lý thuyết!',
-                                  'Chương đang khóa'
-                                )
-                              }}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-surface-subtle px-3 text-xs font-bold text-text-tertiary opacity-70 cursor-not-allowed"
-                              title="Tài liệu lý thuyết bị khóa"
-                            >
-                              <Lock size={13} />
-                              <span>{t('courses.theoryPdf')}</span>
-                            </span>
-                          ) : (
-                            <a
-                              href={currentLesson.theory_file_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-sky-200/90 bg-sky-50/80 px-3.5 text-xs font-extrabold text-sky-700 shadow-2xs transition hover:border-sky-300 hover:bg-sky-100/80 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300 cursor-pointer"
-                              title={
-                                currentLesson.theory_file_name ||
-                                (isVietnamese
-                                  ? 'Xem file đề lý thuyết của bài học'
-                                  : 'View lesson theory file')
-                              }
-                            >
-                              <FileText size={13} />
-                              <span>{t('courses.theoryPdf')}</span>
-                              <ExternalLink size={11} className="opacity-70" />
-                            </a>
-                          ))}
-
-                        {Array.isArray(currentLesson.questions) &&
-                          currentLesson.questions.length > 0 &&
-                          (isCurrentLessonLocked ? (
-                            <span
-                              onClick={() => {
-                                toast.warning(
-                                  isCurrentChapterLocked
-                                    ? 'Chương này đang bị khóa! Vui lòng hoàn thành bài test của chương trước để mở khóa bài luyện tập.'
-                                    : 'Vui lòng đăng ký khóa học để làm bài luyện tập!',
-                                  'Chương đang khóa'
-                                )
-                              }}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-surface-subtle px-3 text-xs font-bold text-text-tertiary opacity-70 cursor-not-allowed"
-                              title="Bài luyện tập bị khóa"
-                            >
-                              <Lock size={13} />
-                              <span>
-                                {t('courses.practiceQuizCount', {
-                                  count: currentLesson.questions.length,
-                                })}
-                              </span>
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenPracticeQuiz()}
-                              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-extrabold shadow-2xs transition cursor-pointer ${
-                                activeBottomTab === 'quiz'
-                                  ? 'border-indigo-600 bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-indigo-600/20'
-                                  : 'border-indigo-200/90 bg-indigo-50/80 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100/80 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300'
-                              }`}
-                            >
-                              <HelpCircle size={13} />
-                              <span>
-                                {t('courses.practiceQuizCount', {
-                                  count: currentLesson.questions.length,
-                                })}
-                              </span>
-                            </button>
-                          ))}
-                      </>
-                    )
-                  })()}
-
                   <button
                     type="button"
                     onClick={() => {
@@ -544,9 +419,6 @@ export function CourseDetailClient({
           onSelectLesson={handleSelectLesson}
           onToggleLessonComplete={handleToggleLessonComplete}
           onTakeTest={handleTakeTest}
-          onOpenPracticeQuiz={(chapter, lesson) => {
-            handleOpenPracticeQuiz(chapter, lesson)
-          }}
         />
       </div>
 
@@ -618,14 +490,6 @@ export function CourseDetailClient({
             setCourseSchedule((prev) => (prev ? { ...prev, is_reminder_enabled: false } : null))
             refreshCourseProgress()
           }}
-        />
-      )}
-
-      {showPracticeModal && currentLesson && (
-        <LessonPracticeQuizModal
-          open={showPracticeModal}
-          onClose={() => setShowPracticeModal(false)}
-          lesson={currentLesson}
         />
       )}
     </div>

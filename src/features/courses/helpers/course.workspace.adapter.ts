@@ -47,10 +47,6 @@ interface RawLessonInput {
   is_free_preview?: boolean
   resources?: LessonResource[]
   content?: LessonContent
-  theory_file_url?: string
-  theory_file_name?: string
-  questions?: RawQuestionInput[]
-  practice_questions?: RawQuestionInput[]
 }
 
 interface RawModuleInput {
@@ -259,26 +255,6 @@ export function mapCourseDataToWorkspace(
         is_preview: Boolean(l.is_free_preview),
         resources: Array.isArray(l.resources) ? l.resources : [],
         content: typeof l.content === 'object' && l.content !== null ? l.content : { sections: [] },
-        theory_file_url: l.theory_file_url ? resolveMediaUrl(l.theory_file_url) : '',
-        theory_file_name: l.theory_file_name || '',
-        questions: (Array.isArray(l.questions) ? l.questions : Array.isArray(l.practice_questions) ? l.practice_questions : []).map((q: RawQuestionInput, qIdx: number) => {
-          let opts: string[] = []
-          if (Array.isArray(q.options)) {
-            opts = q.options.map((o: string | RawOptionInput) => (typeof o === 'string' ? o : String(o?.text || o?.key || '')))
-          }
-          const audioPath = q.audio_url || q.media_url || ''
-          return {
-            _id: String(q._id || q.id || `lq_${lesId}_${qIdx}`),
-            id: String(q._id || q.id || `lq_${lesId}_${qIdx}`),
-            question_text: String(q.question_text || q.prompt || `Câu hỏi ${qIdx + 1}`),
-            options: opts,
-            correct_answer: String(q.correct_answer || q.correct_option || 'A'),
-            explanation: q.explanation || '',
-            media_url: audioPath ? resolveMediaUrl(audioPath) : '',
-            audio_url: audioPath ? resolveMediaUrl(audioPath) : '',
-            image_url: q.image_url ? resolveMediaUrl(q.image_url) : '',
-          }
-        }),
       }
     })
 
