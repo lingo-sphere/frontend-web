@@ -35,9 +35,8 @@ export function CourseLandingCurriculum({
   onOpenPreviewLesson,
 }: CourseLandingCurriculumProps) {
   const { isVietnamese } = useLanguage()
-  const [expandedChapterIds, setExpandedChapterIds] = useState<string[]>(() => {
-    return chapters.length > 0 ? [chapters[0].id] : []
-  })
+  // Mặc định đóng tất cả chương, học viên tự mở khi cần (đồng bộ với ứng dụng di động)
+  const [expandedChapterIds, setExpandedChapterIds] = useState<string[]>([])
 
   const isAllExpanded = expandedChapterIds.length === chapters.length
 

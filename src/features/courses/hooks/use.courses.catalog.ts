@@ -190,7 +190,9 @@ export function useCoursesCatalog() {
         return matchesSearch && hasAccess
       }
 
-      return matchesSearch && matchesCategory
+      // Tab Khám phá chỉ hiện khóa chưa mua; khóa đã mua nằm ở tab Khóa học của tôi
+      const isOwned = isAuthenticated && (isEnrolled(c.id) || (c.slug ? isEnrolled(c.slug) : false))
+      return matchesSearch && matchesCategory && !isOwned
     })
   }, [
     courses,
