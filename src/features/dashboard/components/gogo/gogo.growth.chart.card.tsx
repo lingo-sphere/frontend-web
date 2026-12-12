@@ -6,18 +6,17 @@ import { TrendingUp, CheckCircle2, AlertCircle } from 'lucide-react'
 import { GrowthAreaChart } from '@/components/growth.area.chart'
 import { useLanguage } from '@/hooks/use.language'
 import type { GrowthChartDataPoint } from '@/components/growth.area.chart'
+import type { ChapterChartSummary } from '@/features/progress/utils/course.chapter.analytics'
 
-export interface GrowthCardStats {
-  latestScore: number | null
-  avgScore: number | null
-  passed: boolean | null
-}
+export type GrowthCardStats = ChapterChartSummary
 
 interface GogoGrowthChartCardProps {
   data2K: GrowthChartDataPoint[]
   stats2K: GrowthCardStats
   data4K: GrowthChartDataPoint[]
   stats4K: GrowthCardStats
+  isLoading?: boolean
+  isError?: boolean
 }
 
 export function GogoGrowthChartCard({
@@ -25,11 +24,14 @@ export function GogoGrowthChartCard({
   stats2K,
   data4K,
   stats4K,
+  isLoading = false,
+  isError = false,
 }: GogoGrowthChartCardProps) {
   const { isVietnamese: isVi } = useLanguage()
   const [activeTab, setActiveTab] = useState<'2KN' | '4KN'>('2KN')
 
   const currentStats = activeTab === '2KN' ? stats2K : stats4K
+  const currentData = activeTab === '2KN' ? data2K : data4K
 
   return (
     <div className="rounded-3xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between">
@@ -45,8 +47,8 @@ export function GogoGrowthChartCard({
           </div>
           <p className="text-xs text-text-secondary">
             {isVi
-              ? 'Theo dõi sự bứt phá điểm số qua các bài kiểm tra chương của khóa học'
-              : 'Track score progression across course chapter assessments'}
+              ? 'Điểm nội bộ 0–100 theo từng lượt kiểm tra đầu và cuối chương'
+              : 'Internal scores (0–100) across pre- and post-chapter attempts'}
           </p>
         </div>
 
@@ -82,46 +84,46 @@ export function GogoGrowthChartCard({
             {isVi ? 'Điểm gần nhất' : 'Latest Score'}
           </span>
           <div className="text-base font-extrabold text-text-primary">
-            {currentStats.latestScore !== null ? `${currentStats.latestScore}%` : '---'}
+            {!isLoading && !isError && currentStats.latestScore !== null ? `${currentStats.latestScore}%` : '---'}
           </div>
         </div>
 
         <div className="space-y-0.5">
           <span className="text-[11px] font-medium text-text-secondary">
-            {isVi ? 'Trung bình' : 'Average'}
+            {isVi ? 'TB các lượt thi' : 'Attempt Average'}
           </span>
           <div className="text-base font-extrabold text-blue-600 dark:text-blue-400">
-            {currentStats.avgScore !== null ? `${currentStats.avgScore}%` : '---'}
+            {!isLoading && !isError && currentStats.avgScore !== null ? `${currentStats.avgScore}%` : '---'}
           </div>
         </div>
 
         <div className="space-y-0.5">
           <span className="text-[11px] font-medium text-text-secondary">
-            {isVi ? 'Chuẩn đạt' : 'Benchmark'}
+            {isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
           </span>
           <div className="text-base font-extrabold text-text-primary">
-            {isVi ? '70% Bài thi' : '70% Chapter Exam'}
+            {isLoading || isError || !currentStats.totalTests ? '---' : currentStats.benchmark !== null ? `${currentStats.benchmark}%` : (isVi ? 'Theo từng bài' : 'Per test')}
           </div>
         </div>
 
         <div className="space-y-0.5">
           <span className="text-[11px] font-medium text-text-secondary">
-            {isVi ? 'Đánh giá chung' : 'Overall Status'}
+            {isVi ? 'Lượt gần nhất' : 'Latest result'}
           </span>
           <div className="flex items-center gap-1.5">
-            {currentStats.passed ? (
+            {!isLoading && !isError && currentStats.passed ? (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{isVi ? 'Đạt chuẩn' : 'Passed'}</span>
               </span>
-            ) : currentStats.passed === false ? (
+            ) : !isLoading && !isError && currentStats.passed === false ? (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>{isVi ? 'Cần học thêm' : 'Needs More Study'}</span>
               </span>
             ) : (
               <span className="text-xs font-medium text-text-tertiary">
-                {isVi ? 'Chưa có dữ liệu' : 'No Data Yet'}
+                {isError ? (isVi ? 'Lỗi tải dữ liệu' : 'Load error') : isLoading ? (isVi ? 'Đang tải' : 'Loading') : (isVi ? 'Chưa có dữ liệu' : 'No Data Yet')}
               </span>
             )}
           </div>
@@ -129,37 +131,23 @@ export function GogoGrowthChartCard({
       </div>
 
       <div className="min-h-[260px] w-full">
-        {activeTab === '2KN' ? (
-          <GrowthAreaChart
-            data={data2K}
-            height={260}
-            minVal={0}
-            maxVal={100}
-            targetValue={70}
-            targetLabel={isVi ? 'Chuẩn đạt (70%)' : 'Benchmark (70%)'}
-            colorTheme="teal"
-            valueSuffix="%"
-            emptyMessage={
-              isVi
-                ? 'Chưa có dữ liệu bài kiểm tra chương Khóa 2 Kỹ Năng'
-                : 'No chapter test data for 2-Skill Course'
-            }
-          />
+        {isLoading || isError ? (
+          <div role="status" className="flex min-h-[260px] items-center justify-center rounded-2xl border border-dashed border-border px-5 text-center text-sm text-text-secondary">
+            {isError
+              ? (isVi ? 'Chưa tải được lịch sử bài thi. Vui lòng thử lại.' : 'Could not load test history. Please try again.')
+              : (isVi ? 'Đang tải lịch sử bài thi…' : 'Loading test history…')}
+          </div>
         ) : (
           <GrowthAreaChart
-            data={data4K}
+            data={currentData}
             height={260}
             minVal={0}
             maxVal={100}
-            targetValue={70}
-            targetLabel={isVi ? 'Chuẩn đạt (70%)' : 'Benchmark (70%)'}
-            colorTheme="emerald"
+            targetValue={currentStats.benchmark ?? undefined}
+            targetLabel={isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
+            colorTheme={activeTab === '2KN' ? 'teal' : 'emerald'}
             valueSuffix="%"
-            emptyMessage={
-              isVi
-                ? 'Chưa có dữ liệu bài kiểm tra chương Khóa 4 Kỹ Năng'
-                : 'No chapter test data for 4-Skill Course'
-            }
+            emptyMessage={isVi ? `Chưa có dữ liệu bài kiểm tra chương Khóa ${activeTab === '2KN' ? '2' : '4'} Kỹ Năng` : `No chapter test data for ${activeTab === '2KN' ? '2' : '4'}-Skill Courses`}
           />
         )}
       </div>

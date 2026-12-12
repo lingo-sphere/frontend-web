@@ -173,6 +173,8 @@ export function ProgressGrowthAnalyticsTab({
     enrolled2SkillsCards,
     enrolled4SkillsCards,
     chapter2SkillsPoints,
+    chapter2SkillsSummary,
+    chapter4SkillsSummary,
     latestChapter2SkillsScore,
     avgChapter2SkillsScore,
     totalChapter2SkillsTests,
@@ -200,6 +202,7 @@ export function ProgressGrowthAnalyticsTab({
     totalCompletedLessons,
     avgCourseProgress,
   } = useProgressGrowthAnalytics({
+    isVi,
     enrolledCourseCards,
     testAttempts,
     toeicAttempts,
@@ -272,29 +275,29 @@ export function ProgressGrowthAnalyticsTab({
                 {isVi ? 'Điểm gần nhất' : 'Latest Score'}
               </span>
               <div className="text-xl font-black text-indigo-600 dark:text-indigo-400">
-                {latestChapter2SkillsScore > 0 ? `${latestChapter2SkillsScore}%` : '--'}
+                {totalChapter2SkillsTests > 0 ? `${latestChapter2SkillsScore}%` : '--'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Trung bình' : 'Average'}
+                {isVi ? 'TB các lượt thi' : 'Attempt Average'}
               </span>
               <div className="text-xl font-black text-text-primary">
-                {avgChapter2SkillsScore > 0 ? `${avgChapter2SkillsScore}%` : '--'}
+                {totalChapter2SkillsTests > 0 ? `${avgChapter2SkillsScore}%` : '--'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Chuẩn đạt' : 'Pass Mark'}
+                {isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
               </span>
-              <div className="text-xl font-black text-text-secondary">70%</div>
+              <div className="text-sm font-black text-text-secondary">{!totalChapter2SkillsTests ? '--' : chapter2SkillsSummary.benchmark !== null ? `${chapter2SkillsSummary.benchmark}%` : (isVi ? 'Theo từng bài' : 'Per test')}</div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Đánh giá chung' : 'Overall Status'}
+                {isVi ? 'Lượt gần nhất' : 'Latest result'}
               </span>
               <div className="text-sm font-black text-indigo-600 dark:text-indigo-400 mt-1 truncate">
-                {avgChapter2SkillsScore >= 70
+                {chapter2SkillsSummary.passed === true
                   ? (isVi ? 'Đạt chuẩn' : 'Passed')
                   : totalChapter2SkillsTests > 0
                     ? (isVi ? 'Cần ôn thêm' : 'Needs Review')
@@ -309,8 +312,8 @@ export function ProgressGrowthAnalyticsTab({
               height={200}
               minVal={0}
               maxVal={100}
-              targetValue={70}
-              targetLabel={isVi ? 'Chuẩn đạt' : 'Pass mark'}
+              targetValue={chapter2SkillsSummary.benchmark ?? undefined}
+              targetLabel={isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
               colorTheme="emerald"
               valueSuffix="%"
               yAxisTicks={[0, 20, 40, 60, 80, 100]}
@@ -330,7 +333,7 @@ export function ProgressGrowthAnalyticsTab({
               </span>
               <span className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
                 <span className="w-2.5 h-0.5 border-t-2 border-dashed border-indigo-500" />
-                {isVi ? 'Chuẩn đạt (70%)' : 'Pass Mark (70%)'}
+                {chapter2SkillsSummary.benchmark !== null ? `${chapter2SkillsSummary.benchmark}%` : (isVi ? 'Theo từng bài' : 'Per test')}
               </span>
             </div>
             <Button
@@ -379,29 +382,29 @@ export function ProgressGrowthAnalyticsTab({
                 {isVi ? 'Điểm gần nhất' : 'Latest Score'}
               </span>
               <div className="text-xl font-black text-blue-600 dark:text-blue-400">
-                {latestChapter4SkillsScore > 0 ? `${latestChapter4SkillsScore}%` : '--'}
+                {totalChapter4SkillsTests > 0 ? `${latestChapter4SkillsScore}%` : '--'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Trung bình' : 'Average'}
+                {isVi ? 'TB các lượt thi' : 'Attempt Average'}
               </span>
               <div className="text-xl font-black text-text-primary">
-                {avgChapter4SkillsScore > 0 ? `${avgChapter4SkillsScore}%` : '--'}
+                {totalChapter4SkillsTests > 0 ? `${avgChapter4SkillsScore}%` : '--'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Chuẩn đạt' : 'Pass Mark'}
+                {isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
               </span>
-              <div className="text-xl font-black text-text-secondary">70%</div>
+              <div className="text-sm font-black text-text-secondary">{!totalChapter4SkillsTests ? '--' : chapter4SkillsSummary.benchmark !== null ? `${chapter4SkillsSummary.benchmark}%` : (isVi ? 'Theo từng bài' : 'Per test')}</div>
             </div>
             <div className="p-3 rounded-xl bg-surface-subtle/60 border border-border/60">
               <span className="text-[10px] font-bold text-text-tertiary block">
-                {isVi ? 'Đánh giá chung' : 'Overall Status'}
+                {isVi ? 'Lượt gần nhất' : 'Latest result'}
               </span>
               <div className="text-sm font-black text-blue-600 dark:text-blue-400 mt-1 truncate">
-                {avgChapter4SkillsScore >= 70
+                {chapter4SkillsSummary.passed === true
                   ? (isVi ? 'Đạt chuẩn' : 'Passed')
                   : totalChapter4SkillsTests > 0
                     ? (isVi ? 'Cần ôn thêm' : 'Needs Review')
@@ -416,8 +419,8 @@ export function ProgressGrowthAnalyticsTab({
               height={200}
               minVal={0}
               maxVal={100}
-              targetValue={70}
-              targetLabel={isVi ? 'Chuẩn đạt' : 'Pass mark'}
+              targetValue={chapter4SkillsSummary.benchmark ?? undefined}
+              targetLabel={isVi ? 'Ngưỡng điểm tổng' : 'Score threshold'}
               colorTheme="teal"
               valueSuffix="%"
               yAxisTicks={[0, 20, 40, 60, 80, 100]}
@@ -437,7 +440,7 @@ export function ProgressGrowthAnalyticsTab({
               </span>
               <span className="flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400">
                 <span className="w-2.5 h-0.5 border-t-2 border-dashed border-blue-500" />
-                {isVi ? 'Chuẩn đạt (70%)' : 'Pass Mark (70%)'}
+                {chapter4SkillsSummary.benchmark !== null ? `${chapter4SkillsSummary.benchmark}%` : (isVi ? 'Theo từng bài' : 'Per test')}
               </span>
             </div>
             <Button

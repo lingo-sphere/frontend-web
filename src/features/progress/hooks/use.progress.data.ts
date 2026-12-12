@@ -370,6 +370,8 @@ export function useProgressData(navigate: (path: string) => void) {
     writingScore,
     placementSkillsType,
     testAttempts,
+    testAttemptsLoading: testAttemptsQuery.isLoading,
+    testAttemptsError: testAttemptsQuery.isError,
     toeicAttempts,
     coursesMap,
     reload,

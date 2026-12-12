@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { BookOpen, Check, ChevronDown, GraduationCap, Layers, Sparkles } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import type { UnifiedCourseCardItem } from '@/features/progress/hooks/use.progress.data'
-import type { Course } from '@/types/api.types'
+import { getCourseSkillsMode } from '@/features/progress/utils/course.chapter.analytics'
 
 interface ProgressCourseFilterDropdownProps {
   enrolledCourseCards: UnifiedCourseCardItem[]
@@ -14,16 +14,6 @@ interface ProgressCourseFilterDropdownProps {
   allLabel?: string
 }
 
-function isCourse4Skills(course?: Course | UnifiedCourseCardItem): boolean {
-  if (!course) return false
-  const cat = (course as Course).category
-  if (cat === 'TOEIC_4_SKILLS' || cat === 'IELTS_4_SKILLS' || cat === '4_SKILLS') return true
-  const skills = (course as Course).skills
-  if (Array.isArray(skills) && (skills.includes('SPEAKING') || skills.includes('WRITING') || skills.length >= 4)) return true
-  const title = course.title || ''
-  if (/4\s*(kỹ\s*năng|skills)/i.test(title)) return true
-  return false
-}
 
 export function ProgressCourseFilterDropdown({
   enrolledCourseCards,
@@ -69,11 +59,11 @@ export function ProgressCourseFilterDropdown({
   }, [selectedCourseId, selectedCourse, resolvedAllLabel, isVi])
 
   const has2SkillsCourses = useMemo(() => {
-    return enrolledCourseCards.some((c) => !isCourse4Skills(c))
+    return enrolledCourseCards.some((c) => getCourseSkillsMode(c) === '2SKILLS')
   }, [enrolledCourseCards])
 
   const has4SkillsCourses = useMemo(() => {
-    return enrolledCourseCards.some((c) => isCourse4Skills(c))
+    return enrolledCourseCards.some((c) => getCourseSkillsMode(c) === '4SKILLS')
   }, [enrolledCourseCards])
 
   return (
@@ -207,7 +197,7 @@ export function ProgressCourseFilterDropdown({
             </span>
             {enrolledCourseCards.map((c) => {
               const isSelected = selectedCourseId === c.course_id
-              const is4K = isCourse4Skills(c)
+              const is4K = getCourseSkillsMode(c) === '4SKILLS'
               return (
                 <button
                   key={c.course_id}
