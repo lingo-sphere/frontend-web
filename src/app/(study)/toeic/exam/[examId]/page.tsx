@@ -120,6 +120,7 @@ export default function ToeicExamAppPage() {
   const [showStageAdvanceConfirm, setShowStageAdvanceConfirm] = useState(false)
   const appliedRestoreVersionRef = useRef<number>(0)
   const pageMountedRef = useRef(true)
+  const contentScrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     pageMountedRef.current = true
@@ -201,10 +202,12 @@ export default function ToeicExamAppPage() {
     writePersistedToeicStage(examId, nextIdx)
     setShowStageIntro(true)
     goToQuestion(targetStage.firstIndex)
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+    contentScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [safeActiveStageIndex, stages, examId, goToQuestion])
+
+  useEffect(() => {
+    contentScrollRef.current?.scrollTo({ top: 0 })
+  }, [state.currentQuestionIndex, showStageIntro])
 
   const handleRetryExam = useCallback(() => {
     clearPersistedToeicStage(examId)
@@ -626,7 +629,9 @@ export default function ToeicExamAppPage() {
   const safeRemainingSeconds = Math.max(0, state.timeRemaining)
 
   return (
-    <div className="min-h-screen bg-surface-secondary">
+    // Khóa chiều cao theo màn hình (trừ thanh header 72px của app): header đề thi + đồng hồ + stepper
+    // luôn cố định, chỉ vùng câu hỏi cuộn bên trong khi nội dung dài
+    <div className="flex h-[calc(100dvh-72px)] flex-col overflow-hidden bg-surface-secondary">
       <ToeicExamHeader
         title={examData?.title || 'TOEIC Exam'}
         currentQuestionIndex={effectiveQuestionIndex}
@@ -652,6 +657,7 @@ export default function ToeicExamAppPage() {
         onRequestSubmitExam={() => setShowSubmitConfirm(true)}
       />
 
+      <div ref={contentScrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {showStageIntro && activeStage ? (
         <ToeicStageIntroCard
           stage={activeStage}
@@ -710,6 +716,7 @@ export default function ToeicExamAppPage() {
           />
         </div>
       )}
+      </div>
 
       {activeStage && nextStage && (
         <ToeicStageAdvanceModal
