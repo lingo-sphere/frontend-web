@@ -199,6 +199,7 @@ export function CourseTestRunnerWorkspace({
     setShowAiDetails,
     aiExplanations,
     wrongQuestionsList,
+    handleExplainMistakes,
     showExitConfirm,
     setShowExitConfirm,
     showSubmitConfirm,
@@ -607,7 +608,7 @@ export function CourseTestRunnerWorkspace({
                 recommendedNextCourses={nextCourses}
                 onShowHistory={() => setShowHistoryModal(true)}
                 onRetry={handleRetryExam}
-                onExplainMistakes={() => {}}
+                onExplainMistakes={handleExplainMistakes}
                 onToggleAiDetails={() => setShowAiDetails(!showAiDetails)}
                 onBackToLessons={onClose}
                 onNavigateCourse={(slugOrId) =>

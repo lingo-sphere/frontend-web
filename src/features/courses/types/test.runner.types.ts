@@ -46,6 +46,7 @@ export interface TestAttemptItem {
 
 export interface WrongQuestionItem {
   skill_type?: string
+  question_id?: string
   question_number: number
   question_text: string
   user_selected_answer: string
@@ -68,12 +69,16 @@ export interface AiExplanationDetail {
   recommended_topic: string
   study_focus?: string
   trap_identified?: string
+  /** true khi lời giải thích được lấy lại từ DB, không tốn lượt gọi AI */
+  from_cache?: boolean
 }
 
 export interface AiExplanationsData {
   summary?: string
   overall_advice?: string
   explanations: AiExplanationDetail[]
+  /** Số câu có lời giải thích sẵn trong DB */
+  cached_count?: number
 }
 
 export function getCorrectOptionIndex(q: CourseTestQuestion, options: string[]): number {
