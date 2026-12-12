@@ -1,11 +1,11 @@
 /**
  * @file course.resources.filter.bar.tsx
- * @description Thanh điều khiển tìm kiếm và chọn bộ lọc loại tài liệu (PDF, Audio, Slide)
+ * @description Thanh điều khiển tìm kiếm và chọn bộ lọc loại tài liệu (PDF, Slide)
  */
 
 import { Search } from 'lucide-react'
 
-export type ResourceFilterType = 'all' | 'current' | 'pdf' | 'audio' | 'slide'
+export type ResourceFilterType = 'all' | 'current' | 'pdf' | 'slide'
 
 interface CourseResourcesFilterBarProps {
   filterType: ResourceFilterType
@@ -26,7 +26,6 @@ export function CourseResourcesFilterBar({
     { id: 'all', label: `Tất cả (${totalResourcesCount})` },
     { id: 'current', label: 'Bài học này' },
     { id: 'pdf', label: '📄 PDF' },
-    { id: 'audio', label: '🎧 Audio MP3' },
     { id: 'slide', label: '📊 Slide & Mindmap' },
   ]
 
