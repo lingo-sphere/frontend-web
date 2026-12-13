@@ -87,7 +87,9 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: clip;
+    /* Không đặt overflow trên html: để overflow của body truyền lên viewport.
+       Nếu html có overflow khác visible, khi antd Modal khóa cuộn (body overflow-y: hidden)
+       body thành vùng cuộn riêng làm header sticky trôi mất và trang bị giật. */
     scrollbar-gutter: stable;
   }
 
