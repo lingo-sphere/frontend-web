@@ -1,6 +1,7 @@
 "use client";
 import { useCourseSkillGrading } from "../hooks/use.course.skill.grading";
 import { CourseSkillPromptContext } from "./course.skill.prompt.context";
+import { courseTeacherGradingMessage, isCourseTeacherGrading } from "../lib/grading-status";
 import type { CourseSkillProfile } from "../services/course.service";
 
 import { useEffect, useState, useRef } from "react";
@@ -65,6 +66,7 @@ export function TestRunnerWritingSection({
   const key = `course-writing:${sessionId}`;
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
+  const waitingForTeacher = isCourseTeacherGrading(result);
   const locked =
     busy ||
     processing ||
@@ -293,8 +295,8 @@ export function TestRunnerWritingSection({
             }
             onClick={submit}
           >
-            {["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "")
-              ? "Đang chờ giáo viên chấm bài nộp…"
+            {waitingForTeacher
+              ? "Chờ giáo viên chấm bài nộp"
               : busy || processing
                 ? "AI đang chấm bài viết…"
                 : sent || result
@@ -308,8 +310,10 @@ export function TestRunnerWritingSection({
           role="status"
           className="rounded-xl border border-border bg-surface-subtle p-3 text-sm"
         >
-          {result?.grading_error ||
-            "Đã lưu bài nộp. AI có tối đa 5 phút để chấm và xác thực; nếu chưa hoàn tất, bài sẽ chuyển sang giáo viên. Kết quả sẽ tự cập nhật."}
+          {waitingForTeacher
+            ? courseTeacherGradingMessage(result)
+            : result?.grading_error ||
+              "Đã lưu bài nộp Writing. AI đang chấm và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau."}
         </p>
       )}
       {graded && (

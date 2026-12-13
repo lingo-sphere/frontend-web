@@ -76,8 +76,10 @@ function resolveSkillPracticePath(skill: string, item?: HomeWeaknessItem): strin
       : '/grammar'
   }
   if (s === 'reading') {
-    return rawTarget && rawTarget !== 'general'
-      ? `/reading?exercise_type=${encodeURIComponent(rawTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ''}`
+    const normalizedTarget = rawTarget.toUpperCase().replace(/[\s-]+/g, '_')
+    const canonicalTarget = normalizedTarget === 'PARAGRAPH_MATCHING' ? 'INFO_MATCHING' : rawTarget
+    return canonicalTarget && canonicalTarget !== 'general'
+      ? `/reading?exercise_type=${encodeURIComponent(canonicalTarget)}${topicLabel ? `&topic_name=${encodeURIComponent(topicLabel)}` : ''}`
       : '/reading'
   }
   if (s === 'listening') {

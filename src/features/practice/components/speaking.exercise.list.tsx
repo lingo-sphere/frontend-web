@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Mic, Volume2, Play, Layers, MessageSquare, Image as ImageIcon, HelpCircle, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mic, Volume2, Play, MessageSquare, Image as ImageIcon, HelpCircle, Sparkles } from 'lucide-react'
 import { Pagination } from '@/components/pagination'
 import { PracticeFilterBar } from '@/features/practice/components/practice.filter.bar'
 import { PracticeModeCards, type PracticeModeItem, type PracticeModeTone } from '@/features/practice/components/practice.mode.cards'
@@ -12,7 +12,7 @@ import {
   usePracticeContextsQuery,
 } from '@/features/practice/components/practice.context.select'
 import { practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
-import type { SpeakingExercise, SpeakingExerciseType } from '@/features/practice/types/speaking'
+import type { SpeakingExercise } from '@/features/practice/types/speaking'
 
 interface SpeakingExerciseListProps {
   embedded?: boolean
@@ -32,7 +32,7 @@ export function SpeakingExerciseList({
 
   const [searchQuery, setSearchQuery] = useState('')
   const [contextFilter, setContextFilter] = useState('')
-  const [typeFilter, setTypeFilter] = useState<SpeakingExerciseType | 'all'>('all')
+  const [typeFilter, setTypeFilter] = useState<string>('')
   const [levelFilters, setLevelFilters] = useState<string[]>([])
   const [cefrFilters, setCefrFilters] = useState<string[]>([])
   const { data: allContexts = [] } = usePracticeContextsQuery({ domain: 'SPEAKING' })
@@ -40,80 +40,53 @@ export function SpeakingExerciseList({
   const PAGE_SIZE = 9
   const [currentPage, setCurrentPage] = useState(1)
 
-  const typeLabels: Record<string, string> = {
-    READ_ALOUD: isVietnamese ? 'Đọc to' : 'Read Aloud',
-    DESCRIBE_PICTURE: isVietnamese ? 'Mô tả tranh' : 'Describe Picture',
-    SHORT_DIALOGUE: isVietnamese ? 'Hội thoại ngắn' : 'Short Dialogue',
-    ANSWER_QUESTION: isVietnamese ? 'Trả lời câu hỏi' : 'Answer Question',
-    OPINION_RESPONSE: isVietnamese ? 'Trình bày quan điểm' : 'Express Opinion',
-    TOPIC: isVietnamese ? 'Chủ đề' : 'Topic',
-    RESPOND_SITUATION: isVietnamese ? 'Phản hồi' : 'Respond',
-    PRONUNCIATION: isVietnamese ? 'Phát âm' : 'Pronunciation',
-    SHADOWING: isVietnamese ? 'Bắt chước' : 'Shadowing',
-  }
+  const typeLabels: Record<string, string> = useMemo(
+    () => ({
+      READ_ALOUD: isVietnamese ? 'Đọc to' : 'Read Aloud',
+      DESCRIBE_PICTURE: isVietnamese ? 'Mô tả tranh' : 'Describe Picture',
+      SHORT_DIALOGUE: isVietnamese ? 'Hội thoại ngắn' : 'Short Dialogue',
+      ANSWER_QUESTION: isVietnamese ? 'Trả lời câu hỏi' : 'Answer Question',
+      OPINION_RESPONSE: isVietnamese ? 'Trình bày quan điểm' : 'Express Opinion',
+      TOPIC: isVietnamese ? 'Chủ đề' : 'Topic',
+      RESPOND_SITUATION: isVietnamese ? 'Phản hồi' : 'Respond',
+      PRONUNCIATION: isVietnamese ? 'Phát âm' : 'Pronunciation',
+      SHADOWING: isVietnamese ? 'Bắt chước' : 'Shadowing',
+      REPEAT_AFTER_AUDIO: isVietnamese ? 'Nghe và nhắc lại' : 'Listen & Repeat',
+      SHADOW_SPEAKING: isVietnamese ? 'Luyện nói đuổi' : 'Shadow Speaking',
+    }),
+    [isVietnamese],
+  )
 
-  const filteredExercises = useMemo(() => {
-    return exercises.filter((ex) => {
-      if (searchQuery.trim()) {
-        const query = searchQuery.trim().toLowerCase()
-        const matchesSearch =
-          ex.title.toLowerCase().includes(query) ||
-          ex.title_vi?.toLowerCase().includes(query) ||
-          ex.topic_name?.toLowerCase().includes(query)
-        if (!matchesSearch) return false
-      }
-      if (contextFilter && !matchesPracticeContext(ex as any, contextFilter, allContexts)) {
-        return false
-      }
-      if (typeFilter !== 'all' && ex.exercise_type !== typeFilter) return false
-      if (levelFilters.length > 0 && !levelFilters.includes(ex.difficulty_level || 'MEDIUM')) return false
-      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
-      return true
-    })
-  }, [exercises, searchQuery, contextFilter, allContexts, typeFilter, levelFilters, cefrFilters])
-
-  const totalPages = Math.max(1, Math.ceil(filteredExercises.length / PAGE_SIZE))
-  const page = Math.min(currentPage, totalPages)
-
-  const paginatedExercises = useMemo(() => {
-    const start = (page - 1) * PAGE_SIZE
-    return filteredExercises.slice(start, start + PAGE_SIZE)
-  }, [filteredExercises, page])
-
-  const speakingModeItems = useMemo<PracticeModeItem<SpeakingExerciseType | 'all'>[]>(() => {
+  const speakingModeItems = useMemo<PracticeModeItem<string>[]>(() => {
     const descMap: Record<string, { vi: string; en: string; icon: typeof Mic; tone: PracticeModeTone }> = {
-      READ_ALOUD: { vi: 'Đọc to đoạn văn chuẩn phát âm, trọng âm và ngữ điệu tự nhiên.', en: 'Read passages aloud with clear pronunciation and intonation.', icon: Volume2, tone: 'emerald' },
-      DESCRIBE_PICTURE: { vi: 'Quan sát hình ảnh và mô tả chi tiết bối cảnh, hành động.', en: 'Describe scenes, people, and actions shown in a photograph.', icon: ImageIcon, tone: 'teal' },
-      SHORT_DIALOGUE: { vi: 'Thực hành hội thoại ngắn tương tác trực tiếp với AI theo tình huống.', en: 'Practice short interactive dialogues with AI in real scenarios.', icon: MessageSquare, tone: 'amber' },
-      ANSWER_QUESTION: { vi: 'Nghe câu hỏi và phản xạ trả lời nhanh, rõ ý trong thời gian quy định.', en: 'Respond clearly and concisely to timed interview questions.', icon: HelpCircle, tone: 'violet' },
-      OPINION_RESPONSE: { vi: 'Trình bày và bảo vệ quan điểm cá nhân mạch lạc, thuyết phục.', en: 'Express and support your opinion clearly on a given topic.', icon: Sparkles, tone: 'rose' },
-      TOPIC: { vi: 'Nói tự do theo chủ đề quen thuộc và nhận chấm điểm phát âm AI.', en: 'Speak freely on a topic and receive AI pronunciation feedback.', icon: Mic, tone: 'emerald' },
+      READ_ALOUD: { vi: 'Đọc to đoạn văn chuẩn phát âm, trọng âm và ngữ điệu tự nhiên.', en: 'Read passages aloud with clear pronunciation and intonation.', icon: Volume2, tone: 'indigo' },
+      DESCRIBE_PICTURE: { vi: 'Quan sát hình ảnh và mô tả chi tiết bối cảnh, hành động.', en: 'Describe scenes, people, and actions shown in a photograph.', icon: ImageIcon, tone: 'emerald' },
+      SHORT_DIALOGUE: { vi: 'Thực hành hội thoại ngắn tương tác trực tiếp với AI theo tình huống.', en: 'Practice short interactive dialogues with AI in real scenarios.', icon: MessageSquare, tone: 'teal' },
+      ANSWER_QUESTION: { vi: 'Nghe câu hỏi và phản xạ trả lời nhanh, rõ ý trong thời gian quy định.', en: 'Respond clearly and concisely to timed interview questions.', icon: HelpCircle, tone: 'amber' },
+      OPINION_RESPONSE: { vi: 'Trình bày và bảo vệ quan điểm cá nhân mạch lạc, thuyết phục.', en: 'Express and support your opinion clearly on a given topic.', icon: Sparkles, tone: 'violet' },
+      TOPIC: { vi: 'Nói tự do theo chủ đề quen thuộc và nhận chấm điểm phát âm AI.', en: 'Speak freely on a topic and receive AI pronunciation feedback.', icon: Mic, tone: 'rose' },
       RESPOND_SITUATION: { vi: 'Xử lý tình huống giao tiếp thực tế với cách diễn đạt tự nhiên.', en: 'Respond naturally to everyday workplace and life situations.', icon: MessageSquare, tone: 'teal' },
       PRONUNCIATION: { vi: 'Luyện chuẩn từng âm vị và nhận phân tích phát âm chi tiết.', en: 'Drill tricky phonemes with detailed pronunciation scoring.', icon: Volume2, tone: 'amber' },
       SHADOWING: { vi: 'Nghe và nói đuổi theo giọng mẫu để cải thiện nhịp điệu nói.', en: 'Shadow native audio to boost rhythm and speaking fluency.', icon: Mic, tone: 'violet' },
+      REPEAT_AFTER_AUDIO: { vi: 'Nghe câu mẫu và lặp lại chuẩn ngữ âm, nhấn trọng âm tự nhiên.', en: 'Listen to model audio and repeat with accurate pronunciation.', icon: Volume2, tone: 'emerald' },
+      SHADOW_SPEAKING: { vi: 'Nói đuổi theo nhịp người bản xứ để tăng độ trôi chảy và ngữ điệu.', en: 'Shadow native speech to strengthen rhythm and fluency.', icon: Mic, tone: 'violet' },
     }
-    const items: PracticeModeItem<SpeakingExerciseType | 'all'>[] = [
-      {
-        id: 'all',
-        label: isVietnamese ? 'Tất cả bài nói' : 'All Speaking',
-        eyebrow: isVietnamese ? 'Tổng hợp dạng bài' : 'All Types',
-        tag: isVietnamese ? 'Tất cả' : 'All',
-        description: isVietnamese
-          ? 'Xem toàn bộ các dạng bài luyện nói, hội thoại và chấm phát âm AI.'
-          : 'Browse all speaking exercises, dialogues, and AI pronunciation drills.',
-        icon: Layers,
-        tone: 'indigo',
-        count: exercises.length,
-      },
+    const orderedTypes = [
+      ...Object.keys(typeLabels),
+      ...Array.from(new Set(exercises.map((ex) => ex.exercise_type).filter(Boolean))).filter(
+        (type) => !(type in typeLabels),
+      ),
     ]
-    const tones: PracticeModeTone[] = ['emerald', 'teal', 'amber', 'violet', 'rose']
+    const items: PracticeModeItem<string>[] = []
+    const tones: PracticeModeTone[] = ['indigo', 'emerald', 'teal', 'amber', 'violet', 'rose']
     let idx = 0
-    for (const [type, label] of Object.entries(typeLabels)) {
+    for (const type of orderedTypes) {
       const count = exercises.filter((ex) => ex.exercise_type === type).length
       if (count === 0) continue
+      const label = typeLabels[type] || type
       const meta = descMap[type]
       items.push({
-        id: type as SpeakingExerciseType,
+        id: type,
         label,
         eyebrow: isVietnamese ? 'Luyện nói AI' : 'AI Speaking',
         tag: label,
@@ -125,13 +98,55 @@ export function SpeakingExerciseList({
             ? 'Luyện kỹ năng nói theo chủ đề và nhận đánh giá AI chi tiết.'
             : 'Practice speaking with detailed AI pronunciation feedback.',
         icon: meta ? meta.icon : Mic,
-        tone: meta ? meta.tone : tones[idx % tones.length],
+        tone: idx === 0 ? 'indigo' : meta ? meta.tone : tones[idx % tones.length],
         count,
       })
       idx += 1
     }
     return items
   }, [exercises, isVietnamese, typeLabels])
+
+  const activeType = useMemo(() => {
+    if (typeFilter && speakingModeItems.some((item) => item.id === typeFilter)) {
+      return typeFilter
+    }
+    return speakingModeItems[0]?.id ?? ''
+  }, [typeFilter, speakingModeItems])
+
+  const filteredExercises = useMemo(() => {
+    return exercises.filter((ex) => {
+      if (searchQuery.trim()) {
+        const query = searchQuery.trim().toLowerCase()
+        const matchesSearch =
+          ex.title.toLowerCase().includes(query) ||
+          ex.title_vi?.toLowerCase().includes(query) ||
+          ex.topic_name?.toLowerCase().includes(query)
+        if (!matchesSearch) return false
+      }
+      if (
+        contextFilter &&
+        !matchesPracticeContext(
+          ex as Parameters<typeof matchesPracticeContext>[0],
+          contextFilter,
+          allContexts,
+        )
+      ) {
+        return false
+      }
+      if (activeType && ex.exercise_type !== activeType) return false
+      if (levelFilters.length > 0 && !levelFilters.includes(ex.difficulty_level || 'MEDIUM')) return false
+      if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
+      return true
+    })
+  }, [exercises, searchQuery, contextFilter, allContexts, activeType, levelFilters, cefrFilters])
+
+  const totalPages = Math.max(1, Math.ceil(filteredExercises.length / PAGE_SIZE))
+  const page = Math.min(currentPage, totalPages)
+
+  const paginatedExercises = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE
+    return filteredExercises.slice(start, start + PAGE_SIZE)
+  }, [filteredExercises, page])
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
@@ -161,13 +176,15 @@ export function SpeakingExerciseList({
       )}
 
       <div className="mb-4 space-y-4">
-        <PracticeModeCards
-          items={speakingModeItems}
-          activeId={typeFilter}
-          isVi={isVietnamese}
-          ariaLabel={isVietnamese ? 'Chế độ luyện nói Speaking' : 'Speaking practice modes'}
-          onSelect={(val) => { setTypeFilter(val); setCurrentPage(1) }}
-        />
+        {speakingModeItems.length > 0 && (
+          <PracticeModeCards
+            items={speakingModeItems}
+            activeId={activeType}
+            isVi={isVietnamese}
+            ariaLabel={isVietnamese ? 'Chế độ luyện nói Speaking' : 'Speaking practice modes'}
+            onSelect={(val) => { setTypeFilter(val); setCurrentPage(1) }}
+          />
+        )}
 
         <PracticeFilterBar
           isVietnamese={isVietnamese}

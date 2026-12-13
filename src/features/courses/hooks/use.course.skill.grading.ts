@@ -8,7 +8,7 @@ import {
 import { writeSkillDraft } from "@/features/practice/lib/skill-draft";
 
 const pending = (result?: SpeakingSubmissionResponse) =>
-  ["PENDING", "PROCESSING", "REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "");
+  ["PENDING", "PROCESSING", "GRADING_FAILED", "REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "");
 
 /** Restores a server-owned submission and follows its grade without resubmitting audio/text. */
 export function useCourseSkillGrading({
@@ -97,7 +97,7 @@ export function useCourseSkillGrading({
       if (active)
         timer = setTimeout(
           () => void poll(),
-          ["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "") ? 15000 : 3000,
+          result?.status === "TEACHER_GRADING" ? 15000 : 3000,
         );
     };
     timer = setTimeout(() => void poll(), 1000);

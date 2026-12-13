@@ -12,6 +12,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { SpeakingExercise, RecordingState, SpeakingExerciseType, DialogueTurnAttemptResult } from '@/features/practice/types/speaking'
 import { toast } from '@/store/toast.store'
 import { SpeakingPromptCard } from '@/features/practice/components/speaking.prompt.card'
+import { SpeakingAudioTipsCard } from '@/features/practice/components/speaking.audio.tips'
 import { SpeakingRecorderPanel } from '@/features/practice/components/speaking.recorder.panel'
 import { SpeakingDialogueWorkspace } from '@/features/practice/components/speaking.dialogue.workspace'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
@@ -88,7 +89,7 @@ export function SpeakingWorkspace({
         onBackgroundExit={onBackgroundExit}
         onSubmit={onSubmit}
         isSubmitting={isSubmitting}
-      gradingProgress={gradingProgress}
+        gradingProgress={gradingProgress}
       />
     )
   }
@@ -501,6 +502,7 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
       </header>
 
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 pt-4 pb-6 sm:px-6">
+        <SpeakingAudioTipsCard isVietnamese={isVietnamese} compact />
         <section aria-label={isVietnamese ? 'Đề bài và hướng dẫn' : 'Task and instructions'} className="min-w-0">
           <SpeakingPromptCard
             exercise={exercise}

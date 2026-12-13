@@ -23,9 +23,10 @@ import {
 import {
   formatReadingSkillLabel,
   formatReadingTypeLabel,
-  isValidReadingType,
+  normalizeReadingTypeAlias,
   resolveReadingTabFromSearch,
 } from '@/features/practice/lib/reading-display'
+import { formatDimensionName } from '@/features/progress/components/progress.helpers'
 import { readingPracticeService } from '@/features/practice/services/reading-practice.service'
 import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
@@ -68,8 +69,12 @@ function ReadingPractice() {
     : 'all'
   const topicNameParam = params.get('topic_name') || ''
   const skillFilterParam = params.get('exercise_type') || ''
+  const isSkillTabAlias = Boolean(normalizeReadingTypeAlias(skillFilterParam))
+  const formattedTopicBannerName = topicNameParam
+    ? formatDimensionName(topicNameParam, isVi)
+    : ''
   const showDeepLinkBanner = Boolean(
-    topicNameParam || (skillFilterParam && !isValidReadingType(skillFilterParam)),
+    formattedTopicBannerName || (skillFilterParam && !isSkillTabAlias),
   )
   const pageParam = Number(params.get('page') || 1)
   const currentPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
@@ -399,9 +404,9 @@ function ReadingPractice() {
                 <Sparkles className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                 <span>
                   {isVi ? 'Đang gợi ý bài đọc ôn tập:' : 'Recommended review focus:'}{' '}
-                  {topicNameParam && <strong>{topicNameParam}</strong>}
-                  {topicNameParam && skillFilterParam && !isValidReadingType(skillFilterParam) ? ' · ' : ''}
-                  {skillFilterParam && !isValidReadingType(skillFilterParam) && (
+                  {formattedTopicBannerName && <strong>{formattedTopicBannerName}</strong>}
+                  {formattedTopicBannerName && skillFilterParam && !isSkillTabAlias ? ' · ' : ''}
+                  {skillFilterParam && !isSkillTabAlias && (
                     <span>{formatReadingSkillLabel(skillFilterParam, isVi)}</span>
                   )}
                 </span>

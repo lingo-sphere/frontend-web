@@ -176,6 +176,16 @@ export interface SpeakingSrsDueExercise {
   last_pronunciation_score?: number | null
   last_practiced_at?: string | null
   is_due: boolean
+  source_type?: 'PRACTICE' | 'EXAM' | 'COURSE'
+  source_meta?: {
+    exam_id?: string
+    attempt_id?: string
+    question_number?: number
+    course_id?: string
+    session_id?: string
+    test_type?: string
+  } | null
+  recommended_exercise_id?: string | null
 }
 
 export interface SpeakingMispronouncedWord {
@@ -189,6 +199,16 @@ export interface SpeakingMispronouncedWord {
   last_exercise_id?: string
   last_exercise_title?: string
   last_occurred_at: string
+  source_type?: 'PRACTICE' | 'EXAM' | 'COURSE'
+  source_meta?: {
+    exam_id?: string
+    attempt_id?: string
+    question_number?: number
+    course_id?: string
+    session_id?: string
+    test_type?: string
+  } | null
+  recommended_exercise_id?: string | null
 }
 
 export interface SpeakingPhonemeError {
@@ -210,6 +230,16 @@ export interface SpeakingGrammarError {
   exercise_id?: string
   exercise_title?: string
   occurred_at: string
+  source_type?: 'PRACTICE' | 'EXAM' | 'COURSE'
+  source_meta?: {
+    exam_id?: string
+    attempt_id?: string
+    question_number?: number
+    course_id?: string
+    session_id?: string
+    test_type?: string
+  } | null
+  recommended_exercise_id?: string | null
 }
 
 export interface SpeakingContextImprovement {

@@ -59,3 +59,12 @@ package-lock.json
 
 # Browser test screenshots and local verification logs
 /.tmp/
+
+# Keep focused regression tests versioned.
+!/tests/
+/tests/*
+!/tests/dashboard-rhythm.test.cjs
+!/tests/course-grading-status.test.cjs
+!/tests/course-chapter-access.test.cjs
+!/tests/course-test-clock.test.cjs
+!/tests/practice-clocks.test.cjs

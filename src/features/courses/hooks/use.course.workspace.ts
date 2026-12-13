@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { courseService } from '@/features/courses/services/course.service'
+import { hasGrantedChapterAccess } from '@/features/courses/lib/chapter-access'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { courseKeys } from '@/features/courses/keys/course.keys'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
@@ -152,7 +153,11 @@ export function useCourseWorkspace(courseId: string) {
           (Boolean(prevMod?.challenge_taken) && prevScore >= prevPassingScore) ||
           (prevQuestionsCount === 0 && isPrevAllCompleted)
       )
-      if (!passedChallenge) {
+      const currentChapter = activeCourse.chapters[i]
+      const currentMod = progressDetail?.modules_progress?.find(
+        (m: ModuleProgressInfo) => m.module_id === currentChapter.id || m.order_index === (currentChapter.order || i + 1)
+      )
+      if (!passedChallenge && !hasGrantedChapterAccess(currentMod, prevMod)) {
         set.add(activeCourse.chapters[i].id)
       }
     }

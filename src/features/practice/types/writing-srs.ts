@@ -1,5 +1,14 @@
 // Kiểu dữ liệu cho hệ thống ôn tập lỗi sai Writing theo chuẩn SRS.
 export type WritingSrsKind = "GRAMMAR" | "VOCABULARY" | "COMMUNICATION";
+export type WritingSrsSourceType = "PRACTICE" | "EXAM" | "COURSE";
+export interface WritingSrsSourceMeta {
+  exam_id?: string;
+  attempt_id?: string;
+  question_number?: number;
+  course_id?: string;
+  session_id?: string;
+  test_type?: string;
+}
 export type WritingSrsFilter = {
   status: string;
   kind: string;
@@ -27,8 +36,12 @@ export interface WritingSrsItem {
     independent_successes: number;
     last_exercise_title: string;
     last_submission_id: string;
+    last_source_type?: WritingSrsSourceType;
+    last_source_meta?: WritingSrsSourceMeta | null;
     last_error_submission_id?: string;
     last_error_exercise_title?: string;
+    last_error_source_type?: WritingSrsSourceType;
+    last_error_source_meta?: WritingSrsSourceMeta | null;
     last_observed_at: string;
     context_stats: Array<{
       context_id: string;
@@ -70,6 +83,8 @@ export interface WritingSrsDetail {
   history: Array<{
     submission_id: string;
     exercise_id: string;
+    source_type?: WritingSrsSourceType;
+    source_meta?: WritingSrsSourceMeta | null;
     created_at: string;
     observations: Array<{
       key: string;
