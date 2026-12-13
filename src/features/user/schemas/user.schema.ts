@@ -39,6 +39,7 @@ export const UserSchema = z.object({
   placement_4skills_speaking_score: z.number().nullable().optional(),
   placement_4skills_writing_score: z.number().nullable().optional(),
   target_toeic_4skills_score: z.number().nullable().optional(),
+  target_toeic_4skills_sw_score: z.number().nullable().optional(),
   placement_tested_at: z.string().nullable().optional(),
   is_score_manually_edited: z.boolean().optional(),
   streak_count: z.number().optional(),

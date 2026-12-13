@@ -42,6 +42,7 @@ export interface User {
   placement_4skills_speaking_score?: number | null
   placement_4skills_writing_score?: number | null
   target_toeic_4skills_score?: number | null
+  target_toeic_4skills_sw_score?: number | null
   placement_tested_at?: string | null
   is_score_manually_edited?: boolean
 

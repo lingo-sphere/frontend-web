@@ -159,6 +159,21 @@ export function UserScoreEditModal({
     return Math.min(990, Math.max(650, initialLr4K > 0 ? Math.ceil((initialLr4K + 50) / 10) * 10 : 650))
   })
 
+  // Mục tiêu Nói & Viết (0 - 400) của thang 4 kỹ năng, tách riêng với mục tiêu L&R
+  const initialSw4K = speaking4K + writing4K
+  const [targetSw4K, setTargetSw4K] = useState<number>(() => {
+    const rawExisting =
+      typeof currentScores.target_toeic_4skills_sw_score === 'number' && currentScores.target_toeic_4skills_sw_score > 0
+        ? currentScores.target_toeic_4skills_sw_score
+        : typeof storedUser?.target_toeic_4skills_sw_score === 'number' && storedUser.target_toeic_4skills_sw_score > 0
+        ? storedUser.target_toeic_4skills_sw_score
+        : 0
+    const existing = rawExisting > 0 ? Math.min(400, rawExisting) : 0
+    if (existing > initialSw4K) return existing
+    if (initialSw4K >= 400) return 400
+    return Math.min(400, Math.max(260, Math.ceil((initialSw4K + 40) / 10) * 10))
+  })
+
   const [isSaving, setIsSaving] = useState<boolean>(false)
 
   // Khóa cuộn trang nền khi modal mở để trang phía sau không trôi theo
@@ -182,9 +197,14 @@ export function UserScoreEditModal({
   const calculatedSwTotal = is4Skills ? speaking4K + writing4K : 0
 
   const currentTargetScore = is4Skills ? target4K : target2K
-  const isTargetInvalid =
+  const isLrTargetInvalid =
     (calculatedLrTotal < maxLrScore && currentTargetScore <= calculatedLrTotal) ||
     currentTargetScore > maxLrScore
+  const isSwTargetInvalid =
+    is4Skills &&
+    ((calculatedSwTotal < maxSwScore && targetSw4K <= calculatedSwTotal) || targetSw4K > maxSwScore)
+  const isTargetInvalid = isLrTargetInvalid || isSwTargetInvalid
+  const suggestedSwTarget = Math.min(maxSwScore, Math.max(calculatedSwTotal + 10, Math.ceil((calculatedSwTotal + 40) / 10) * 10))
 
   const handleListening2KChange = (val: number) => {
     const clamped = Math.min(495, Math.max(0, val))
@@ -296,6 +316,15 @@ export function UserScoreEditModal({
         )
         return
       }
+      const swTotal4K = speaking4K + writing4K
+      if (targetSw4K > 400 || (swTotal4K < 400 && targetSw4K <= swTotal4K)) {
+        toast.error(
+          isVi
+            ? `Mục tiêu S&W phải lớn hơn tổng điểm Nói + Viết hiện tại (${swTotal4K}đ) và tối đa 400đ.`
+            : `S&W target must be greater than your current Speaking + Writing total (${swTotal4K}) and at most 400.`,
+        )
+        return
+      }
     } else {
       const total2K = listening2K + reading2K
       if (listening2K < 0 || listening2K > 495) {
@@ -365,6 +394,7 @@ export function UserScoreEditModal({
         placement_4skills_speaking_score: speaking4K,
         placement_4skills_writing_score: writing4K,
         target_toeic_4skills_score: target4K > 0 ? target4K : undefined,
+        target_toeic_4skills_sw_score: targetSw4K > 0 ? targetSw4K : undefined,
       }
 
       const updatedUser = await userService.updateProfile(payload)
@@ -632,48 +662,90 @@ export function UserScoreEditModal({
             )}
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                {isVi ? 'Mục tiêu L&R (tối đa 990):' : 'L&R Target (max 990):'}
-              </label>
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {isVi ? `Tối đa: ${maxLrScore}đ` : `Max: ${maxLrScore}`}
-              </span>
+          {/* Mục tiêu: 2 kỹ năng chỉ có L&R; 4 kỹ năng có thêm mục tiêu S&W riêng (TOEIC chấm 2 bài tách biệt) */}
+          <div className={is4Skills ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : ''}>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  {isVi ? 'Mục tiêu L&R:' : 'L&R Target:'}
+                </label>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  {isVi ? `Tối đa ${maxLrScore}đ` : `Max ${maxLrScore}`}
+                </span>
+              </div>
+              <input
+                type="number"
+                min={Math.min(maxLrScore, calculatedLrTotal + 5)}
+                max={maxLrScore}
+                step={5}
+                value={currentTargetScore}
+                onChange={(e) => {
+                  const val = Math.min(maxLrScore, Math.max(0, Number(e.target.value)))
+                  if (is4Skills) {
+                    setTarget4K(val)
+                  } else {
+                    setTarget2K(val)
+                  }
+                }}
+                className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 transition-all ${
+                  isLrTargetInvalid
+                    ? 'border-rose-400 dark:border-rose-600 focus:ring-rose-500/20 text-rose-600 dark:text-rose-400'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-indigo-500/20'
+                }`}
+              />
             </div>
-            <input
-              type="number"
-              min={Math.min(maxLrScore, calculatedLrTotal + 5)}
-              max={maxLrScore}
-              step={5}
-              value={currentTargetScore}
-              onChange={(e) => {
-                const val = Math.min(maxLrScore, Math.max(0, Number(e.target.value)))
-                if (is4Skills) {
-                  setTarget4K(val)
-                } else {
-                  setTarget2K(val)
-                }
-              }}
-              className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 transition-all ${
-                isTargetInvalid
-                  ? 'border-rose-400 dark:border-rose-600 focus:ring-rose-500/20 text-rose-600 dark:text-rose-400'
-                  : 'border-slate-200 dark:border-slate-700 focus:ring-indigo-500/20'
-              }`}
-            />
-            {isTargetInvalid ? (
-              <p className="text-[11px] font-bold text-rose-500 mt-1">
-                {isVi
-                  ? `Lưu ý: Mục tiêu L&R phải lớn hơn tổng điểm L&R hiện tại (${calculatedLrTotal}đ) và tối đa ${maxLrScore}đ. Gợi ý: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}đ`
-                  : `Note: L&R target must be higher than your current L&R score (${calculatedLrTotal}) and at most ${maxLrScore}. Suggested: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}`}
-              </p>
-            ) : (
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                {isVi
-                  ? `Mục tiêu L&R cần cao hơn điểm L&R hiện tại (${calculatedLrTotal}đ) để hệ thống xây dựng lộ trình cải thiện.`
-                  : `Your L&R target should be higher than your current L&R score (${calculatedLrTotal}) so we can build an improvement roadmap.`}
-              </p>
+            {is4Skills && (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    {isVi ? 'Mục tiêu S&W:' : 'S&W Target:'}
+                  </label>
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    {isVi ? `Tối đa ${maxSwScore}đ` : `Max ${maxSwScore}`}
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  min={Math.min(maxSwScore, calculatedSwTotal + 10)}
+                  max={maxSwScore}
+                  step={10}
+                  value={targetSw4K}
+                  onChange={(e) => setTargetSw4K(Math.min(maxSwScore, Math.max(0, Number(e.target.value))))}
+                  className={`w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 transition-all ${
+                  isSwTargetInvalid
+                    ? 'border-rose-400 dark:border-rose-600 focus:ring-rose-500/20 text-rose-600 dark:text-rose-400'
+                    : 'border-slate-200 dark:border-slate-700 focus:ring-indigo-500/20'
+                }`}
+                />
+              </div>
             )}
+          </div>
+          <div className="-mt-2 space-y-1">
+            {isLrTargetInvalid ? (
+              <p className="text-[11px] font-bold text-rose-500">
+                {isVi
+                  ? `Mục tiêu L&R phải lớn hơn điểm L&R hiện tại (${calculatedLrTotal}đ) và tối đa ${maxLrScore}đ. Gợi ý: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}đ`
+                  : `L&R target must be higher than your current L&R score (${calculatedLrTotal}) and at most ${maxLrScore}. Suggested: ${Math.min(maxLrScore, Math.max(calculatedLrTotal + 10, Math.ceil((calculatedLrTotal + 50) / 10) * 10))}`}
+              </p>
+            ) : null}
+            {isSwTargetInvalid ? (
+              <p className="text-[11px] font-bold text-rose-500">
+                {isVi
+                  ? `Mục tiêu S&W phải lớn hơn điểm Nói + Viết hiện tại (${calculatedSwTotal}đ) và tối đa ${maxSwScore}đ. Gợi ý: ${suggestedSwTarget}đ`
+                  : `S&W target must be higher than your current Speaking + Writing score (${calculatedSwTotal}) and at most ${maxSwScore}. Suggested: ${suggestedSwTarget}`}
+              </p>
+            ) : null}
+            {!isTargetInvalid ? (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {is4Skills
+                  ? isVi
+                    ? `TOEIC 4 kỹ năng gồm 2 bài thi riêng: Nghe & Đọc (tối đa 990) và Nói & Viết (tối đa 400). Mục tiêu cần cao hơn điểm hiện tại (L&R ${calculatedLrTotal}đ • S&W ${calculatedSwTotal}đ).`
+                    : `4-skill TOEIC has two separate tests: L&R (max 990) and S&W (max 400). Targets should be higher than your current scores (L&R ${calculatedLrTotal} • S&W ${calculatedSwTotal}).`
+                  : isVi
+                    ? `Mục tiêu L&R cần cao hơn điểm L&R hiện tại (${calculatedLrTotal}đ) để hệ thống xây dựng lộ trình cải thiện.`
+                    : `Your L&R target should be higher than your current L&R score (${calculatedLrTotal}) so we can build an improvement roadmap.`}
+              </p>
+            ) : null}
           </div>
         </div>
 

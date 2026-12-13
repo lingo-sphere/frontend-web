@@ -33,6 +33,7 @@ export interface UserScoreData {
   placement_4skills_speaking_score?: number
   placement_4skills_writing_score?: number
   target_toeic_4skills_score?: number
+  target_toeic_4skills_sw_score?: number
   target_toeic_score?: number
   current_estimated_score?: number
   is_score_manually_edited?: boolean

@@ -123,6 +123,8 @@ export default function PlacementTestPage() {
     ? user.target_toeic_score
     : 0
   const target4K = Math.min(990, Math.max(0, rawTarget4K))
+  // Mục tiêu Nói & Viết (thang 4 kỹ năng, tối đa 400)
+  const targetSw4K = Math.min(400, Math.max(0, Number(user?.target_toeic_4skills_sw_score) || 0))
 
   const hasTested4K = Boolean(
     lrTotal4K > 0 ||
@@ -362,6 +364,13 @@ export default function PlacementTestPage() {
                           <strong className="text-white">
                             {currentTargetScore} / 990
                           </strong>
+                          {is4Skills && targetSw4K > 0 && (
+                            <>
+                              <span className="mx-1.5 text-amber-300/60">•</span>
+                              {isVietnamese ? 'S&W:' : 'S&W:'}{' '}
+                              <strong className="text-white">{targetSw4K} / 400</strong>
+                            </>
+                          )}
                         </span>
                       </div>
                     )}

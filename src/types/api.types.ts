@@ -55,6 +55,7 @@ export interface User {
   placement_4skills_speaking_score?: number | null
   placement_4skills_writing_score?: number | null
   target_toeic_4skills_score?: number | null
+  target_toeic_4skills_sw_score?: number | null
   placement_tested_at?: string | null
   is_score_manually_edited?: boolean
   streak_count?: number
@@ -99,6 +100,7 @@ export interface UpdateUserProfilePayload {
   placement_4skills_speaking_score?: number
   placement_4skills_writing_score?: number
   target_toeic_4skills_score?: number
+  target_toeic_4skills_sw_score?: number
   placement_tested_at?: string
   is_score_manually_edited?: boolean
   learning_goal_minutes_per_day?: number
