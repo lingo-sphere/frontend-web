@@ -28,6 +28,8 @@ interface Props {
   prompt: string;
   fileUrl?: string;
   profile?: CourseSkillProfile;
+  /** Thứ tự câu trong đề khi có nhiều câu cùng kỹ năng */
+  taskIndex?: number;
   initialResult?: WritingSubmissionResponse;
   inputLocked?: boolean;
   onResult?: (result: WritingSubmissionResponse) => void;
@@ -39,6 +41,7 @@ export function TestRunnerWritingSection({
   prompt,
   fileUrl,
   profile,
+  taskIndex = 0,
   initialResult,
   inputLocked,
   onResult,
@@ -48,6 +51,7 @@ export function TestRunnerWritingSection({
     courseId,
     sessionId,
     skill: "WRITING",
+    taskIndex,
     initialResult,
     onResult,
   });
@@ -63,7 +67,7 @@ export function TestRunnerWritingSection({
   }, []);
   const [sent, setSent] = useState(false);
   const [ready, setReady] = useState(false);
-  const key = `course-writing:${sessionId}`;
+  const key = `course-writing:${sessionId}${taskIndex ? `:t${taskIndex}` : ""}`;
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
   const waitingForTeacher = isCourseTeacherGrading(result);
@@ -131,6 +135,7 @@ export function TestRunnerWritingSection({
       const essayText = text || result?.essay_text || "";
       const response = await courseService.submitWritingSubmission(courseId, {
         session_id: sessionId,
+        task_index: taskIndex,
         essay_text: essayText,
       });
       if (mountedRef.current) {

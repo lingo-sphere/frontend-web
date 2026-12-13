@@ -21,7 +21,7 @@ import {
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
 import { toast } from '@/store/toast.store'
-import { courseService } from '@/features/courses/services/course.service'
+import { courseService, type SpeakingSubmissionResponse } from '@/features/courses/services/course.service'
 import { courseSkillPracticeUrl } from '@/features/courses/lib/mistake-domain'
 import {
   mapCourseQuestionsToToeic,
@@ -178,6 +178,8 @@ export function CourseTestRunnerWorkspace({
     is4Skills,
     hasSpeakingPrompt,
     hasWritingPrompt,
+    speakingTasks,
+    writingTasks,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,
     effectiveWritingPrompt,
@@ -255,14 +257,32 @@ export function CourseTestRunnerWorkspace({
     clampedStageIndex + 1 < stages.length ? stages[clampedStageIndex + 1] : null
   const isLastStage = !nextStage
 
-  const speakingSubmission = skillSubmissions.find(
-    (item) => item.skill === 'SPEAKING',
-  )
-  const writingSubmission = skillSubmissions.find(
-    (item) => item.skill === 'WRITING',
-  )
-  const speakingSubmitted = Boolean(speakingSubmission)
-  const writingSubmitted = Boolean(writingSubmission)
+  // Đề có thể có nhiều câu Speaking/Writing: mỗi câu là một bài nộp riêng (task_index).
+  const findTaskSubmission = (skill: 'SPEAKING' | 'WRITING', taskIndex: number) =>
+    skillSubmissions.find((item) => item.skill === skill && (item.task_index ?? 0) === taskIndex)
+  const summarySubmission = (skill: 'SPEAKING' | 'WRITING') => {
+    const rows = skillSubmissions.filter((item) => item.skill === skill)
+    return rows.find((item) => !['AI_GRADED', 'TEACHER_REVIEWED'].includes(item.status)) || rows[0]
+  }
+  const speakingTaskTotal = Math.max(1, speakingTasks.length)
+  const writingTaskTotal = Math.max(1, writingTasks.length)
+  const speakingSubmittedCount = new Set(
+    skillSubmissions.filter((item) => item.skill === 'SPEAKING').map((item) => item.task_index ?? 0),
+  ).size
+  const writingSubmittedCount = new Set(
+    skillSubmissions.filter((item) => item.skill === 'WRITING').map((item) => item.task_index ?? 0),
+  ).size
+  const speakingSubmission = summarySubmission('SPEAKING')
+  const writingSubmission = summarySubmission('WRITING')
+  const speakingSubmitted = speakingSubmittedCount >= speakingTaskTotal
+  const writingSubmitted = writingSubmittedCount >= writingTaskTotal
+  const [activeSpeakingTask, setActiveSpeakingTask] = useState(0)
+  const [activeWritingTask, setActiveWritingTask] = useState(0)
+  const upsertSkillResult = (skill: 'SPEAKING' | 'WRITING', taskIndex: number, result: SpeakingSubmissionResponse) =>
+    setSkillSubmissions((previous) => [
+      ...previous.filter((item) => !(item.skill === skill && (item.task_index ?? 0) === taskIndex)),
+      { ...result, task_index: result.task_index ?? taskIndex },
+    ])
   const mcqAnsweredCount = Object.keys(selectedAnswers).length
   const mcqUnansweredCount = Math.max(0, rawQuestions.length - mcqAnsweredCount)
 
@@ -1221,30 +1241,51 @@ export function CourseTestRunnerWorkspace({
                 </div>
               )}
 
-              <TestRunnerSpeakingSection
-                key={`speaking:${sessionId}`}
-                courseId={courseId}
-                sessionId={sessionId}
-                moduleId={chapter?.id}
-                testType={testType}
-                prompt={effectiveSpeakingPrompt}
-                fileUrl={
-                  resolveMediaUrl(
-                    skillProfiles.speaking?.prompt_file_url ||
-                      effectiveSpeakingFileUrl,
-                  ) || undefined
-                }
-                profile={skillProfiles.speaking}
-                isActive={!awaitingGrading && activeStage === 'SPEAKING' && !showStageIntro}
-                inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
-                initialResult={speakingSubmission}
-                onResult={(result) =>
-                  setSkillSubmissions((previous) => [
-                    ...previous.filter((item) => item.skill !== 'SPEAKING'),
-                    result,
-                  ])
-                }
-              />
+              {speakingTasks.length > 1 && (
+                <SkillTaskTabs
+                  label="Câu Nói"
+                  total={speakingTasks.length}
+                  active={activeSpeakingTask}
+                  isDone={(index) => Boolean(findTaskSubmission('SPEAKING', index))}
+                  onSelect={setActiveSpeakingTask}
+                />
+              )}
+
+              {(speakingTasks.length ? speakingTasks : [skillProfiles.speaking || {}]).map((task, index) => (
+                <div
+                  key={`speaking:${sessionId}:${index}`}
+                  hidden={!awaitingGrading && speakingTasks.length > 1 && index !== activeSpeakingTask}
+                  className="space-y-3"
+                >
+                  {speakingTasks.length > 1 && awaitingGrading && (
+                    <p className="text-xs font-bold text-text-secondary">Câu Nói {index + 1}/{speakingTasks.length}</p>
+                  )}
+                  <TestRunnerSpeakingSection
+                    courseId={courseId}
+                    sessionId={sessionId}
+                    moduleId={chapter?.id}
+                    testType={testType}
+                    taskIndex={index}
+                    prompt={task.task_prompt || effectiveSpeakingPrompt}
+                    fileUrl={
+                      resolveMediaUrl(
+                        task.prompt_file_url ||
+                          (index === 0 ? effectiveSpeakingFileUrl : ''),
+                      ) || undefined
+                    }
+                    profile={task}
+                    isActive={
+                      !awaitingGrading &&
+                      activeStage === 'SPEAKING' &&
+                      !showStageIntro &&
+                      (speakingTasks.length <= 1 || index === activeSpeakingTask)
+                    }
+                    inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
+                    initialResult={findTaskSubmission('SPEAKING', index)}
+                    onResult={(result) => upsertSkillResult('SPEAKING', index, result)}
+                  />
+                </div>
+              ))}
 
               {!awaitingGrading && activeStage === 'SPEAKING' && (
                 <div
@@ -1258,9 +1299,11 @@ export function CourseTestRunnerWorkspace({
                     <p className="text-sm font-extrabold text-text-primary">
                       {speakingSubmitted
                         ? `Đã ghi nhận bài nộp Speaking (${getSubmissionStatusLabel(speakingSubmission)})`
-                        : nextStage
-                          ? `Nộp bài Speaking để mở khóa phần ${getStageName(nextStage)}`
-                          : 'Nộp bài Speaking để hoàn tất bài kiểm tra'}
+                        : speakingTaskTotal > 1
+                          ? `Đã nộp ${speakingSubmittedCount}/${speakingTaskTotal} câu Nói — nộp đủ để ${nextStage ? `mở khóa phần ${getStageName(nextStage)}` : 'hoàn tất bài kiểm tra'}`
+                          : nextStage
+                            ? `Nộp bài Speaking để mở khóa phần ${getStageName(nextStage)}`
+                            : 'Nộp bài Speaking để hoàn tất bài kiểm tra'}
                     </p>
                     <p className="text-xs text-text-secondary">
                       {speakingSubmitted
@@ -1318,29 +1361,45 @@ export function CourseTestRunnerWorkspace({
                 </div>
               )}
 
-              <TestRunnerWritingSection
-                key={`writing:${sessionId}`}
-                courseId={courseId}
-                sessionId={sessionId}
-                moduleId={chapter?.id}
-                testType={testType}
-                prompt={effectiveWritingPrompt}
-                fileUrl={
-                  resolveMediaUrl(
-                    skillProfiles.writing?.prompt_file_url ||
-                      effectiveWritingFileUrl,
-                  ) || undefined
-                }
-                profile={skillProfiles.writing}
-                inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
-                initialResult={writingSubmission}
-                onResult={(result) =>
-                  setSkillSubmissions((previous) => [
-                    ...previous.filter((item) => item.skill !== 'WRITING'),
-                    result,
-                  ])
-                }
-              />
+              {writingTasks.length > 1 && (
+                <SkillTaskTabs
+                  label="Câu Viết"
+                  total={writingTasks.length}
+                  active={activeWritingTask}
+                  isDone={(index) => Boolean(findTaskSubmission('WRITING', index))}
+                  onSelect={setActiveWritingTask}
+                />
+              )}
+
+              {(writingTasks.length ? writingTasks : [skillProfiles.writing || {}]).map((task, index) => (
+                <div
+                  key={`writing:${sessionId}:${index}`}
+                  hidden={!awaitingGrading && writingTasks.length > 1 && index !== activeWritingTask}
+                  className="space-y-3"
+                >
+                  {writingTasks.length > 1 && awaitingGrading && (
+                    <p className="text-xs font-bold text-text-secondary">Câu Viết {index + 1}/{writingTasks.length}</p>
+                  )}
+                  <TestRunnerWritingSection
+                    courseId={courseId}
+                    sessionId={sessionId}
+                    moduleId={chapter?.id}
+                    testType={testType}
+                    taskIndex={index}
+                    prompt={task.task_prompt || effectiveWritingPrompt}
+                    fileUrl={
+                      resolveMediaUrl(
+                        task.prompt_file_url ||
+                          (index === 0 ? effectiveWritingFileUrl : ''),
+                      ) || undefined
+                    }
+                    profile={task}
+                    inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
+                    initialResult={findTaskSubmission('WRITING', index)}
+                    onResult={(result) => upsertSkillResult('WRITING', index, result)}
+                  />
+                </div>
+              ))}
 
               {!awaitingGrading && activeStage === 'WRITING' && (
                 <div
@@ -1354,7 +1413,9 @@ export function CourseTestRunnerWorkspace({
                     <p className="text-sm font-extrabold text-text-primary">
                       {writingSubmitted
                         ? `Đã ghi nhận bài nộp Writing (${getSubmissionStatusLabel(writingSubmission)})`
-                        : 'Hoàn thành bài Writing để nộp toàn bộ bài kiểm tra'}
+                        : writingTaskTotal > 1
+                          ? `Đã nộp ${writingSubmittedCount}/${writingTaskTotal} câu Viết — nộp đủ để hoàn tất bài kiểm tra`
+                          : 'Hoàn thành bài Writing để nộp toàn bộ bài kiểm tra'}
                     </p>
                     <p className="text-xs text-text-secondary">
                       {writingSubmitted
@@ -1501,6 +1562,48 @@ export function CourseTestRunnerWorkspace({
         onCancel={() => setShowSubmitConfirm(false)}
         onConfirmSubmit={() => handleSubmitTest(false)}
       />
+    </div>
+  )
+}
+
+function SkillTaskTabs({
+  label,
+  total,
+  active,
+  isDone,
+  onSelect,
+}: {
+  label: string
+  total: number
+  active: number
+  isDone: (index: number) => boolean
+  onSelect: (index: number) => void
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={label}>
+      {Array.from({ length: total }, (_, index) => {
+        const done = isDone(index)
+        const selected = index === active
+        return (
+          <button
+            key={index}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onSelect(index)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              selected
+                ? 'border-primary bg-primary text-white shadow-sm'
+                : done
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                  : 'border-border bg-surface text-text-secondary hover:bg-surface-subtle'
+            }`}
+          >
+            {done && <CheckCircle2 size={13} />}
+            {label} {index + 1}
+          </button>
+        )
+      })}
     </div>
   )
 }

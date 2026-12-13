@@ -46,6 +46,8 @@ interface Props {
   prompt?: string;
   fileUrl?: string;
   profile?: SpeakingSkillProfile;
+  /** Thứ tự câu trong đề khi có nhiều câu cùng kỹ năng */
+  taskIndex?: number;
   initialResult?: SpeakingSubmissionResponse;
   inputLocked?: boolean;
   isActive?: boolean;
@@ -58,6 +60,7 @@ export function TestRunnerSpeakingSection({
   prompt,
   fileUrl,
   profile,
+  taskIndex = 0,
   initialResult,
   inputLocked,
   isActive = true,
@@ -73,6 +76,7 @@ export function TestRunnerSpeakingSection({
     courseId,
     sessionId,
     skill: "SPEAKING",
+    taskIndex,
     initialResult,
     onResult,
   });
@@ -133,7 +137,7 @@ export function TestRunnerSpeakingSection({
     stopRecordingRef.current = stopRecording;
   }, [stopRecording]);
 
-  const key = `course-speaking:${sessionId}`;
+  const key = `course-speaking:${sessionId}${taskIndex ? `:t${taskIndex}` : ""}`;
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
   const waitingForTeacher = isCourseTeacherGrading(result);
@@ -398,6 +402,7 @@ export function TestRunnerSpeakingSection({
         );
       const response = await courseService.submitSpeakingSubmission(courseId, {
         session_id: sessionId,
+        task_index: taskIndex,
         audio_url: audio,
         audio_mime_type: recorder.recordedBlob?.type || undefined,
       });
