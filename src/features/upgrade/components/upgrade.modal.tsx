@@ -2,6 +2,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -62,7 +63,13 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
       }
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    // Khóa cuộn trang nền khi modal đang mở
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
   }, [open, onOpenChange, stopAllTimers])
 
   if (!open) return null
@@ -88,12 +95,13 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
             ? 'Gói 1 Tháng'
             : '1 Month'
 
+  // Đưa modal ra body để phủ toàn màn hình, nằm trên cả header và sidebar
   return (
-    <div
+    <ViewportOverlay
       role="dialog"
       aria-modal="true"
       aria-label="LingoSphere Premium VIP"
-      className="fixed inset-0 z-50 overflow-y-auto"
+      className="fixed inset-0 z-[1000] overflow-y-auto overscroll-contain"
     >
       <div
         onClick={() => {
@@ -325,6 +333,6 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }
