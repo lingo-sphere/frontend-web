@@ -87,7 +87,7 @@ export function TestRunnerQuestionItem({
               <span>Nghe câu hỏi và các câu trả lời trong audio, sau đó chọn đáp án phù hợp nhất.</span>
             </div>
           ) : (
-            <p className="text-sm font-semibold text-text-primary leading-relaxed">
+            <p className="whitespace-pre-line text-sm font-semibold text-text-primary leading-relaxed">
               {question.question_text}
             </p>
           )}
