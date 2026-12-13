@@ -64,6 +64,8 @@ export interface SpeakingSubmissionResponse {
     improvement_tips?: string[]
   }
   status: string
+  /** Thứ tự câu Speaking/Writing trong đề (bài nộp cũ không có = 0) */
+  task_index?: number
 }
 
 export type WritingSubmissionResponse = SpeakingSubmissionResponse
@@ -80,6 +82,11 @@ export interface CourseSkillProfile {
   min_words?: number
   max_words?: number
   prompt_file_url?: string
+  prompt_audio_url?: string
+  prep_time_seconds?: number
+  response_time_seconds?: number
+  task_index?: number
+  task_key?: string
 }
 
 export interface CourseAssessmentResponse {
@@ -416,6 +423,7 @@ export const courseService = {
   ): Promise<{
     skill_submissions?: SpeakingSubmissionResponse[]
     skill_profiles?: { speaking?: CourseSkillProfile; writing?: CourseSkillProfile }
+    skill_tasks?: { speaking?: CourseSkillProfile[]; writing?: CourseSkillProfile[] }
     questions?: CourseTestQuestion[]
     session_id: string
     started_at: string
@@ -679,6 +687,7 @@ export const courseService = {
       module_id?: string
       test_type?: string
       prompt?: string
+      task_index?: number
     }
   ): Promise<SpeakingSubmissionResponse> {
     return api.post(`/progress/courses/${courseId}/speaking`, { ...data, async_grading: true })
@@ -692,13 +701,15 @@ export const courseService = {
       module_id?: string
       test_type?: string
       prompt?: string
+      task_index?: number
     }
   ): Promise<WritingSubmissionResponse> {
     return api.post(`/progress/courses/${courseId}/writing`, { ...data, async_grading: true })
   },
 
-  async getSkillSubmission(courseId: string, sessionId: string, skill: 'SPEAKING' | 'WRITING'): Promise<SpeakingSubmissionResponse> {
-    return api.get(`/progress/courses/${encodeURIComponent(courseId)}/skills/${encodeURIComponent(sessionId)}/${skill}`)
+  async getSkillSubmission(courseId: string, sessionId: string, skill: 'SPEAKING' | 'WRITING', taskIndex = 0): Promise<SpeakingSubmissionResponse> {
+    const taskQuery = taskIndex > 0 ? `?task=${taskIndex}` : ''
+    return api.get(`/progress/courses/${encodeURIComponent(courseId)}/skills/${encodeURIComponent(sessionId)}/${skill}${taskQuery}`)
   },
 
   async getMyCourseTestAttempts(): Promise<Array<{

@@ -65,6 +65,19 @@ interface UseCourseTestRunnerOptions {
   onComplete?: (score: number, isPassed: boolean, resultData?: unknown) => void
 }
 
+/** Số task đã nộp (theo task_index khác nhau) của một kỹ năng. */
+function countSkillSubmissions(
+  submissions: SpeakingSubmissionResponse[],
+  skill: 'SPEAKING' | 'WRITING',
+  statuses?: string[]
+) {
+  return new Set(
+    submissions
+      .filter((item) => item.skill === skill && (!statuses || statuses.includes(item.status)))
+      .map((item) => item.task_index ?? 0)
+  ).size
+}
+
 export function useCourseTestRunner({
   isOpen,
   courseId,
@@ -99,6 +112,7 @@ export function useCourseTestRunner({
   const [skillScores, setSkillScores] = useState<Record<string, number>>({})
   const [missingSkills, setMissingSkills] = useState<string[]>([])
   const [skillProfiles, setSkillProfiles] = useState<{ speaking?: CourseSkillProfile; writing?: CourseSkillProfile }>({})
+  const [sessionSkillTasks, setSessionSkillTasks] = useState<{ speaking?: CourseSkillProfile[]; writing?: CourseSkillProfile[] }>({})
   const [serverPassingScore, setServerPassingScore] = useState<number | null>(null)
   const [serverDurationMinutes, setServerDurationMinutes] = useState<number | null>(null)
   const [minimumScores, setMinimumScores] = useState<Record<string, number>>(
@@ -146,6 +160,24 @@ export function useCourseTestRunner({
   const hasWritingPrompt = Boolean(
     effectiveWritingPrompt || skillProfiles.writing?.task_prompt
   )
+  // Mỗi câu Speaking/Writing là một task riêng; đề cũ chỉ có 1 đề bài chung.
+  const speakingTasks = useMemo<CourseSkillProfile[]>(() => {
+    if (sessionSkillTasks.speaking?.length) return sessionSkillTasks.speaking
+    return hasSpeakingPrompt
+      ? [{ ...(skillProfiles.speaking || {}), task_prompt: effectiveSpeakingPrompt || skillProfiles.speaking?.task_prompt, task_index: 0 }]
+      : []
+  }, [sessionSkillTasks.speaking, hasSpeakingPrompt, skillProfiles.speaking, effectiveSpeakingPrompt])
+  const writingTasks = useMemo<CourseSkillProfile[]>(() => {
+    if (sessionSkillTasks.writing?.length) return sessionSkillTasks.writing
+    return hasWritingPrompt
+      ? [{ ...(skillProfiles.writing || {}), task_prompt: effectiveWritingPrompt || skillProfiles.writing?.task_prompt, task_index: 0 }]
+      : []
+  }, [sessionSkillTasks.writing, hasWritingPrompt, skillProfiles.writing, effectiveWritingPrompt])
+  const skillTaskCount = useCallback(
+    (skill: 'SPEAKING' | 'WRITING') => Math.max(1, (skill === 'SPEAKING' ? speakingTasks : writingTasks).length),
+    [speakingTasks, writingTasks]
+  )
+
   const requiredSkills = useMemo<Array<'SPEAKING' | 'WRITING'>>(() => {
     const list: Array<'SPEAKING' | 'WRITING'> = []
     if (hasSpeakingPrompt) list.push('SPEAKING')
@@ -457,6 +489,7 @@ export function useCourseTestRunner({
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
           setSkillProfiles(sessionRes.skill_profiles || {})
+          setSessionSkillTasks(sessionRes.skill_tasks || {})
           if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
           const resolvedDurationMins =
             typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
@@ -547,12 +580,16 @@ export function useCourseTestRunner({
         requiredSkills.length > 0 &&
         !awaitingGrading &&
         requiredSkills.some(
-          (skill) => !skillSubmissions.some((item) => item.skill === skill)
+          (skill) => countSkillSubmissions(skillSubmissions, skill) < skillTaskCount(skill)
         )
       ) {
         const missingLabels = requiredSkills
-          .filter((skill) => !skillSubmissions.some((item) => item.skill === skill))
-          .map((skill) => (skill === 'SPEAKING' ? 'Nói (Speaking)' : 'Viết (Writing)'))
+          .filter((skill) => countSkillSubmissions(skillSubmissions, skill) < skillTaskCount(skill))
+          .map((skill) => {
+            const missing = skillTaskCount(skill) - countSkillSubmissions(skillSubmissions, skill)
+            const label = skill === 'SPEAKING' ? 'Nói (Speaking)' : 'Viết (Writing)'
+            return skillTaskCount(skill) > 1 ? `${label} (còn ${missing} câu)` : label
+          })
         toast.info(
           `Hãy nộp bài ${missingLabels.join(' và ')} trước khi nộp kết quả tổng. Nếu AI lỗi, bạn có thể thử chấm lại bài đã nộp.`
         )
@@ -877,7 +914,7 @@ export function useCourseTestRunner({
       isVietnamese,
       testType,
       testTitle,
-      onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient,
+      onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient, skillTaskCount,
       requestAiExplanations, stopExamClock,
     ]
   )
@@ -893,12 +930,10 @@ export function useCourseTestRunner({
       !awaitingGrading ||
       isSaving ||
       !sessionId ||
-      !skillsToCheck.every((skill) =>
-        skillSubmissions.some(
-          (item) =>
-            item.skill === skill &&
-            ['AI_GRADED', 'TEACHER_REVIEWED'].includes(item.status)
-        )
+      !skillsToCheck.every(
+        (skill) =>
+          countSkillSubmissions(skillSubmissions, skill, ['AI_GRADED', 'TEACHER_REVIEWED']) >=
+          skillTaskCount(skill)
       )
     )
       return
@@ -906,7 +941,7 @@ export function useCourseTestRunner({
     if (lastGradedFinalize.current === key) return
     lastGradedFinalize.current = key
     void handleSubmitTestRef.current()
-  }, [awaitingGrading, isSaving, sessionId, skillSubmissions, requiredSkills])
+  }, [awaitingGrading, isSaving, sessionId, skillSubmissions, requiredSkills, skillTaskCount])
 
 
   useEffect(() => {
@@ -948,6 +983,7 @@ export function useCourseTestRunner({
             setSkillSubmissions(sessionRes.skill_submissions || [])
             setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
             setSkillProfiles(sessionRes.skill_profiles || {})
+            setSessionSkillTasks(sessionRes.skill_tasks || {})
             if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
             const resolvedDurationMins =
               typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
@@ -1006,6 +1042,7 @@ export function useCourseTestRunner({
           setSkillSubmissions(sessionRes.skill_submissions || [])
           setSessionPrompts({ speaking: sessionRes.skill_profiles?.speaking?.task_prompt, writing: sessionRes.skill_profiles?.writing?.task_prompt })
           setSkillProfiles(sessionRes.skill_profiles || {})
+          setSessionSkillTasks(sessionRes.skill_tasks || {})
           if (typeof sessionRes.passing_score === 'number') setServerPassingScore(sessionRes.passing_score)
           const resolvedDurationMins =
             typeof sessionRes.duration_minutes === 'number' && sessionRes.duration_minutes > 0
@@ -1154,6 +1191,8 @@ export function useCourseTestRunner({
     is4Skills,
     hasSpeakingPrompt,
     hasWritingPrompt,
+    speakingTasks,
+    writingTasks,
     effectiveSpeakingPrompt,
     effectiveSpeakingFileUrl,
     effectiveWritingPrompt,

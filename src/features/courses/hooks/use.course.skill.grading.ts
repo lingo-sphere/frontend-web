@@ -15,12 +15,14 @@ export function useCourseSkillGrading({
   courseId,
   sessionId,
   skill,
+  taskIndex = 0,
   initialResult,
   onResult,
 }: {
   courseId: string;
   sessionId: string | null;
   skill: "SPEAKING" | "WRITING";
+  taskIndex?: number;
   initialResult?: SpeakingSubmissionResponse;
   onResult?: (result: SpeakingSubmissionResponse) => void;
 }) {
@@ -53,7 +55,7 @@ export function useCourseSkillGrading({
     let active = true;
     const startedAt = generation.current;
     void courseService
-      .getSkillSubmission(courseId, sessionId, skill)
+      .getSkillSubmission(courseId, sessionId, skill, taskIndex)
       .then((value) => {
         if (active && generation.current === startedAt) publishResult(value);
       })
@@ -63,7 +65,7 @@ export function useCourseSkillGrading({
     return () => {
       active = false;
     };
-  }, [courseId, sessionId, skill, publishResult]);
+  }, [courseId, sessionId, skill, taskIndex, publishResult]);
 
   const processing = pending(result);
   useEffect(() => {
@@ -72,11 +74,11 @@ export function useCourseSkillGrading({
       ["AI_GRADED", "TEACHER_REVIEWED"].includes(result?.status || "")
     ) {
       void writeSkillDraft(
-        `course-${skill.toLowerCase()}:${sessionId}`,
+        `course-${skill.toLowerCase()}:${sessionId}${taskIndex ? `:t${taskIndex}` : ""}`,
         undefined,
       ).catch(() => {});
     }
-  }, [sessionId, skill, result?.status]);
+  }, [sessionId, skill, taskIndex, result?.status]);
   useEffect(() => {
     if (!processing || !sessionId) return;
     let active = true;
@@ -87,6 +89,7 @@ export function useCourseSkillGrading({
           courseId,
           sessionId,
           skill,
+          taskIndex,
         );
         if (!active) return;
         publishResult(value);
@@ -105,7 +108,7 @@ export function useCourseSkillGrading({
       active = false;
       clearTimeout(timer);
     };
-  }, [courseId, sessionId, skill, processing, result?.status, publishResult]);
+  }, [courseId, sessionId, skill, taskIndex, processing, result?.status, publishResult]);
 
   return { result, processing, publishResult };
 }
