@@ -145,6 +145,7 @@ export function useCourseTests({
           challenge_score: Math.max(prevMod?.challenge_score || 0, score),
           is_passed_by_challenge: isPassed || Boolean(prevMod?.is_passed_by_challenge),
           challenge_taken: true,
+          next_chapter_unlocked_at: prevMod?.next_chapter_unlocked_at || (isPassed ? new Date().toISOString() : undefined),
         }
         if (modIdx >= 0) {
           existingMods[modIdx] = { ...existingMods[modIdx], ...updatedMod }

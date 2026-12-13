@@ -10,6 +10,7 @@ import type { Chapter } from '@/features/courses/types/course'
 import { courseService, type SpeakingSubmissionResponse, type CourseSkillProfile } from '@/features/courses/services/course.service'
 import { mistakeService } from '@/features/practice/services/mistake.service'
 import { courseMistakeDomain } from '@/features/courses/lib/mistake-domain'
+import { resolveCourseTestClock } from '@/features/courses/lib/course-test-clock'
 import {
   filterModuleAttemptsByType,
   resolveCourseTestDurationMinutes,
@@ -292,6 +293,7 @@ export function useCourseTestRunner({
   const sessionIdRef = useRef<string | null>(null)
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const expiresAtMsRef = useRef<number | null>(null)
+  const examClockStoppedRef = useRef(false)
   const warned5mRef = useRef(false)
   const warned1mRef = useRef(false)
   const hasAutoSubmittedRef = useRef(false)
@@ -319,23 +321,32 @@ export function useCourseTestRunner({
   }, [])
 
   const anchorExamDeadline = useCallback(
-    (expiresAt?: string | null, fallbackTotalSecs?: number) => {
+    (expiresAt?: string | null, fallbackTotalSecs?: number, session?: { status: string; submitted_at?: string | null }) => {
       const totalSecs = Math.max(0, fallbackTotalSecs ?? effectiveDurationMinutes * 60)
-      const parsedMs = expiresAt ? new Date(expiresAt).getTime() : Number.NaN
-      const deadlineMs =
-        Number.isFinite(parsedMs) && parsedMs > 0
-          ? parsedMs
-          : Date.now() + totalSecs * 1000
-      expiresAtMsRef.current = deadlineMs
+      const clock = resolveCourseTestClock(expiresAt, totalSecs, Date.now(), session)
+      expiresAtMsRef.current = clock.deadlineMs
+      examClockStoppedRef.current = clock.stopped
       hasAutoSubmittedRef.current = false
       warned5mRef.current = totalSecs <= 300
       warned1mRef.current = totalSecs <= 60
-      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
+      const remaining = clock.remaining
       setTimeLeft(remaining)
       return remaining
     },
     [effectiveDurationMinutes]
   )
+
+  const stopExamClock = useCallback((submittedAt?: string) => {
+    const deadline = expiresAtMsRef.current
+    if (deadline !== null) {
+      const clock = resolveCourseTestClock(new Date(deadline).toISOString(), effectiveDurationMinutes * 60, Date.now(), {
+        status: 'AWAITING_GRADING', submitted_at: submittedAt || new Date().toISOString(),
+      })
+      setTimeLeft(clock.remaining)
+    }
+    examClockStoppedRef.current = true
+    expiresAtMsRef.current = null
+  }, [effectiveDurationMinutes])
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600)
@@ -367,6 +378,7 @@ export function useCourseTestRunner({
       clearTimeout(syncTimeoutRef.current)
       syncTimeoutRef.current = null
     }
+    if (examClockStoppedRef.current) return
     const currentSessionId = sessionIdRef.current
     if (!currentSessionId) return
     const answersToSync = buildAnswersToSync(selectedAnswersRef.current)
@@ -457,7 +469,7 @@ export function useCourseTestRunner({
             setSessionQuestions(sessionRes.questions)
           }
           if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
-          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60, sessionRes)
           if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
             hasAutoSubmittedRef.current = true
             void handleSubmitTestRef.current(
@@ -669,6 +681,7 @@ export function useCourseTestRunner({
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             if (mountedRef.current) {
+              stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
@@ -702,6 +715,7 @@ export function useCourseTestRunner({
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             if (mountedRef.current) {
+              stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
@@ -742,6 +756,7 @@ export function useCourseTestRunner({
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
             if (mountedRef.current) {
+              stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
@@ -863,7 +878,7 @@ export function useCourseTestRunner({
       testType,
       testTitle,
       onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient,
-      requestAiExplanations,
+      requestAiExplanations, stopExamClock,
     ]
   )
 
@@ -945,7 +960,7 @@ export function useCourseTestRunner({
               setSessionQuestions(sessionRes.questions)
             }
             if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
-            const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+            const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60, sessionRes)
             if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
               hasAutoSubmittedRef.current = true
               void handleSubmitTestRef.current(
@@ -1029,7 +1044,7 @@ export function useCourseTestRunner({
             }
           }
 
-          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60)
+          const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60, sessionRes)
           if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS') {
             if (!hasAutoSubmittedRef.current) {
               hasAutoSubmittedRef.current = true
@@ -1067,7 +1082,7 @@ export function useCourseTestRunner({
 
   // Wall-clock server-anchored countdown: immune to background tab throttling
   useEffect(() => {
-    if (!isOpen || isSubmitted || awaitingGrading) return
+    if (!isOpen || !sessionInitDone || isStartingSession || isSubmitted || awaitingGrading || examClockStoppedRef.current) return
     if (!sessionId && testType !== 'exercise') return
 
     if (expiresAtMsRef.current === null) {
@@ -1075,6 +1090,7 @@ export function useCourseTestRunner({
     }
 
     const syncRemaining = () => {
+      if (examClockStoppedRef.current) return
       const deadlineMs = expiresAtMsRef.current
       if (deadlineMs === null) return
       const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
@@ -1112,13 +1128,13 @@ export function useCourseTestRunner({
       window.removeEventListener('focus', handleWindowFocus)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [isOpen, isSubmitted, awaitingGrading, sessionId, testType, effectiveDurationMinutes, anchorExamDeadline])
+  }, [isOpen, sessionInitDone, isStartingSession, isSubmitted, awaitingGrading, sessionId, testType, effectiveDurationMinutes, anchorExamDeadline])
 
   const wasKickedOutRef = useRef(false)
   useEffect(() => {
     const unsubscribe = useAuthStore.subscribe(() => {
       const isKickedOut = useAuthStore.getState().isKickedOut
-      if (isKickedOut && !wasKickedOutRef.current && isOpen && !isSubmitted) {
+      if (isKickedOut && !wasKickedOutRef.current && isOpen && !isSubmitted && !awaitingGrading) {
         wasKickedOutRef.current = true
         toast.warning(
           'Tài khoản của bạn vừa đăng nhập ở thiết bị khác. Hệ thống đã tự động nộp bài và chấm điểm ở thời điểm này!'
@@ -1127,7 +1143,7 @@ export function useCourseTestRunner({
       }
     })
     return unsubscribe
-  }, [isOpen, isSubmitted, handleSubmitTest])
+  }, [isOpen, isSubmitted, awaitingGrading, handleSubmitTest])
 
   return {
     sessionId,

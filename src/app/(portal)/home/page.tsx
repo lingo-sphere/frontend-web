@@ -91,7 +91,6 @@ export default function HomeAppPage() {
   }
 
   const timeGrowth = practiceDashboard?.growth_analytics?.time_growth
-  const activityOverview = practiceDashboard?.growth_analytics?.activity_overview
   const dailyBreakdown = timeGrowth?.daily_breakdown_30d || timeGrowth?.daily_breakdown_7d || []
 
   type RadarSkillKey =
@@ -214,7 +213,6 @@ export default function HomeAppPage() {
         <div className="lg:col-span-4 flex flex-col">
           <GogoGrowthVelocityCard
             timeGrowth={timeGrowth}
-            activityOverview={activityOverview}
             onViewDetails={() => navigate('/practice')}
           />
         </div>

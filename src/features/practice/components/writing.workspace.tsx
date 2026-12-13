@@ -13,6 +13,7 @@ import type { WritingExercise } from '@/features/practice/types/writing'
 import { resolveMediaUrlAsync } from '@/utils/media.utils'
 import { toast } from '@/store/toast.store'
 import { WritingTimer } from '@/features/practice/components/writing.timer'
+import { useWritingPracticeClock } from '@/features/practice/hooks/use.writing.practice.clock'
 import { resolveWritingPromptBlocks } from '@/features/practice/lib/writing-prompt-display'
 import { WritingHintsAccordion } from '@/features/practice/components/writing.hints.accordion'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
@@ -51,6 +52,7 @@ export function WritingWorkspace({
   const reviewReady = !reviewSessionId || (!!review.data && review.data.can_submit && !review.data.submission_id && review.data.exercise_id === exercise.id && new Date(review.data.expires_at).getTime() > Date.now() && !hint.isPending && !review.isFetching)
 
   const draftOwner = useAuthStore(state => state.user?.user_id)
+  const clock = useWritingPracticeClock(draftOwner ? `writing-clock:${draftOwner}:${reviewSessionId || attemptId || 'practice'}:${exercise.id}` : null)
   const reviewDraft = useWritingReviewDraft(draftOwner ? `writing-review-draft:${draftOwner}:${reviewSessionId || (attemptId ? `attempt:${attemptId}` : 'practice')}:${exercise.id}` : null)
   const [editedContent, setContent] = useState<string | undefined>(initialContent || undefined)
   const content = editedContent ?? reviewDraft.content ?? ''
@@ -86,12 +88,18 @@ export function WritingWorkspace({
   }, [exercise.prompt_image_id, exercise.media_id])
 
   const submit = useCallback(async () => {
-    if (submitLock.current || !content.trim() || !reviewReady) return
+    if (submitLock.current || !content.trim() || !reviewReady || !clock.ready || clock.confirmed) return
+    if (!reviewDraft.save(content)) return
+    clock.save(elapsedSeconds.current, true)
     submitLock.current = true; setIsSubmitted(true); setSubmitFailed(false)
-    try { const success = await onSubmit(content, content.trim().split(/\s+/).length, elapsedSeconds.current); if (!success) setSubmitFailed(true); else reviewDraft.clear() }
+    try {
+      const success = await onSubmit(content, content.trim().split(/\s+/).length, elapsedSeconds.current)
+      if (!success) setSubmitFailed(true)
+      else { clock.save(elapsedSeconds.current, true, true); reviewDraft.clear() }
+    }
     catch { setSubmitFailed(true) }
     finally { submitLock.current = false; setIsSubmitted(false) }
-  }, [content, onSubmit, reviewReady, reviewDraft.clear])
+  }, [content, onSubmit, reviewReady, reviewDraft.clear, reviewDraft.save, clock.ready, clock.save, clock.confirmed])
 
   const GLOBAL_MAX_WRITING_WORDS = 1000
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
@@ -172,17 +180,18 @@ export function WritingWorkspace({
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <WritingTimer
+          {clock.ready && <WritingTimer
             totalSeconds={0}
-            onElapsedChange={value => { elapsedSeconds.current = value }}
-            isPaused={showExitConfirm || isSubmitted}
+            initialElapsedSeconds={clock.elapsed}
+            onElapsedChange={value => { elapsedSeconds.current = value; clock.save(value, clock.submitted || submitLock.current) }}
+            isPaused={showExitConfirm || isSubmitted || clock.submitted || submitFailed}
             mode="countup"
-          />
+          />}
           <Button variant="outline" size="sm" data-practice-action="save" onClick={handleSaveDraft} disabled={isSaving || !content || isSubmitted}>
             <Save size={16} className="mr-2" />
             {isSaving ? (isVietnamese ? 'Đang lưu...' : 'Saving...') : (isVietnamese ? 'Lưu nháp' : 'Save draft')}
           </Button>
-          <Button size="sm" className="bg-primary hover:bg-primary-hover" data-practice-action="submit" onClick={handleSubmit} disabled={!wordCount || !isWordCountValid || isSubmitted || !reviewReady}>
+          <Button size="sm" className="bg-primary hover:bg-primary-hover" data-practice-action="submit" onClick={handleSubmit} disabled={!wordCount || !isWordCountValid || isSubmitted || !reviewReady || !clock.ready || clock.confirmed}>
             <Send size={16} className="mr-2" />
             {isSubmitted ? (isVietnamese ? 'Đang chấm bài…' : 'Grading…') : (isVietnamese ? 'Nộp bài' : 'Submit')}
           </Button>
@@ -202,7 +211,7 @@ export function WritingWorkspace({
         {reviewDraft.storageFailed && <p role="alert" className="text-red-700">{isVietnamese ? 'Chưa lưu được bản nháp trên thiết bị. Nội dung vẫn ở màn hình; hãy giữ trang mở.' : 'The device draft could not be saved. Your text is still on screen; keep this page open.'}</p>}
         {hint.isError && <p role="alert" className="text-red-700">{hint.error.message}</p>}
       </aside>}
-      {submitFailed && <p role="alert" className="border-b border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{isVietnamese ? 'Chưa xác nhận lưu bài. Nội dung được giữ nguyên; bạn có thể bấm Nộp bài để thử lại.' : 'Submission could not be confirmed. Your writing is preserved; press Submit to retry.'}</p>}
+      {(submitFailed || clock.submitted) && !isSubmitted && <p role="alert" className="border-b border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{clock.confirmed ? (isVietnamese ? 'Bài đã được gửi chấm. Đồng hồ đã dừng; bạn có thể xem trạng thái và kết quả trong Lịch sử.' : 'Your writing was submitted. The timer is stopped; view its status and result in History.') : (isVietnamese ? 'Chưa xác nhận lưu bài. Nội dung và thời gian được giữ nguyên; bạn có thể bấm Nộp bài để thử lại.' : 'Submission could not be confirmed. Your writing and time are preserved; press Submit to retry.')}</p>}
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <div className="w-full shrink-0 lg:w-1/2 lg:shrink lg:overflow-y-auto lg:border-r border-border bg-surface p-6">
           <div className="space-y-6">
@@ -358,8 +367,11 @@ export function WritingWorkspace({
           <div className="flex-1 overflow-y-auto px-6">
             <textarea
               value={content}
-              disabled={isSubmitted}
-              onChange={(e) => { setContent(e.target.value); reviewDraft.save(e.target.value) }}
+              disabled={isSubmitted || clock.confirmed}
+              onChange={(e) => {
+                setContent(e.target.value); reviewDraft.save(e.target.value)
+                if (clock.submitted) { clock.save(elapsedSeconds.current, false); setSubmitFailed(false) }
+              }}
               placeholder={isVietnamese ? 'Bắt đầu viết bài của bạn ở đây...' : 'Start writing your response here...'}
               className="h-full w-full resize-none rounded-lg border border-border bg-surface p-4 text-[15px] leading-relaxed text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none"
               style={{ minHeight: '300px' }}

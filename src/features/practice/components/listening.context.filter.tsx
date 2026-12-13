@@ -1,11 +1,9 @@
-// Bộ lọc chủ đề ngữ cảnh luyện nghe theo cây phân cấp đa tầng.
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { api } from '@/services/api.client'
-import { API_CONFIG } from '@/config/api.config'
 import { Button } from '@/components/button'
 import { AppSelect } from '@/components/select'
+import { api } from '@/services/api.client'
 import type { PracticeContext } from '@/features/practice/types/context.types'
 
 interface Props {
@@ -25,11 +23,12 @@ export function ListeningContextFilter({
     isError,
     refetch,
   } = useQuery({
-    queryKey: ['contexts', 'listening-filter'],
+    queryKey: ['contexts', 'listening-filter', 'v2', 'level0'],
     queryFn: () =>
-      api.get<PracticeContext[]>(API_CONFIG.ENDPOINTS.CONTEXT.LIST, {
-        status: 'ACTIVE',
-      }),
+      api.get<PracticeContext[]>(
+        '/practice/contexts?status=ACTIVE&level=0&sort=popular_7d&domain=LISTENING',
+      ),
+    staleTime: 60 * 1000,
   })
 
   const byId = new Map(data.map((c) => [c._id, c]))

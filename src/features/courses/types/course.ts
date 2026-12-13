@@ -326,6 +326,7 @@ export interface ModuleAttemptItem {
 }
 
 export interface ModuleProgressInfo {
+  next_chapter_unlocked_at?: string
   module_id?: string
   order_index?: number
   status?: string

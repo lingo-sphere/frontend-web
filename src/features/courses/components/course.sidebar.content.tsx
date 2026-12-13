@@ -2,6 +2,7 @@
 'use client'
 
 import { useState } from 'react'
+import { hasGrantedChapterAccess } from '@/features/courses/lib/chapter-access'
 import type { Chapter, Lesson, FinalTestAttemptItem, ModuleProgressInfo } from '@/features/courses/types/course'
 import type { CourseChapterLockState } from '@/features/courses/types/schedule.types'
 import { CourseSidebarChapterItem } from '@/features/courses/components/course.sidebar.chapter.item'
@@ -175,7 +176,7 @@ export function CourseSidebarContent({
         )
         const isChapterLocked = lockedChapterIds
           ? lockedChapterIds.has(chapter.id)
-          : isEnrolled && chIdx > 0 && !prevPassedChallenge
+          : isEnrolled && chIdx > 0 && !prevPassedChallenge && !hasGrantedChapterAccess(modProgress, prevModProgress || undefined)
 
         return (
           <CourseSidebarChapterItem

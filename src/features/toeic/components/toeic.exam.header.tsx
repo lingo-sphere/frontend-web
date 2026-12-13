@@ -13,6 +13,8 @@ interface ToeicExamHeaderProps {
   stagePosition?: number
   stageTotal?: number
   submitLabel?: string
+  submitDisabled?: boolean
+  timerPaused?: boolean
   timedMode: boolean
   timeRemaining: number
   isVietnamese: boolean
@@ -28,6 +30,8 @@ export function ToeicExamHeader({
   stagePosition,
   stageTotal,
   submitLabel,
+  submitDisabled = false,
+  timerPaused = false,
   timedMode,
   timeRemaining,
   isVietnamese,
@@ -65,11 +69,14 @@ export function ToeicExamHeader({
             <AnimatedTimer
               seconds={safeTimeRemaining}
               size="md"
-              isWarningThreshold={300}
+              isWarningThreshold={timerPaused ? 0 : 300}
               criticalThreshold={60}
             />
           )}
-          <Button size="sm" className="gap-1 bg-primary hover:bg-primary-hover cursor-pointer" onClick={onSubmit}>
+          {timedMode && timerPaused && (
+            <span className="text-xs text-text-secondary">{isVietnamese ? 'Đã dừng giờ' : 'Timer stopped'}</span>
+          )}
+          <Button size="sm" className="gap-1 bg-primary hover:bg-primary-hover cursor-pointer" onClick={onSubmit} disabled={submitDisabled}>
             {submitLabel ?? (isVietnamese ? 'Nộp bài' : 'Submit')}
           </Button>
         </div>

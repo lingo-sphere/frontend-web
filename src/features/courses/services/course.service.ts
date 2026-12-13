@@ -39,6 +39,7 @@ export interface SkillEvaluation {
 export interface SpeakingSubmissionResponse {
   ai_deadline_at?: string
   teacher_queue_entered_at?: string
+  teacher_handoff_reason?: string
   teacher_claimed_name?: string
   grading_owner?: string
   review_revision?: number
@@ -82,6 +83,7 @@ export interface CourseSkillProfile {
 }
 
 export interface CourseAssessmentResponse {
+  submitted_at?: string
   assessment_status?: 'AWAITING_GRADING' | 'COMPLETED'
   session_id?: string
   skill_scores?: Record<string, number>
@@ -220,6 +222,7 @@ export const courseService = {
       last_video_watched_at?: string
     }
     modules_progress?: Array<{
+      next_chapter_unlocked_at?: string
       module_id: string
       order_index?: number
       status: string
@@ -416,6 +419,7 @@ export const courseService = {
     questions?: CourseTestQuestion[]
     session_id: string
     started_at: string
+    submitted_at?: string
     expires_at: string
     duration_minutes: number
     passing_score?: number
@@ -461,6 +465,7 @@ export const courseService = {
   ): Promise<{
     session_id: string
     started_at: string
+    submitted_at?: string
     expires_at: string
     duration_minutes: number
     passing_score?: number

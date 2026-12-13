@@ -174,6 +174,45 @@ export function WritingMistakesView() {
       STABLE: vi ? "Vận dụng ổn định" : "Stable application",
     })[state] || state;
 
+  const sourceName = (sourceType?: string) =>
+    sourceType === "EXAM"
+      ? vi
+        ? "Bài thi TOEIC"
+        : "TOEIC Exam"
+      : sourceType === "COURSE"
+        ? vi
+          ? "Kiểm tra khóa học"
+          : "Course Test"
+        : vi
+          ? "Luyện viết"
+          : "Writing Practice";
+
+  const resolveSourceLink = (writing: WritingSrsItem["writing"]) => {
+    const sourceType =
+      writing.last_error_source_type || writing.last_source_type || "PRACTICE";
+    const meta = writing.last_error_source_meta || writing.last_source_meta;
+    if (sourceType === "EXAM" && meta?.attempt_id) {
+      return {
+        href: `/exam-history/${meta.attempt_id}`,
+        label: vi ? "Xem kết quả bài thi" : "View exam result",
+        sourceType,
+      };
+    }
+    if (sourceType === "COURSE" && meta?.course_id) {
+      return {
+        href: `/course/${meta.course_id}`,
+        label: vi ? "Xem bài kiểm tra khóa học" : "View course test",
+        sourceType,
+      };
+    }
+    const subId = writing.last_error_submission_id || writing.last_submission_id;
+    return {
+      href: subId && /^[a-f\d]{24}$/i.test(subId) ? `/writing/result/${subId}` : "",
+      label: vi ? "Xem bài nộp nguồn" : "View source submission",
+      sourceType,
+    };
+  };
+
   const formatDate = (value: string) =>
     new Date(value).toLocaleString(vi ? "vi-VN" : "en-US", {
       dateStyle: "medium",
@@ -718,29 +757,38 @@ export function WritingMistakesView() {
                   <p className="text-sm text-text-secondary leading-relaxed">
                     {detail.data.item.writing.explanation}
                   </p>
-                  <p className="text-xs text-text-tertiary">
-                    {vi ? "Nguồn" : "Source"}:{" "}
-                    {detail.data.item.writing.last_error_exercise_title ||
-                      detail.data.item.writing.last_exercise_title ||
-                      (vi ? "Bài viết đã lưu" : "Saved writing")}
-                  </p>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-xl cursor-pointer"
-                    onClick={() =>
-                      navigate(
-                        `/writing/result/${
-                          detail.data!.item.writing.last_error_submission_id ||
-                          detail.data!.item.writing.last_submission_id
-                        }`,
-                      )
-                    }
-                  >
-                    {vi ? "Xem bài nộp nguồn" : "View source submission"}
-                  </Button>
+                  {(() => {
+                    const src = resolveSourceLink(detail.data.item.writing);
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-text-tertiary">
+                          <span className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 font-semibold text-text-primary">
+                            {sourceName(src.sourceType)}
+                          </span>
+                          <span>
+                            {detail.data.item.writing.last_error_exercise_title ||
+                              detail.data.item.writing.last_exercise_title ||
+                              (vi ? "Bài viết đã lưu" : "Saved writing")}
+                          </span>
+                        </div>
+                        {src.href && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="rounded-xl cursor-pointer"
+                            onClick={() => navigate(src.href)}
+                          >
+                            {src.label}
+                          </Button>
+                        )}
+                      </>
+                    );
+                  })()}
                 </section>
-                {detail.data.item.writing.original &&
+                {(detail.data.item.writing.last_error_source_type ||
+                  detail.data.item.writing.last_source_type ||
+                  "PRACTICE") === "PRACTICE" &&
+                  detail.data.item.writing.original &&
                   detail.data.item.writing.corrected &&
                   ["GRAMMAR", "VOCABULARY"].includes(
                     detail.data.item.writing.kind,
@@ -789,9 +837,20 @@ export function WritingMistakesView() {
                   </Button>
                   {!detail.data.can_rewrite && (
                     <p className="text-xs text-amber-700 dark:text-amber-400">
-                      {vi
-                        ? "Bài gốc không còn khả dụng hoặc thiếu dữ kiện để chấm."
-                        : "The original task is unavailable or lacks grading context."}
+                      {(detail.data.item.writing.last_error_source_type ||
+                        detail.data.item.writing.last_source_type) === "EXAM"
+                        ? vi
+                          ? "Lỗi này ghi nhận từ bài thi TOEIC nên không sửa trực tiếp đề thi gốc. Hãy chọn một bài viết mới bên dưới để luyện vận dụng độc lập (SRS)."
+                          : "This error came from a TOEIC Exam, so the original test cannot be revised inline. Choose a new practice task below to confirm independent transfer."
+                        : (detail.data.item.writing.last_error_source_type ||
+                              detail.data.item.writing.last_source_type) ===
+                            "COURSE"
+                          ? vi
+                            ? "Lỗi này ghi nhận từ bài kiểm tra khóa học nên không sửa trực tiếp bài gốc. Hãy chọn một bài viết mới bên dưới để luyện vận dụng độc lập (SRS)."
+                            : "This error came from a course test, so the original prompt cannot be revised inline. Choose a new practice task below to confirm independent transfer."
+                          : vi
+                            ? "Bài gốc không còn khả dụng hoặc thiếu dữ kiện để chấm."
+                            : "The original task is unavailable or lacks grading context."}
                     </p>
                   )}
                   {detail.data.candidates.length ? (
@@ -854,9 +913,13 @@ export function WritingMistakesView() {
                       key={entry.submission_id}
                       className="rounded-xl border border-border bg-surface p-3.5 text-sm space-y-2"
                     >
-                      <p className="text-xs font-medium text-text-tertiary">
-                        {formatDate(entry.created_at)}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-text-tertiary">
+                        <span>{formatDate(entry.created_at)}</span>
+                        <span>·</span>
+                        <span className="font-semibold text-text-secondary">
+                          {sourceName(entry.source_type)}
+                        </span>
+                      </div>
                       {entry.observations.map((ob, index) => (
                         <div key={index} className="space-y-1">
                           <p className="font-semibold text-text-primary">

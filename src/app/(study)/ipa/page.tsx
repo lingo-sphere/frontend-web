@@ -427,10 +427,9 @@ function IpaPageContent() {
             </div>
 
             <Button
-              className="gap-2 bg-primary hover:bg-primary-hover shadow-xs"
+              className="bg-primary hover:bg-primary-hover shadow-xs"
               onClick={handlePractice}
             >
-              <Sparkles size={16} />
               {isVietnamese ? 'Luyện tập tổng hợp (Random)' : 'Adaptive Practice'}
             </Button>
           </div>

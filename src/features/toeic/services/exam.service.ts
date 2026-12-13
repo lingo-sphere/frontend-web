@@ -59,6 +59,9 @@ export const examService = {
   ): Promise<{
     attempt_id: string
     started_at?: string
+    submitted_at?: string
+    is_submitting?: boolean
+    status?: string
     expires_at?: string
     interim_answers?: Array<{
       question_id: string
@@ -89,6 +92,8 @@ export const examService = {
   async getActiveExamAttempt(examId: string): Promise<{
     attempt_id: string
     started_at?: string
+    submitted_at?: string
+    is_submitting?: boolean
     expires_at?: string
     total_time_seconds?: number
     interim_answers?: Array<{

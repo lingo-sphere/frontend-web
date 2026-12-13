@@ -1,6 +1,7 @@
 "use client";
 import { useCourseSkillGrading } from "../hooks/use.course.skill.grading";
 import { CourseSkillPromptContext } from "./course.skill.prompt.context";
+import { courseTeacherGradingMessage, isCourseTeacherGrading } from "../lib/grading-status";
 import type { CourseSkillProfile } from "../services/course.service";
 // Giao diện ghi âm và nộp bài thi nói trong khóa học.
 
@@ -135,6 +136,7 @@ export function TestRunnerSpeakingSection({
   const key = `course-speaking:${sessionId}`;
   const graded =
     result?.status === "AI_GRADED" || result?.status === "TEACHER_REVIEWED";
+  const waitingForTeacher = isCourseTeacherGrading(result);
   const hasAudio = Boolean(
     recorder.recordedBlob ||
       recorder.recordedUrl ||
@@ -477,8 +479,9 @@ export function TestRunnerSpeakingSection({
         )}
       </div>
       <p className="text-sm text-text-secondary">
-        AI đánh giá trực tiếp bản ghi âm theo dạng bài. Nội dung được khóa khi
-        nộp; hệ thống sẽ tự chờ và thử lại nếu dịch vụ chấm gián đoạn.
+        {waitingForTeacher
+          ? courseTeacherGradingMessage(result)
+          : "AI đánh giá trực tiếp bản ghi âm theo dạng bài. Nội dung được khóa khi nộp; hệ thống sẽ tự chờ và thử lại nếu dịch vụ chấm gián đoạn."}
       </p>
       {!graded && (
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
@@ -759,8 +762,8 @@ export function TestRunnerSpeakingSection({
               onClick={submit}
               className="rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs px-5 h-10 cursor-pointer"
             >
-              {["REVIEW_REQUIRED", "WAITING_TEACHER", "TEACHER_GRADING"].includes(result?.status || "")
-                ? "Đang chờ giáo viên chấm bài nộp…"
+              {waitingForTeacher
+                ? "Chờ giáo viên chấm bài nộp"
                 : busy || processing
                   ? "AI đang chấm bài nói…"
                   : sent || result
@@ -775,8 +778,10 @@ export function TestRunnerSpeakingSection({
           role="status"
           className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5 text-sm text-text-primary"
         >
-          {result?.grading_error ||
-            "Đã lưu bài nộp Speaking. AI đang chấm ở chế độ nền (tối đa 5 phút, sau đó chuyển giáo viên nếu cần) — bạn có thể tiếp tục sang phần thi tiếp theo ngay bây giờ."}
+          {waitingForTeacher
+            ? courseTeacherGradingMessage(result)
+            : result?.grading_error ||
+              "Đã lưu bài nộp Speaking. AI đang chấm ở chế độ nền và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau."}
         </p>
       )}
       {graded && (

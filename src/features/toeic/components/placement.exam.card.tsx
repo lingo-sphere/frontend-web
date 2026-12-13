@@ -109,25 +109,25 @@ export function PlacementExamCard({
           <rect width="900" height="450" fill={`url(#greenGrad-${uniqueId})`} />
 
           <path
-            d="M 0 250 C 100 270, 260 280, 420 230 C 600 170, 740 60, 780 0 L 900 0 L 900 450 L 0 450 Z"
+            d="M 0 365 C 160 385, 380 375, 580 315 C 730 270, 835 210, 900 155 L 900 450 L 0 450 Z"
             fill="currentColor"
             className="text-surface dark:text-card"
           />
 
           <path
-            d="M 780 0 C 740 60, 600 170, 420 230 C 260 280, 100 270, 0 250 L 0 275 C 100 295, 260 305, 430 255 C 610 195, 755 80, 804 0 Z"
+            d="M 900 155 C 835 210, 730 270, 580 315 C 380 375, 160 385, 0 365 L 0 389 C 160 409, 385 399, 588 339 C 738 294, 842 234, 900 179 Z"
             fill={`url(#goldGrad-${uniqueId})`}
             filter={`url(#ribbonShadow-${uniqueId})`}
           />
 
           <path
-            d="M 0 275 C 40 275, 170 305, 210 450 L 0 450 Z"
+            d="M 0 389 C 60 389, 175 408, 220 450 L 0 450 Z"
             fill="currentColor"
             className="text-surface-subtle/70 dark:text-surface-subtle/30"
           />
         </svg>
 
-        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-8">
+        <div className="relative z-10 flex h-full flex-col justify-between p-6 pb-12 sm:p-8 sm:pb-14">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 flex-1 min-w-0 pr-2 sm:pr-4">
               <div className="flex items-center gap-2 flex-wrap">
@@ -148,7 +148,7 @@ export function PlacementExamCard({
               <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-2 break-words">
                 {exam.title}
               </h3>
-              <p className="text-xs sm:text-sm font-medium text-indigo-100/90 line-clamp-2 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-indigo-50/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] line-clamp-2 leading-relaxed">
                 {exam.description ||
                   (isVietnamese
                     ? 'Bộ đề thi chuẩn hóa ETS định vị chính xác năng lực và đề xuất lộ trình học tập AI'
@@ -156,7 +156,7 @@ export function PlacementExamCard({
               </p>
             </div>
 
-            <div className="hidden sm:flex shrink-0 items-center gap-1 rounded-2xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white border border-white/20 backdrop-blur-md">
+            <div className="hidden sm:flex shrink-0 items-center gap-1 rounded-2xl bg-[#12185C]/85 px-3 py-1.5 text-xs font-bold text-white border border-indigo-300/35 shadow-xs backdrop-blur-md">
               <Award size={14} className="text-amber-300" />
               <span>{is4Skills ? 'L&R 990 • S&W 400' : 'ETS 990'}</span>
             </div>

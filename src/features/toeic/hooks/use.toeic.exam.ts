@@ -25,6 +25,7 @@ import {
 import { Analytics } from '@/lib/posthog'
 import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
+import { resolveExamClock } from '@/lib/exam-clock'
 
 function resolveExamDurationSeconds(
   examData: BackendToeicExam | null | undefined,
@@ -113,6 +114,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     swTotal?: number
   } | null>(null)
   const [isSubmittingAttempt, setIsSubmittingAttempt] = useState<boolean>(false)
+  const [resumedGradingAttemptId, setResumedGradingAttemptId] = useState<string | null>(null)
 
   const [recommendedCourses, setRecommendedCourses] = useState<
     (Course & { recommendation_reason?: string; match_score?: number })[]
@@ -149,13 +151,52 @@ export function useToeicExam(examId?: string, autoStart = false) {
     }
   }, [])
 
-  const anchorDeadlineFromIso = useCallback((expiresAtIso?: string): number | undefined => {
-    if (!expiresAtIso) return undefined
-    const parsedMs = new Date(expiresAtIso).getTime()
-    if (!Number.isFinite(parsedMs)) return undefined
-    expiresAtMsRef.current = parsedMs
-    return Math.max(0, Math.ceil((parsedMs - Date.now()) / 1000))
-  }, [])
+  const restoreAttemptClock = useCallback((attempt: {
+    attempt_id: string; expires_at?: string; submitted_at?: string; is_submitting?: boolean; status?: string
+  }) => {
+    const clock = resolveExamClock(attempt.expires_at, resolveExamDurationSeconds(examData, examId), Date.now(), {
+      status: attempt.is_submitting ? 'AWAITING_GRADING' : attempt.status || 'IN_PROGRESS',
+      submitted_at: attempt.submitted_at,
+    })
+    expiresAtMsRef.current = clock.deadlineMs
+    if (attempt.is_submitting) {
+      isSubmittingAttemptBackendRef.current = true
+      setResumedGradingAttemptId(attempt.attempt_id)
+      setIsSubmittingAttempt(true)
+    }
+    return clock.remaining
+  }, [examData, examId])
+
+  // Reopening an in-flight submission observes the existing grading job, without submitting again.
+  useEffect(() => {
+    if (!resumedGradingAttemptId || !examId) return
+    let cancelled = false
+    let nextPoll: ReturnType<typeof setTimeout> | undefined
+    const poll = async () => {
+      try {
+        const active = await examService.getActiveExamAttempt(examId)
+        if (cancelled) return
+        if (!active || active.attempt_id !== resumedGradingAttemptId || active.is_expired) {
+          navigate(`/exam-history/${resumedGradingAttemptId}`)
+          return
+        }
+        if (!active.is_submitting) {
+          // The server released a failed grading request; retry uses the original exam deadline.
+          isSubmittingAttemptBackendRef.current = false
+          const remaining = restoreAttemptClock(active)
+          setState(prev => ({ ...prev, timeRemaining: remaining }))
+          setResumedGradingAttemptId(null)
+          setIsSubmittingAttempt(false)
+          return
+        }
+      } catch {
+        // A status request failing does not resume the learner's clock.
+      }
+      if (!cancelled) nextPoll = setTimeout(poll, 3000)
+    }
+    void poll()
+    return () => { cancelled = true; if (nextPoll) clearTimeout(nextPoll) }
+  }, [resumedGradingAttemptId, examId, navigate, restoreAttemptClock])
 
   const restoreInterimAnswers = useCallback(
     (
@@ -204,7 +245,8 @@ export function useToeicExam(examId?: string, autoStart = false) {
               const targetQuestions = questionsForRestore || allQuestions
               const restored = restoreInterimAnswers(targetQuestions, attemptRes.interim_answers)
               const hasRestoredAnswers = Object.keys(restored).length > 0
-              const remainingSeconds = anchorDeadlineFromIso(attemptRes.expires_at)
+              if (isSubmittingAttemptBackendRef.current) return
+              const remainingSeconds = restoreAttemptClock(attemptRes)
 
               let resumedQuestionIndex: number | undefined
               if (hasRestoredAnswers) {
@@ -230,7 +272,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
           .catch(() => {})
       }
     },
-    [allQuestions, anchorDeadlineFromIso, restoreInterimAnswers]
+    [allQuestions, restoreAttemptClock, restoreInterimAnswers]
   )
 
   useEffect(() => {
@@ -281,7 +323,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
           if (!activeRes || activeRes.is_expired || !activeRes.attempt_id) return
           attemptIdRef.current = activeRes.attempt_id
           const restored = restoreInterimAnswers(questions, activeRes.interim_answers)
-          const anchoredRemaining = anchorDeadlineFromIso(activeRes.expires_at)
+          const anchoredRemaining = restoreAttemptClock(activeRes)
           const remaining = anchoredRemaining ?? time
           if (anchoredRemaining === undefined) {
             expiresAtMsRef.current = Date.now() + time * 1000
@@ -311,7 +353,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
         })
         .catch(() => {})
     }
-  }, [examData, examId, autoStart, anchorDeadlineFromIso, initiateBackendAttempt, restoreInterimAnswers])
+  }, [examData, examId, autoStart, restoreAttemptClock, initiateBackendAttempt, restoreInterimAnswers])
 
   const startExam = useCallback(() => {
     const durationSeconds = resolveExamDurationSeconds(examData, examId)
@@ -411,6 +453,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     try {
       backgroundedSubmitRef.current = Boolean(options?.background)
       isSubmittingAttemptBackendRef.current = true
+      setState(prev => ({ ...prev, timeRemaining: remainingNow }))
       if (isForeground()) setIsSubmittingAttempt(true)
       let currentAttemptId = attemptIdRef.current
       if (!currentAttemptId && examId) {
@@ -600,7 +643,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
   }, [handleSubmitAttemptAsync])
 
   useEffect(() => {
-    if (!state.started || state.submitted || !state.timedMode || allQuestions.length === 0) return
+    if (!state.started || state.submitted || isSubmittingAttempt || isSubmittingAttemptBackendRef.current || hasCompletedBackendSubmissionRef.current || !state.timedMode || allQuestions.length === 0) return
 
     if (!expiresAtMsRef.current) {
       const durationSeconds = resolveExamDurationSeconds(examData, examId)
@@ -608,6 +651,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     }
 
     const syncRemainingTime = () => {
+      if (isSubmittingAttemptBackendRef.current || hasCompletedBackendSubmissionRef.current) return
       const deadlineMs = expiresAtMsRef.current
       if (!deadlineMs || hasAutoSubmittedTimeoutRef.current) return
 
@@ -657,7 +701,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
       window.removeEventListener('focus', handleVisibilityOrFocus)
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
     }
-  }, [state.started, state.submitted, state.timedMode, allQuestions.length, examData, examId])
+  }, [state.started, state.submitted, state.timedMode, isSubmittingAttempt, allQuestions.length, examData, examId])
 
   const wasKickedOutRef = useRef(false)
   useEffect(() => {
@@ -676,7 +720,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
 
   const handleSelectAnswer = (optionKey: string) => {
     const currentQ = allQuestions[state.currentQuestionIndex]
-    if (!currentQ || state.submitted) return
+    if (!currentQ || state.submitted || isSubmittingAttemptBackendRef.current || hasCompletedBackendSubmissionRef.current) return
     const nextAnswers = { ...state.answers, [currentQ.questionNumber]: optionKey }
     setState((prev) => ({
       ...prev,
@@ -686,7 +730,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current)
     syncTimeoutRef.current = setTimeout(() => {
       const currentAttemptId = attemptIdRef.current
-      if (!currentAttemptId || hasCompletedBackendSubmissionRef.current) return
+      if (!currentAttemptId || isSubmittingAttemptBackendRef.current || hasCompletedBackendSubmissionRef.current) return
       const payload = allQuestions
         .filter((q) => {
           const val = nextAnswers[q.questionNumber]

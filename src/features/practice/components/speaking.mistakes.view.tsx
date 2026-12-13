@@ -45,6 +45,77 @@ const PHONEMES_PAGE_SIZE = 9
 const GRAMMAR_PAGE_SIZE = 6
 const CONTEXT_PAGE_SIZE = 9
 
+type SpeakingSourceType = 'PRACTICE' | 'EXAM' | 'COURSE'
+type SpeakingSourceMeta = {
+  exam_id?: string
+  attempt_id?: string
+  question_number?: number
+  course_id?: string
+  session_id?: string
+  test_type?: string
+} | null
+
+function speakingSourceBadge(
+  sourceType: SpeakingSourceType | undefined,
+  vi: boolean
+) {
+  if (sourceType === 'EXAM') {
+    return {
+      label: vi ? 'Bài thi TOEIC' : 'TOEIC Exam',
+      className:
+        'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    }
+  }
+  if (sourceType === 'COURSE') {
+    return {
+      label: vi ? 'Kiểm tra khóa học' : 'Course Test',
+      className:
+        'bg-violet-500/10 border-violet-500/30 text-violet-700 dark:text-violet-300',
+    }
+  }
+  return {
+    label: vi ? 'Luyện nói' : 'Speaking Practice',
+    className:
+      'bg-slate-500/10 border-border/70 text-text-secondary',
+  }
+}
+
+function speakingSourceLink(
+  sourceType: SpeakingSourceType | undefined,
+  meta: SpeakingSourceMeta | undefined,
+  vi: boolean
+) {
+  if (sourceType === 'EXAM' && meta?.attempt_id) {
+    return {
+      href: `/exam-history/${encodeURIComponent(meta.attempt_id)}`,
+      label: vi ? 'Xem kết quả bài thi' : 'View exam result',
+    }
+  }
+  if (sourceType === 'COURSE' && meta?.course_id) {
+    return {
+      href: `/course/${encodeURIComponent(meta.course_id)}`,
+      label: vi ? 'Xem bài kiểm tra khóa học' : 'View course test',
+    }
+  }
+  return null
+}
+
+function speakingPracticeHref(
+  exerciseId: string | undefined,
+  sourceType: SpeakingSourceType | undefined,
+  recommendedExerciseId: string | null | undefined,
+  focus?: string
+) {
+  const targetId =
+    (sourceType || 'PRACTICE') === 'PRACTICE'
+      ? exerciseId
+      : recommendedExerciseId || undefined
+  if (!targetId) return '/speaking'
+  const query = new URLSearchParams({ exercise_id: targetId })
+  if (focus) query.set('focus', focus)
+  return `/speaking?${query.toString()}`
+}
+
 function paginateItems<T>(items: T[], page: number, pageSize: number) {
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize))
   const safePage = Math.min(Math.max(1, page), totalPages)
@@ -160,13 +231,24 @@ export function SpeakingMistakesView() {
   const vocabularyTargets = useMemo(
     () => [
       ...learningIssues
-        .filter((issue) => issue.kind === 'PRONUNCIATION')
+        .filter(
+          (issue) =>
+            issue.kind === 'PRONUNCIATION' &&
+            (issue.source_type || 'PRACTICE') === 'PRACTICE' &&
+            Boolean(issue.attempt_id)
+        )
         .map((issue) => speakingIssueWordTarget(issue)),
-      ...mispronouncedWords.map((word) => ({
-        attempt_id: word.last_attempt_id || '',
-        turn_number: word.last_turn_number ?? 0,
-        word: word.word,
-      })),
+      ...mispronouncedWords
+        .filter(
+          (word) =>
+            (word.source_type || 'PRACTICE') === 'PRACTICE' &&
+            Boolean(word.last_attempt_id)
+        )
+        .map((word) => ({
+          attempt_id: word.last_attempt_id || '',
+          turn_number: word.last_turn_number ?? 0,
+          word: word.word,
+        })),
     ],
     [learningIssues, mispronouncedWords]
   )
@@ -211,7 +293,11 @@ export function SpeakingMistakesView() {
                   <Button
                     onClick={() =>
                       navigate(
-                        `/speaking?exercise_id=${dueExercises[0].exercise_id}`
+                        speakingPracticeHref(
+                          dueExercises[0].exercise_id,
+                          dueExercises[0].source_type,
+                          dueExercises[0].recommended_exercise_id
+                        )
                       )
                     }
                     size="lg"
@@ -457,11 +543,19 @@ export function SpeakingMistakesView() {
                     issues={learningIssues}
                     pageSize={ISSUES_PAGE_SIZE}
                     renderSaveAction={(issue) =>
-                      actions.renderSaveButton(speakingIssueWordTarget(issue))
+                      (issue.source_type || 'PRACTICE') === 'PRACTICE' &&
+                      issue.attempt_id
+                        ? actions.renderSaveButton(speakingIssueWordTarget(issue))
+                        : null
                     }
                     onPractice={(issue) =>
                       navigate(
-                        `/speaking?exercise_id=${encodeURIComponent(issue.exercise_id || '')}&focus=${encodeURIComponent(issue.practice)}`
+                        speakingPracticeHref(
+                          issue.exercise_id,
+                          issue.source_type,
+                          issue.recommended_exercise_id,
+                          issue.practice
+                        )
                       )
                     }
                   />
@@ -525,7 +619,16 @@ export function SpeakingMistakesView() {
                     ) : (
                       <>
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                          {pagedExercises.items.map((ex) => (
+                          {pagedExercises.items.map((ex) => {
+                            const sourceBadge = speakingSourceBadge(ex.source_type, vi)
+                            const sourceLink = speakingSourceLink(
+                              ex.source_type,
+                              ex.source_meta,
+                              vi
+                            )
+                            const isExternal =
+                              ex.source_type === 'EXAM' || ex.source_type === 'COURSE'
+                            return (
                             <div
                               key={ex.srs_id}
                               className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10"
@@ -541,6 +644,11 @@ export function SpeakingMistakesView() {
 
                               <div className="relative z-10 space-y-3">
                                 <div className="flex flex-wrap items-center gap-1.5 pr-2">
+                                  <span
+                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${sourceBadge.className}`}
+                                  >
+                                    {sourceBadge.label}
+                                  </span>
                                   <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                                     {ex.exercise_type}
                                   </span>
@@ -607,23 +715,46 @@ export function SpeakingMistakesView() {
                                   <div className="h-[1px] flex-1 bg-border/40" />
                                 </div>
 
-                                <Button
-                                  size="sm"
-                                  onClick={() =>
-                                    navigate(
-                                      `/speaking?exercise_id=${ex.exercise_id}`
-                                    )
-                                  }
-                                  className="w-full h-9 bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs rounded-xl gap-1.5 cursor-pointer shadow-md shadow-indigo-900/20"
-                                >
-                                  <Mic size={13} />
-                                  <span>
-                                    {vi ? 'Luyện nói lại' : 'Practice again'}
-                                  </span>
-                                </Button>
+                                <div className="flex flex-col gap-2">
+                                  <Button
+                                    size="sm"
+                                    onClick={() =>
+                                      navigate(
+                                        speakingPracticeHref(
+                                          ex.exercise_id,
+                                          ex.source_type,
+                                          ex.recommended_exercise_id
+                                        )
+                                      )
+                                    }
+                                    className="w-full h-9 bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs rounded-xl gap-1.5 cursor-pointer shadow-md shadow-indigo-900/20"
+                                  >
+                                    <Mic size={13} />
+                                    <span>
+                                      {isExternal
+                                        ? vi
+                                          ? 'Luyện bài tương tự'
+                                          : 'Practice similar task'
+                                        : vi
+                                          ? 'Luyện nói lại'
+                                          : 'Practice again'}
+                                    </span>
+                                  </Button>
+                                  {sourceLink && (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => navigate(sourceLink.href)}
+                                      className="w-full h-8 rounded-xl text-xs font-bold gap-1.5 cursor-pointer"
+                                    >
+                                      <span>{sourceLink.label}</span>
+                                      <ExternalLink size={12} />
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          ))}
+                          )})}
                         </div>
 
                         <Pagination
@@ -705,7 +836,20 @@ export function SpeakingMistakesView() {
                     ) : (
                       <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                          {pagedWords.items.map((item, idx) => (
+                          {pagedWords.items.map((item, idx) => {
+                            const isPracticeWord =
+                              (item.source_type || 'PRACTICE') === 'PRACTICE' &&
+                              Boolean(item.last_attempt_id)
+                            const sourceBadge = speakingSourceBadge(
+                              item.source_type,
+                              vi
+                            )
+                            const sourceLink = speakingSourceLink(
+                              item.source_type,
+                              item.source_meta,
+                              vi
+                            )
+                            return (
                             <div
                               key={`${item.word}-${pagedWords.safePage}-${idx}`}
                               className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/10"
@@ -719,11 +863,13 @@ export function SpeakingMistakesView() {
                                     <span className="truncate text-lg font-black text-slate-900 dark:text-white tracking-tight">
                                       {item.word}
                                     </span>
-                                    {actions.renderSaveButton({
-                                      attempt_id: item.last_attempt_id || '',
-                                      turn_number: item.last_turn_number ?? 0,
-                                      word: item.word,
-                                    })}
+                                    {isPracticeWord
+                                      ? actions.renderSaveButton({
+                                          attempt_id: item.last_attempt_id || '',
+                                          turn_number: item.last_turn_number ?? 0,
+                                          word: item.word,
+                                        })
+                                      : null}
                                     <button
                                       type="button"
                                       onClick={() => handlePlayWord(item.word)}
@@ -746,6 +892,17 @@ export function SpeakingMistakesView() {
                                     {vi ? `Sai ${item.count} lần` : `${item.count}x`}
                                   </span>
                                 </div>
+
+                                {(item.source_type === 'EXAM' ||
+                                  item.source_type === 'COURSE') && (
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${sourceBadge.className}`}
+                                    >
+                                      {sourceBadge.label}
+                                    </span>
+                                  </div>
+                                )}
 
                                 <div className="flex items-center gap-1.5">
                                   <div className="h-[2.5px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
@@ -783,7 +940,7 @@ export function SpeakingMistakesView() {
                                 </div>
                               </div>
 
-                              <div className="relative z-10 pt-2.5 border-t border-border/50 flex items-center justify-between">
+                              <div className="relative z-10 pt-2.5 border-t border-border/50 flex flex-wrap items-center justify-between gap-2">
                                 <button
                                   type="button"
                                   onClick={() => navigate('/practice/ipa')}
@@ -796,9 +953,19 @@ export function SpeakingMistakesView() {
                                   </span>
                                   <ChevronRight size={12} />
                                 </button>
+                                {sourceLink && (
+                                  <button
+                                    type="button"
+                                    onClick={() => navigate(sourceLink.href)}
+                                    className="text-[11px] font-bold text-text-secondary hover:text-text-primary flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <span>{sourceLink.label}</span>
+                                    <ExternalLink size={11} />
+                                  </button>
+                                )}
                               </div>
                             </div>
-                          ))}
+                          )})}
                         </div>
 
                         <Pagination
@@ -1001,7 +1168,20 @@ export function SpeakingMistakesView() {
                     ) : (
                       <>
                         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                          {pagedGrammar.items.map((ge, idx) => (
+                          {pagedGrammar.items.map((ge, idx) => {
+                            const isPracticeGrammar =
+                              (ge.source_type || 'PRACTICE') === 'PRACTICE' &&
+                              Boolean(ge.attempt_id)
+                            const sourceBadge = speakingSourceBadge(
+                              ge.source_type,
+                              vi
+                            )
+                            const sourceLink = speakingSourceLink(
+                              ge.source_type,
+                              ge.source_meta,
+                              vi
+                            )
+                            return (
                             <div
                               key={`grammar-err-${pagedGrammar.safePage}-${idx}`}
                               className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 space-y-3.5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10"
@@ -1010,10 +1190,20 @@ export function SpeakingMistakesView() {
                               <div className="pointer-events-none absolute top-8 right-0 h-20 w-2 rounded-l-md bg-gradient-to-b from-blue-500 to-indigo-600 shadow-xs" />
 
                               <div className="relative z-10 space-y-3">
-                                <div className="flex items-center justify-between gap-2 pr-2">
-                                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-wider">
-                                    {ge.error_category}
-                                  </span>
+                                <div className="flex flex-wrap items-center justify-between gap-2 pr-2">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {(ge.source_type === 'EXAM' ||
+                                      ge.source_type === 'COURSE') && (
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full border text-[10px] font-black ${sourceBadge.className}`}
+                                      >
+                                        {sourceBadge.label}
+                                      </span>
+                                    )}
+                                    <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-wider">
+                                      {ge.error_category}
+                                    </span>
+                                  </div>
                                   {ge.exercise_title && (
                                     <span className="text-[11px] text-text-tertiary truncate">
                                       {vi ? 'Bài:' : 'Task:'}{' '}
@@ -1062,18 +1252,30 @@ export function SpeakingMistakesView() {
                               </div>
 
                               <div className="relative z-10 pt-2 border-t border-border/50">
-                                <SpeakingGrammarActions
-                                  attemptId={ge.attempt_id}
-                                  issue={{
-                                    turn_number: ge.turn_number ?? 0,
-                                    category: ge.error_category,
-                                    original: ge.original_phrase,
-                                    corrected: ge.corrected_phrase,
-                                  }}
-                                />
+                                {isPracticeGrammar ? (
+                                  <SpeakingGrammarActions
+                                    attemptId={ge.attempt_id}
+                                    issue={{
+                                      turn_number: ge.turn_number ?? 0,
+                                      category: ge.error_category,
+                                      original: ge.original_phrase,
+                                      corrected: ge.corrected_phrase,
+                                    }}
+                                  />
+                                ) : sourceLink ? (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => navigate(sourceLink.href)}
+                                    className="w-full h-8 rounded-xl text-xs font-bold gap-1.5 cursor-pointer"
+                                  >
+                                    <span>{sourceLink.label}</span>
+                                    <ExternalLink size={12} />
+                                  </Button>
+                                ) : null}
                               </div>
                             </div>
-                          ))}
+                          )})}
                         </div>
 
                         <Pagination

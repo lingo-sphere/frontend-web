@@ -12,6 +12,7 @@ import type {
   LessonContent,
 } from '@/features/courses/types/course'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { hasGrantedChapterAccess } from '@/features/courses/lib/chapter-access'
 
 interface RawOptionInput {
   text?: string
@@ -228,12 +229,16 @@ export function mapCourseDataToWorkspace(
     const modProgress = progressDetail?.modules_progress?.find(
       (m) => m.module_id === modId
     )
+    const previousModule = cIdx > 0 ? modulesArr[cIdx - 1] : undefined
+    const previousProgress = previousModule ? progressDetail?.modules_progress?.find(
+      (m) => m.module_id === String(previousModule._id || previousModule.id) || m.order_index === (previousModule.order_index || cIdx)
+    ) : undefined
 
     let chapterStatus: Chapter['status'] = 'in-progress'
     if (modProgress) {
       if (modProgress.status === 'COMPLETED' || modProgress.status === 'SKIPPED_BY_CHALLENGE') {
         chapterStatus = 'completed'
-      } else if (modProgress.status === 'LOCKED') {
+      } else if (modProgress.status === 'LOCKED' && !hasGrantedChapterAccess(modProgress, previousProgress)) {
         chapterStatus = 'locked'
       }
     }
