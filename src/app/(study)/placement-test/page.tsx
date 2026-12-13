@@ -516,14 +516,8 @@ export default function PlacementTestPage() {
             placement_4skills_writing_score: user?.placement_4skills_writing_score ?? undefined,
             target_toeic_4skills_score: user?.target_toeic_4skills_score ?? undefined,
           }}
-          onSuccess={() => {
-            setShowEditScoreModal(false)
-            toast.success(
-              isVietnamese
-                ? 'Đã cập nhật điểm trình độ thành công!'
-                : 'Proficiency score updated successfully!'
-            )
-          }}
+          // Modal đã tự hiện thông báo thành công, không báo lần nữa
+          onSuccess={() => setShowEditScoreModal(false)}
         />
       )}
     </>

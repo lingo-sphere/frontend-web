@@ -1,7 +1,7 @@
 // Modal cho phép học viên tự điều chỉnh điểm trình độ kèm theo cảnh báo khuyến nghị của hệ thống
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   Award,
@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from '@/store/toast.store'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 import { userService } from '@/features/user/services/user.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useLanguage } from '@/hooks/use.language'
@@ -159,6 +160,16 @@ export function UserScoreEditModal({
   })
 
   const [isSaving, setIsSaving] = useState<boolean>(false)
+
+  // Khóa cuộn trang nền khi modal mở để trang phía sau không trôi theo
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open])
 
   if (!open) return null
 
@@ -396,12 +407,15 @@ export function UserScoreEditModal({
     }
   }
 
+  // Gắn modal ra body để phủ toàn màn hình; phần thân tự cuộn khi màn hình thấp
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 dark:bg-black/35 backdrop-blur-[2px] animate-in fade-in duration-150"
+    <ViewportOverlay
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/25 dark:bg-black/35 backdrop-blur-[2px] animate-in fade-in duration-150"
     >
       <div
-        className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-150 relative"
+        className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-150 relative"
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
           <div className="flex items-center gap-3">
@@ -703,6 +717,6 @@ export function UserScoreEditModal({
           )}
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }
