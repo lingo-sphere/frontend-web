@@ -185,6 +185,13 @@ export const authService = {
     return api.post<{ message: string }>(`/auth/change-password/${userId}`, payload)
   },
 
+  /** Xóa mềm tài khoản của chính học viên: dữ liệu được giữ lại, Quản trị viên có thể khôi phục. */
+  async deleteAccount(): Promise<{ success: boolean; message: string }> {
+    const res = await api.delete<{ success: boolean; message: string }>(API_CONFIG.ENDPOINTS.AUTH.DELETE_ACCOUNT)
+    this.clearAuthStorage()
+    return res
+  },
+
   async getCurrentUser(): Promise<User> {
     return api.get<User>(API_CONFIG.ENDPOINTS.AUTH.ME, undefined, UserSchema)
   },

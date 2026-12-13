@@ -14,10 +14,14 @@ import {
   Phone,
   Save,
   ShieldCheck,
+  Trash2,
+  TriangleAlert,
   User as UserIcon,
 } from 'lucide-react'
+import { Modal, Input as AntInput } from 'antd'
 import { Input } from '@/components/input'
 import { authService } from '@/features/auth/services/auth.service'
+import { useAuthStore } from '@/features/auth/store/auth.store'
 import { SettingsSectionCard } from '@/features/settings/components/settings.ui'
 import { toast } from '@/store/toast.store'
 import type { User } from '@/types/api.types'
@@ -52,6 +56,41 @@ export function SettingsAccountTab({
   const [showOldPass, setShowOldPass] = useState(false)
   const [showNewPass, setShowNewPass] = useState(false)
   const [isChangingPass, setIsChangingPass] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteConfirmText, setDeleteConfirmText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const logout = useAuthStore((s) => s.logout)
+
+  // Học viên phải gõ đúng email để xác nhận, tránh bấm nhầm
+  const deleteConfirmTarget = (authUser?.email || '').trim().toLowerCase()
+  const canConfirmDelete =
+    deleteConfirmTarget.length > 0 && deleteConfirmText.trim().toLowerCase() === deleteConfirmTarget
+
+  const handleDeleteAccount = async () => {
+    if (!canConfirmDelete) return
+    setIsDeleting(true)
+    try {
+      await authService.deleteAccount()
+      setDeleteOpen(false)
+      toast.success(
+        isVi
+          ? 'Tài khoản của bạn đã được xóa. Liên hệ bộ phận hỗ trợ nếu muốn khôi phục.'
+          : 'Your account has been deleted. Contact support if you want to restore it.',
+        isVi ? 'Đã xóa tài khoản' : 'Account deleted',
+      )
+      await logout()
+    } catch (error: unknown) {
+      const apiErr = error as { response?: { data?: { message?: string } }; message?: string }
+      toast.error(
+        apiErr?.response?.data?.message ||
+          apiErr?.message ||
+          (isVi ? 'Không thể xóa tài khoản. Vui lòng thử lại sau.' : 'Failed to delete account. Please try again later.'),
+        isVi ? 'Lỗi xóa tài khoản' : 'Error',
+      )
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   const hasMinLength = newPassword.length >= 6
   const passwordsMatch =
@@ -372,6 +411,85 @@ export function SettingsAccountTab({
           </div>
         </form>
       </SettingsSectionCard>
+
+      <SettingsSectionCard
+        icon={Trash2}
+        tone="rose"
+        title={isVi ? 'Xóa tài khoản' : 'Delete Account'}
+        description={
+          isVi
+            ? 'Vô hiệu hóa tài khoản và đăng xuất khỏi mọi thiết bị'
+            : 'Deactivate your account and sign out of all devices'
+        }
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <ul className="space-y-1.5 text-[12.5px] leading-5 text-text-secondary">
+            <li>
+              {isVi
+                ? '• Bạn sẽ không thể đăng nhập bằng tài khoản này nữa.'
+                : '• You will no longer be able to sign in with this account.'}
+            </li>
+            <li>
+              {isVi
+                ? '• Dữ liệu học tập được lưu giữ, bộ phận hỗ trợ có thể khôi phục khi bạn yêu cầu.'
+                : '• Your study data is kept; support can restore the account on request.'}
+            </li>
+          </ul>
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteConfirmText('')
+              setDeleteOpen(true)
+            }}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 text-xs font-extrabold text-rose-600 transition hover:bg-rose-100 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950/70 cursor-pointer"
+          >
+            <Trash2 size={14} />
+            <span>{isVi ? 'Xóa tài khoản' : 'Delete Account'}</span>
+          </button>
+        </div>
+      </SettingsSectionCard>
+
+      <Modal
+        open={deleteOpen}
+        centered
+        width={460}
+        onCancel={() => !isDeleting && setDeleteOpen(false)}
+        mask={{ closable: !isDeleting }}
+        okText={isVi ? 'Xóa tài khoản' : 'Delete account'}
+        cancelText={isVi ? 'Hủy' : 'Cancel'}
+        okButtonProps={{ danger: true, disabled: !canConfirmDelete, loading: isDeleting }}
+        cancelButtonProps={{ disabled: isDeleting }}
+        onOk={() => void handleDeleteAccount()}
+        title={
+          <span className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+            <TriangleAlert size={18} />
+            {isVi ? 'Xóa tài khoản của bạn?' : 'Delete your account?'}
+          </span>
+        }
+      >
+        <div className="space-y-3 pt-1 text-[13px] leading-6 text-text-secondary">
+          <p>
+            {isVi
+              ? 'Tài khoản sẽ bị vô hiệu hóa ngay và bạn sẽ bị đăng xuất khỏi mọi thiết bị. Tiến độ học, lịch sử thi và chứng chỉ vẫn được lưu giữ — liên hệ bộ phận hỗ trợ nếu muốn khôi phục.'
+              : 'Your account will be deactivated immediately and signed out everywhere. Progress, exam history and certificates are kept — contact support to restore it.'}
+          </p>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-text-primary">
+              {isVi ? 'Nhập email của bạn để xác nhận:' : 'Type your email to confirm:'}{' '}
+              <span className="font-mono text-rose-600 dark:text-rose-400">{authUser?.email}</span>
+            </label>
+            <AntInput
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder={authUser?.email || ''}
+              autoComplete="off"
+              status={deleteConfirmText && !canConfirmDelete ? 'error' : undefined}
+              onPressEnter={() => void handleDeleteAccount()}
+              disabled={isDeleting}
+            />
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }
