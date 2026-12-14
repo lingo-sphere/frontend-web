@@ -1112,5 +1112,10 @@
   "Ý còn thiếu: {{v0}}": "Missing point: {{v0}}",
   "Ý đã đạt: {{v0}}": "Point covered: {{v0}}",
   "Yêu cầu": "Requirement",
-  "Yêu cầu mở khóa": "Unlock Required"
+  "Yêu cầu mở khóa": "Unlock Required",
+  "Bài thi hiện chưa được kích hoạt hoặc chưa xuất bản. Bạn có thể chọn các đề thi có sẵn bên dưới để bắt đầu luyện tập.": "This exam is unavailable or unpublished. Choose an available exam below to start practicing.",
+  "Dữ liệu từ máy chủ không đúng định dạng. Vui lòng thử lại sau.": "The server returned invalid data. Please try again later.",
+  "Kiểm tra năng lực": "Placement Test",
+  "Đang chờ chấm": "Awaiting grading",
+  "Chưa có dữ liệu thời gian": "Duration unavailable"
 }

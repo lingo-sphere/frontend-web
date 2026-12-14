@@ -82,7 +82,6 @@ export default function ExamAttemptDetailPage() {
     formatDateTime,
     isCourseTest,
     isProfilePlacement,
-    attemptId,
     courseId,
     testType,
     moduleId,
@@ -238,7 +237,6 @@ export default function ExamAttemptDetailPage() {
       <AttemptDetailHero
         isPending={isPending}
         title={title}
-        attemptId={attemptId}
         isCourseTest={isCourseTest}
         isProfilePlacement={isProfilePlacement}
         isPassed={isPassed}

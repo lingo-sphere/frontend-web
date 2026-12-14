@@ -318,10 +318,8 @@ export function GogoWeaknessStatusCard({
                   ? (isVi
                       ? w.grammar_knowledge.name_vi || w.topic_name || w.dimension_name
                       : w.grammar_knowledge.name_en || w.topic_name || w.dimension_name) ||
-                    w.target_id ||
-                    w.dimension_id ||
                     skillLabel
-                  : w.topic_name || w.dimension_name || w.target_id || w.dimension_id || skillLabel
+                  : w.topic_name || w.dimension_name || skillLabel
                 const title = formatDimensionName(rawTitle, isVi)
                 const attempts = w.total_attempts ?? w.questions ?? 0
                 const practicePath = resolveSkillPracticePath(rawSkill, w)

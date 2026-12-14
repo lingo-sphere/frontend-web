@@ -301,11 +301,6 @@ export function WritingSrsDetailModal({
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-300">
                     <PenTool size={12} />
                     <span>WRITING SRS</span>
-                    {item && (
-                      <span className="font-mono text-amber-200/80">
-                        #{item._id.slice(-4).toUpperCase()}
-                      </span>
-                    )}
                   </span>
 
                   {item && (

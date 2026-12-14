@@ -669,9 +669,7 @@ export function AiDiagnosisPanel({
                       w.dimension_name
                   : w.display_topic ||
                     w.topic_name ||
-                    w.dimension_name ||
-                    w.target_id ||
-                    w.dimension_id;
+                    w.dimension_name;
 
                 const displayName = formatDimensionName(rawLabel || "", isVi);
                 const severity = resolveSeverityBadge(w, isVi);

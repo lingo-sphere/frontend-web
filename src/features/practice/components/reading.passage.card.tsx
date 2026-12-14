@@ -39,7 +39,6 @@ export function ReadingPassageCard({ passage, isVi: isViProp, onStartPractice }:
   const passageSnippet =
     passage.content_summary ||
     (passage.content ? passage.content.substring(0, 95).replace(/\s+/g, ' ').trim() + '...' : '')
-  const passageCode = `#RD-${(passage._id || passage.id || '001').slice(-3).toUpperCase()}`
 
   return (
     <div
@@ -105,11 +104,6 @@ export function ReadingPassageCard({ passage, isVi: isViProp, onStartPractice }:
         </div>
       </div>
 
-      <div className="absolute bottom-2 left-4 z-10">
-        <span className="font-mono text-[10px] font-bold text-text-tertiary">
-          {passageCode}
-        </span>
-      </div>
 
       <div className="absolute right-0 bottom-0 left-[20%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3.5 shadow-xs">
         <div className="flex w-full items-center justify-between text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">

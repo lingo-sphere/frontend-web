@@ -1,6 +1,7 @@
 // Component hiển thị trạng thái đề thi chưa khởi tạo hoặc không khả dụng kèm gợi ý bài thi thay thế.
 
 import Link from 'next/link'
+import { tUi } from '@/i18n/ui.text'
 import {
   BookOpen,
   ArrowLeft,
@@ -23,7 +24,6 @@ interface ToeicExamEmptyStateProps {
 }
 
 export function ToeicExamEmptyState({
-  examId,
   isVietnamese,
   hasExamData,
   onNavigate,
@@ -41,7 +41,7 @@ export function ToeicExamEmptyState({
           </Link>
           <span>/</span>
           <span className="text-text-primary font-bold truncate max-w-[250px]">
-            {examId || (isVietnamese ? 'Kiểm tra năng lực' : 'Placement Test')}
+            {tUi('Kiểm tra năng lực')}
           </span>
         </div>
 
@@ -68,9 +68,7 @@ export function ToeicExamEmptyState({
                 </h1>
                 <p className="text-sm text-text-secondary leading-relaxed max-w-2xl">
                   {!hasExamData
-                    ? isVietnamese
-                      ? `Mã bài thi "${examId}" hiện chưa được kích hoạt hoặc chưa xuất bản trên hệ thống LingoSphere. Bạn có thể chọn các đề thi tiêu chuẩn sẵn có bên dưới để bắt đầu luyện tập ngay.`
-                      : `The exam "${examId}" is currently unpublished or does not exist. Please explore standard available exams below.`
+                    ? tUi('Bài thi hiện chưa được kích hoạt hoặc chưa xuất bản. Bạn có thể chọn các đề thi có sẵn bên dưới để bắt đầu luyện tập.')
                     : isVietnamese
                       ? 'Bài thi này hiện đang trong quá trình cập nhật nội dung câu hỏi từ ban học thuật. Vui lòng quay lại sau hoặc liên hệ hỗ trợ.'
                       : 'This exam is currently undergoing question updates. Please check back later.'}

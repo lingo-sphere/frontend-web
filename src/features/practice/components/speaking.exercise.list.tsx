@@ -271,7 +271,6 @@ function ExerciseCard({
   const displayDescription = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? tUi('Chủ đề: {{v0}}', { v0: exercise.topic_name }) : tUi('Luyện kỹ năng nói tiếng Anh giao tiếp chuẩn quốc tế.'))
   const cefrLevel = exercise.cefr_level || 'B1'
   const typeLabel = typeLabels[exercise.exercise_type] || exercise.exercise_type
-  const exerciseCode = `#SP-${String(exercise.id).slice(-3).toUpperCase()}`
 
   return (
     <div
@@ -334,11 +333,6 @@ function ExerciseCard({
         </div>
       </div>
 
-      <div className="absolute bottom-2 left-3.5 z-10">
-        <span className="font-mono text-[10px] font-bold text-text-tertiary">
-          {exerciseCode}
-        </span>
-      </div>
 
       <div className="absolute right-0 bottom-0 left-[62px] z-30 flex h-7 items-center rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
         <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white">

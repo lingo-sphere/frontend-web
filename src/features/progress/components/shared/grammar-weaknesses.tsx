@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import type { WeaknessAnalysis } from "@/features/progress/services/progress.service";
 import { buildGrammarPracticeUrl } from "@/features/practice/lib/grammar.helpers";
 import { tUi } from '@/i18n/ui.text'
+import { useLanguage } from '@/hooks/use.language'
 
 export interface GrammarWeaknessesCardProps {
   weaknesses?: WeaknessAnalysis[];
@@ -14,6 +15,7 @@ export function GrammarWeaknessesCard({
   weaknesses = [],
   onNavigate,
 }: GrammarWeaknessesCardProps) {
+  const { isVietnamese } = useLanguage();
   const grammarWeaknesses = weaknesses.filter(
     (w) =>
       w.skill?.toLowerCase() === "grammar"
@@ -43,9 +45,8 @@ export function GrammarWeaknessesCard({
         {grammarWeaknesses.slice(0, 4).map((w, idx) => {
           const acc = Math.round(w.accuracy ?? 0);
           const topicName =
-            w.grammar_knowledge?.name_vi ||
+            (isVietnamese ? w.grammar_knowledge?.name_vi : w.grammar_knowledge?.name_en) ||
             w.dimension_name ||
-            w.dimension_id ||
             tUi('Chủ điểm ngữ pháp');
 
           return (

@@ -7,14 +7,12 @@ import {
   BookOpen,
   CheckCircle2,
   FileCheck2,
-  Hash,
   RotateCcw,
 } from 'lucide-react'
 import { tUi } from '@/i18n/ui.text'
 
 interface AttemptDetailHeroProps {
   title: string
-  attemptId: string
   isCourseTest: boolean
   isProfilePlacement: boolean
   isPassed: boolean
@@ -27,7 +25,6 @@ interface AttemptDetailHeroProps {
 
 export function AttemptDetailHero({
   title,
-  attemptId,
   isCourseTest,
   isProfilePlacement,
   isPassed,
@@ -75,13 +72,6 @@ export function AttemptDetailHero({
                 </span>
               )}
 
-              <span
-                title={attemptId}
-                className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface-subtle/80 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-text-tertiary"
-              >
-                <Hash size={10} />
-                <span className="max-w-[180px] truncate">{attemptId}</span>
-              </span>
             </div>
 
             <h1 className="text-xl font-black tracking-tight text-text-primary sm:text-2xl">

@@ -267,7 +267,7 @@ export const EXERCISE_AND_DIMENSION_EN_MAP: Record<string, string> = {
 };
 
 const INTERNAL_KEY_REGEX =
-  /^(?:[0-9a-fA-F]{24}|(?:gk|ctx|item)_.*|(?:listening_)?part[\s_-]?\d+|dictation(?:[_\s-].*)?|general|unknown|unclassified|[a-z0-9]+(?:_[a-z0-9]+)+)$/i;
+  /^(?:[0-9a-fA-F]{24}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d+|(?:gk|ctx|item)_.*|(?:listening_)?part[\s_-]?\d+|dictation(?:[_\s-].*)?|general|unknown|unclassified|[a-z0-9]+(?:_[a-z0-9]+)+)$/i;
 
 export function formatSkillName(skill?: string, isVi: boolean = true): string {
   if (!skill) return isVi ? "Kỹ năng" : "Skill";
@@ -305,6 +305,8 @@ export function formatDimensionName(key?: string, isVi: boolean = true): string 
   if (
     !clean ||
     /^[0-9a-fA-F]{24}$/.test(clean) ||
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(clean) ||
+    /^\d+$/.test(clean) ||
     clean.startsWith("gk_") ||
     clean.startsWith("ctx_") ||
     clean.startsWith("item_")
@@ -354,20 +356,20 @@ export function resolveDimensionLabel(
   if (trimmedName && !isInternalDimensionCode(trimmedName)) {
     return trimmedName.replace(/\bPart(\d+)\b/g, "Part $1");
   }
-  const candidate = trimmedName || fallbackKey?.trim();
-  if (!candidate) {
-    return formatDimensionName(undefined, isVi);
+  // A relation key is only a display label when it names a known exercise type.
+  // Arbitrary IDs must stay available for navigation without becoming a title.
+  for (const candidate of [trimmedName, fallbackKey?.trim()]) {
+    if (!candidate) continue;
+    const normalized = candidate.toLowerCase().replace(/[\s-]+/g, "_");
+    if (
+      Object.hasOwn(EXERCISE_AND_DIMENSION_MAP, normalized) ||
+      Object.hasOwn(EXERCISE_AND_DIMENSION_EN_MAP, normalized) ||
+      /^(?:listening_)?part_?\d+$/.test(normalized)
+    ) {
+      return formatDimensionName(candidate, isVi);
+    }
   }
-  const formatted = formatDimensionName(candidate, isVi);
-  if (
-    fallbackKey &&
-    trimmedName &&
-    /^[0-9a-fA-F]{24}$/.test(trimmedName) &&
-    !/^[0-9a-fA-F]{24}$/.test(fallbackKey.trim())
-  ) {
-    return formatDimensionName(fallbackKey, isVi);
-  }
-  return formatted;
+  return formatDimensionName(undefined, isVi);
 }
 
 export function getListeningPracticeHref(dimensionId?: string | null): string {

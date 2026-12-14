@@ -270,11 +270,6 @@ export function WritingMistakeCard({
               </span>
             </div>
 
-            <div className="flex items-center justify-center rounded-md bg-surface border border-border/60 px-1.5 py-0.5 shadow-2xs">
-              <span className="text-[7.5px] font-mono font-bold text-text-tertiary uppercase">
-                #{item._id.slice(-4).toUpperCase()}
-              </span>
-            </div>
           </div>
         </div>
       </div>

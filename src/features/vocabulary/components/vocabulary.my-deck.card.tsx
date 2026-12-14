@@ -60,7 +60,6 @@ export function VocabularyMyDeckCard({
       ? deck.description_vi
       : deck.description || (isVietnamese ? 'Bộ thẻ cá nhân ôn tập theo phương pháp lặp lại ngắt quãng' : 'Personal vocabulary flashcard deck')
 
-  const deckCode = `#MY-${String(deck._id || deck.id || '001').slice(-3).toUpperCase()}`
   const createdDateLabel = formatDeckCreatedDate(deck, isVietnamese)
 
   return (
@@ -198,11 +197,6 @@ export function VocabularyMyDeckCard({
         </div>
       </div>
 
-      <div className="absolute bottom-2 left-4 z-10">
-        <span className="font-mono text-[10px] font-bold text-text-tertiary">
-          {deckCode}
-        </span>
-      </div>
 
       <div className="absolute right-0 bottom-0 left-[18%] z-30 flex h-7 items-center justify-between rounded-tl-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-3 shadow-xs">
         <div className="flex w-full items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wide text-white sm:text-[10.5px]">

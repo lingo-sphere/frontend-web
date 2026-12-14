@@ -315,7 +315,17 @@ apiClient.interceptors.response.use(
     const rawStr = Array.isArray(rawError) ? rawError.join(', ') : String(rawError || '')
 
     let cleanMessage = rawStr
-    if (
+    if (error.response?.status === 404) {
+      cleanMessage = i18n.t('errors.notFoundDesc')
+    } else if (
+      (error.response?.status ?? 0) >= 500 ||
+      cleanMessage.includes('Cast to ObjectId') ||
+      cleanMessage.includes('CastError') ||
+      cleanMessage.includes('MongoServerError') ||
+      cleanMessage.includes('E11000 duplicate key')
+    ) {
+      cleanMessage = i18n.t('errors.systemBusy')
+    } else if (
       !cleanMessage ||
       cleanMessage.includes('ECONNREFUSED') ||
       cleanMessage.includes('is unavailable') ||
@@ -375,7 +385,7 @@ function parseWithSchema<T>(data: unknown, schema?: ZodType<T>, endpoint = ''): 
     .map((issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`)
     .join('; ')
   console.error(`[ZodValidationError] Endpoint ${endpoint}: ${errorDetails}`, parsed.error.issues)
-  throw new Error(tUi('Dữ liệu từ máy chủ không đúng định dạng ({{v0}}): {{v1}}', { v0: endpoint, v1: errorDetails }))
+  throw new Error(tUi('Dữ liệu từ máy chủ không đúng định dạng. Vui lòng thử lại sau.'))
 }
 
 export const api = {
