@@ -16,6 +16,7 @@ interface CourseReviewsTabProps {
   ratingCount?: number
   isEnrolled?: boolean
   isAuthenticated?: boolean
+  currentUserId?: string
   onAddReview?: (rating: number, content: string) => Promise<void>
 }
 
@@ -25,6 +26,7 @@ export function CourseReviewsTab({
   ratingCount = 0,
   isEnrolled = true,
   isAuthenticated = true,
+  currentUserId,
   onAddReview,
 }: CourseReviewsTabProps) {
   const [selectedRating, setSelectedRating] = useState<number>(5)
@@ -32,6 +34,11 @@ export function CourseReviewsTab({
   const [reviewContent, setReviewContent] = useState<string>('')
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [showReviewForm, setShowReviewForm] = useState<boolean>(false)
+
+  // Mỗi tài khoản chỉ được đánh giá một lần
+  const hasReviewed = Boolean(
+    currentUserId && reviewsList.some((r) => r.userId && String(r.userId) === String(currentUserId))
+  )
 
   const effectiveCount = Math.max(ratingCount, reviewsList.length)
   const ratingDistribution = [5, 4, 3, 2, 1].map((stars) => {
@@ -72,7 +79,11 @@ export function CourseReviewsTab({
           <div className="text-xs font-semibold text-text-tertiary">
             Đánh giá khóa học • {effectiveCount.toLocaleString('en-US')} lượt đánh giá
           </div>
-          {isEnrolled && isAuthenticated ? (
+          {isEnrolled && isAuthenticated && hasReviewed ? (
+            <div className="pt-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              ✓ Bạn đã đánh giá khóa học này
+            </div>
+          ) : isEnrolled && isAuthenticated ? (
             onAddReview && !showReviewForm && (
               <div className="pt-2">
                 <Button
@@ -113,7 +124,7 @@ export function CourseReviewsTab({
       </div>
 
       
-      {showReviewForm && onAddReview && (
+      {showReviewForm && onAddReview && !hasReviewed && (
         <form onSubmit={handleSubmit} className="rounded-2xl border border-primary/20 bg-primary-soft/10 p-5 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-text-primary">Đánh giá trải nghiệm học tập của bạn</h4>

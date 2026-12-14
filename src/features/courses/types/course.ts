@@ -206,6 +206,8 @@ export interface NoteItem {
 
 export interface CourseReviewItem {
   id: string
+  /** ID tài khoản viết đánh giá (để biết học viên hiện tại đã đánh giá chưa) */
+  userId?: string
   author: string
   authorAvatar?: string
   rating: number

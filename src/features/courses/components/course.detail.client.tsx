@@ -270,7 +270,22 @@ export function CourseDetailClient({
       <CourseWorkspaceHeader
         courseTitle={course.title}
         onBack={handleBack}
-        onOpenRating={() => setShowRatingModal(true)}
+        onOpenRating={() => {
+          const alreadyReviewed = Boolean(
+            user?.user_id &&
+              (course.reviews || []).some((r) => r.userId && String(r.userId) === String(user.user_id))
+          )
+          if (alreadyReviewed) {
+            toast.info(
+              isVietnamese
+                ? 'Bạn đã đánh giá khóa học này rồi. Mỗi tài khoản chỉ được đánh giá một lần.'
+                : 'You have already reviewed this course. Each account can review a course only once.',
+              isVietnamese ? 'Đã đánh giá' : 'Already reviewed'
+            )
+            return
+          }
+          setShowRatingModal(true)
+        }}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />

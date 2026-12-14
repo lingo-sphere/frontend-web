@@ -141,6 +141,7 @@ export interface RawCourseInput {
 export interface RawReviewInput {
   _id?: string
   id?: string
+  user_id?: string
   user_name?: string
   user_avatar?: string
   author_name?: string
@@ -364,6 +365,7 @@ export function mapCourseDataToWorkspace(
     const rawAvatar = r.user_avatar || r.author_avatar || ''
     return {
       id: String(r._id || r.id),
+      userId: r.user_id ? String(r.user_id) : undefined,
       author: String(r.user_name || r.author_name || r.author || 'Học viên'),
       authorAvatar: rawAvatar ? resolveMediaUrl(rawAvatar) : undefined,
       rating: Number(r.rating) || 0,
