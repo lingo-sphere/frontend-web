@@ -648,16 +648,32 @@ export default function MistakeVaultPage() {
                         const snapshot = m.classification_snapshot
                         const contextId = snapshot?.context_id || ''
                         const grammarKnowledgeId = snapshot?.grammar_knowledge_id || ''
-                        const exerciseType = snapshot?.exercise_type || ''
+                        const qData = (m.question_data || {}) as {
+                          part_number?: number
+                          course_review?: { part_number?: number }
+                          listening_review?: { part?: number }
+                        }
+                        const rawPartNumber = Number(
+                          qData?.course_review?.part_number ??
+                          qData?.part_number ??
+                          qData?.listening_review?.part,
+                        )
+                        const partExerciseType =
+                          Number.isInteger(rawPartNumber) && rawPartNumber >= 1 && rawPartNumber <= 7
+                            ? `PART_${rawPartNumber}`
+                            : ''
+                        const exerciseType = snapshot?.exercise_type || partExerciseType
                         const rawDomain = (snapshot?.domain || '').toUpperCase()
                         const domain =
                           rawDomain && rawDomain !== 'GENERAL'
                             ? rawDomain
-                            : m.question_data?.listening_review
+                            : m.question_data?.listening_review || (rawPartNumber >= 1 && rawPartNumber <= 4)
                               ? 'LISTENING'
-                              : grammarKnowledgeId
-                                ? 'GRAMMAR'
-                                : 'LISTENING'
+                              : rawPartNumber >= 5 && rawPartNumber <= 7
+                                ? 'READING'
+                                : grammarKnowledgeId
+                                  ? 'GRAMMAR'
+                                  : ''
                         const rawTopic = m.topic_name_vi || m.topic_tags?.[0] || ''
                         const topicName =
                           rawTopic &&
@@ -666,11 +682,24 @@ export default function MistakeVaultPage() {
                             ? rawTopic
                             : ''
 
-                        if (!contextId && !grammarKnowledgeId && !(domain === 'GRAMMAR' && topicName)) {
+                        const hasSpecificFilter = Boolean(
+                          contextId || grammarKnowledgeId || (domain === 'GRAMMAR' && topicName),
+                        )
+                        const supportedDomains = ['LISTENING', 'READING', 'SPEAKING', 'WRITING', 'GRAMMAR', 'VOCABULARY']
+
+                        if (!hasSpecificFilter && !supportedDomains.includes(domain)) {
                           toast.warning(
                             isVi ? 'Câu hỏi này chưa được gắn ngữ cảnh hoặc chủ điểm ngữ pháp cụ thể.' : 'This question is not linked to a specific practice context or grammar point.'
                           )
                           return
+                        }
+
+                        if (!hasSpecificFilter) {
+                          toast.info(
+                            isVi
+                              ? 'Câu hỏi chưa gắn ngữ cảnh cụ thể, chuyển sang luyện tập theo kỹ năng tương ứng.'
+                              : 'No specific context linked — opening practice for the matching skill.'
+                          )
                         }
 
                         let targetUrl = '/listening'

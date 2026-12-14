@@ -48,6 +48,9 @@ export const READING_SKILL_LABELS: Record<string, string> = {
   READING_COMPREHENSION: 'Đọc hiểu',
   INFO_MATCHING: 'Nối thông tin',
   PARAGRAPH_MATCHING: 'Nối thông tin',
+  PART_5: 'TOEIC Part 5 (Hoàn thành câu)',
+  TOEIC_PART_5: 'TOEIC Part 5 (Hoàn thành câu)',
+  TOEIC_EXAM: 'Đề thi TOEIC',
 }
 
 export const READING_SKILL_LABELS_EN: Record<string, string> = {
@@ -80,6 +83,9 @@ export const READING_SKILL_LABELS_EN: Record<string, string> = {
   READING_COMPREHENSION: 'Reading Comprehension',
   INFO_MATCHING: 'Information Matching',
   PARAGRAPH_MATCHING: 'Information Matching',
+  PART_5: 'TOEIC Part 5 (Incomplete Sentences)',
+  TOEIC_PART_5: 'TOEIC Part 5 (Incomplete Sentences)',
+  TOEIC_EXAM: 'TOEIC Exam',
 }
 
 export const READING_TYPE_LABELS: Record<ReadingType, string> = {
@@ -141,7 +147,8 @@ export const READING_TYPE_VALUES: readonly ReadingType[] = [
 export function normalizeReadingTypeAlias(value: string | null | undefined): ReadingType | null {
   if (!value) return null
   const normalized = value.trim().toUpperCase().replace(/[\s-]+/g, '_')
-  const canonical = normalized === 'PARAGRAPH_MATCHING' ? 'INFO_MATCHING' : normalized
+  const stripped = normalized.replace(/^(?:TOEIC|READING)_/, '')
+  const canonical = stripped === 'PARAGRAPH_MATCHING' ? 'INFO_MATCHING' : stripped
   return READING_TYPE_VALUES.includes(canonical as ReadingType)
     ? (canonical as ReadingType)
     : null
