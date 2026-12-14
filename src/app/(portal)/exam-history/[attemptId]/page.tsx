@@ -26,6 +26,7 @@ import {
   ToeicQuestionCard,
 } from '@/features/toeic/components/attempt.question.item'
 import { useExamAttemptDetail } from '@/features/toeic/hooks/use.exam.attempt.detail'
+import { CourseAttemptExtras } from '@/features/courses/components/course.attempt.extras'
 
 function AttemptQuestionsSkeleton() {
   return (
@@ -320,6 +321,19 @@ export default function ExamAttemptDetailPage() {
         </section>
       )}
 
+      {isCourseTest && courseId && !isLoading && (
+        <CourseAttemptExtras
+          courseId={courseId}
+          testType={testType}
+          moduleId={moduleId}
+          testTitle={title}
+          isPassed={isPassed}
+          totalQuestions={totalQ}
+          questions={courseQuestions}
+          skillScores={courseSkillScores}
+        />
+      )}
+
       {isLoading ? (
         <AttemptQuestionsSkeleton />
       ) : hasReviewableQuestions ? (
@@ -371,6 +385,7 @@ export default function ExamAttemptDetailPage() {
                     question={q}
                     courseTitle={title}
                     courseId={courseId}
+                    testType={testType}
                   />
                 ))}
               </div>

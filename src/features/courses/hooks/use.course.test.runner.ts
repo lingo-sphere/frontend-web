@@ -24,7 +24,6 @@ import {
   GradedQuestionItem,
   TestAttemptItem,
   WrongQuestionItem,
-  AiExplanationsData,
   getCorrectOptionIndex,
 } from '@/features/courses/types/test.runner.types'
 
@@ -105,6 +104,8 @@ export function useCourseTestRunner({
 
   const [sessionQuestions, setSessionQuestions] = useState<CourseTestQuestion[] | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
+  // Mã lượt thi vừa nộp (trùng session_id) để mở trang xem lại bài làm
+  const [resultAttemptId, setResultAttemptId] = useState<string | null>(null)
   const [isStartingSession, setIsStartingSession] = useState(false)
   const [sessionInitDone, setSessionInitDone] = useState(false)
   const [skillSubmissions, setSkillSubmissions] = useState<SpeakingSubmissionResponse[]>([])
@@ -222,9 +223,6 @@ export function useCourseTestRunner({
     scoreDiff: number
     percent: number
   } | null>(null)
-  const [isLoadingAi, setIsLoadingAi] = useState(false)
-  const [showAiDetails, setShowAiDetails] = useState(false)
-  const [aiExplanations, setAiExplanations] = useState<AiExplanationsData | null>(null)
   const [wrongQuestionsList, setWrongQuestionsList] = useState<WrongQuestionItem[]>([])
   const [revealedQuestions, setRevealedQuestions] = useState<CourseTestQuestion[] | null>(null)
   const [showExitConfirm, setShowExitConfirm] = useState(false)
@@ -453,6 +451,7 @@ export function useCourseTestRunner({
     warned1mRef.current = false
     hasAutoSubmittedRef.current = false
     setSessionId(null)
+    setResultAttemptId(null)
     setSkillSubmissions([])
     setAwaitingGrading(false)
     setSkillScores({})
@@ -465,10 +464,8 @@ export function useCourseTestRunner({
     setSelectedAnswers({})
     setIsSubmitted(false)
     setScoreResult(null)
-    setAiExplanations(null)
     setWrongQuestionsList([])
     setRevealedQuestions(null)
-    setShowAiDetails(false)
     setTimeLeft(effectiveDurationMinutes * 60)
 
     setIsStartingSession(true)
@@ -529,38 +526,6 @@ export function useCourseTestRunner({
     rawQuestions,
     anchorExamDeadline,
   ])
-
-  // Backend tự lấy lời giải thích đã lưu trong DB, chỉ gọi AI cho câu chưa có
-  const requestAiExplanations = useCallback(
-    (wrongs: WrongQuestionItem[]) => {
-      if (wrongs.length === 0) return
-      setIsLoadingAi(true)
-      setShowAiDetails(true)
-      courseService
-        .explainTestMistakes(courseId, {
-          test_title: testTitle,
-          test_type: testType,
-          wrong_questions: wrongs,
-        })
-        .then((res: { data?: AiExplanationsData } | AiExplanationsData) => {
-          if (!mountedRef.current) return
-          const data = 'data' in res && res.data ? res.data : (res as AiExplanationsData)
-          setAiExplanations(data)
-        })
-        .catch(() => {
-          if (mountedRef.current) setAiExplanations(null)
-        })
-        .finally(() => {
-          if (mountedRef.current) setIsLoadingAi(false)
-        })
-    },
-    [courseId, testTitle, testType]
-  )
-
-  const handleExplainMistakes = useCallback(() => {
-    if (isLoadingAi) return
-    requestAiExplanations(wrongQuestionsList)
-  }, [isLoadingAi, requestAiExplanations, wrongQuestionsList])
 
   const handleSubmitTest = useCallback(
     async (
@@ -852,6 +817,10 @@ export function useCourseTestRunner({
           score: finalScore,
           isPassed: finalPassed,
         })
+        const reviewAttemptId = isExit
+          ? null
+          : (completeRes as { session_id?: string } | null)?.session_id || sessionIdRef.current
+        setResultAttemptId(reviewAttemptId)
         setIsSubmitted(true)
         setAwaitingGrading(false)
         setShowSubmitConfirm(false)
@@ -895,8 +864,6 @@ export function useCourseTestRunner({
           })
         }
 
-        requestAiExplanations(enrichedWrongs)
-
         onComplete?.(finalScore, finalPassed, completeRes)
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Chưa lưu được kết quả. Bài làm vẫn được giữ để thử lại.')
@@ -915,7 +882,7 @@ export function useCourseTestRunner({
       testType,
       testTitle,
       onComplete, requiredSkills, awaitingGrading, skillSubmissions, queryClient, skillTaskCount,
-      requestAiExplanations, stopExamClock,
+      stopExamClock,
     ]
   )
 
@@ -1207,15 +1174,11 @@ export function useCourseTestRunner({
     selectedAnswers,
     isSubmitted,
     scoreResult,
+    resultAttemptId,
     isSaving,
     progressionNote,
     growthDiff,
-    isLoadingAi,
-    showAiDetails,
-    setShowAiDetails,
-    aiExplanations,
     wrongQuestionsList,
-    handleExplainMistakes,
     showExitConfirm,
     setShowExitConfirm,
     showSubmitConfirm,
