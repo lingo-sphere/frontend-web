@@ -41,7 +41,9 @@ export function ToeicScoreOverview({
   const swTotal =
     results.swTotalScaled !== undefined
       ? results.swTotalScaled
-      : (results.estimatedSpeaking ?? 0) + (results.estimatedWriting ?? 0)
+      : results.estimatedSpeaking != null && results.estimatedWriting != null
+        ? results.estimatedSpeaking + results.estimatedWriting
+        : '—'
 
   return (
     <div className="bg-gradient-to-b from-primary/10 via-primary/5 to-transparent p-6 sm:p-10 text-center border-b border-border/80">

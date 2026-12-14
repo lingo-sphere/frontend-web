@@ -1,5 +1,8 @@
 // Contract của lịch sử bài kiểm tra khóa học từ progress-service.
+import type { ToeicEstimate } from '@/types/toeic.estimate'
+
 export interface CourseTestAttemptItem {
+  toeic_estimate?: ToeicEstimate | null
   attempt_id: string
   test_type: string
   course_id: string

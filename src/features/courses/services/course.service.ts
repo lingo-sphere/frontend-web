@@ -1,6 +1,7 @@
 // Handles course-related API requests for frontend-web.
 
 import { api } from '@/services/api.client'
+import type { ToeicEstimate } from '@/types/toeic.estimate'
 import type { WritingTaskAssessment, WritingScorePolicy } from '@/features/practice/types/writing'
 import type { AIEvaluationResult, SpeakingLearningIssue } from '@/features/practice/types/speaking'
 import { API_CONFIG } from '@/config/api.config'
@@ -100,6 +101,7 @@ export interface CourseSkillProfile {
 }
 
 export interface CourseAssessmentResponse {
+  toeic_estimate?: ToeicEstimate | null
   submitted_at?: string
   assessment_status?: 'AWAITING_GRADING' | 'COMPLETED'
   session_id?: string
@@ -276,6 +278,7 @@ export const courseService = {
   },
 
   async getCourseAttemptDetail(attemptId: string): Promise<{
+    toeic_estimate?: ToeicEstimate | null
     assessment_status?: string
     total_time_seconds?: number
     skill_scores?: Record<string, number>

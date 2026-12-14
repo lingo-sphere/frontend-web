@@ -233,7 +233,9 @@ export function useExamAttemptDetail() {
   const swTotalScore =
     attempt?.sw_total_scaled_score != null
       ? attempt.sw_total_scaled_score
-      : (attempt?.speaking_scaled_score ?? 0) + (attempt?.writing_scaled_score ?? 0)
+      : attempt?.speaking_scaled_score != null && attempt?.writing_scaled_score != null
+        ? attempt.speaking_scaled_score + attempt.writing_scaled_score
+        : undefined
 
   const title =
     attempt?.exam_title ||
@@ -241,7 +243,7 @@ export function useExamAttemptDetail() {
   const isPending = Boolean(isCourseTest && ['AWAITING_GRADING', 'FINALIZING'].includes(cAttempt?.assessment_status || ''))
   const scoreDisplay = isPending ? tUi('Đang chờ chấm') : attempt
     ? is4SkillsAttempt
-      ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore}/400`
+      ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore ?? '—'}/400`
       : tUi('{{v0}} / 990 điểm', { v0: lrTotalScore })
     : cAttempt?.score !== undefined
     ? tUi('{{v0}} / 100 điểm', { v0: cAttempt.score })
@@ -307,6 +309,7 @@ export function useExamAttemptDetail() {
   return {
     isPending,
     courseSkillScores: cAttempt?.skill_scores || {},
+    courseToeicEstimate: cAttempt?.toeic_estimate,
     courseSkillSubmissions: cAttempt?.skill_submissions || [],
     isLoading,
     detailData,

@@ -4,10 +4,13 @@ import type { ToeicQuestion } from '@/features/toeic/types/toeic'
 import type { ExamResultMetrics } from '@/features/toeic/components/toeic.exam.result'
 import type { AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
 
-export function calculateToeicSwScaledScore(rawPercentScore: number): number {
-  if (!Number.isFinite(rawPercentScore)) return 0
-  const clamped = Math.max(0, Math.min(100, rawPercentScore))
-  return Math.min(200, Math.max(0, Math.round((clamped / 100) * 20) * 10))
+export interface BackendToeicScores {
+  total?: number
+  listening?: number
+  reading?: number
+  speaking?: number
+  writing?: number
+  swTotal?: number
 }
 
 export function calculateToeicExamResults(
@@ -21,7 +24,8 @@ export function calculateToeicExamResults(
       ai_feedback?: AttemptAiFeedback
       is_correct?: boolean
     }
-  > = {}
+  > = {},
+  scores?: BackendToeicScores,
 ): ExamResultMetrics {
   let correct = 0
   let listeningCorrect = 0
@@ -30,14 +34,8 @@ export function calculateToeicExamResults(
   let readingTotal = 0
   let speakingTotal = 0
   let speakingCompleted = 0
-  let speakingGradedCount = 0
-  let speakingAiFailedCount = 0
-  let speakingRawPercentSum = 0
   let writingTotal = 0
   let writingCompleted = 0
-  let writingGradedCount = 0
-  let writingAiFailedCount = 0
-  let writingRawPercentSum = 0
 
   const partStats: Record<string, { correct: number; total: number }> = {}
 
@@ -77,7 +75,6 @@ export function calculateToeicExamResults(
       const studentText = (answers[q.questionNumber] || '').trim()
       const wordCount = studentText.split(/\s+/).filter(Boolean).length
       const evalInfo = evaluatedAnswers[q.questionNumber]
-      const hasAiEvaluation = evalInfo && typeof evalInfo.ai_score === 'number'
       const isPass = evalInfo
         ? (evalInfo.is_correct ?? (typeof evalInfo.ai_score === 'number' && evalInfo.ai_score >= 50))
         : false
@@ -89,17 +86,10 @@ export function calculateToeicExamResults(
         correct++
         partStats[partKey].correct++
       }
-      if (hasAiEvaluation) {
-        writingGradedCount++
-        writingRawPercentSum += Math.max(0, Math.min(100, evalInfo.ai_score || 0))
-      } else if (wordCount > 0 && evalInfo?.ai_feedback?.evaluation_failed) {
-        writingAiFailedCount++
-      }
     } else if (isSpeaking) {
       speakingTotal++
       const studentResponse = (answers[q.questionNumber] || '').trim()
       const evalInfo = evaluatedAnswers[q.questionNumber]
-      const hasAiEvaluation = evalInfo && typeof evalInfo.ai_score === 'number'
       const isPass = evalInfo
         ? (evalInfo.is_correct ?? (typeof evalInfo.ai_score === 'number' && evalInfo.ai_score >= 50))
         : false
@@ -110,12 +100,6 @@ export function calculateToeicExamResults(
       if (isPass) {
         correct++
         partStats[partKey].correct++
-      }
-      if (hasAiEvaluation) {
-        speakingGradedCount++
-        speakingRawPercentSum += Math.max(0, Math.min(100, evalInfo.ai_score || 0))
-      } else if (studentResponse.length > 0 && evalInfo?.ai_feedback?.evaluation_failed) {
-        speakingAiFailedCount++
       }
     } else {
       if (q.skillType === 'LISTENING') {
@@ -140,37 +124,13 @@ export function calculateToeicExamResults(
   const total = allQuestions.length || 1
   const percentage = Math.round((correct / total) * 100)
 
-  const estimatedListening =
-    listeningTotal > 0
-      ? Math.min(495, Math.max(5, Math.round(((listeningCorrect / listeningTotal) * 495) / 5) * 5))
-      : 0
-  const estimatedReading =
-    readingTotal > 0
-      ? Math.min(495, Math.max(5, Math.round(((readingCorrect / readingTotal) * 495) / 5) * 5))
-      : 0
-  const estimatedTotal =
-    estimatedListening > 0 || estimatedReading > 0
-      ? estimatedListening + estimatedReading
-      : Math.min(990, Math.max(10, Math.round(((percentage / 100) * 990) / 5) * 5))
-
-  const estimatedSpeaking =
-    speakingTotal > 0
-      ? speakingCompleted > 0 && speakingGradedCount === 0 && speakingAiFailedCount > 0
-        ? undefined
-        : calculateToeicSwScaledScore(speakingRawPercentSum / speakingTotal)
-      : undefined
-
-  const estimatedWriting =
-    writingTotal > 0
-      ? writingCompleted > 0 && writingGradedCount === 0 && writingAiFailedCount > 0
-        ? undefined
-        : calculateToeicSwScaledScore(writingRawPercentSum / writingTotal)
-      : undefined
-
-  const swTotalScaled =
-    estimatedSpeaking !== undefined || estimatedWriting !== undefined
-      ? (estimatedSpeaking ?? 0) + (estimatedWriting ?? 0)
-      : undefined
+  // Conversion belongs to the backend shared by placement and course exams.
+  const estimatedListening = scores?.listening ?? 0
+  const estimatedReading = scores?.reading ?? 0
+  const estimatedTotal = scores?.total ?? 0
+  const estimatedSpeaking = scores?.speaking
+  const estimatedWriting = scores?.writing
+  const swTotalScaled = scores?.swTotal
 
   return {
     correct,

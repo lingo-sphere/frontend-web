@@ -218,8 +218,8 @@ export function useProgressGrowthAnalytics({
       const enrolledMeta = enrolledCourseCards.find((c) => c.course_id === f.course_id)
       const courseTitle = courseMeta?.title || enrolledMeta?.title || tUi('Khóa học')
       const is4K = isCourse4Skills(courseMeta || enrolledMeta)
-      const target = courseMeta?.target_score || enrolledMeta?.target_score || 990
-      const toeicScore = f.score > 100 ? Math.round(f.score) : Math.round((Math.max(0, f.score) / 100) * target)
+      const toeicScore = f.toeic_estimate?.total_scaled_score
+      if (toeicScore == null) return
       const parsedFinalTs = new Date(f.submitted_at).getTime()
 
       entries.push({
@@ -236,7 +236,7 @@ export function useProgressGrowthAnalytics({
           details: [
             { label: 'Hệ kỹ năng', value: is4K ? '4 Kỹ Năng' : '2 Kỹ Năng' },
             { label: 'Khóa học', value: courseTitle },
-            { label: 'Điểm TOEIC quy đổi', value: `${toeicScore} / 990` },
+            { label: tUi('Điểm TOEIC ước tính'), value: `${toeicScore} / 990` },
             { label: 'Điểm bài làm', value: `${Math.round(f.score)}%` },
             { label: 'Số câu đúng', value: `${f.correct_count ?? 0}/${f.total_questions ?? 0} câu` },
             { label: 'Chuẩn tốt nghiệp', value: f.is_passed ? 'Đạt chuẩn' : 'Chưa đạt' },
@@ -271,8 +271,8 @@ export function useProgressGrowthAnalytics({
     const baselineScore4K =
       baselineScore > 0
         ? speakingScore > 0 || writingScore > 0
-          ? listeningScore + readingScore + speakingScore + writingScore > 0
-            ? listeningScore + readingScore + speakingScore + writingScore
+          ? listeningScore + readingScore > 0
+            ? listeningScore + readingScore
             : baselineScore
           : placementSkillsType === '4SKILLS'
             ? baselineScore

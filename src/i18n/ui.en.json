@@ -1120,5 +1120,7 @@
   "Chưa có dữ liệu thời gian": "Duration unavailable",
   "Bài thi đánh giá năng lực đầu vào (Placement Test)": "Placement Test",
   "Đánh giá năng lực TOEIC 4 kỹ năng": "TOEIC 4-Skill Placement Assessment",
-  "Đánh giá năng lực TOEIC 2 kỹ năng": "TOEIC 2-Skill Placement Assessment"
+  "Đánh giá năng lực TOEIC 2 kỹ năng": "TOEIC 2-Skill Placement Assessment",
+  "Điểm TOEIC ước tính": "Estimated TOEIC score",
+  "Ước tính tham khảo, không phải điểm thi chính thức.": "Reference estimate, not an official test score."
 }

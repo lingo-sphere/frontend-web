@@ -162,7 +162,9 @@ export function useExamHistory() {
       const swTotal =
         t.sw_total_scaled_score != null
           ? t.sw_total_scaled_score
-          : (t.speaking_scaled_score ?? 0) + (t.writing_scaled_score ?? 0)
+          : t.speaking_scaled_score != null && t.writing_scaled_score != null
+            ? t.speaking_scaled_score + t.writing_scaled_score
+            : undefined
 
       list.push({
         id: t._id,
@@ -179,7 +181,7 @@ export function useExamHistory() {
         correctCount: t.correct_questions || 0,
         incorrectCount: (t.total_questions || 200) - (t.correct_questions || 0),
         scoreDisplay: is4Skills
-          ? `L&R ${lrTotal}/990 • S&W ${swTotal}/400`
+          ? `L&R ${lrTotal}/990 • S&W ${swTotal ?? '—'}/400`
           : `${lrTotal}/990`,
         scoreValue: lrTotal,
         isPassed: lrTotal >= 450,
@@ -190,7 +192,7 @@ export function useExamHistory() {
         speakingScore: t.speaking_scaled_score,
         writingScore: t.writing_scaled_score,
         swTotalScore: is4Skills ? swTotal : undefined,
-        swScoreDisplay: is4Skills ? `S&W ${swTotal}/400` : undefined,
+        swScoreDisplay: is4Skills ? `S&W ${swTotal ?? '—'}/400` : undefined,
         is4Skills,
         isBestAttempt: t.is_best_attempt,
         status: t.status,

@@ -378,24 +378,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
   }, [examData, examId, allQuestions, initiateBackendAttempt])
 
   const calculateResults = useCallback((): ExamResultMetrics => {
-    const computed = calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers)
-    if (!backendScaledScores) return computed
-    const speaking = backendScaledScores.speaking ?? computed.estimatedSpeaking
-    const writing = backendScaledScores.writing ?? computed.estimatedWriting
-    const swTotalScaled =
-      backendScaledScores.swTotal ??
-      (speaking !== undefined || writing !== undefined
-        ? (speaking ?? 0) + (writing ?? 0)
-        : computed.swTotalScaled)
-    return {
-      ...computed,
-      estimatedTotal: backendScaledScores.total ?? computed.estimatedTotal,
-      estimatedListening: backendScaledScores.listening ?? computed.estimatedListening,
-      estimatedReading: backendScaledScores.reading ?? computed.estimatedReading,
-      estimatedSpeaking: speaking,
-      estimatedWriting: writing,
-      swTotalScaled,
-    }
+    return calculateToeicExamResults(allQuestions, state.answers, evaluatedAnswers, backendScaledScores ?? undefined)
   }, [allQuestions, state.answers, evaluatedAnswers, backendScaledScores])
 
   const submitAttemptToBackend = useCallback(async (options?: { background?: boolean }): Promise<boolean> => {
@@ -556,15 +539,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
       if (mountedRef.current) setIsSubmittingAttempt(false)
     }
 
-    const computedRes = calculateToeicExamResults(hydratedQuestions, state.answers, nextEvalMap)
-    const res: ExamResultMetrics = {
-      ...computedRes,
-      estimatedTotal: nextScaledScores?.total ?? computedRes.estimatedTotal,
-      estimatedListening: nextScaledScores?.listening ?? computedRes.estimatedListening,
-      estimatedReading: nextScaledScores?.reading ?? computedRes.estimatedReading,
-      estimatedSpeaking: nextScaledScores?.speaking ?? computedRes.estimatedSpeaking,
-      estimatedWriting: nextScaledScores?.writing ?? computedRes.estimatedWriting,
-    }
+    const res = calculateToeicExamResults(hydratedQuestions, state.answers, nextEvalMap, nextScaledScores ?? undefined)
 
     Analytics.examSubmitted({
       examId: examId || '',

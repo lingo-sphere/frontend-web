@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { ToeicEstimateCard } from '@/components/toeic.estimate'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { useLanguage } from '@/hooks/use.language'
 import { useNavigate } from '@/lib/navigation'
@@ -165,6 +166,7 @@ export default function ExamAttemptDetailPage() {
   const navigate = useNavigate()
   const {
     courseSkillScores,
+    courseToeicEstimate,
     courseSkillSubmissions,
     isLoading,
     detailData,
@@ -366,6 +368,8 @@ export default function ExamAttemptDetailPage() {
         teacherFeedback={detailData?.attempt?.teacher_feedback}
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
+
+      {isCourseTest && <ToeicEstimateCard estimate={courseToeicEstimate} />}
 
       {isCourseTest && Object.keys(courseSkillScores).length > 0 && (() => {
         const skillEntries = Object.entries(courseSkillScores)
