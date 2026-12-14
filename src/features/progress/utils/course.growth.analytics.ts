@@ -83,7 +83,7 @@ export function courseGrowthPoints(rows: CourseGrowthAttempt[], view: CourseGrow
     const details = [
       { label: tUi('Khóa học'), value: row.courseTitle },
       { label: tUi('Điểm bài làm'), value: row.internalScore === null ? '—' : `${row.internalScore}/100` },
-      { label: tUi('TOEIC L&R ước tính'), value: row.lr === null ? '—' : `${row.lr}/990` },
+      { label: tUi('Ước tính TOEIC L&R'), value: row.lr === null ? '—' : `${row.lr}/990` },
     ]
     if (row.mode === '4SKILLS') details.push(
       { label: 'Speaking', value: row.speaking === null ? '—' : `${row.speaking}/200` },

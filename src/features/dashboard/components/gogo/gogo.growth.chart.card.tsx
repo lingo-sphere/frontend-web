@@ -46,7 +46,7 @@ export function GogoGrowthChartCard({ attempts, courses, isLoading = false, isEr
   const series: GrowthChartSeries[] = view === 'internal' ? [
     { id: 'chapter', name: tUi('Kiểm tra chương'), color: CHAPTER_COLOR, data: courseGrowthPoints(courseRows.filter(row => row.stage === 'chapter'), view, chartSkill) },
     { id: 'final', name: tUi('Thi cuối khóa'), color: FINAL_COLOR, data: courseGrowthPoints(courseRows.filter(row => row.stage === 'final'), view, chartSkill) },
-  ] : [{ id: view, name: view === 'chapter' ? tUi('TOEIC từng chương') : tUi('TOEIC cuối khóa'), color: view === 'chapter' ? CHAPTER_COLOR : FINAL_COLOR, data: points }]
+  ] : [{ id: view, name: view === 'chapter' ? tUi('Ước tính TOEIC từng chương') : tUi('Ước tính TOEIC cuối khóa'), color: view === 'chapter' ? CHAPTER_COLOR : FINAL_COLOR, data: points }]
   const max = view === 'internal' ? 100 : chartSkill === 'lr' ? 990 : 200
   const ready = !isLoading && !isError
   const latestInternal = [...courseRows].reverse().find(row => row.internalScore !== null)?.internalScore ?? null
@@ -58,8 +58,8 @@ export function GogoGrowthChartCard({ attempts, courses, isLoading = false, isEr
   const visibleRows = [...rows].reverse().slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
   const tabs: Array<{ key: CourseGrowthView; label: string; count: number }> = [
     { key: 'internal', label: tUi('Điểm bài làm /100'), count: courseRows.length },
-    { key: 'chapter', label: tUi('TOEIC từng chương'), count: courseRows.filter(row => row.stage === 'chapter').length },
-    { key: 'final', label: tUi('TOEIC cuối khóa'), count: courseRows.filter(row => row.stage === 'final').length },
+    { key: 'chapter', label: tUi('Ước tính TOEIC từng chương'), count: courseRows.filter(row => row.stage === 'chapter').length },
+    { key: 'final', label: tUi('Ước tính TOEIC cuối khóa'), count: courseRows.filter(row => row.stage === 'final').length },
   ]
 
   return (
@@ -85,11 +85,11 @@ export function GogoGrowthChartCard({ attempts, courses, isLoading = false, isEr
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <ScoreTile label={tUi('Bài làm gần nhất')} value={ready ? latestInternal : null} max={100} tone="slate" icon="internal" />
-          <ScoreTile label={tUi('TOEIC chương gần nhất · L&R')} value={ready ? latestChapter : null} max={990} tone="blue" icon="chapter" />
-          <ScoreTile label={tUi('TOEIC cuối khóa gần nhất · L&R')} value={ready ? latestFinal : null} max={990} tone="violet" icon="final" />
+          <ScoreTile label={tUi('Ước tính TOEIC chương gần nhất · L&R')} value={ready ? latestChapter : null} max={990} tone="blue" icon="chapter" />
+          <ScoreTile label={tUi('Ước tính TOEIC cuối khóa gần nhất · L&R')} value={ready ? latestFinal : null} max={990} tone="violet" icon="final" />
         </div>
 
-        <div className="flex flex-col justify-between gap-3 2xl:flex-row 2xl:items-center">
+        <div className="flex flex-col justify-between gap-3">
           <div className="grid grid-cols-1 gap-1 rounded-2xl bg-surface-subtle p-1 sm:grid-cols-3" aria-label={tUi('Loại điểm hiển thị')}>
             {tabs.map(tab => (
               <button key={tab.key} type="button" aria-pressed={view === tab.key} onClick={() => { setView(tab.key); setPage(1) }}
@@ -112,7 +112,7 @@ export function GogoGrowthChartCard({ attempts, courses, isLoading = false, isEr
               <Legend color={FINAL_COLOR} label={tUi('Thi cuối khóa')} />
               <span className="rounded-md border border-border px-2 py-1">{tUi('Thang điểm /100')}</span>
             </> : <>
-              <Legend color={view === 'chapter' ? CHAPTER_COLOR : FINAL_COLOR} label={view === 'chapter' ? tUi('TOEIC từng chương') : tUi('TOEIC cuối khóa')} />
+              <Legend color={view === 'chapter' ? CHAPTER_COLOR : FINAL_COLOR} label={view === 'chapter' ? tUi('Ước tính TOEIC từng chương') : tUi('Ước tính TOEIC cuối khóa')} />
               <span className="rounded-md border border-border px-2 py-1">{chartSkill === 'lr' ? 'L&R /990' : chartSkill === 'speaking' ? 'Speaking /200' : 'Writing /200'}</span>
             </>}
           </div>
@@ -143,8 +143,8 @@ export function GogoGrowthChartCard({ attempts, courses, isLoading = false, isEr
             <table className="w-full min-w-[580px] text-left text-xs">
               <caption className="sr-only">{tUi('Đối chiếu điểm bài làm và điểm TOEIC ước tính của từng lượt thi')}</caption>
               <thead className="border-y border-border bg-surface-subtle/30 text-[10px] font-semibold text-text-secondary">
-                <tr><th scope="col" className="px-4 py-2.5">{tUi('Bài thi / Khóa học')}</th><th scope="col" className="px-3 py-2.5 text-right">{tUi('Bài làm /100')}</th><th scope="col" className="px-3 py-2.5 text-right text-blue-600 dark:text-blue-300">L&amp;R /990</th>
-                  {mode === '4SKILLS' && <><th scope="col" className="px-3 py-2.5 text-right">Speaking /200</th><th scope="col" className="px-3 py-2.5 text-right">Writing /200</th></>}
+                <tr><th scope="col" className="px-4 py-2.5">{tUi('Bài thi / Khóa học')}</th><th scope="col" className="px-3 py-2.5 text-right">{tUi('Bài làm /100')}</th><th scope="col" className="px-3 py-2.5 text-right text-blue-600 dark:text-blue-300">{tUi('Ước tính TOEIC')}<br />L&amp;R /990</th>
+                  {mode === '4SKILLS' && <><th scope="col" className="px-3 py-2.5 text-right">{tUi('Ước tính TOEIC')}<br />Speaking /200</th><th scope="col" className="px-3 py-2.5 text-right">{tUi('Ước tính TOEIC')}<br />Writing /200</th></>}
                   <th scope="col" className="px-3 py-2.5"><span className="sr-only">{tUi('Chi tiết')}</span></th>
                 </tr>
               </thead>
