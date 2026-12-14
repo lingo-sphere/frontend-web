@@ -3,6 +3,7 @@ import type { NextConfig } from 'next'
 import packageJson from './package.json'
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   reactStrictMode: true,
   distDir: process.env.NEXT_DIST_DIR || '.next',
   env: {
