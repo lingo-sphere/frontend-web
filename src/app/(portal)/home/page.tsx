@@ -15,6 +15,7 @@ import type { ChapterCourseMetadata } from '@/features/progress/utils/course.cha
 import { GogoGrowthVelocityCard } from '@/features/dashboard/components/gogo/gogo.growth.velocity.card'
 import { GogoDailyPracticeCard } from '@/features/dashboard/components/gogo/gogo.daily.practice.card'
 import { GogoConfigurationCard } from '@/features/dashboard/components/gogo/gogo.configuration.card'
+import { GogoContinueCoursesCard } from '@/features/dashboard/components/gogo/gogo.continue.courses.card'
 import { GogoCurrenciesCard } from '@/features/dashboard/components/gogo/gogo.currencies.card'
 import { GogoVocabularyDonutCard } from '@/features/dashboard/components/gogo/gogo.vocabulary.donut.card'
 import { GogoLearningProcessesCard } from '@/features/dashboard/components/gogo/gogo.learning.processes.card'
@@ -174,7 +175,7 @@ export default function HomeAppPage() {
           />
         </div>
 
-        <div className="min-w-0 self-start lg:col-span-4">
+        <div className="min-w-0 self-start space-y-5 lg:col-span-4">
           <GogoConfigurationCard
             targetScore={metrics.targetScore}
             currentScore={metrics.currentScore}
@@ -186,6 +187,7 @@ export default function HomeAppPage() {
             onPractice={() => navigate('/toeic')}
             onCourses={() => navigate('/courses')}
           />
+          <GogoContinueCoursesCard courses={enrolledCourseCards} />
         </div>
       </div>
 
