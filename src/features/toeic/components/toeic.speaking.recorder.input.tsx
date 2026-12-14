@@ -17,6 +17,7 @@ import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { useSpeakingRecorder } from '@/features/practice/hooks/use.speaking.recorder'
 
 type SpeakingTimerPhase = 'PREP' | 'READY' | 'RECORDING' | 'RECORDED'
+const isRecordedAnswer = (value?: string) => Boolean(value && (/^data:audio\//i.test(value) || value.startsWith('blob:') || /(?:^|\/)users\/[\w-]+\/speaking\/(?:recordings\/.+\/exam\/|exam\/)/.test(value)))
 
 interface ToeicSpeakingRecorderInputProps {
   questionId?: string
@@ -50,7 +51,7 @@ export function ToeicSpeakingRecorderInput({
 
   const totalPrepSeconds = prepTimeSeconds && prepTimeSeconds > 0 ? prepTimeSeconds : 45
   const maxSpeakingTime = responseTimeSeconds && responseTimeSeconds > 0 ? responseTimeSeconds : 60
-  const hasRecordedAudio = Boolean(recordedUrl || selectedOption?.startsWith('data:audio'))
+  const hasRecordedAudio = Boolean(recordedUrl || isRecordedAnswer(selectedOption))
 
   const [prepRemaining, setPrepRemaining] = useState<number>(() =>
     hasRecordedAudio || isSubmitted ? 0 : totalPrepSeconds
@@ -131,7 +132,7 @@ export function ToeicSpeakingRecorderInput({
       setSkipPrep(false)
       setIsRequestingMic(false)
       isRequestingMicRef.current = false
-      const alreadyHasAudio = Boolean(selectedOption?.startsWith('data:audio'))
+      const alreadyHasAudio = Boolean(isRecordedAnswer(selectedOption))
       setPrepRemaining(alreadyHasAudio || isSubmitted ? 0 : totalPrepSeconds)
       setResponseRemaining(maxSpeakingTime)
     }
@@ -680,7 +681,7 @@ export function ToeicSpeakingRecorderInput({
           {isVietnamese ? 'Dàn ý hoặc ghi chú bài nói (tùy chọn):' : 'Speaking outline or notes (optional):'}
         </label>
         <textarea
-          value={selectedOption?.startsWith('data:audio') ? '' : selectedOption || ''}
+          value={isRecordedAnswer(selectedOption) ? '' : selectedOption || ''}
           onChange={(e) => onSelectAnswer(e.target.value)}
           disabled={isSubmitted || hasRecordedAudio}
           rows={3}
