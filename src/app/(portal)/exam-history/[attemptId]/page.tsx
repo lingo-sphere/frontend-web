@@ -10,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { useLanguage } from '@/hooks/use.language'
 import { useNavigate } from '@/lib/navigation'
 import { SkillEvaluationFeedback } from '@/features/practice/components/skill.evaluation.feedback'
@@ -308,6 +309,23 @@ export default function ExamAttemptDetailPage() {
                     {submission.final_score ?? submission.ai_score ?? 0}/100
                   </summary>
                   <div className="mt-3">
+                    {submission.skill === 'SPEAKING' && (
+                      <div className="mb-4">
+                        {submission.audio_url ? (
+                          <CustomAudioPlayer
+                            src={submission.audio_url}
+                            title={isVi ? 'Bản ghi âm của bạn' : 'Your recording'}
+                            preload="none"
+                          />
+                        ) : (
+                          <p className="text-sm text-text-secondary">
+                            {isVi
+                              ? 'Không có bản ghi âm cho câu trả lời này.'
+                              : 'No recording is available for this response.'}
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <SkillEvaluationFeedback
                       skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
                       evaluation={
