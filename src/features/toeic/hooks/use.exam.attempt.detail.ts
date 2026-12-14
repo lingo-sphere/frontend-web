@@ -71,6 +71,7 @@ export function useExamAttemptDetail() {
     queryFn: () => courseService.getCourseAttemptDetail(attemptId),
     enabled: Boolean(isCourseTest && attemptId && !isProfilePlacement),
     staleTime: 5 * 60 * 1000,
+    refetchInterval: query => ['AWAITING_GRADING', 'FINALIZING'].includes(query.state.data?.assessment_status || '') ? 15000 : false,
   })
 
   const effectiveCourseId = queryCourseId || courseAttemptDetailQuery.data?.course_id || ''
@@ -237,7 +238,8 @@ export function useExamAttemptDetail() {
   const title =
     attempt?.exam_title ||
     (isCourseTest && courseTitle ? courseTitle : initialTitle)
-  const scoreDisplay = attempt
+  const isPending = Boolean(isCourseTest && ['AWAITING_GRADING', 'FINALIZING'].includes(cAttempt?.assessment_status || ''))
+  const scoreDisplay = isPending ? tUi('Đang chờ chấm') : attempt
     ? is4SkillsAttempt
       ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore}/400`
       : tUi('{{v0}} / 990 điểm', { v0: lrTotalScore })
@@ -248,7 +250,7 @@ export function useExamAttemptDetail() {
   const correctQ = detailData?.attempt?.correct_questions ?? cAttempt?.correct_count ?? initialCorrect ?? 0
   const isPassed = detailData?.attempt
     ? (detailData.attempt.total_scaled_score ?? 0) >= 450
-    : cAttempt?.is_passed !== undefined
+    : typeof cAttempt?.is_passed === 'boolean'
     ? cAttempt.is_passed
     : initialIsPassed
   const submittedAt = detailData?.attempt?.submitted_at || cAttempt?.submitted_at || initialSubmittedAt
@@ -277,16 +279,17 @@ export function useExamAttemptDetail() {
     }
   }
 
+  const toeicAnswers = detailData?.answers
   const filteredToeicAnswers = useMemo(() => {
-    if (!detailData?.answers) return []
-    return detailData.answers.filter((ans) => {
+    if (!toeicAnswers) return []
+    return toeicAnswers.filter((ans) => {
       if (filterAnswerStatus === 'CORRECT') return ans.is_correct
       if (filterAnswerStatus === 'INCORRECT')
         return !ans.is_correct && !ans.is_skipped && Boolean(ans.selected_option)
       if (filterAnswerStatus === 'SKIPPED') return ans.is_skipped || !ans.selected_option
       return true
     })
-  }, [detailData?.answers, filterAnswerStatus])
+  }, [toeicAnswers, filterAnswerStatus])
 
   const filteredCourseQuestions = useMemo(() => {
     if (!courseQuestions || courseQuestions.length === 0) return []
@@ -302,6 +305,7 @@ export function useExamAttemptDetail() {
   }, [courseQuestions, filterAnswerStatus])
 
   return {
+    isPending,
     courseSkillScores: cAttempt?.skill_scores || {},
     courseSkillSubmissions: cAttempt?.skill_submissions || [],
     isLoading,

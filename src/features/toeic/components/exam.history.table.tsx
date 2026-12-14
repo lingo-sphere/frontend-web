@@ -206,12 +206,12 @@ export function ExamHistoryTable({
                     <div className="flex items-center gap-1 text-xs font-bold">
                       <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
                         <CheckCircle2 size={13} />
-                        {item.correctCount}
+                        {item.correctCount ?? '—'}
                       </span>
                       <span className="text-text-tertiary">/</span>
                       <span className="text-rose-500 flex items-center gap-0.5">
                         <XCircle size={13} />
-                        {item.incorrectCount}
+                        {item.incorrectCount ?? '—'}
                       </span>
                     </div>
                   </div>

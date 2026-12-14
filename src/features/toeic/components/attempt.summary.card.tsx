@@ -18,6 +18,7 @@ import { useLanguage } from '@/hooks/use.language'
 interface AttemptSummaryCardProps {
   scoreDisplay: string
   isPassed: boolean
+  isPending?: boolean
   correctQ: number
   totalQ: number
   durationSeconds?: number
@@ -35,6 +36,7 @@ interface AttemptSummaryCardProps {
 export function AttemptSummaryCard({
   scoreDisplay,
   isPassed,
+  isPending = false,
   correctQ,
   totalQ,
   durationSeconds,
@@ -87,7 +89,9 @@ export function AttemptSummaryCard({
                 </div>
               )}
               <div>
-                {isPassed ? (
+                {isPending ? (
+                  <span className="text-xs font-bold text-amber-700">{isVi ? 'Đang chờ chấm' : 'Awaiting grading'}</span>
+                ) : isPassed ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <CheckCircle2 size={11} />
                     <span>{isVi ? 'Đạt chuẩn' : 'Passed'}</span>

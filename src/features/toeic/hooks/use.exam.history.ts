@@ -63,11 +63,11 @@ export interface UnifiedTestAttempt {
   moduleId?: string
   orderIndex?: number
   totalQuestions: number
-  correctCount: number
-  incorrectCount: number
+  correctCount: number | null
+  incorrectCount: number | null
   scoreDisplay: string
-  scoreValue: number
-  isPassed: boolean
+  scoreValue: number | null
+  isPassed: boolean | null
   submittedAt: string
   durationSeconds?: number
   listeningScore?: number
@@ -190,6 +190,7 @@ export function useExamHistory() {
     })
 
     courseAttempts.forEach((c) => {
+      const pending = c.score === null
       const testType = c.test_type
       let testName = tUi('Kiểm tra')
 
@@ -210,14 +211,15 @@ export function useExamHistory() {
         courseId: c.course_id,
         moduleId: c.module_id,
         orderIndex: c.order_index,
-        totalQuestions: c.total_questions || 10,
-        correctCount: c.correct_count ?? Math.round(((c.score || 0) / 100) * (c.total_questions || 10)),
-        incorrectCount: (c.total_questions || 10) - (c.correct_count ?? Math.round(((c.score || 0) / 100) * (c.total_questions || 10))),
-        scoreDisplay: `${c.score}%`,
+        totalQuestions: c.total_questions ?? 0,
+        correctCount: pending ? null : c.correct_count ?? 0,
+        incorrectCount: pending ? null : Math.max(0, (c.total_questions ?? 0) - (c.correct_count ?? 0)),
+        scoreDisplay: c.score === null ? tUi('Đang chờ chấm') : `${c.score}%`,
         scoreValue: c.score,
         isPassed: c.is_passed,
         submittedAt: c.submitted_at,
-        durationSeconds: 0,
+        durationSeconds: c.total_time_seconds,
+        status: c.status,
       })
     })
 
@@ -255,18 +257,19 @@ export function useExamHistory() {
     if (total === 0) {
       return { total: 0, passed: 0, passRate: 0, avgScore: 0, totalCorrect: 0 }
     }
-    const passed = unifiedList.filter((i) => i.isPassed).length
-    const passRate = Math.round((passed / total) * 100)
-    const totalCorrect = unifiedList.reduce((acc, curr) => acc + curr.correctCount, 0)
+    const graded = unifiedList.filter(item => item.scoreValue !== null)
+    const passed = graded.filter((i) => i.isPassed).length
+    const passRate = graded.length ? Math.round((passed / graded.length) * 100) : 0
+    const totalCorrect = graded.reduce((acc, curr) => acc + (curr.correctCount ?? 0), 0)
     const avgScore = Math.round(
-      unifiedList.reduce((acc, curr) => acc + curr.scoreValue, 0) / total
+      graded.reduce((acc, curr) => acc + (curr.scoreValue ?? 0), 0) / Math.max(1, graded.length)
     )
 
     return { total, passed, passRate, avgScore, totalCorrect }
   }, [unifiedList])
 
   const formatDuration = (seconds?: number) => {
-    if (!seconds) return tUi('30 phút')
+    if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return tUi('Chưa có dữ liệu thời gian')
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return `${mins}p ${secs > 0 ? `${secs}s` : ''}`
