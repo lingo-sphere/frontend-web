@@ -15,6 +15,7 @@ import type {
   CourseProgressDetailInfo,
   Lesson,
 } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 export type SidebarTab = 'content' | 'documents' | 'ai'
 
@@ -85,7 +86,7 @@ export function CourseWorkspaceSidebar({
               }`}
             >
               <BookOpen size={13} />
-              <span className="truncate">Mục lục bài học</span>
+              <span className="truncate">{tUi('Mục lục bài học')}</span>
             </button>
             <button
               type="button"
@@ -97,7 +98,7 @@ export function CourseWorkspaceSidebar({
               }`}
             >
               <FileText size={13} />
-              <span className="truncate">Tài liệu khóa học</span>
+              <span className="truncate">{tUi('Tài liệu khóa học')}</span>
             </button>
           </div>
 
@@ -105,7 +106,7 @@ export function CourseWorkspaceSidebar({
             type="button"
             onClick={onCloseSidebar}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-text-tertiary transition hover:border-border hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
-            title="Đóng thanh bên"
+            title={tUi('Đóng thanh bên')}
           >
             <PanelRightClose size={16} />
           </button>
@@ -114,7 +115,7 @@ export function CourseWorkspaceSidebar({
         <div className="space-y-3 rounded-2xl border border-indigo-200/70 bg-indigo-50/60 p-4 dark:border-indigo-800/50 dark:bg-indigo-950/30">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-secondary">
-              Tiến độ bài học
+              {tUi('Tiến độ bài học')}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/90 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 tabular-nums dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
               <CheckCircle2 size={11} />
@@ -128,7 +129,7 @@ export function CourseWorkspaceSidebar({
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="text-xs font-medium text-text-secondary">Đã hoàn thành {completedLessons} / {totalLessons} bài học</p>
+          <p className="text-xs font-medium text-text-secondary">{tUi('Đã hoàn thành')} {completedLessons} / {totalLessons} {tUi('bài học')}</p>
         </div>
       </div>
 

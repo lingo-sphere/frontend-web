@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { tUi } from '@/i18n/ui.text'
 
 interface TestRunnerResultHeaderProps {
   scoreResult: {
@@ -68,24 +69,24 @@ export function TestRunnerResultHeader({
               <h4 className="text-base font-extrabold">
                 {scoreResult.isPassed
                   ? testType === 'challenge'
-                    ? '🎉 Xuất sắc! Bạn đã vượt qua bài test thử thách của chương!'
+                    ? tUi('🎉 Xuất sắc! Bạn đã vượt qua bài test thử thách của chương!')
                     : testType === 'final-test'
-                    ? '🎉 Chúc mừng bạn đã hoàn thành bài thi tốt nghiệp cuối khóa!'
-                    : '🎉 Chúc mừng! Bạn đã hoàn thành bài test!'
+                    ? tUi('🎉 Chúc mừng bạn đã hoàn thành bài thi tốt nghiệp cuối khóa!')
+                    : tUi('🎉 Chúc mừng! Bạn đã hoàn thành bài test!')
                   : testType === 'challenge'
-                  ? `⚡ Chưa đạt yêu cầu để mở khóa chương sau (Cần tối thiểu ${passingScore}%)`
-                  : '⚡ Chưa đạt điểm chuẩn!'}
+                  ? tUi('⚡ Chưa đạt yêu cầu để mở khóa chương sau (Cần tối thiểu {{v0}}%)', { v0: passingScore })
+                  : tUi('⚡ Chưa đạt điểm chuẩn!')}
               </h4>
               {isNewHighScore && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">
-                  <Crown size={12} /> Kỷ lục mới!
+                  <Crown size={12} /> {tUi('Kỷ lục mới!')}
                 </span>
               )}
             </div>
             <p className="text-xs opacity-90 mt-0.5">
-              Lần thi này: Đúng {scoreResult.correctCount}/{scoreResult.totalQuestions} câu (
-              <strong>{scoreResult.score}%</strong>) • Điểm yêu cầu:{' '}
-              <strong>{passingScore}%</strong> • 👑 Điểm cao nhất:{' '}
+              {tUi('Lần thi này: Đúng')} {scoreResult.correctCount}/{scoreResult.totalQuestions} {tUi('câu (')}
+              <strong>{scoreResult.score}%</strong>{tUi(') • Điểm yêu cầu:')}{' '}
+              <strong>{passingScore}%</strong> {tUi('• 👑 Điểm cao nhất:')}{' '}
               <strong>{bestScore}%</strong>
             </p>
           </div>
@@ -100,7 +101,7 @@ export function TestRunnerResultHeader({
             className="rounded-xl border-border hover:bg-surface text-xs font-bold shrink-0 flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <History size={13} className="text-primary" />
-            <span>Lịch sử ({attemptsCount})</span>
+            <span>{tUi('Lịch sử (')}{attemptsCount})</span>
           </Button>
 
           <Button
@@ -114,7 +115,7 @@ export function TestRunnerResultHeader({
             }`}
           >
             <RotateCcw size={14} />
-            <span>{scoreResult.isPassed ? 'Luyện tập lại' : 'Làm lại thử thách ngay'}</span>
+            <span>{scoreResult.isPassed ? tUi('Luyện tập lại') : tUi('Làm lại thử thách ngay')}</span>
           </Button>
         </div>
       </div>
@@ -122,7 +123,7 @@ export function TestRunnerResultHeader({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-950/20 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">Câu đúng</span>
+            <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300">{tUi('Câu đúng')}</span>
             <div className="p-1 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400">
               <CheckCircle2 size={16} />
             </div>
@@ -131,18 +132,18 @@ export function TestRunnerResultHeader({
             <div className="text-2xl font-black text-indigo-700 dark:text-indigo-300">
               {scoreResult.correctCount}
               <span className="text-xs font-semibold text-indigo-600/80 dark:text-indigo-400/80 ml-1">
-                / {scoreResult.totalQuestions} câu
+                / {scoreResult.totalQuestions} {tUi('câu')}
               </span>
             </div>
             <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
-              {scoreResult.totalQuestions > 0 ? Math.round((scoreResult.correctCount / scoreResult.totalQuestions) * 100) : 0}% chính xác
+              {scoreResult.totalQuestions > 0 ? Math.round((scoreResult.correctCount / scoreResult.totalQuestions) * 100) : 0}{tUi('% chính xác')}
             </p>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 dark:bg-rose-950/20 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-rose-800 dark:text-rose-300">Câu sai</span>
+            <span className="text-xs font-bold text-rose-800 dark:text-rose-300">{tUi('Câu sai')}</span>
             <div className="p-1 rounded-lg bg-rose-500/20 text-rose-600 dark:text-rose-400">
               <XCircle size={16} />
             </div>
@@ -151,18 +152,18 @@ export function TestRunnerResultHeader({
             <div className="text-2xl font-black text-rose-700 dark:text-rose-300">
               {Math.max(0, scoreResult.totalQuestions - scoreResult.correctCount)}
               <span className="text-xs font-semibold text-rose-600/80 dark:text-rose-400/80 ml-1">
-                / {scoreResult.totalQuestions} câu
+                / {scoreResult.totalQuestions} {tUi('câu')}
               </span>
             </div>
             <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
-              {scoreResult.totalQuestions > 0 ? Math.round((Math.max(0, scoreResult.totalQuestions - scoreResult.correctCount) / scoreResult.totalQuestions) * 100) : 0}% cần cải thiện
+              {scoreResult.totalQuestions > 0 ? Math.round((Math.max(0, scoreResult.totalQuestions - scoreResult.correctCount) / scoreResult.totalQuestions) * 100) : 0}{tUi('% cần cải thiện')}
             </p>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl border border-border bg-surface shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-text-secondary">Điểm số</span>
+            <span className="text-xs font-bold text-text-secondary">{tUi('Điểm số')}</span>
             <div className="p-1 rounded-lg bg-primary/10 text-primary">
               <Target size={16} />
             </div>
@@ -172,14 +173,14 @@ export function TestRunnerResultHeader({
               {scoreResult.score}%
             </div>
             <p className="text-[11px] font-semibold text-text-tertiary mt-0.5">
-              {scoreResult.isPassed ? 'Đạt chuẩn yêu cầu' : `Cần tối thiểu ${passingScore}%`}
+              {scoreResult.isPassed ? tUi('Đạt chuẩn yêu cầu') : tUi('Cần tối thiểu {{v0}}%', { v0: passingScore })}
             </p>
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-950/20 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-amber-800 dark:text-amber-300">Kỷ lục điểm</span>
+            <span className="text-xs font-bold text-amber-800 dark:text-amber-300">{tUi('Kỷ lục điểm')}</span>
             <div className="p-1 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400">
               <Crown size={16} />
             </div>
@@ -189,7 +190,7 @@ export function TestRunnerResultHeader({
               {bestScore}%
             </div>
             <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mt-0.5">
-              {isNewHighScore ? 'Kỷ lục mới vừa lập!' : 'Cột mốc cao nhất'}
+              {isNewHighScore ? tUi('Kỷ lục mới vừa lập!') : tUi('Cột mốc cao nhất')}
             </p>
           </div>
         </div>
@@ -202,11 +203,10 @@ export function TestRunnerResultHeader({
           </div>
           <div className="flex-1 min-w-0">
             <h5 className="text-xs font-extrabold text-amber-900 dark:text-amber-200">
-              Kỷ lục mới! Điểm số cao nhất từ trước đến nay!
+              {tUi('Kỷ lục mới! Điểm số cao nhất từ trước đến nay!')}
             </h5>
             <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
-              Bạn đã thiết lập cột mốc điểm cao nhất mới: <strong>{bestScore}%</strong>. Điểm kỷ
-              lục này đã được cập nhật vào hồ sơ khóa học của bạn.
+              {tUi('Bạn đã thiết lập cột mốc điểm cao nhất mới:')} <strong>{bestScore}%</strong>{tUi('. Điểm kỷ lục này đã được cập nhật vào hồ sơ khóa học của bạn.')}
             </p>
           </div>
         </div>
@@ -220,12 +220,12 @@ export function TestRunnerResultHeader({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
-                Đánh giá tiến độ giai đoạn:
+                {tUi('Đánh giá tiến độ giai đoạn:')}
               </span>
               {growthDiff && (
                 <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
                   {growthDiff.scoreDiff >= 0 ? `+${growthDiff.scoreDiff}` : growthDiff.scoreDiff}{' '}
-                  điểm ({growthDiff.percent >= 0 ? `+${growthDiff.percent}` : growthDiff.percent}%)
+                  {tUi('điểm (')}{growthDiff.percent >= 0 ? `+${growthDiff.percent}` : growthDiff.percent}%)
                 </span>
               )}
             </div>

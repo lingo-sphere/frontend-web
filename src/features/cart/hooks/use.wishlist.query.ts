@@ -7,6 +7,7 @@ import { wishlistKeys } from '@/features/cart/keys/wishlist.keys'
 import type { Wishlist, WishlistItem } from '@/features/cart/types/wishlist'
 import type { CourseCardData } from '@/features/courses/types/course'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
+import { tUi } from '@/i18n/ui.text'
 
 export const mapWishlistItemToCourseCard = (item: WishlistItem): CourseCardData => {
   const rawThumbnail = item.thumbnail_url || (item as unknown as { thumbnail?: string })?.thumbnail || ''
@@ -20,7 +21,7 @@ export const mapWishlistItemToCourseCard = (item: WishlistItem): CourseCardData 
     discountPrice: item.discount_price,
     category: item.category || 'TOEIC_2_SKILLS',
     description: '',
-    duration: '10 giờ',
+    duration: tUi('10 giờ'),
     totalLessons: 0,
     chapters: 0,
     students: item.students_count ?? 0,

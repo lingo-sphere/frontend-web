@@ -21,6 +21,7 @@ import {
 } from '@/features/practice/components/practice.context.select'
 import { resolvePracticeDifficulty, practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
 import type { WritingExercise } from '@/features/practice/types/writing'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const ITEMS_PER_PAGE = 9
 const WRITING_TYPE_ORDER = ['DESCRIBE_PICTURE', 'WRITE_EMAIL', 'EXPRESS_OPINION'] as const
@@ -295,16 +296,17 @@ function resolveWritingType(type?: string, isVietnamese?: boolean) {
 }
 
 function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
+  useUiLanguage()
   const difficulty = resolvePracticeDifficulty(exercise.difficulty_level, exercise.writing_level, exercise.cefr_level)
   const typeInfo = resolveWritingType(exercise.exercise_type, isVietnamese)
   const TypeIcon = typeInfo.icon
   const mainTitle = isVietnamese && exercise.title_vi ? exercise.title_vi : exercise.title
-  const description = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? `Chủ đề: ${exercise.topic_name}` : 'Luyện kỹ năng viết bài chuẩn TOEIC Writing.')
+  const description = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? tUi('Chủ đề: {{v0}}', { v0: exercise.topic_name }) : tUi('Luyện kỹ năng viết bài chuẩn TOEIC Writing.'))
   const cefrLevel = exercise.cefr_level || 'B1'
   const wordTargetText = exercise.min_words && exercise.max_words
-    ? `${exercise.min_words}-${exercise.max_words} từ`
+    ? tUi('{{v0}}-{{v1}} từ', { v0: exercise.min_words, v1: exercise.max_words })
     : exercise.min_words
-      ? `Tối thiểu ${exercise.min_words} từ`
+      ? tUi('Tối thiểu {{v0}} từ', { v0: exercise.min_words })
       : (isVietnamese ? 'Viết câu / bài luận' : 'Sentence / Essay')
   const exerciseCode = `#WR-${String(exercise.id).slice(-3).toUpperCase()}`
 
@@ -323,7 +325,7 @@ function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
     >
       <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-[36px] bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-4 py-2.5 pr-7 shadow-xs">
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
-          BÀI VIẾT {cefrLevel}
+          {tUi('BÀI VIẾT')} {cefrLevel}
         </span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] whitespace-nowrap">
           {typeInfo.badge}
@@ -358,7 +360,7 @@ function ExerciseCard({ exercise, onClick, isVietnamese }: ExerciseCardProps) {
             <span>{wordTargetText}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5">
-            <span>{exercise.total_attempts !== undefined ? `${exercise.total_attempts} bài nộp` : 'Chấm AI 4 tiêu chí'}</span>
+            <span>{exercise.total_attempts !== undefined ? tUi('{{v0}} bài nộp', { v0: exercise.total_attempts }) : tUi('Chấm AI 4 tiêu chí')}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>{practiceDifficultyLabel(difficulty, isVietnamese)} · {cefrLevel}</span>

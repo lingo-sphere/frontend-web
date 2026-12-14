@@ -1,3 +1,4 @@
+import { tUi } from '@/i18n/ui.text'
 
 export interface EvidenceBadgeProps {
   level?: string;
@@ -11,7 +12,7 @@ export function EvidenceBadge({ level, className = "" }: EvidenceBadgeProps) {
       <span
         className={`text-[9px] px-1.5 py-0.5 rounded font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 ${className}`}
       >
-        Độ tin cậy cao
+        {tUi('Độ tin cậy cao')}
       </span>
     );
   }
@@ -20,7 +21,7 @@ export function EvidenceBadge({ level, className = "" }: EvidenceBadgeProps) {
       <span
         className={`text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 ${className}`}
       >
-        Độ tin cậy vừa
+        {tUi('Độ tin cậy vừa')}
       </span>
     );
   }
@@ -28,7 +29,7 @@ export function EvidenceBadge({ level, className = "" }: EvidenceBadgeProps) {
     <span
       className={`text-[9px] px-1.5 py-0.5 rounded font-bold bg-surface-subtle text-text-tertiary border border-border ${className}`}
     >
-      Cần thêm dữ liệu
+      {tUi('Cần thêm dữ liệu')}
     </span>
   );
 }

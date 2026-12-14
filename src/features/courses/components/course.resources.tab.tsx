@@ -14,6 +14,7 @@ import {
   CourseResourcesFilterBar,
   type ResourceFilterType,
 } from '@/features/courses/components/course.resources.filter.bar'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 function detectFormat(url: string, title: string): EnrichedResource['format'] {
   const lowerUrl = (url || '').toLowerCase()
@@ -64,6 +65,7 @@ export function CourseResourcesTab({
   isEnrolled,
   onOpenCheckout,
 }: CourseResourcesTabProps) {
+  useUiLanguage()
   const [filterType, setFilterType] = useState<ResourceFilterType>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -164,8 +166,8 @@ export function CourseResourcesTab({
 
     if (!canAccess) {
       toast.warning(
-        'Vui lòng đăng ký khóa học để tải xuống trọn bộ tài liệu đính kèm!',
-        'Khóa học chưa đăng ký'
+        tUi('Vui lòng đăng ký khóa học để tải xuống trọn bộ tài liệu đính kèm!'),
+        tUi('Khóa học chưa đăng ký')
       )
       onOpenCheckout?.()
       return
@@ -201,7 +203,7 @@ export function CourseResourcesTab({
         document.body.removeChild(a)
         URL.revokeObjectURL(url)
       }
-      toast.success(`Đã bắt đầu tải về: ${resource.title}`, 'Tải tài liệu thành công')
+      toast.success(tUi('Đã bắt đầu tải về: {{v0}}', { v0: resource.title }), tUi('Tải tài liệu thành công'))
     }, 400)
   }
 
@@ -211,7 +213,7 @@ export function CourseResourcesTab({
       resource.url && resource.url !== '#' ? resource.url : window.location.href
     navigator.clipboard.writeText(targetUrl)
     setCopiedId(resource.id)
-    toast.success('Đã sao chép liên kết tài liệu vào bộ nhớ tạm!', 'Sao chép link')
+    toast.success(tUi('Đã sao chép liên kết tài liệu vào bộ nhớ tạm!'), tUi('Sao chép link'))
     setTimeout(() => setCopiedId(null), 2000)
   }
 
@@ -221,11 +223,10 @@ export function CourseResourcesTab({
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-text-primary flex items-center gap-2">
             <BookOpen className="text-primary w-5 h-5" />
-            <span>Kho Tài Liệu Đính Kèm (Downloadable Resources)</span>
+            <span>{tUi('Kho Tài Liệu Đính Kèm (Downloadable Resources)')}</span>
           </h2>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            Tải về Slide bài giảng, file Audio MP3 luyện nghe, cẩm nang từ vựng và bảng mẹo thi để
-            ôn tập offline.
+            {tUi('Tải về Slide bài giảng, file Audio MP3 luyện nghe, cẩm nang từ vựng và bảng mẹo thi để ôn tập offline.')}
           </p>
         </div>
 
@@ -270,7 +271,7 @@ export function CourseResourcesTab({
           </div>
           <div className="space-y-1">
             <h4 className="text-sm font-bold text-text-primary">
-              Không tìm thấy tài liệu phù hợp
+              {tUi('Không tìm thấy tài liệu phù hợp')}
             </h4>
             <p className="text-xs text-text-secondary">
               Hãy thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc &ldquo;Tất cả&rdquo;.
@@ -284,7 +285,7 @@ export function CourseResourcesTab({
             }}
             className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
           >
-            Xóa bộ lọc
+            {tUi('Xóa bộ lọc')}
           </button>
         </div>
       )}

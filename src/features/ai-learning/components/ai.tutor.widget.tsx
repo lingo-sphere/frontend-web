@@ -14,12 +14,13 @@ import { aiKeys } from '@/features/ai-learning/keys/ai.keys'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useMounted } from '@/hooks/use.mounted'
 import { Analytics } from '@/lib/posthog'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const SUGGESTED_PROMPTS = [
-  { label: 'Giải thích ngữ pháp', text: 'Hãy giải thích cho tôi cấu trúc câu điều kiện loại 3 kèm 3 ví dụ dễ hiểu.' },
-  { label: 'Luyện giao tiếp', text: 'Hãy đóng vai người phỏng vấn tuyển dụng bằng tiếng Anh và đặt câu hỏi đầu tiên cho tôi.' },
-  { label: 'Phân biệt từ vựng', text: 'Giải thích sự khác biệt giữa "Affect" và "Effect" khi nào nên dùng từ nào?' },
-  { label: 'Sửa lỗi câu', text: 'Câu này của tôi có đúng ngữ pháp không: "If I was you, I will buy this car"?' },
+  { get label() { return tUi('Giải thích ngữ pháp') }, get text() { return tUi('Hãy giải thích cho tôi cấu trúc câu điều kiện loại 3 kèm 3 ví dụ dễ hiểu.') } },
+  { get label() { return tUi('Luyện giao tiếp') }, get text() { return tUi('Hãy đóng vai người phỏng vấn tuyển dụng bằng tiếng Anh và đặt câu hỏi đầu tiên cho tôi.') } },
+  { get label() { return tUi('Phân biệt từ vựng') }, get text() { return tUi('Giải thích sự khác biệt giữa "Affect" và "Effect" khi nào nên dùng từ nào?') } },
+  { get label() { return tUi('Sửa lỗi câu') }, get text() { return tUi('Câu này của tôi có đúng ngữ pháp không: "If I was you, I will buy this car"?') } },
 ]
 
 interface AiTutorWidgetProps {
@@ -29,6 +30,7 @@ interface AiTutorWidgetProps {
 }
 
 export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps) {
+  useUiLanguage()
   const queryClient = useQueryClient()
   const isMounted = useMounted()
   const { user, isAuthenticated } = useAuthStore()
@@ -61,7 +63,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
     if (!query.trim() || isLoading) return
 
     if (!isAuthenticated) {
-      setErrorBanner('Vui lòng đăng nhập để trò chuyện và học tập cùng Gia sư AI.')
+      setErrorBanner(tUi('Vui lòng đăng nhập để trò chuyện và học tập cùng Gia sư AI.'))
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('lingosphere:open-auth-modal'))
       }
@@ -69,7 +71,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
     }
 
     if (isOutOfQuota) {
-      setErrorBanner('Bạn đã sử dụng hết 5 câu hỏi miễn phí trong ngày của Gia sư AI. Vui lòng quay lại vào ngày mai hoặc nâng cấp VIP để tiếp tục học tập không giới hạn!')
+      setErrorBanner(tUi('Bạn đã sử dụng hết 5 câu hỏi miễn phí trong ngày của Gia sư AI. Vui lòng quay lại vào ngày mai hoặc nâng cấp VIP để tiếp tục học tập không giới hạn!'))
       return
     }
 
@@ -82,7 +84,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
 
     try {
       const res = await aiService.chatWithAiTutor(query, messages)
-      const aiReply = res?.response || 'Xin lỗi, tôi gặp trục trặc khi kết nối với máy chủ AI. Vui lòng thử lại sau.'
+      const aiReply = res?.response || tUi('Xin lỗi, tôi gặp trục trặc khi kết nối với máy chủ AI. Vui lòng thử lại sau.')
       setMessages((prev) => [...prev, { role: 'assistant', content: aiReply }])
       Analytics.aiTutorAsked({
         topic: 'ai_tutor',
@@ -115,7 +117,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           ...prev,
           {
             role: 'assistant',
-            content: 'Hệ thống AI đang bận hoặc gặp sự cố kết nối. Vui lòng thử lại sau giây lát nhé.',
+            content: tUi('Hệ thống AI đang bận hoặc gặp sự cố kết nối. Vui lòng thử lại sau giây lát nhé.'),
           },
         ])
       }
@@ -128,7 +130,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
     setMessages([
       {
         role: 'assistant',
-        content: 'Cuộc trò chuyện mới đã bắt đầu! Hãy gửi cho tôi câu hỏi về ngữ pháp, từ vựng hoặc bài thi tiếng Anh nhé.',
+        content: tUi('Cuộc trò chuyện mới đã bắt đầu! Hãy gửi cho tôi câu hỏi về ngữ pháp, từ vựng hoặc bài thi tiếng Anh nhé.'),
       },
     ])
     setErrorBanner(null)
@@ -152,19 +154,19 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-indigo-400 text-white shadow-sm shrink-0">
             <img
               src="/assets/ai-bot-mascot.png"
-              alt="Gia Sư AI LingoSphere"
+              alt={tUi('Gia Sư AI LingoSphere')}
               className="h-6 w-6 object-contain brightness-0 invert drop-shadow-xs pointer-events-none select-none"
             />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-text-primary">Gia Sư AI LingoSphere</span>
+              <span className="text-xs font-bold text-text-primary">{tUi('Gia Sư AI LingoSphere')}</span>
               <span className="flex items-center gap-1 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-600 dark:text-indigo-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
                 24/7
               </span>
             </div>
-            <div className="text-[10px] text-text-tertiary">Trợ lý giải đáp tiếng Anh thông minh</div>
+            <div className="text-[10px] text-text-tertiary">{tUi('Trợ lý giải đáp tiếng Anh thông minh')}</div>
           </div>
         </div>
 
@@ -172,8 +174,8 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           <button
             type="button"
             onClick={handleReset}
-            title="Bắt đầu lại cuộc trò chuyện"
-            aria-label="Làm mới trò chuyện"
+            title={tUi('Bắt đầu lại cuộc trò chuyện')}
+            aria-label={tUi('Làm mới trò chuyện')}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -181,8 +183,8 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            title={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
-            aria-label={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
+            title={isExpanded ? tUi('Thu nhỏ hộp thoại') : tUi('Phóng to hộp thoại')}
+            aria-label={isExpanded ? tUi('Thu nhỏ hộp thoại') : tUi('Phóng to hộp thoại')}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
           >
             {isExpanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -190,7 +192,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng hộp thoại Gia sư AI"
+            aria-label={tUi('Đóng hộp thoại Gia sư AI')}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -204,16 +206,16 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
         ) : isPremiumUser ? (
           <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
             <Award className="h-3.5 w-3.5 text-amber-500" />
-            <span>VIP Premium • Không giới hạn</span>
+            <span>{tUi('VIP Premium • Không giới hạn')}</span>
           </div>
         ) : (
           <div className="flex items-center justify-between w-full gap-2">
             <div className="flex items-center gap-1 text-[11px] font-semibold text-text-secondary">
               <Zap className={`h-3 w-3 ${chatRemaining > 1 ? 'text-primary' : 'text-destructive'}`} />
-              <span>Gói Miễn phí: Còn {Math.max(0, chatRemaining)}/5 câu hôm nay</span>
+              <span>{tUi('Gói Miễn phí: Còn')} {Math.max(0, chatRemaining)}{tUi('/5 câu hôm nay')}</span>
             </div>
             <Link href="/settings" onClick={onClose} className="text-[10px] font-bold text-amber-600 hover:underline">
-              Nâng cấp VIP
+              {tUi('Nâng cấp VIP')}
             </Link>
           </div>
         )}
@@ -294,14 +296,14 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
               <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
               <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
               <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-              <span className="text-text-tertiary ml-1.5">Gia sư AI đang soạn câu trả lời...</span>
+              <span className="text-text-tertiary ml-1.5">{tUi('Gia sư AI đang soạn câu trả lời...')}</span>
             </div>
           </div>
         )}
 
         {messages.length === 1 && !isOutOfQuota && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2">
-            <div className="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-0.5 sm:col-span-2">Gợi ý câu hỏi nhanh:</div>
+            <div className="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider mb-0.5 sm:col-span-2">{tUi('Gợi ý câu hỏi nhanh:')}</div>
             {SUGGESTED_PROMPTS.map((p, i) => (
               <button
                 key={i}
@@ -343,8 +345,8 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             isOutOfQuota
-              ? 'Hết 5 câu hỏi hôm nay. Nâng cấp VIP hoặc quay lại vào ngày mai...'
-              : 'Hỏi Gia sư AI về từ vựng, ngữ pháp...'
+              ? tUi('Hết 5 câu hỏi hôm nay. Nâng cấp VIP hoặc quay lại vào ngày mai...')
+              : tUi('Hỏi Gia sư AI về từ vựng, ngữ pháp...')
           }
           disabled={isLoading || isOutOfQuota}
           className="flex-1 rounded-xl bg-surface border-border focus-visible:ring-primary h-9 text-xs disabled:opacity-60"

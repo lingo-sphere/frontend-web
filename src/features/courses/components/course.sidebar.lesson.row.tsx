@@ -9,6 +9,7 @@ import {
   PlayCircle,
 } from 'lucide-react'
 import type { Lesson } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseSidebarLessonRowProps {
   lesson: Lesson
@@ -60,7 +61,7 @@ export function CourseSidebarLessonRow({
             ? 'border-emerald-600 bg-emerald-600 text-white shadow-2xs'
             : 'border-border/90 bg-card hover:border-indigo-400'
         }`}
-        title={isDone ? 'Đã hoàn thành bài học' : 'Đánh dấu đã học xong'}
+        title={isDone ? tUi('Đã hoàn thành bài học') : tUi('Đánh dấu đã học xong')}
       >
         {isDone && <Check size={12} className="stroke-[3]" />}
       </button>
@@ -102,7 +103,7 @@ export function CourseSidebarLessonRow({
             ) : (
               <Lock size={11} className="text-amber-500" />
             )}
-            <span>{Math.round(lesson.duration / 60)} phút</span>
+            <span>{Math.round(lesson.duration / 60)} {tUi('phút')}</span>
           </span>
 
           {lesson.resources && lesson.resources.length > 0 && (
@@ -113,7 +114,7 @@ export function CourseSidebarLessonRow({
                 className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:underline dark:text-indigo-400 cursor-pointer"
               >
                 <FolderDown size={11} />
-                <span>Tài liệu ({lesson.resources.length})</span>
+                <span>{tUi('Tài liệu (')}{lesson.resources.length})</span>
               </button>
 
               {isResourceOpen && isEnrolled && (

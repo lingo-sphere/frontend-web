@@ -6,6 +6,7 @@ import type {
   GrammarSessionResult,
 } from '@/features/practice/types/grammar-practice'
 import { extractGrammarOptionKey } from '@/features/practice/lib/grammar.helpers'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarScorePalette {
   stroke: string
@@ -23,10 +24,10 @@ export interface GrammarQuestionTypeStat {
 }
 
 const QUESTION_TYPE_LABELS: Record<GrammarQuestionItem['question_type'], string> = {
-  MULTIPLE_CHOICE: 'Trắc nghiệm',
-  FILL_BLANK: 'Điền vào chỗ trống',
-  ORDERING: 'Sắp xếp câu',
-  SHORT_ANSWER: 'Trả lời ngắn',
+  get MULTIPLE_CHOICE() { return tUi('Trắc nghiệm') },
+  get FILL_BLANK() { return tUi('Điền vào chỗ trống') },
+  get ORDERING() { return tUi('Sắp xếp câu') },
+  get SHORT_ANSWER() { return tUi('Trả lời ngắn') },
 }
 
 function escapeRegExp(value: string): string {
@@ -36,8 +37,8 @@ function escapeRegExp(value: string): string {
 export function getGrammarQuestionTypeLabel(
   type?: GrammarQuestionItem['question_type'],
 ): string {
-  if (!type) return 'Ngữ pháp'
-  return QUESTION_TYPE_LABELS[type] || 'Ngữ pháp'
+  if (!type) return tUi('Ngữ pháp')
+  return QUESTION_TYPE_LABELS[type] || tUi('Ngữ pháp')
 }
 
 export function getGrammarCefrBadgeClass(level?: string): string {
@@ -57,8 +58,8 @@ export function resolveGrammarScorePalette(score: number): GrammarScorePalette {
       stroke: '#10b981',
       pillClass:
         'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300',
-      statusLabel: 'Đạt yêu cầu',
-      statusSubtitle: 'Nắm vững cấu trúc ngữ pháp của chủ đề này',
+      statusLabel: tUi('Đạt yêu cầu'),
+      statusSubtitle: tUi('Nắm vững cấu trúc ngữ pháp của chủ đề này'),
     }
   }
   if (score >= 50) {
@@ -66,16 +67,16 @@ export function resolveGrammarScorePalette(score: number): GrammarScorePalette {
       stroke: '#f59e0b',
       pillClass:
         'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300',
-      statusLabel: 'Khá tốt',
-      statusSubtitle: 'Nên rà soát kỹ các câu sai để củng cố quy tắc',
+      statusLabel: tUi('Khá tốt'),
+      statusSubtitle: tUi('Nên rà soát kỹ các câu sai để củng cố quy tắc'),
     }
   }
   return {
     stroke: '#f43f5e',
     pillClass:
       'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300',
-    statusLabel: 'Cần ôn thêm',
-    statusSubtitle: 'Xem kỹ giải thích từng câu và luyện lại chủ đề',
+    statusLabel: tUi('Cần ôn thêm'),
+    statusSubtitle: tUi('Xem kỹ giải thích từng câu và luyện lại chủ đề'),
   }
 }
 
@@ -123,7 +124,7 @@ export function formatGrammarOptionAnswer(
   question?: GrammarQuestionItem,
 ): string {
   const trimmed = (answer || '').trim()
-  if (!trimmed) return '(Bỏ qua)'
+  if (!trimmed) return tUi('(Bỏ qua)')
 
   if (question?.question_type === 'MULTIPLE_CHOICE' && question.options?.length) {
     if (/^[A-D]\.\s+/i.test(trimmed)) return trimmed
@@ -220,9 +221,9 @@ export function formatAvgTimePerQuestion(
   if (avg >= 60) {
     const mins = Math.floor(avg / 60)
     const secs = avg % 60
-    return `~${mins}p ${String(secs).padStart(2, '0')}s / câu`
+    return tUi('~{{v0}}p {{v1}}s / câu', { v0: mins, v1: String(secs).padStart(2, '0') })
   }
-  return `~${avg} giây / câu`
+  return tUi('~{{v0}} giây / câu', { v0: avg })
 }
 
 export function computeQuestionTypeStats(

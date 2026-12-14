@@ -17,6 +17,7 @@ import type {
   ReadingPassage,
   ReadingType,
 } from '@/features/practice/types/reading'
+import { tUi } from '@/i18n/ui.text'
 
 export interface ReadingWorkspaceHeaderProps {
   passage: ReadingPassage
@@ -50,12 +51,12 @@ const READING_TYPE_META: Record<
       'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300',
   },
   REAL_WORLD_TASK: {
-    label: 'Nhiệm vụ thực tế',
+    get label() { return tUi('Nhiệm vụ thực tế') },
     badgeClass:
       'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300',
   },
   INFO_MATCHING: {
-    label: 'Nối thông tin',
+    get label() { return tUi('Nối thông tin') },
     badgeClass:
       'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300',
   },

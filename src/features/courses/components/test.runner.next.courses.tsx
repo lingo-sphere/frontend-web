@@ -6,6 +6,7 @@ import { Sparkles, GraduationCap, ArrowRight, BookOpen, RotateCcw, Trophy, Compa
 import { Button } from '@/components/button'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import type { Course } from '@/types/api.types'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface TestRunnerNextCoursesProps {
   isPassed: boolean
@@ -41,10 +42,10 @@ export function TestRunnerNextCourses({
             </div>
             <div>
               <h4 className="text-sm sm:text-base font-bold text-text-primary">
-                Khóa Học Đề Xuất Nâng Cao Kế Tiếp
+                {tUi('Khóa Học Đề Xuất Nâng Cao Kế Tiếp')}
               </h4>
               <p className="text-xs text-text-secondary">
-                Chúc mừng bạn đã đạt chuẩn bài thi! Hãy tiếp tục hành trình nâng band điểm với các khóa học tiếp theo:
+                {tUi('Chúc mừng bạn đã đạt chuẩn bài thi! Hãy tiếp tục hành trình nâng band điểm với các khóa học tiếp theo:')}
               </p>
             </div>
           </div>
@@ -78,24 +79,24 @@ export function TestRunnerNextCourses({
                       {c.title}
                     </h5>
                     <p className="text-[10.5px] text-indigo-600 dark:text-indigo-400 mt-1 line-clamp-1">
-                      💡 {c.recommendation_reason || 'Khóa học cấp độ kế tiếp phù hợp cho bạn'}
+                      💡 {c.recommendation_reason || tUi('Khóa học cấp độ kế tiếp phù hợp cho bạn')}
                     </p>
                     <div className="flex items-center gap-1 mt-1 text-[10px] text-text-tertiary">
                       <Users size={11} className="text-indigo-500 shrink-0" />
-                      <span>{Number(c.students_count || 0).toLocaleString('vi-VN')} học viên</span>
+                      <span>{Number(c.students_count || 0).toLocaleString(uiLocale())} {tUi('học viên')}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-between border-t border-border/60 pt-2">
                   <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    {c.price && c.price > 0 ? `${c.price.toLocaleString('vi-VN')} đ` : 'Miễn phí'}
+                    {c.price && c.price > 0 ? tUi('{{v0}} đ', { v0: c.price.toLocaleString(uiLocale()) }) : tUi('Miễn phí')}
                   </span>
                   <Button
                     size="sm"
                     onClick={() => onNavigateCourse?.(c.slug || cId)}
                     className="h-7 text-xs font-semibold px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer flex items-center gap-1"
                   >
-                    <span>Khám phá ngay</span>
+                    <span>{tUi('Khám phá ngay')}</span>
                     <ArrowRight size={12} />
                   </Button>
                 </div>
@@ -117,17 +118,17 @@ export function TestRunnerNextCourses({
           <div className="space-y-1.5 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white shadow-2xs">
-                Chinh Phục Xuất Sắc
+                {tUi('Chinh Phục Xuất Sắc')}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                Đạt chuẩn ≥ {passingScore}%
+                {tUi('Đạt chuẩn ≥')} {passingScore}%
               </span>
             </div>
             <h4 className="text-sm sm:text-base font-bold text-text-primary">
-              Bạn Đã Đạt Cấp Độ Cao Nhất Trong Lộ Trình Này!
+              {tUi('Bạn Đã Đạt Cấp Độ Cao Nhất Trong Lộ Trình Này!')}
             </h4>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Chúc mừng bạn đã hoàn thành xuất sắc bài kiểm tra! Hiện tại trong hệ thống chưa có khóa học cấp độ tiếp theo phù hợp hơn cấp độ của bạn. Bạn đã nắm vững toàn bộ kiến thức trọng tâm của khóa học này. Hãy thử sức ngay với các đề thi thử TOEIC thực chiến để đánh giá năng lực toàn diện hoặc khám phá thêm các khóa học kỹ năng khác.
+              {tUi('Chúc mừng bạn đã hoàn thành xuất sắc bài kiểm tra! Hiện tại trong hệ thống chưa có khóa học cấp độ tiếp theo phù hợp hơn cấp độ của bạn. Bạn đã nắm vững toàn bộ kiến thức trọng tâm của khóa học này. Hãy thử sức ngay với các đề thi thử TOEIC thực chiến để đánh giá năng lực toàn diện hoặc khám phá thêm các khóa học kỹ năng khác.')}
             </p>
           </div>
         </div>
@@ -140,7 +141,7 @@ export function TestRunnerNextCourses({
             className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 shadow-xs"
           >
             <Sparkles size={14} />
-            <span>Thực chiến tại Phòng thi thử TOEIC</span>
+            <span>{tUi('Thực chiến tại Phòng thi thử TOEIC')}</span>
           </Button>
 
           <Button
@@ -151,7 +152,7 @@ export function TestRunnerNextCourses({
             className="rounded-xl border-indigo-500/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-500/10 font-bold text-xs px-3.5 py-2 cursor-pointer flex items-center gap-1.5"
           >
             <Compass size={14} />
-            <span>Khám phá thêm các khóa học khác</span>
+            <span>{tUi('Khám phá thêm các khóa học khác')}</span>
           </Button>
 
           {onBackToLessons && (
@@ -163,7 +164,7 @@ export function TestRunnerNextCourses({
               className="rounded-xl text-text-secondary hover:text-text-primary text-xs px-3 py-2 cursor-pointer flex items-center gap-1.5"
             >
               <BookOpen size={14} />
-              <span>Xem lại bài giảng</span>
+              <span>{tUi('Xem lại bài giảng')}</span>
             </Button>
           )}
         </div>
@@ -180,10 +181,10 @@ export function TestRunnerNextCourses({
           </div>
           <div className="space-y-1">
             <h5 className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-100">
-              Lời Khuyên Học Tập Dành Cho Bạn:
+              {tUi('Lời Khuyên Học Tập Dành Cho Bạn:')}
             </h5>
             <p className="text-xs leading-relaxed opacity-95">
-              Bạn chưa đạt điểm chuẩn của bài kiểm tra này (Cần đạt tối thiểu <strong>{passingScore}%</strong>). Đừng nản lòng nhé! Bạn nên quay lại hoàn thành các video bài giảng và bài tập thực hành trong khóa học để nắm vững kiến thức trước khi làm lại bài test.
+              {tUi('Bạn chưa đạt điểm chuẩn của bài kiểm tra này (Cần đạt tối thiểu')} <strong>{passingScore}%</strong>{tUi('). Đừng nản lòng nhé! Bạn nên quay lại hoàn thành các video bài giảng và bài tập thực hành trong khóa học để nắm vững kiến thức trước khi làm lại bài test.')}
             </p>
           </div>
         </div>
@@ -196,7 +197,7 @@ export function TestRunnerNextCourses({
               className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <BookOpen size={14} />
-              <span>Quay lại tiếp tục học bài giảng</span>
+              <span>{tUi('Quay lại tiếp tục học bài giảng')}</span>
             </Button>
           )}
           <Button
@@ -207,7 +208,7 @@ export function TestRunnerNextCourses({
             className="rounded-xl border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 font-bold text-xs px-3.5 py-2 cursor-pointer flex items-center gap-1.5"
           >
             <RotateCcw size={13} />
-            <span>Làm lại bài kiểm tra ngay</span>
+            <span>{tUi('Làm lại bài kiểm tra ngay')}</span>
           </Button>
         </div>
       </div>

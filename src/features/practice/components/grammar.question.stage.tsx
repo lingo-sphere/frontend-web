@@ -21,6 +21,7 @@ import type {
   GrammarFeedback,
   GrammarQuestionItem,
 } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarQuestionStageProps {
   currentIndex: number
@@ -69,7 +70,7 @@ function getQuestionTypeMeta(type: GrammarQuestionItem['question_type']) {
       }
     default:
       return {
-        label: 'Trả lời ngắn',
+        label: tUi('Trả lời ngắn'),
         icon: PenLine,
         badgeClass:
           'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300',
@@ -110,7 +111,7 @@ export function GrammarQuestionStage({
 
   return (
     <section
-      aria-label="Khu vực làm bài ngữ pháp"
+      aria-label={tUi('Khu vực làm bài ngữ pháp')}
       className="overflow-hidden rounded-[24px] border border-border/85 bg-card shadow-sm lg:col-span-8"
     >
       <div className="h-1.5 w-full bg-surface-subtle">
@@ -124,13 +125,13 @@ export function GrammarQuestionStage({
         data-practice-question
         tabIndex={-1}
         role="group"
-        aria-label={`Câu ${currentIndex + 1}: ${currentQuestion.question_text_en}`}
+        aria-label={tUi('Câu {{v0}}: {{v1}}', { v0: currentIndex + 1, v1: currentQuestion.question_text_en })}
         className="space-y-6 p-5 sm:p-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center rounded-lg bg-primary/12 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-primary tabular-nums">
-              Câu {currentIndex + 1} / {totalQuestions}
+              {tUi('Câu')} {currentIndex + 1} / {totalQuestions}
             </span>
           </div>
 
@@ -234,9 +235,9 @@ export function GrammarQuestionStage({
           currentQuestion.question_type === 'SHORT_ANSWER') && (
           <div className="space-y-2.5">
             <label className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-text-secondary">
-              <span>Nhập câu trả lời chính xác</span>
+              <span>{tUi('Nhập câu trả lời chính xác')}</span>
               <span className="font-medium normal-case text-text-tertiary">
-                Nhấn Enter để kiểm tra
+                {tUi('Nhấn Enter để kiểm tra')}
               </span>
             </label>
             <div className="relative">
@@ -258,7 +259,7 @@ export function GrammarQuestionStage({
                     onCheckAnswer()
                   }
                 }}
-                placeholder="Nhập từ hoặc cụm từ tiếng Anh..."
+                placeholder={tUi('Nhập từ hoặc cụm từ tiếng Anh...')}
                 className={`w-full rounded-2xl border bg-surface-subtle/50 py-3.5 pl-11 pr-4 text-base font-semibold text-text-primary placeholder:font-normal placeholder:text-text-tertiary transition focus:bg-card focus:outline-none focus:ring-2 ${
                   isChecked
                     ? isCorrect
@@ -277,7 +278,7 @@ export function GrammarQuestionStage({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-                    Câu bạn ghép ({reorderSelectedWords.length}/
+                    {tUi('Câu bạn ghép (')}{reorderSelectedWords.length}/
                     {orderingItems.length})
                   </span>
                   {reorderSelectedWords.length > 0 && !isChecked && (
@@ -288,7 +289,7 @@ export function GrammarQuestionStage({
                       className="inline-flex items-center gap-1 rounded-lg border border-border/80 bg-surface px-2.5 py-1 text-xs font-semibold text-text-secondary transition hover:border-rose-300 hover:text-rose-600 cursor-pointer"
                     >
                       <RotateCcw size={12} />
-                      <span>Đặt lại</span>
+                      <span>{tUi('Đặt lại')}</span>
                     </button>
                   )}
                 </div>
@@ -306,8 +307,7 @@ export function GrammarQuestionStage({
                 >
                   {reorderSelectedWords.length === 0 ? (
                     <span className="select-none text-sm text-text-tertiary">
-                      Nhấp vào các khối từ bên dưới theo đúng thứ tự để ghép
-                      thành câu hoàn chỉnh...
+                      {tUi('Nhấp vào các khối từ bên dưới theo đúng thứ tự để ghép thành câu hoàn chỉnh...')}
                     </span>
                   ) : (
                     reorderSelectedWords.map((word, wordIdx) => (
@@ -328,7 +328,7 @@ export function GrammarQuestionStage({
 
               <div className="space-y-2.5">
                 <span className="block text-xs font-extrabold uppercase tracking-wider text-text-tertiary">
-                  Ngân hàng từ
+                  {tUi('Ngân hàng từ')}
                 </span>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -391,14 +391,14 @@ export function GrammarQuestionStage({
                   }`}
                 >
                   {isCorrect
-                    ? 'Chính xác! Làm rất tốt!'
-                    : 'Chưa chính xác! Hãy xem lại quy tắc bên dưới.'}
+                    ? tUi('Chính xác! Làm rất tốt!')
+                    : tUi('Chưa chính xác! Hãy xem lại quy tắc bên dưới.')}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-text-secondary">
-                  Đáp án đúng:
+                  {tUi('Đáp án đúng:')}
                 </span>
                 <span
                   className={`inline-flex items-center rounded-xl border bg-card px-3 py-1 text-sm font-extrabold shadow-2xs ${
@@ -424,8 +424,7 @@ export function GrammarQuestionStage({
 
             {!isCorrect && (
               <p className="text-xs font-medium text-text-tertiary">
-                Câu sai sẽ được tự động lưu vào Sổ tay lỗi sai khi bạn nộp cả
-                bài.
+                {tUi('Câu sai sẽ được tự động lưu vào Sổ tay lỗi sai khi bạn nộp cả bài.')}
               </p>
             )}
           </div>
@@ -436,10 +435,10 @@ export function GrammarQuestionStage({
             <Sparkles size={14} className="text-indigo-500" />
             <span>
               {!isChecked
-                ? 'Hoàn thành câu trả lời rồi bấm Kiểm tra để xem giải thích ngay.'
+                ? tUi('Hoàn thành câu trả lời rồi bấm Kiểm tra để xem giải thích ngay.')
                 : currentIndex < totalQuestions - 1
-                  ? 'Sẵn sàng chuyển sang câu hỏi tiếp theo.'
-                  : 'Bạn đã hoàn tất câu cuối cùng, bấm Xem kết quả để tổng kết.'}
+                  ? tUi('Sẵn sàng chuyển sang câu hỏi tiếp theo.')
+                  : tUi('Bạn đã hoàn tất câu cuối cùng, bấm Xem kết quả để tổng kết.')}
             </span>
           </div>
 
@@ -455,10 +454,10 @@ export function GrammarQuestionStage({
                 {isChecking ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Đang kiểm tra…</span>
+                    <span>{tUi('Đang kiểm tra…')}</span>
                   </>
                 ) : (
-                  <span>Kiểm tra</span>
+                  <span>{tUi('Kiểm tra')}</span>
                 )}
               </button>
             ) : (
@@ -476,16 +475,16 @@ export function GrammarQuestionStage({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Đang nộp bài…</span>
+                    <span>{tUi('Đang nộp bài…')}</span>
                   </>
                 ) : (
                   <>
                     <span>
                       {isPending
-                        ? 'Thử nộp lại'
+                        ? tUi('Thử nộp lại')
                         : currentIndex < totalQuestions - 1
-                          ? 'Câu tiếp theo'
-                          : 'Xem kết quả'}
+                          ? tUi('Câu tiếp theo')
+                          : tUi('Xem kết quả')}
                     </span>
                     <ArrowRight size={16} />
                   </>

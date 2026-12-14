@@ -22,6 +22,7 @@ import {
 import { Button } from '@/components/button'
 import type { UserMistakeItem } from '@/features/practice/types/mistake'
 import { MistakeStatus } from '@/features/practice/types/mistake'
+import { tUi, useUiLanguage, uiLocale } from '@/i18n/ui.text'
 
 interface MistakeVaultCardProps {
   mistake: UserMistakeItem
@@ -50,11 +51,12 @@ export function MistakeVaultCard({
   onDelete,
   isDeleting,
 }: MistakeVaultCardProps) {
+  useUiLanguage()
   const [showAnswers, setShowAnswers] = useState(false)
   const [showExplanation, setShowExplanation] = useState(false)
 
   const isDueToday = new Date(mistake.next_due_at).getTime() <= Date.now()
-  const displayTopic = mistake.topic_name_vi || mistake.topic_tags[0] || 'Tổng hợp'
+  const displayTopic = mistake.topic_name_vi || mistake.topic_tags[0] || tUi('Tổng hợp')
   const hasOptions = Array.isArray(mistake.options) && mistake.options.length > 0
   const listeningReview = mistake.question_data?.listening_review
 
@@ -70,8 +72,8 @@ export function MistakeVaultCard({
       : 'Cần ôn tập lặp lại'
 
   const nextDueFormatted = isDueToday
-    ? 'Hôm nay (Cần ôn)'
-    : new Date(mistake.next_due_at).toLocaleDateString('vi-VN')
+    ? tUi('Hôm nay (Cần ôn)')
+    : new Date(mistake.next_due_at).toLocaleDateString(uiLocale())
 
   return (
     <div className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-border/80 bg-surface dark:bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 min-h-[380px]">
@@ -90,23 +92,23 @@ export function MistakeVaultCard({
             {mistake.status === MistakeStatus.MASTERED ? (
               <span className="inline-flex items-center gap-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                 <Award size={10} />
-                <span>ĐÃ LÀM CHỦ</span>
+                <span>{tUi('ĐÃ LÀM CHỦ')}</span>
               </span>
             ) : mistake.status === MistakeStatus.PRACTICING ? (
               <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
                 <Flame size={10} />
-                <span>RÈN LUYỆN ({mistake.consecutive_correct}/3)</span>
+                <span>{tUi('RÈN LUYỆN (')}{mistake.consecutive_correct}/3)</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">
                 <RotateCcw size={10} />
-                <span>CẦN ÔN TẬP</span>
+                <span>{tUi('CẦN ÔN TẬP')}</span>
               </span>
             )}
 
             {isDueToday && mistake.status !== MistakeStatus.MASTERED && (
               <span className="inline-flex items-center rounded-full bg-rose-600 px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-white shadow-xs animate-pulse">
-                ĐẾN HẠN
+                {tUi('ĐẾN HẠN')}
               </span>
             )}
           </div>
@@ -116,8 +118,8 @@ export function MistakeVaultCard({
               type="button"
               onClick={() => onDelete(mistake)}
               disabled={isDeleting}
-              title="Xóa câu hỏi này khỏi sổ tay"
-              aria-label="Xóa câu hỏi này khỏi sổ tay"
+              title={tUi('Xóa câu hỏi này khỏi sổ tay')}
+              aria-label={tUi('Xóa câu hỏi này khỏi sổ tay')}
               className="flex h-6 w-6 items-center justify-center rounded-lg border border-border/80 text-text-tertiary transition-all hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:border-rose-800 dark:hover:bg-rose-950/60 disabled:opacity-50 cursor-pointer"
             >
               {isDeleting ? <Loader2 size={12} className="animate-spin text-rose-600" /> : <X size={12} />}
@@ -132,7 +134,7 @@ export function MistakeVaultCard({
           <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1 truncate">
             <span className="truncate">{displayTopic}</span>
             <span className="opacity-40">•</span>
-            <span className="truncate">{mistake.source_context || 'LUYỆN TẬP SRS'}</span>
+            <span className="truncate">{mistake.source_context || tUi('LUYỆN TẬP SRS')}</span>
           </div>
         </div>
 
@@ -149,7 +151,7 @@ export function MistakeVaultCard({
                 <Target size={11} strokeWidth={2} />
               </div>
               <div className="flex items-baseline gap-1 text-[11px] truncate">
-                <span className="font-semibold text-text-secondary whitespace-nowrap">Chủ điểm:</span>
+                <span className="font-semibold text-text-secondary whitespace-nowrap">{tUi('Chủ điểm:')}</span>
                 <span className="font-extrabold text-text-primary truncate">{displayTopic}</span>
               </div>
             </div>
@@ -159,7 +161,7 @@ export function MistakeVaultCard({
                 <RotateCcw size={11} strokeWidth={2} />
               </div>
               <div className="flex items-baseline gap-1 text-[11px] truncate">
-                <span className="font-semibold text-text-secondary whitespace-nowrap">Chu kỳ:</span>
+                <span className="font-semibold text-text-secondary whitespace-nowrap">{tUi('Chu kỳ:')}</span>
                 <span className="font-extrabold text-text-primary truncate">{statusLabel}</span>
               </div>
             </div>
@@ -169,7 +171,7 @@ export function MistakeVaultCard({
                 <Calendar size={11} strokeWidth={2} />
               </div>
               <div className="flex items-baseline gap-1 text-[11px] truncate">
-                <span className="font-semibold text-text-secondary whitespace-nowrap">Lần ôn:</span>
+                <span className="font-semibold text-text-secondary whitespace-nowrap">{tUi('Lần ôn:')}</span>
                 <span
                   className={`font-extrabold truncate ${
                     isDueToday ? 'text-rose-600 dark:text-rose-400 font-black' : 'text-text-primary'
@@ -185,9 +187,9 @@ export function MistakeVaultCard({
                 <Compass size={11} strokeWidth={2} />
               </div>
               <div className="flex items-baseline gap-1 text-[11px] truncate">
-                <span className="font-semibold text-text-secondary whitespace-nowrap">Nguồn:</span>
+                <span className="font-semibold text-text-secondary whitespace-nowrap">{tUi('Nguồn:')}</span>
                 <span className="font-extrabold text-text-primary truncate">
-                  {mistake.source_context || 'Khảo thí LingoSphere'}
+                  {mistake.source_context || tUi('Khảo thí LingoSphere')}
                 </span>
               </div>
             </div>
@@ -227,12 +229,12 @@ export function MistakeVaultCard({
             {showAnswers ? (
               <>
                 <EyeOff size={13} />
-                <span>Ẩn đáp án đối chiếu</span>
+                <span>{tUi('Ẩn đáp án đối chiếu')}</span>
               </>
             ) : (
               <>
                 <Eye size={13} />
-                <span>Xem đáp án & kết quả</span>
+                <span>{tUi('Xem đáp án & kết quả')}</span>
               </>
             )}
           </button>
@@ -244,8 +246,8 @@ export function MistakeVaultCard({
               <div className="space-y-2 text-xs">
                 {(listeningReview.questions || []).map((q: { question_text: string; correct_answer: string; user_answer?: string; was_incorrect?: boolean }, index: number) => (
                   <div key={index} className="rounded-lg border border-border p-2">
-                    <p>{q.question_text} {q.was_incorrect && <span className="text-rose-600">· Đã sai</span>}</p>
-                    <p className="text-indigo-700">Đáp án: {q.correct_answer}</p>
+                    <p>{q.question_text} {q.was_incorrect && <span className="text-rose-600">{tUi('· Đã sai')}</span>}</p>
+                    <p className="text-indigo-700">{tUi('Đáp án:')} {q.correct_answer}</p>
                   </div>
                 ))}
               </div>
@@ -285,13 +287,13 @@ export function MistakeVaultCard({
                           {isCorrect && (
                             <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-950/70 px-1.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-800">
                               <CheckCircle size={10} className="text-indigo-600" />
-                              <span>Đúng</span>
+                              <span>{tUi('Đúng')}</span>
                             </span>
                           )}
                           {isUserChoice && !isCorrect && (
                             <span className="flex items-center gap-0.5 text-[9.5px] font-bold text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/70 px-1.5 py-0.5 rounded-full border border-rose-300 dark:border-rose-800">
                               <XCircle size={10} className="text-rose-600" />
-                              <span>Đã chọn</span>
+                              <span>{tUi('Đã chọn')}</span>
                             </span>
                           )}
                         </div>
@@ -304,7 +306,7 @@ export function MistakeVaultCard({
                   <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-700 dark:text-rose-300 font-medium">
                     <XCircle size={12} className="shrink-0 text-rose-600" />
                     <span>
-                      Đã chọn: <strong>{mistake.user_answer}</strong>
+                      {tUi('Đã chọn:')} <strong>{mistake.user_answer}</strong>
                     </span>
                   </div>
                 )}
@@ -314,7 +316,7 @@ export function MistakeVaultCard({
                 <div className="p-2 rounded-lg bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-800/40 text-rose-800 dark:text-rose-200">
                   <div className="flex items-center gap-1 font-bold text-rose-700 dark:text-rose-300 text-[10px]">
                     <XCircle size={11} className="shrink-0" />
-                    <span>Lần trước chọn:</span>
+                    <span>{tUi('Lần trước chọn:')}</span>
                   </div>
                   <p className="pl-3.5 font-medium">{mistake.user_answer}</p>
                 </div>
@@ -322,7 +324,7 @@ export function MistakeVaultCard({
                 <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/40 text-indigo-800 dark:text-indigo-200">
                   <div className="flex items-center gap-1 font-bold text-indigo-700 dark:text-indigo-300 text-[10px]">
                     <CheckCircle size={11} className="shrink-0" />
-                    <span>Đáp án chính xác:</span>
+                    <span>{tUi('Đáp án chính xác:')}</span>
                   </div>
                   <p className="pl-3.5 font-medium">{mistake.correct_answer}</p>
                 </div>
@@ -336,7 +338,7 @@ export function MistakeVaultCard({
                   onClick={() => setShowExplanation(!showExplanation)}
                   className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <span>{showExplanation ? 'Ẩn lời giải' : 'Xem giải thích chi tiết'}</span>
+                  <span>{showExplanation ? tUi('Ẩn lời giải') : tUi('Xem giải thích chi tiết')}</span>
                   {showExplanation ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 </button>
 
@@ -344,7 +346,7 @@ export function MistakeVaultCard({
                   <div className="mt-1.5 p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/40 text-[11px] text-indigo-950 dark:text-indigo-200 leading-relaxed animate-in fade-in duration-150">
                     <div className="flex items-center gap-1 font-bold mb-0.5">
                       <Sparkles size={11} className="text-indigo-600 dark:text-indigo-400" />
-                      <span>Ghi nhớ:</span>
+                      <span>{tUi('Ghi nhớ:')}</span>
                     </div>
                     <p>{mistake.explanation}</p>
                   </div>
@@ -376,7 +378,7 @@ export function MistakeVaultCard({
             className="w-full text-[11px] font-bold border-border/80 hover:border-indigo-500/50 hover:bg-indigo-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
           >
             <Target size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="truncate">Luyện đề</span>
+            <span className="truncate">{tUi('Luyện đề')}</span>
           </Button>
 
           <Button
@@ -385,7 +387,7 @@ export function MistakeVaultCard({
             className="w-full text-[11px] font-black bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white h-8.5 rounded-xl shadow-md shadow-indigo-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
           >
             <RotateCcw size={12} className="shrink-0" />
-            <span className="truncate">{mistake.status === MistakeStatus.MASTERED ? 'Ôn lại' : 'Làm lại (SRS)'}</span>
+            <span className="truncate">{mistake.status === MistakeStatus.MASTERED ? tUi('Ôn lại') : tUi('Làm lại (SRS)')}</span>
           </Button>
         </div>
       </div>

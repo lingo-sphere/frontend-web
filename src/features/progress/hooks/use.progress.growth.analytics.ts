@@ -7,6 +7,7 @@ import type { UnifiedCourseCardItem } from '@/features/progress/hooks/use.progre
 import type { Course } from '@/types/api.types'
 import { buildChapterAnalytics, getCourseSkillsMode } from '@/features/progress/utils/course.chapter.analytics'
 import type { CourseTestAttemptItem as ChapterTestAttemptItem } from '@/features/progress/types/course.test.attempt'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 export type { CourseTestAttemptItem as ChapterTestAttemptItem } from '@/features/progress/types/course.test.attempt'
 
 export interface ToeicExamAttemptItem {
@@ -40,20 +41,20 @@ export interface UseProgressGrowthAnalyticsProps {
 }
 
 function formatDateLabel(isoString?: string): string {
-  if (!isoString) return 'Mốc 1'
+  if (!isoString) return tUi('Mốc 1')
   try {
     const d = new Date(isoString)
     return `${d.getDate()}/${d.getMonth() + 1}`
   } catch {
-    return 'Mốc'
+    return tUi('Mốc')
   }
 }
 
 function formatFullDate(isoString?: string): string {
-  if (!isoString) return 'Gần đây'
+  if (!isoString) return tUi('Gần đây')
   try {
     const d = new Date(isoString)
-    return new Intl.DateTimeFormat('vi-VN', {
+    return new Intl.DateTimeFormat(uiLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -150,7 +151,7 @@ export function useProgressGrowthAnalytics({
     }
     return list.length > 0
       ? list
-      : [{ id: 'ch-all', name: 'Điểm chương', color: '#4F46E5', colorTheme: 'emerald', data: chapterTimelinePoints }]
+      : [{ id: 'ch-all', name: tUi('Điểm chương'), color: '#4F46E5', colorTheme: 'emerald', data: chapterTimelinePoints }]
   }, [chapter2SkillsPoints, chapter4SkillsPoints, chapterTimelinePoints])
 
   const {
@@ -184,7 +185,7 @@ export function useProgressGrowthAnalytics({
         t.exam_type === 'PLACEMENT' ||
         Boolean(t.is_system_placement) ||
         t.exam_title?.toLowerCase().includes('đầu vào')
-      const tag = isPlacement ? (is4K ? 'Đầu vào 4KN' : 'Đầu vào 2KN') : `${is4K ? '4KN' : '2KN'} - Đề ${idx + 1}`
+      const tag = isPlacement ? (is4K ? tUi('Đầu vào 4KN') : tUi('Đầu vào 2KN')) : tUi('{{v0}} - Đề {{v1}}', { v0: is4K ? '4KN' : '2KN', v1: idx + 1 })
       const scoreVal = t.total_scaled_score || 0
       const parsedTs = new Date(t.submitted_at).getTime()
 
@@ -215,7 +216,7 @@ export function useProgressGrowthAnalytics({
     finalAttempts.forEach((f) => {
       const courseMeta = coursesMap?.get(f.course_id)
       const enrolledMeta = enrolledCourseCards.find((c) => c.course_id === f.course_id)
-      const courseTitle = courseMeta?.title || enrolledMeta?.title || 'Khóa học'
+      const courseTitle = courseMeta?.title || enrolledMeta?.title || tUi('Khóa học')
       const is4K = isCourse4Skills(courseMeta || enrolledMeta)
       const target = courseMeta?.target_score || enrolledMeta?.target_score || 990
       const toeicScore = f.score > 100 ? Math.round(f.score) : Math.round((Math.max(0, f.score) / 100) * target)
@@ -279,17 +280,17 @@ export function useProgressGrowthAnalytics({
         : 0
 
     if (baselineScore > 0 && baselineScore2K > 0 && !hasPlacement2K) {
-      const firstDate = entries2K[0]?.point.date || 'Khởi điểm'
+      const firstDate = entries2K[0]?.point.date || tUi('Khởi điểm')
       const baselinePt2K: GrowthChartDataPoint = {
         label: 'Baseline (2KN)',
         value: baselineScore2K,
         date: firstDate,
         tag: 'Đầu vào 2KN',
-        tooltipTitle: 'Đánh giá đầu vào TOEIC (2 Kỹ Năng)',
-        tooltipSubtitle: 'Điểm xuất phát Listening & Reading',
+        tooltipTitle: tUi('Đánh giá đầu vào TOEIC (2 Kỹ Năng)'),
+        tooltipSubtitle: tUi('Điểm xuất phát Listening & Reading'),
         details: [
-          { label: 'Hệ kỹ năng', value: '2 Kỹ Năng' },
-          { label: 'Điểm xuất phát', value: `${baselineScore2K} TOEIC` },
+          { label: tUi('Hệ kỹ năng'), value: '2 Kỹ Năng' },
+          { label: tUi('Điểm xuất phát'), value: `${baselineScore2K} TOEIC` },
           ...(listeningScore > 0 ? [{ label: 'Listening', value: `${listeningScore}đ` }] : []),
           ...(readingScore > 0 ? [{ label: 'Reading', value: `${readingScore}đ` }] : []),
         ],
@@ -302,17 +303,17 @@ export function useProgressGrowthAnalytics({
     }
 
     if (baselineScore > 0 && baselineScore4K > 0 && !hasPlacement4K) {
-      const firstDate = entries4K[0]?.point.date || 'Khởi điểm'
+      const firstDate = entries4K[0]?.point.date || tUi('Khởi điểm')
       const baselinePt4K: GrowthChartDataPoint = {
         label: 'Baseline (4KN)',
         value: baselineScore4K,
         date: firstDate,
         tag: 'Đầu vào 4KN',
-        tooltipTitle: 'Đánh giá đầu vào TOEIC (4 Kỹ Năng)',
-        tooltipSubtitle: 'Điểm xuất phát Full 4 Kỹ Năng',
+        tooltipTitle: tUi('Đánh giá đầu vào TOEIC (4 Kỹ Năng)'),
+        tooltipSubtitle: tUi('Điểm xuất phát Full 4 Kỹ Năng'),
         details: [
-          { label: 'Hệ kỹ năng', value: '4 Kỹ Năng' },
-          { label: 'Điểm xuất phát', value: `${baselineScore4K} TOEIC` },
+          { label: tUi('Hệ kỹ năng'), value: '4 Kỹ Năng' },
+          { label: tUi('Điểm xuất phát'), value: `${baselineScore4K} TOEIC` },
           ...(listeningScore > 0 ? [{ label: 'Listening', value: `${listeningScore}đ` }] : []),
           ...(readingScore > 0 ? [{ label: 'Reading', value: `${readingScore}đ` }] : []),
           ...(speakingScore > 0 ? [{ label: 'Speaking', value: `${speakingScore}đ` }] : []),

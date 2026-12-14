@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/button'
 import type { GrammarQuestionTypeStat } from '@/features/practice/lib/grammar.result.helpers'
 import type { GrammarSessionResult } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarResultSidebarProps {
   result: GrammarSessionResult
@@ -49,7 +50,7 @@ export function GrammarResultSidebar({
 
   return (
     <aside
-      aria-label="Điều hướng câu hỏi và phân tích kết quả"
+      aria-label={tUi('Điều hướng câu hỏi và phân tích kết quả')}
       className="space-y-4 lg:col-span-4 lg:sticky lg:top-20"
     >
       <div className="rounded-[22px] border border-border/85 bg-card p-5 shadow-xs space-y-4">
@@ -59,12 +60,12 @@ export function GrammarResultSidebar({
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Bản đồ câu hỏi
+              {tUi('Bản đồ câu hỏi')}
             </h2>
           </div>
 
           <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-bold text-text-secondary tabular-nums">
-            {result.correct_count}/{result.total_questions} đúng
+            {result.correct_count}/{result.total_questions} {tUi('đúng')}
           </span>
         </div>
 
@@ -86,7 +87,7 @@ export function GrammarResultSidebar({
                 onClick={() =>
                   onJumpToQuestion(detail.question_index, detail.is_correct)
                 }
-                aria-label={`Đi tới câu ${detail.question_index + 1}`}
+                aria-label={tUi('Đi tới câu {{v0}}', { v0: detail.question_index + 1 })}
                 className={`relative flex h-10 items-center justify-center rounded-xl border text-xs font-extrabold transition-all cursor-pointer tabular-nums ${tileStyle} ${
                   isActive
                     ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-card scale-[1.03]'
@@ -118,7 +119,7 @@ export function GrammarResultSidebar({
         <div className="flex flex-wrap items-center gap-3 border-t border-border/60 pt-3 text-[11px] font-medium text-text-tertiary">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 size={12} className="text-emerald-600" />
-            <span>Đúng ({result.correct_count})</span>
+            <span>{tUi('Đúng (')}{result.correct_count})</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <XCircle size={12} className="text-rose-600" />
@@ -127,7 +128,7 @@ export function GrammarResultSidebar({
           {result.skipped_count > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
-              <span>Bỏ qua ({result.skipped_count})</span>
+              <span>{tUi('Bỏ qua (')}{result.skipped_count})</span>
             </span>
           )}
         </div>
@@ -140,7 +141,7 @@ export function GrammarResultSidebar({
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Phân tích theo dạng bài
+              {tUi('Phân tích theo dạng bài')}
             </h3>
           </div>
 
@@ -180,12 +181,12 @@ export function GrammarResultSidebar({
       <div className="rounded-3xl border border-border/80 bg-surface p-5 shadow-xs space-y-3">
         <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-primary">
           <Sparkles size={14} />
-          <span>Bước ôn tập tiếp theo</span>
+          <span>{tUi('Bước ôn tập tiếp theo')}</span>
         </div>
         <p className="text-xs leading-relaxed text-text-secondary">
           {wrongCount > 0
-            ? `Hệ thống đã tự động ghi nhận ${wrongCount} câu chưa chính xác vào Sổ tay lỗi sai để bạn ôn tập lặp lại ngắt quãng (SRS).`
-            : 'Bạn đã hoàn thành chính xác tất cả câu hỏi trong phiên này. Có thể luyện lại để tăng tốc độ phản xạ.'}
+            ? tUi('Hệ thống đã tự động ghi nhận {{v0}} câu chưa chính xác vào Sổ tay lỗi sai để bạn ôn tập lặp lại ngắt quãng (SRS).', { v0: wrongCount })
+            : tUi('Bạn đã hoàn thành chính xác tất cả câu hỏi trong phiên này. Có thể luyện lại để tăng tốc độ phản xạ.')}
         </p>
         <div className="flex flex-col gap-2 pt-1">
           {wrongCount > 0 && (
@@ -195,7 +196,7 @@ export function GrammarResultSidebar({
               className="w-full justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-xs hover:brightness-105 cursor-pointer"
             >
               <BookOpen size={14} />
-              <span>Ôn {wrongCount} câu sai ngay (SRS)</span>
+              <span>{tUi('Ôn')} {wrongCount} {tUi('câu sai ngay (SRS)')}</span>
             </Button>
           )}
           <Button
@@ -205,7 +206,7 @@ export function GrammarResultSidebar({
             className="w-full justify-center gap-1.5 rounded-xl cursor-pointer"
           >
             <RotateCcw size={14} />
-            <span>Làm bộ đề mới cùng chủ đề</span>
+            <span>{tUi('Làm bộ đề mới cùng chủ đề')}</span>
           </Button>
         </div>
       </div>

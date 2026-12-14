@@ -23,6 +23,7 @@ import { useAuthModal } from '@/features/auth/hooks/use.auth.modal'
 import { AuthCredentialForm } from '@/features/auth/components/auth.credential.form'
 import { AuthOtpForm } from '@/features/auth/components/auth.otp.form'
 import { AuthResetPasswordForm } from '@/features/auth/components/auth.reset.password.form'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 function getSafeReturnUrl(rawUrl: string | null): string {
   if (!rawUrl) return '/home'
@@ -39,6 +40,7 @@ function getSafeReturnUrl(rawUrl: string | null): string {
 }
 
 function LoginPageContent() {
+  useUiLanguage()
   const { t } = useTranslation()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -396,7 +398,7 @@ function LoginPageContent() {
                     onClick={() => switchMode('verify_email_otp')}
                     className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer inline-flex items-center gap-1"
                   >
-                    <span>Bạn đã có mã OTP? Nhập mã kích hoạt tài khoản</span>
+                    <span>{tUi('Bạn đã có mã OTP? Nhập mã kích hoạt tài khoản')}</span>
                     <ArrowRight size={13} />
                   </button>
                 </div>

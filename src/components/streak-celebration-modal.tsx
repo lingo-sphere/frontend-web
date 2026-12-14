@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Flame, Trophy, Sparkles, X, ArrowRight, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/button'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface StreakCelebrationModalProps {
   open: boolean
@@ -19,6 +20,7 @@ export function StreakCelebrationModal({
   streakFreezesLeft,
   onClose,
 }: StreakCelebrationModalProps) {
+  useUiLanguage()
   const [, setShowConfetti] = useState(false)
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function StreakCelebrationModal({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1 rounded-full text-text-tertiary hover:text-text-primary hover:bg-surface-subtle transition-colors"
-          aria-label="Đóng"
+          aria-label={tUi('Đóng')}
         >
           <X size={18} />
         </button>
@@ -63,12 +65,12 @@ export function StreakCelebrationModal({
         {isNewRecord ? (
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-black tracking-wider uppercase">
             <Trophy size={14} className="text-amber-500 animate-pulse" />
-            <span>Kỷ lục mới!</span>
+            <span>{tUi('Kỷ lục mới!')}</span>
           </div>
         ) : (
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 text-xs font-bold">
             <Sparkles size={14} className="text-orange-500" />
-            <span>Giữ vững chuỗi học tập!</span>
+            <span>{tUi('Giữ vững chuỗi học tập!')}</span>
           </div>
         )}
 
@@ -83,14 +85,14 @@ export function StreakCelebrationModal({
         {/* Text Details */}
         <div className="space-y-1.5">
           <h3 className="text-3xl font-black text-text-primary tracking-tight">
-            {streak} Ngày Liên Tiếp!
+            {streak} {tUi('Ngày Liên Tiếp!')}
           </h3>
           <p className="text-xs text-text-secondary leading-relaxed">
             {isNewRecord
-              ? 'Tuyệt đỉnh! Bạn vừa lập kỷ lục chuỗi Streak dài nhất từ trước tới nay. Hãy tiếp tục bứt phá nhé!'
+              ? tUi('Tuyệt đỉnh! Bạn vừa lập kỷ lục chuỗi Streak dài nhất từ trước tới nay. Hãy tiếp tục bứt phá nhé!')
               : streak >= 7
-              ? 'Phong độ rất vững vàng! Thói quen học tập hàng ngày đang đưa bạn đến gần mục tiêu hơn bao giờ hết.'
-              : 'Một ngày học tập tuyệt vời đã hoàn thành. Hãy quay lại vào ngày mai để tăng chuỗi nhé!'}
+              ? tUi('Phong độ rất vững vàng! Thói quen học tập hàng ngày đang đưa bạn đến gần mục tiêu hơn bao giờ hết.')
+              : tUi('Một ngày học tập tuyệt vời đã hoàn thành. Hãy quay lại vào ngày mai để tăng chuỗi nhé!')}
           </p>
         </div>
 
@@ -99,7 +101,7 @@ export function StreakCelebrationModal({
           onClick={onClose}
           className="w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-orange-500/20 flex items-center justify-center gap-2"
         >
-          <span>Tiếp tục học ngay</span>
+          <span>{tUi('Tiếp tục học ngay')}</span>
           <ArrowRight size={16} />
         </Button>
       </div>

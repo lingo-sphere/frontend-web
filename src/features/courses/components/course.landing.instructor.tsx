@@ -14,6 +14,7 @@ import type {
   CourseInstructor,
   CourseReviewItem,
 } from '@/features/courses/types/course'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface CourseLandingInstructorProps {
   instructor?: CourseInstructor
@@ -38,7 +39,7 @@ export function CourseLandingInstructor({
       {instructor && instructor.name && (
         <section className="space-y-6">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-            Giảng viên hướng dẫn
+            {tUi('Giảng viên hướng dẫn')}
           </h2>
 
           <div className="space-y-4">
@@ -84,11 +85,11 @@ export function CourseLandingInstructor({
                       <strong className="font-semibold tabular-nums">
                         {instructor.rating.toFixed(1)}
                       </strong>{' '}
-                      xếp hạng giảng viên
+                      {tUi('xếp hạng giảng viên')}
                     </span>
                   ) : (
                     <span className="text-slate-500 dark:text-slate-400">
-                      Chưa có xếp hạng
+                      {tUi('Chưa có xếp hạng')}
                     </span>
                   )}
                 </div>
@@ -97,9 +98,9 @@ export function CourseLandingInstructor({
                   <Award className="h-4 w-4 text-indigo-500" />
                   <span>
                     <strong className="font-semibold tabular-nums">
-                      {instructorRatingCount.toLocaleString('vi-VN')}
+                      {instructorRatingCount.toLocaleString(uiLocale())}
                     </strong>{' '}
-                    đánh giá
+                    {tUi('đánh giá')}
                   </span>
                 </div>
 
@@ -107,9 +108,9 @@ export function CourseLandingInstructor({
                   <Users className="h-4 w-4 text-blue-500" />
                   <span>
                     <strong className="font-semibold tabular-nums">
-                      {instructor.studentsCount.toLocaleString('vi-VN')}
+                      {instructor.studentsCount.toLocaleString(uiLocale())}
                     </strong>{' '}
-                    học viên
+                    {tUi('học viên')}
                   </span>
                 </div>
 
@@ -117,9 +118,9 @@ export function CourseLandingInstructor({
                   <BookOpen className="h-4 w-4 text-purple-500" />
                   <span>
                     <strong className="font-semibold tabular-nums">
-                      {instructor.coursesCount.toLocaleString('vi-VN')}
+                      {instructor.coursesCount.toLocaleString(uiLocale())}
                     </strong>{' '}
-                    khóa học
+                    {tUi('khóa học')}
                   </span>
                 </div>
               </div>
@@ -146,16 +147,16 @@ export function CourseLandingInstructor({
             />
             {hasCourseRating ? (
               <>
-                <span className="tabular-nums">{rating.toFixed(1)} xếp hạng khóa học</span>
+                <span className="tabular-nums">{rating.toFixed(1)} {tUi('xếp hạng khóa học')}</span>
                 <span className="text-lg font-normal text-slate-400">
-                  ({ratingCount.toLocaleString('vi-VN')} đánh giá)
+                  ({ratingCount.toLocaleString(uiLocale())} {tUi('đánh giá)')}
                 </span>
               </>
             ) : (
               <>
-                <span>Đánh giá khóa học</span>
+                <span>{tUi('Đánh giá khóa học')}</span>
                 <span className="text-lg font-normal text-slate-400">
-                  (Chưa có đánh giá)
+                  {tUi('(Chưa có đánh giá)')}
                 </span>
               </>
             )}
@@ -213,7 +214,7 @@ export function CourseLandingInstructor({
                   </p>
                 )}
                 <div className="flex items-center gap-2 pt-2 text-xs text-slate-400">
-                  <span>Học viên đã đăng ký khóa học</span>
+                  <span>{tUi('Học viên đã đăng ký khóa học')}</span>
                   <span className="ml-auto inline-flex items-center gap-1 text-slate-400">
                     <ThumbsUp className="h-3.5 w-3.5" />
                   </span>
@@ -225,10 +226,10 @@ export function CourseLandingInstructor({
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/50">
             <Star className="mx-auto mb-2 h-9 w-9 text-slate-300 dark:text-slate-600" />
             <p className="font-medium text-slate-600 dark:text-slate-400">
-              Chưa có đánh giá nào từ học viên cho khóa học này.
+              {tUi('Chưa có đánh giá nào từ học viên cho khóa học này.')}
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              Đánh giá từ học viên đã ghi danh sẽ được hiển thị tại đây.
+              {tUi('Đánh giá từ học viên đã ghi danh sẽ được hiển thị tại đây.')}
             </p>
           </div>
         )}

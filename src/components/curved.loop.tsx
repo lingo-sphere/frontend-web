@@ -1,6 +1,7 @@
 // Component giao diện React CurvedLoop cho học viên.
 
 import { useRef, useEffect, useState, useMemo, useId, type FC, type PointerEvent } from 'react'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface CurvedLoopProps {
   marqueeText?: string
@@ -14,7 +15,7 @@ export interface CurvedLoopProps {
 }
 
 export const CurvedLoop: FC<CurvedLoopProps> = ({
-  marqueeText = '✦ 4 TRỤ CỘT ĐỘT PHÁ ĐIỂM SỐ ✦ LINGOSPHERE ECOSYSTEM ✦ CHINH PHỤC ETS 990',
+  marqueeText = tUi('✦ 4 TRỤ CỘT ĐỘT PHÁ ĐIỂM SỐ ✦ LINGOSPHERE ECOSYSTEM ✦ CHINH PHỤC ETS 990'),
   speed = 1.8,
   className = '',
   wrapperClassName = '',
@@ -23,6 +24,7 @@ export const CurvedLoop: FC<CurvedLoopProps> = ({
   interactive = true,
   fontSize = 58,
 }) => {
+  useUiLanguage()
   const text = useMemo(() => {
     const hasTrailing = /\s|\u00A0$/.test(marqueeText)
     return (hasTrailing ? marqueeText.replace(/\s+$/, '') : marqueeText) + '\u00A0'

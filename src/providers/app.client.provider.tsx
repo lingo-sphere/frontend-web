@@ -25,6 +25,7 @@ import { ToastContainer } from '@/components/toast.container'
 import { StreakCelebrationModal } from '@/components/streak-celebration-modal'
 import { useStreakNotification } from '@/hooks/use-streak-notification'
 import { useSettingsSync } from '@/features/settings/hooks/use.settings.sync'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const GOOGLE_CLIENT_ID = API_CONFIG.GOOGLE_CLIENT_ID ?? ''
 
@@ -93,6 +94,7 @@ function AntdWebThemeWrapper({ currentLanguage, children }: AntdWebThemeWrapperP
 }
 
 export function AppClientProvider({ children }: AppClientProviderProps) {
+  useUiLanguage()
   const { i18n, t } = useTranslation()
   const currentLanguage = ((i18n.language || 'vi').toLowerCase().startsWith('en') ? 'en' : 'vi') as 'vi' | 'en'
   const user = useAuthStore((s) => s.user)
@@ -138,7 +140,8 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
       lower.includes('bị tạm khóa') ||
       lower.includes('bị khóa') ||
       lower.includes('không còn hoạt động') ||
-      lower.includes('account blocked')
+      lower.includes('account blocked') ||
+      lower.includes('suspended')
 
     if (!isAccountBlocked && Date.now() - lastVerifiedAt.current < 10000) {
       checkAuth()
@@ -147,10 +150,10 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
     const finalMsg = isAccountBlocked
       ? message && message.toLowerCase().includes('khóa')
         ? message
-        : 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
+        : tUi('Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.')
       : message ||
         t('common.sessionTerminatedDesc') ||
-        'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.'
+        tUi('Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.')
     setKickoutReason(isAccountBlocked ? 'ACCOUNT_BLOCKED' : 'OTHER_DEVICE')
     useAuthStore.getState().setKickout(finalMsg)
     authService.clearAuthStorage()
@@ -273,7 +276,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
   if (isAdmin) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-text-primary">
-        <p className="text-sm font-medium">Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Đang chuyển hướng sang Admin Web...</p>
+        <p className="text-sm font-medium">{tUi('Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Đang chuyển hướng sang Admin Web...')}</p>
       </div>
     )
   }
@@ -309,7 +312,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
                     ? currentLanguage === 'vi'
                       ? 'Tài khoản đã bị tạm khóa'
                       : 'Account Suspended'
-                    : t('common.sessionTerminatedTitle') || 'Tài khoản đã đăng nhập nơi khác'
+                    : t('common.sessionTerminatedTitle') || tUi('Tài khoản đã đăng nhập nơi khác')
                 }
                 size="sm"
                 zIndexClassName="z-[100000]"
@@ -325,7 +328,7 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
                       }
                     }}
                   >
-                    {t('common.understandAndReLogin') || 'Đã hiểu và đăng nhập lại'}
+                    {t('common.understandAndReLogin') || tUi('Đã hiểu và đăng nhập lại')}
                   </Button>
                 }
               >

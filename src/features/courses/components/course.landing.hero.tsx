@@ -3,6 +3,7 @@
 
 import { ChevronRight, Clock, Globe, Star, Users } from 'lucide-react'
 import type { Course } from '@/features/courses/types/course'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface CourseLandingHeroProps {
   course: Course
@@ -17,12 +18,12 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
   const instructorName = course.instructor?.name || ''
   const categoryName =
     course.category === 'TOEIC_4_SKILLS'
-      ? 'TOEIC 4 Kỹ Năng'
+      ? tUi('TOEIC 4 Kỹ Năng')
       : course.category === 'TOEIC_2_SKILLS'
-        ? 'TOEIC 2 Kỹ Năng'
+        ? tUi('TOEIC 2 Kỹ Năng')
         : course.category || ''
   const updatedDate = course.updatedAt
-    ? new Date(course.updatedAt).toLocaleDateString('vi-VN', {
+    ? new Date(course.updatedAt).toLocaleDateString(uiLocale(), {
         month: 'long',
         year: 'numeric',
       })
@@ -38,7 +39,7 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
               onClick={onBack}
               className="cursor-pointer transition-colors hover:underline"
             >
-              Khóa học
+              {tUi('Khóa học')}
             </button>
             {categoryName && (
               <>
@@ -62,12 +63,12 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {course.is_bestseller ? (
               <span className="rounded-md bg-amber-400 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-slate-950 shadow-xs">
-                Bán chạy nhất
+                {tUi('Bán chạy nhất')}
               </span>
             ) : null}
             {course.target_score ? (
               <span className="rounded-md border border-blue-400/30 bg-blue-500/20 px-2.5 py-1 text-xs font-bold text-blue-300">
-                Mục tiêu: {course.target_score}+ TOEIC
+                {tUi('Mục tiêu:')} {course.target_score}+ TOEIC
               </span>
             ) : null}
           </div>
@@ -94,13 +95,13 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
                     ))}
                   </div>
                   <span className="text-indigo-300">
-                    ({ratingCount.toLocaleString('vi-VN')} đánh giá)
+                    ({ratingCount.toLocaleString(uiLocale())} {tUi('đánh giá)')}
                   </span>
                 </>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-slate-400">
                   <Star size={14} className="text-slate-500" />
-                  <span>Chưa có đánh giá</span>
+                  <span>{tUi('Chưa có đánh giá')}</span>
                 </span>
               )}
             </div>
@@ -108,7 +109,7 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
             <div className="flex items-center gap-1 text-slate-300">
               <Users size={14} className="text-indigo-400" />
               <span className="tabular-nums">
-                {studentsCount.toLocaleString('vi-VN')} học viên
+                {studentsCount.toLocaleString(uiLocale())} {tUi('học viên')}
               </span>
             </div>
           </div>
@@ -116,7 +117,7 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
           <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-300">
             {instructorName && (
               <div>
-                Được tạo bởi{' '}
+                {tUi('Được tạo bởi')}{' '}
                 <span className="font-bold text-indigo-300">
                   {instructorName}
                 </span>
@@ -126,13 +127,13 @@ export function CourseLandingHero({ course, onBack }: CourseLandingHeroProps) {
             {updatedDate && (
               <div className="flex items-center gap-1">
                 <Clock size={13} className="text-slate-400" />
-                <span>Cập nhật gần đây nhất {updatedDate}</span>
+                <span>{tUi('Cập nhật gần đây nhất')} {updatedDate}</span>
               </div>
             )}
 
             <div className="flex items-center gap-1">
               <Globe size={13} className="text-slate-400" />
-              <span>Tiếng Việt</span>
+              <span>{tUi('Tiếng Việt')}</span>
             </div>
           </div>
         </div>

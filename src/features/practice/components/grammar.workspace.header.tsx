@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { AnimatedTimer } from '@/components/animated.timer'
 import type { GrammarSession } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarWorkspaceHeaderProps {
   session: GrammarSession
@@ -70,7 +71,7 @@ export function GrammarWorkspaceHeader({
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border/90 bg-surface px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition-all hover:border-primary/40 hover:text-text-primary disabled:opacity-50 cursor-pointer"
           >
             <ArrowLeft size={15} />
-            <span>{backLabel || 'Thoát'}</span>
+            <span>{backLabel || tUi('Thoát')}</span>
           </button>
 
           <div className="hidden h-7 w-px shrink-0 bg-border/80 sm:block" />
@@ -101,7 +102,7 @@ export function GrammarWorkspaceHeader({
             <div className="hidden items-center gap-1.5 md:flex">
               <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-[11.5px] font-bold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 tabular-nums">
                 <CheckCircle2 size={13} />
-                <span>{correctCount} đúng</span>
+                <span>{correctCount} {tUi('đúng')}</span>
               </span>
               {incorrectCount > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-xl border border-rose-200/80 bg-rose-50 px-2.5 py-1 text-[11.5px] font-bold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300 tabular-nums">
@@ -114,7 +115,7 @@ export function GrammarWorkspaceHeader({
 
           <div className="hidden items-center gap-2.5 rounded-xl border border-border/80 bg-surface-subtle/65 px-3 py-1.5 sm:flex">
             <span className="text-[11.5px] font-bold text-text-secondary tabular-nums">
-              Câu <span className="text-text-primary">{currentIndex + 1}</span>/
+              {tUi('Câu')} <span className="text-text-primary">{currentIndex + 1}</span>/
               {totalQuestions}
             </span>
             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-border/80">
@@ -167,14 +168,14 @@ export function GrammarWorkspaceHeader({
               className="underline hover:text-amber-950 cursor-pointer"
               onClick={onRetrySave}
             >
-              Đồng bộ lại
+              {tUi('Đồng bộ lại')}
             </button>
             <button
               type="button"
               className="underline hover:text-amber-950 cursor-pointer"
               onClick={() => window.location.reload()}
             >
-              Tải lại phiên
+              {tUi('Tải lại phiên')}
             </button>
           </div>
         </div>

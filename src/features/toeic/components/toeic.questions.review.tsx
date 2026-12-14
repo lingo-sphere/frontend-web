@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/card'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
 import type { AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
 import { ToeicReviewQuestionCard } from '@/features/toeic/components/toeic.review.question.card'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface ToeicQuestionsReviewProps {
   questions: ToeicQuestion[]
@@ -32,6 +33,7 @@ export function ToeicQuestionsReview({
   isEvaluatingAI = false,
   isVietnamese,
 }: ToeicQuestionsReviewProps) {
+  useUiLanguage()
   const [reviewFilter, setReviewFilter] = useState<'ALL' | 'CORRECT' | 'WRONG'>('ALL')
   const [expandedQuestions, setExpandedQuestions] = useState<Record<number, boolean>>({})
   const parentRef = useRef<HTMLDivElement>(null)
@@ -195,7 +197,7 @@ export function ToeicQuestionsReview({
                   : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
               }`}
             >
-              Tất cả ({questions.length})
+              {tUi('Tất cả (')}{questions.length})
             </button>
             <button
               type="button"
@@ -206,7 +208,7 @@ export function ToeicQuestionsReview({
                   : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400'
               }`}
             >
-              Làm đúng ({correctList.length})
+              {tUi('Làm đúng (')}{correctList.length})
             </button>
             <button
               type="button"
@@ -217,7 +219,7 @@ export function ToeicQuestionsReview({
                   : 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
               }`}
             >
-              Làm sai ({incorrectList.length})
+              {tUi('Làm sai (')}{incorrectList.length})
             </button>
           </div>
         </div>

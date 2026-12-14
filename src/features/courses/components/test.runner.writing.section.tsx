@@ -19,6 +19,7 @@ import { SkillEvaluationFeedback } from "@/features/practice/components/skill.ev
 import { AiGradingModal } from "@/features/practice/components/ai.grading.modal";
 import { resolveMediaUrl } from "@/utils/media.utils";
 import { toast } from "@/store/toast.store";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface Props {
   courseId: string;
@@ -46,6 +47,7 @@ export function TestRunnerWritingSection({
   inputLocked,
   onResult,
 }: Props) {
+  useUiLanguage()
   const [text, setText] = useState(initialResult?.essay_text || "");
   const { result, processing, publishResult } = useCourseSkillGrading({
     courseId,
@@ -90,7 +92,7 @@ export function TestRunnerWritingSection({
           setSent(!!draft.sent);
         }
       })
-      .catch(() => toast.warning("Chưa khôi phục được bản nháp trên thiết bị."))
+      .catch(() => toast.warning(tUi('Chưa khôi phục được bản nháp trên thiết bị.')))
       .finally(() => {
         if (active) setReady(true);
       });
@@ -102,7 +104,7 @@ export function TestRunnerWritingSection({
   const changeText = (value: string) => {
     setText(value);
     writeSkillDraft(key, { text: value }).catch(() =>
-      toast.warning("Chưa lưu được bản nháp. Hãy giữ trang này mở."),
+      toast.warning(tUi('Chưa lưu được bản nháp. Hãy giữ trang này mở.')),
     );
   };
 
@@ -125,7 +127,7 @@ export function TestRunnerWritingSection({
     if (!sessionId || busy || processing || submitting.current) return;
     if (isAboveGlobalMaxWords) {
       toast.error(
-        `Bài viết vượt quá giới hạn tối đa (${wordCount}/${GLOBAL_MAX_WRITING_WORDS} từ). Vui lòng rút gọn trước khi nộp.`,
+        tUi('Bài viết vượt quá giới hạn tối đa ({{v0}}/{{v1}} từ). Vui lòng rút gọn trước khi nộp.', { v0: wordCount, v1: GLOBAL_MAX_WRITING_WORDS }),
       );
       return;
     }
@@ -147,7 +149,7 @@ export function TestRunnerWritingSection({
         response.status === "TEACHER_REVIEWED"
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
-        toast.success("Đã chấm bài viết thành công.");
+        toast.success(tUi('Đã chấm bài viết thành công.'));
       } else {
         await writeSkillDraft(key, {
           text: response.essay_text || essayText,
@@ -155,9 +157,9 @@ export function TestRunnerWritingSection({
         }).catch(() => {});
         toast.info(
           ["PENDING", "PROCESSING"].includes(response.status)
-            ? "Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác."
+            ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
             : response.grading_error ||
-                "Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.",
+                tUi('Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.'),
         );
       }
     } catch (error) {
@@ -168,7 +170,7 @@ export function TestRunnerWritingSection({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Chưa chấm được bài viết. Bạn có thể thử lại.",
+          : tUi('Chưa chấm được bài viết. Bạn có thể thử lại.'),
       );
     } finally {
       submitting.current = false;
@@ -184,7 +186,7 @@ export function TestRunnerWritingSection({
   return (
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
-        <p className="font-semibold">Đề bài Writing</p>
+        <p className="font-semibold">{tUi('Đề bài Writing')}</p>
         <RichTextContent html={prompt} className="mt-1.5 text-sm text-text-primary" />
         <CourseSkillPromptContext profile={profile} />
         {resolvedFileUrl && (
@@ -193,7 +195,7 @@ export function TestRunnerWritingSection({
               <div className="overflow-hidden rounded-xl border border-border bg-surface-subtle">
                 <img
                   src={resolvedFileUrl}
-                  alt="Hình minh họa đề bài Writing"
+                  alt={tUi('Hình minh họa đề bài Writing')}
                   className="max-h-80 w-full object-contain"
                 />
               </div>
@@ -204,7 +206,7 @@ export function TestRunnerWritingSection({
               target="_blank"
               rel="noreferrer"
             >
-              Xem tài liệu đính kèm
+              {tUi('Xem tài liệu đính kèm')}
             </a>
           </div>
         )}
@@ -212,7 +214,7 @@ export function TestRunnerWritingSection({
       {!graded && (
         <div className="space-y-3">
           <label className="block text-sm">
-            Nạp nội dung từ TXT hoặc Markdown
+            {tUi('Nạp nội dung từ TXT hoặc Markdown')}
             <input
               disabled={locked}
               type="file"
@@ -222,7 +224,7 @@ export function TestRunnerWritingSection({
                 if (!file) return;
                 if (!/\.(txt|md)$/i.test(file.name) || file.size > 100000) {
                   toast.error(
-                    "Chỉ nhận TXT/MD tối đa 100KB. Với PDF/DOCX, hãy sao chép nội dung vào khung viết.",
+                    tUi('Chỉ nhận TXT/MD tối đa 100KB. Với PDF/DOCX, hãy sao chép nội dung vào khung viết.'),
                   );
                   return;
                 }
@@ -230,20 +232,19 @@ export function TestRunnerWritingSection({
                   const content = await file.text();
                   if (content.length > 20000) {
                     toast.error(
-                      "Nội dung tối đa 20.000 ký tự. Hãy rút gọn tệp trước khi nạp.",
+                      tUi('Nội dung tối đa 20.000 ký tự. Hãy rút gọn tệp trước khi nạp.'),
                     );
                     return;
                   }
                   changeText(content);
                 } catch {
-                  toast.error("Không đọc được nội dung tệp.");
+                  toast.error(tUi('Không đọc được nội dung tệp.'));
                 }
               }}
             />
           </label>
           <p className="text-sm text-text-secondary">
-            Độ dài và cách đánh giá theo yêu cầu của từng đề. Nội dung được khóa
-            khi nộp.
+            {tUi('Độ dài và cách đánh giá theo yêu cầu của từng đề. Nội dung được khóa khi nộp.')}
           </p>
           <textarea
             disabled={locked}
@@ -252,34 +253,34 @@ export function TestRunnerWritingSection({
             onChange={(event) => changeText(event.target.value)}
             rows={12}
             className="w-full rounded-2xl border border-border bg-surface p-4 text-sm"
-            placeholder="Nhập bài viết tiếng Anh…"
+            placeholder={tUi('Nhập bài viết tiếng Anh…')}
           />
           <div className="space-y-1">
             <p className="text-sm font-medium text-text-primary tabular-nums">
-              {wordCount} từ
+              {wordCount} {tUi('từ')}
               {minWords !== undefined || maxWords !== undefined ? (
                 <span className="ml-2 text-xs text-text-secondary">
                   (
-                  {minWords !== undefined ? `Tối thiểu ${minWords} từ` : ""}
+                  {minWords !== undefined ? tUi('Tối thiểu {{v0}} từ', { v0: minWords }) : ""}
                   {minWords !== undefined && maxWords !== undefined ? " • " : ""}
-                  {maxWords !== undefined ? `Tối đa ${maxWords} từ` : ""}
+                  {maxWords !== undefined ? tUi('Tối đa {{v0}} từ', { v0: maxWords }) : ""}
                   )
                 </span>
               ) : null}
             </p>
             {isBelowMinWords && (
               <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                Bài viết đang ngắn hơn mức tối thiểu ({wordCount}/{minWords} từ). Bạn nên viết thêm ít nhất {(minWords || 0) - wordCount} từ.
+                {tUi('Bài viết đang ngắn hơn mức tối thiểu (')}{wordCount}/{minWords} {tUi('từ). Bạn nên viết thêm ít nhất')} {(minWords || 0) - wordCount} {tUi('từ.')}
               </p>
             )}
             {isAboveGlobalMaxWords && (
               <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                Bài viết vượt quá giới hạn tối đa ({wordCount}/{GLOBAL_MAX_WRITING_WORDS} từ). Vui lòng rút gọn trước khi nộp.
+                {tUi('Bài viết vượt quá giới hạn tối đa (')}{wordCount}/{GLOBAL_MAX_WRITING_WORDS} {tUi('từ). Vui lòng rút gọn trước khi nộp.')}
               </p>
             )}
             {!isAboveGlobalMaxWords && isAboveRecommendedMaxWords && (
               <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                Bài viết dài hơn mức gợi ý ({wordCount}/{maxWords} từ), bạn vẫn có thể nộp bình thường (giới hạn chung {GLOBAL_MAX_WRITING_WORDS} từ).
+                {tUi('Bài viết dài hơn mức gợi ý (')}{wordCount}/{maxWords} {tUi('từ), bạn vẫn có thể nộp bình thường (giới hạn chung')} {GLOBAL_MAX_WRITING_WORDS} {tUi('từ).')}
               </p>
             )}
           </div>
@@ -301,12 +302,12 @@ export function TestRunnerWritingSection({
             onClick={submit}
           >
             {waitingForTeacher
-              ? "Chờ giáo viên chấm bài nộp"
+              ? tUi('Chờ giáo viên chấm bài nộp')
               : busy || processing
-                ? "AI đang chấm bài viết…"
+                ? tUi('AI đang chấm bài viết…')
                 : sent || result
-                  ? "Thử chấm lại bài đã nộp"
-                  : "Nộp bài viết để AI chấm"}
+                  ? tUi('Thử chấm lại bài đã nộp')
+                  : tUi('Nộp bài viết để AI chấm')}
           </Button>
         </div>
       )}
@@ -318,17 +319,17 @@ export function TestRunnerWritingSection({
           {waitingForTeacher
             ? courseTeacherGradingMessage(result)
             : result?.grading_error ||
-              "Đã lưu bài nộp Writing. AI đang chấm và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau."}
+              tUi('Đã lưu bài nộp Writing. AI đang chấm và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau.')}
         </p>
       )}
       {graded && (
         <div className="space-y-4 rounded-2xl border border-indigo-500 p-5">
           <p className="font-semibold">
-            Kết quả Writing: {result?.final_score ?? result?.ai_score}/100
+            {tUi('Kết quả Writing:')} {result?.final_score ?? result?.ai_score}/100
           </p>
           <details className="rounded-xl border border-border p-3 text-sm">
             <summary className="cursor-pointer font-semibold">
-              Bài viết đã nộp
+              {tUi('Bài viết đã nộp')}
             </summary>
             <p className="mt-3 whitespace-pre-wrap">
               {result?.essay_text || text}

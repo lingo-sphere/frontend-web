@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { Calendar, Clock, ArrowRight, User } from 'lucide-react'
 import type { BlogPost } from '@/features/blog/types/blog'
+import { tUi } from '@/i18n/ui.text'
 
 interface BlogCardProps {
   post: BlogPost
@@ -58,7 +59,7 @@ export function BlogCard({ post }: BlogCardProps) {
           href={`/blog/${post.slug}`}
           className="font-bold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform"
         >
-          Đọc tiếp
+          {tUi('Đọc tiếp')}
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

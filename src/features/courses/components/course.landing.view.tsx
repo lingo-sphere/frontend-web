@@ -14,6 +14,7 @@ import { toast } from '@/store/toast.store'
 import { useLanguage } from '@/hooks/use.language'
 import { RichTextContent } from '@/components/rich.text.content'
 import { stripHtmlTags } from '@/utils/html.utils'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseLandingViewProps {
   course: Course
@@ -32,6 +33,7 @@ export function CourseLandingView({
   isAddingToCart,
   isAuthenticated = false,
 }: CourseLandingViewProps) {
+  useUiLanguage()
   const router = useRouter()
   const { isVietnamese } = useLanguage()
   const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null)
@@ -97,7 +99,7 @@ export function CourseLandingView({
             {learningOutcomes.length > 0 && (
               <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                  Bạn sẽ học được gì
+                  {tUi('Bạn sẽ học được gì')}
                 </h2>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {learningOutcomes.map((item, idx) => (
@@ -116,7 +118,7 @@ export function CourseLandingView({
 
             <section className="space-y-4">
               <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                Nội dung khóa học
+                {tUi('Nội dung khóa học')}
               </h2>
               <CourseLandingCurriculum
                 chapters={course.chapters || []}
@@ -129,7 +131,7 @@ export function CourseLandingView({
             {requirements.length > 0 && (
               <section className="space-y-4 pt-2">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                  Yêu cầu
+                  {tUi('Yêu cầu')}
                 </h2>
                 <ul className="space-y-2.5">
                   {requirements.map((req, idx) => (
@@ -148,7 +150,7 @@ export function CourseLandingView({
             {course.description && (
               <section className="space-y-4 pt-2">
                 <h2 className="text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
-                  Mô tả khóa học
+                  {tUi('Mô tả khóa học')}
                 </h2>
                 <div className="relative">
                   <div
@@ -167,7 +169,7 @@ export function CourseLandingView({
                       onClick={() => setIsDescExpanded(!isDescExpanded)}
                       className="mt-3 inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400 sm:text-sm"
                     >
-                      <span>{isDescExpanded ? 'Thu gọn' : 'Xem thêm'}</span>
+                      <span>{isDescExpanded ? tUi('Thu gọn') : tUi('Xem thêm')}</span>
                       {isDescExpanded ? (
                         <ChevronUp className="h-4 w-4" />
                       ) : (

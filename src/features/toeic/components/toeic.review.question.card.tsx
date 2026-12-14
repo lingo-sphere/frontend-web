@@ -20,6 +20,7 @@ import {
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import type { ToeicQuestion } from '@/features/toeic/types/toeic'
 import { ExamTaskGateBanner, type AttemptAiFeedback } from '@/features/toeic/components/attempt.question.item'
+import { tUi } from '@/i18n/ui.text'
 
 interface ToeicReviewQuestionCardProps {
   question: ToeicQuestion
@@ -168,11 +169,11 @@ export function ToeicReviewQuestionCard({
                   ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30'
                   : 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border border-rose-500/30'
               }`}>
-                <Mic size={12} /> {aiScore >= 50 ? 'Đạt chuẩn' : 'Cần cải thiện'} • {aiScore}/100
+                <Mic size={12} /> {aiScore >= 50 ? tUi('Đạt chuẩn') : tUi('Cần cải thiện')} • {aiScore}/100
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">
-                <Mic size={12} /> {isEvaluatingAI ? 'Đang chấm điểm...' : 'Đã thu âm'}
+                <Mic size={12} /> {isEvaluatingAI ? tUi('Đang chấm điểm...') : tUi('Đã thu âm')}
               </span>
             )
           ) : isTextAnswer || isWriting ? (
@@ -182,25 +183,25 @@ export function ToeicReviewQuestionCard({
                   ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30'
                   : 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border border-rose-500/30'
               }`}>
-                <PenTool size={12} /> {aiScore >= 50 ? 'Đạt chuẩn' : 'Cần cải thiện'} • {aiScore}/100
+                <PenTool size={12} /> {aiScore >= 50 ? tUi('Đạt chuẩn') : tUi('Cần cải thiện')} • {aiScore}/100
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full">
-                <PenTool size={12} /> Tự luận
+                <PenTool size={12} /> {tUi('Tự luận')}
               </span>
             )
           ) : isCorrect ? (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
               <CheckCircle2 className="w-4 h-4" />
-              <span className="hidden sm:inline">Chính xác</span>
+              <span className="hidden sm:inline">{tUi('Chính xác')}</span>
             </span>
           ) : isAnswered ? (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
               <XCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">Chưa đúng</span>
+              <span className="hidden sm:inline">{tUi('Chưa đúng')}</span>
             </span>
           ) : (
-            <span className="text-xs font-semibold text-amber-600">Bỏ qua</span>
+            <span className="text-xs font-semibold text-amber-600">{tUi('Bỏ qua')}</span>
           )}
 
           <button
@@ -218,7 +219,7 @@ export function ToeicReviewQuestionCard({
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
               <Mic className="w-4 h-4 text-purple-600 animate-pulse" />
-              <span>Bản Ghi Âm Giọng Nói Của Bạn (Speaking Voice):</span>
+              <span>{tUi('Bản Ghi Âm Giọng Nói Của Bạn (Speaking Voice):')}</span>
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
               Audio Recorded
@@ -226,7 +227,7 @@ export function ToeicReviewQuestionCard({
           </div>
           <CustomAudioPlayer
             src={getAudioSrc(selected)}
-            title="Bản Ghi Âm Giọng Nói Của Bạn (Speaking Voice)"
+            title={tUi('Bản Ghi Âm Giọng Nói Của Bạn (Speaking Voice)')}
           />
         </div>
       )}
@@ -236,10 +237,10 @@ export function ToeicReviewQuestionCard({
           <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
             <div className="flex items-center gap-2">
               <PenTool className="w-4 h-4 text-indigo-600" />
-              <span>Bài Viết Của Bạn:</span>
+              <span>{tUi('Bài Viết Của Bạn:')}</span>
             </div>
             <span className="text-[11px] text-text-tertiary font-medium">
-              {selected.trim() ? selected.trim().split(/\s+/).filter(Boolean).length : 0} từ
+              {selected.trim() ? selected.trim().split(/\s+/).filter(Boolean).length : 0} {tUi('từ')}
             </span>
           </div>
           {selected.trim() ? (
@@ -248,7 +249,7 @@ export function ToeicReviewQuestionCard({
             </div>
           ) : (
             <div className="text-xs italic text-text-tertiary bg-white/60 dark:bg-slate-900/60 p-3.5 rounded-xl border border-dashed border-border">
-              Chưa trả lời
+              {tUi('Chưa trả lời')}
             </div>
           )}
         </div>
@@ -289,12 +290,12 @@ export function ToeicReviewQuestionCard({
                 <div className="shrink-0 flex items-center gap-1.5 text-[10px] font-bold">
                   {isCorrectOption && (
                     <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300">
-                      Đáp án đúng
+                      {tUi('Đáp án đúng')}
                     </span>
                   )}
                   {isUserSelected && !isCorrectOption && (
                     <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300">
-                      Bạn đã chọn
+                      {tUi('Bạn đã chọn')}
                     </span>
                   )}
                 </div>
@@ -310,11 +311,11 @@ export function ToeicReviewQuestionCard({
           <div className="space-y-0.5">
             <p className="text-xs font-bold text-violet-800 dark:text-violet-300">
               {isEvaluatingAI
-                ? 'Hệ thống AI đang phân tích phát âm và chấm điểm bài nói của bạn...'
-                : 'Bản ghi âm giọng nói đã được tải lên và lưu trữ an toàn.'}
+                ? tUi('Hệ thống AI đang phân tích phát âm và chấm điểm bài nói của bạn...')
+                : tUi('Bản ghi âm giọng nói đã được tải lên và lưu trữ an toàn.')}
             </p>
             <p className="text-[11px] text-text-tertiary">
-              Hệ thống chấm điểm 4 tiêu chí: Phát âm, Độ trôi chảy, Ngữ pháp và Từ vựng.
+              {tUi('Hệ thống chấm điểm 4 tiêu chí: Phát âm, Độ trôi chảy, Ngữ pháp và Từ vựng.')}
             </p>
           </div>
         </div>
@@ -325,11 +326,11 @@ export function ToeicReviewQuestionCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-violet-700 dark:text-violet-300">
               <Bot className="w-4 h-4 text-violet-600" />
-              <span>Đánh Giá & Chấm Điểm Từ AI:</span>
+              <span>{tUi('Đánh Giá & Chấm Điểm Từ AI:')}</span>
             </div>
             {aiScore !== undefined && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-violet-600 text-white shadow-xs">
-                Điểm AI: {aiScore}/100
+                {tUi('Điểm AI:')} {aiScore}/100
               </span>
             )}
           </div>
@@ -338,7 +339,7 @@ export function ToeicReviewQuestionCard({
             <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-violet-100 dark:border-violet-900/40 space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-600 dark:text-violet-400">
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>Nội dung bài nói đã nhận diện:</span>
+                <span>{tUi('Nội dung bài nói đã nhận diện:')}</span>
               </div>
               <p className="text-xs text-text-primary font-medium italic pl-1">
                 "{whisperTranscript}"
@@ -351,7 +352,7 @@ export function ToeicReviewQuestionCard({
               {aiFeedback.evaluation_failed && (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-semibold text-amber-800 dark:text-amber-300">
                   {aiFeedback.detailed_comment ||
-                    'Chưa thể hoàn tất chấm điểm AI cho câu này. Điểm không được tự suy đoán.'}
+                    tUi('Chưa thể hoàn tất chấm điểm AI cho câu này. Điểm không được tự suy đoán.')}
                 </div>
               )}
               {!aiFeedback.evaluation_failed && (
@@ -360,7 +361,7 @@ export function ToeicReviewQuestionCard({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {!isWriting && aiFeedback.pronunciation_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Phát âm</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Phát âm')}</span>
                       <span className="text-xs font-black text-violet-600 dark:text-violet-400">
                         {aiFeedback.pronunciation_score}/100
                       </span>
@@ -368,7 +369,7 @@ export function ToeicReviewQuestionCard({
                   )}
                   {!isWriting && aiFeedback.fluency_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Trôi chảy</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Trôi chảy')}</span>
                       <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                         {aiFeedback.fluency_score}/100
                       </span>
@@ -376,7 +377,7 @@ export function ToeicReviewQuestionCard({
                   )}
                   {aiFeedback.task_achievement_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Hoàn thành yêu cầu</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Hoàn thành yêu cầu')}</span>
                       <span className="text-xs font-black text-violet-600 dark:text-violet-400">
                         {aiFeedback.task_achievement_score}/100
                       </span>
@@ -384,7 +385,7 @@ export function ToeicReviewQuestionCard({
                   )}
                   {aiFeedback.coherence_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Mạch lạc</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Mạch lạc')}</span>
                       <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                         {aiFeedback.coherence_score}/100
                       </span>
@@ -392,7 +393,7 @@ export function ToeicReviewQuestionCard({
                   )}
                   {aiFeedback.grammar_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Ngữ pháp</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Ngữ pháp')}</span>
                       <span className="text-xs font-black text-blue-600 dark:text-blue-400">
                         {aiFeedback.grammar_score}/100
                       </span>
@@ -400,7 +401,7 @@ export function ToeicReviewQuestionCard({
                   )}
                   {aiFeedback.vocabulary_score !== undefined && (
                     <div className="p-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-violet-100 dark:border-violet-900/40 text-center">
-                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">Từ vựng</span>
+                      <span className="text-[10px] font-bold text-text-tertiary uppercase block">{tUi('Từ vựng')}</span>
                       <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
                         {aiFeedback.vocabulary_score}/100
                       </span>
@@ -412,7 +413,7 @@ export function ToeicReviewQuestionCard({
 
               {!aiFeedback.evaluation_failed && aiFeedback.detailed_comment && (
                 <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-violet-100 dark:border-violet-900/40 text-xs text-text-primary space-y-1">
-                  <span className="font-bold text-violet-700 dark:text-violet-300 block">Nhận xét chi tiết từ AI:</span>
+                  <span className="font-bold text-violet-700 dark:text-violet-300 block">{tUi('Nhận xét chi tiết từ AI:')}</span>
                   <p className="leading-relaxed whitespace-pre-wrap">{aiFeedback.detailed_comment}</p>
                 </div>
               )}
@@ -423,7 +424,7 @@ export function ToeicReviewQuestionCard({
                     <div className="p-3 rounded-xl bg-emerald-50/75 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 text-xs text-emerald-950 dark:text-emerald-100 space-y-1">
                       <span className="font-bold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
                         <ThumbsUp className="w-3.5 h-3.5" />
-                        <span>Điểm mạnh:</span>
+                        <span>{tUi('Điểm mạnh:')}</span>
                       </span>
                       <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
                         {strengths.map((item, idx) => (
@@ -436,7 +437,7 @@ export function ToeicReviewQuestionCard({
                     <div className="p-3 rounded-xl bg-rose-50/75 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/50 text-xs text-rose-950 dark:text-rose-100 space-y-1">
                       <span className="font-bold flex items-center gap-1.5 text-rose-700 dark:text-rose-300">
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        <span>Điểm cần khắc phục:</span>
+                        <span>{tUi('Điểm cần khắc phục:')}</span>
                       </span>
                       <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
                         {weaknesses.map((item, idx) => (
@@ -452,7 +453,7 @@ export function ToeicReviewQuestionCard({
                 <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs space-y-1.5">
                   <span className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
                     <Mic className="w-3.5 h-3.5" />
-                    <span>Từ phát âm cần lưu ý:</span>
+                    <span>{tUi('Từ phát âm cần lưu ý:')}</span>
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {mispronouncedWords.map((item, idx) => {
@@ -547,7 +548,7 @@ export function ToeicReviewQuestionCard({
                 <div className="p-3 rounded-xl bg-indigo-50/55 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/50 text-xs space-y-1">
                   <span className="font-bold flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Phiên bản cải thiện gợi ý:</span>
+                    <span>{tUi('Phiên bản cải thiện gợi ý:')}</span>
                   </span>
                   <p className="leading-relaxed whitespace-pre-wrap text-text-primary">{improvedVersion}</p>
                 </div>
@@ -557,7 +558,7 @@ export function ToeicReviewQuestionCard({
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 space-y-1">
                   <span className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
                     <Lightbulb className="w-3.5 h-3.5" />
-                    <span>Gợi ý cải thiện:</span>
+                    <span>{tUi('Gợi ý cải thiện:')}</span>
                   </span>
                   <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
                     {aiFeedback.improvement_tips.map((tip, tIdx) => (
@@ -575,7 +576,7 @@ export function ToeicReviewQuestionCard({
         <div className="mt-3.5 p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-900 dark:text-blue-200 space-y-1">
           <span className="font-bold flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
             <Lightbulb className="w-3.5 h-3.5" />
-            <span>Giải thích đáp án chi tiết & Tiêu chuẩn chấm:</span>
+            <span>{tUi('Giải thích đáp án chi tiết & Tiêu chuẩn chấm:')}</span>
           </span>
           {question.explanationEn && (
             <p className="text-[11.5px] leading-relaxed pl-4 font-medium">

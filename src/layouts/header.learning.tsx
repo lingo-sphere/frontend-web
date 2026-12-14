@@ -11,6 +11,7 @@ import { buildCourseUrl } from '@/features/courses/lib/course.url'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
 import { usePreventScrollChain } from '@/hooks/use.prevent.scroll.chain'
 import type { Course } from '@/types/api.types'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface LearningCourseItem {
   id: string
@@ -24,6 +25,7 @@ interface HeaderMyLearningHoverProps {
 }
 
 export function HeaderMyLearningHover({ isOpen }: HeaderMyLearningHoverProps) {
+  useUiLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const { i18n } = useTranslation()
   const isVi = i18n.language === 'vi'
@@ -59,7 +61,7 @@ export function HeaderMyLearningHover({ isOpen }: HeaderMyLearningHoverProps) {
               const matchedCourse = courseMap.get(en.course_id)
               return {
                 id: en.course_id,
-                title: matchedCourse?.title || 'Khóa học tiếng Anh',
+                title: matchedCourse?.title || tUi('Khóa học tiếng Anh'),
                 thumbnail:
                   resolveMediaUrl(matchedCourse?.thumbnail_url) ||
                   'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600',

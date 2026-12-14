@@ -5,6 +5,7 @@
 
 import { Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/button'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseQnAFiltersBarProps {
   searchQuery: string
@@ -45,7 +46,7 @@ export function CourseQnAFiltersBar({
           />
           <input
             type="text"
-            placeholder="Tìm kiếm thắc mắc, chủ đề thảo luận..."
+            placeholder={tUi('Tìm kiếm thắc mắc, chủ đề thảo luận...')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full rounded-2xl border border-border bg-surface pl-10 pr-4 py-2.5 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-hidden transition-all shadow-2xs"
@@ -96,7 +97,7 @@ export function CourseQnAFiltersBar({
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            Tất cả ({totalCount})
+            {tUi('Tất cả (')}{totalCount})
           </button>
           <button
             type="button"
@@ -107,7 +108,7 @@ export function CourseQnAFiltersBar({
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            Đã giải đáp ({answeredCount})
+            {tUi('Đã giải đáp (')}{answeredCount})
           </button>
           <button
             type="button"
@@ -118,7 +119,7 @@ export function CourseQnAFiltersBar({
                 : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            Chờ giải đáp ({unansweredCount})
+            {tUi('Chờ giải đáp (')}{unansweredCount})
           </button>
         </div>
       </div>

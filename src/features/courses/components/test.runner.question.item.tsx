@@ -10,6 +10,7 @@ import {
   AiExplanationDetail,
   getCorrectOptionIndex,
 } from '@/features/courses/types/test.runner.types'
+import { tUi } from '@/i18n/ui.text'
 
 interface TestRunnerQuestionItemProps {
   question: CourseTestQuestion
@@ -84,7 +85,7 @@ export function TestRunnerQuestionItem({
           {listeningMaskMode === 'part2' ? (
             <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-text-primary">
               <Headphones size={16} className="shrink-0 text-primary" />
-              <span>Nghe câu hỏi và các câu trả lời trong audio, sau đó chọn đáp án phù hợp nhất.</span>
+              <span>{tUi('Nghe câu hỏi và các câu trả lời trong audio, sau đó chọn đáp án phù hợp nhất.')}</span>
             </div>
           ) : (
             <p className="whitespace-pre-line text-sm font-semibold text-text-primary leading-relaxed">
@@ -96,17 +97,17 @@ export function TestRunnerQuestionItem({
               {chosenIdx === correctIdx ? (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold shadow-2xs">
                   <CheckCircle size={14} className="text-indigo-600 dark:text-indigo-400" />
-                  <span>Làm đúng (+1 điểm)</span>
+                  <span>{tUi('Làm đúng (+1 điểm)')}</span>
                 </div>
               ) : chosenIdx !== undefined ? (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold shadow-2xs">
                   <XCircle size={14} className="text-rose-600 dark:text-rose-400" />
-                  <span>Chưa chính xác (0 điểm)</span>
+                  <span>{tUi('Chưa chính xác (0 điểm)')}</span>
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold shadow-2xs">
                   <AlertCircle size={14} className="text-amber-600 dark:text-amber-400" />
-                  <span>Chưa trả lời (0 điểm)</span>
+                  <span>{tUi('Chưa trả lời (0 điểm)')}</span>
                 </div>
               )}
             </div>
@@ -124,14 +125,14 @@ export function TestRunnerQuestionItem({
             <div className="mt-2.5 max-w-xl">
               <CustomAudioPlayer
                 src={resolvedAudioSrc}
-                title={`Audio câu ${index + 1}`}
+                title={tUi('Audio câu {{v0}}', { v0: index + 1 })}
               />
             </div>
           )}
           {listeningMaskMode === 'part1' && (
             <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
               <Headphones size={14} className="text-primary" />
-              <span>Nghe audio mô tả bức ảnh và chọn đáp án đúng (A, B, C hoặc D).</span>
+              <span>{tUi('Nghe audio mô tả bức ảnh và chọn đáp án đúng (A, B, C hoặc D).')}</span>
             </p>
           )}
         </div>
@@ -151,7 +152,7 @@ export function TestRunnerQuestionItem({
                 key={optIdx}
                 type="button"
                 disabled={isSubmitted || isLocked}
-                aria-label={`Đáp án ${letter}`}
+                aria-label={tUi('Đáp án {{v0}}', { v0: letter })}
                 onClick={() => onSelectOption(index, optIdx)}
                 className={`flex min-h-13 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center text-xs font-bold transition-all cursor-pointer ${
                   isSelected
@@ -211,12 +212,12 @@ export function TestRunnerQuestionItem({
                 <span className="flex-1">{opt}</span>
                 {isCorrectAnswer && (
                   <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">
-                    Đáp án đúng
+                    {tUi('Đáp án đúng')}
                   </span>
                 )}
                 {isWrongSelected && (
                   <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">
-                    Lựa chọn của bạn
+                    {tUi('Lựa chọn của bạn')}
                   </span>
                 )}
               </button>
@@ -228,13 +229,13 @@ export function TestRunnerQuestionItem({
       {isSubmitted &&
         (() => {
           const isWrong = chosenIdx !== correctIdx
-          const chosenLetter = chosenIdx !== undefined ? String.fromCharCode(65 + chosenIdx) : 'Chưa chọn'
-          const chosenText = chosenIdx !== undefined ? options[chosenIdx] : 'Chưa trả lời'
+          const chosenLetter = chosenIdx !== undefined ? String.fromCharCode(65 + chosenIdx) : tUi('Chưa chọn')
+          const chosenText = chosenIdx !== undefined ? options[chosenIdx] : tUi('Chưa trả lời')
           const correctLetter = String.fromCharCode(65 + correctIdx)
           const correctText = options[correctIdx] || ''
           const effectiveExplanation =
             question.explanation ||
-            `Đáp án đúng là ${correctLetter}. Hãy chú ý các từ khóa và ngữ cảnh ngữ pháp quan trọng trong câu hỏi để chọn đáp án chuẩn xác nhất.`
+            tUi('Đáp án đúng là {{v0}}. Hãy chú ý các từ khóa và ngữ cảnh ngữ pháp quan trọng trong câu hỏi để chọn đáp án chuẩn xác nhất.', { v0: correctLetter })
 
           if (isWrong) {
             return (
@@ -242,12 +243,12 @@ export function TestRunnerQuestionItem({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200/60 dark:border-purple-800/40 pb-2.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-purple-950 dark:text-purple-200">
                     <Bot size={15} className="text-purple-600 dark:text-purple-400" />
-                    <span>Đáp án chi tiết & Phân tích chuyên sâu</span>
+                    <span>{tUi('Đáp án chi tiết & Phân tích chuyên sâu')}</span>
                   </div>
                   {(matchingAiExp?.recommended_topic || chapterTitle) && (
                     <span className="text-[10.5px] px-2.5 py-0.5 rounded-full bg-purple-200/80 dark:bg-purple-900/70 text-purple-900 dark:text-purple-200 font-semibold flex items-center gap-1">
                       <Target size={11} className="text-purple-600 dark:text-purple-400" />
-                      <span>Chủ điểm: {matchingAiExp?.recommended_topic || chapterTitle}</span>
+                      <span>{tUi('Chủ điểm:')} {matchingAiExp?.recommended_topic || chapterTitle}</span>
                     </span>
                   )}
                 </div>
@@ -256,31 +257,31 @@ export function TestRunnerQuestionItem({
                   <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/50 space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-rose-800 dark:text-rose-300">
                       <XCircle size={13} className="shrink-0" />
-                      <span>❌ Lựa chọn của bạn ({chosenLetter}):</span>
+                      <span>{tUi('❌ Lựa chọn của bạn (')}{chosenLetter}):</span>
                     </div>
                     <p className="text-[11.5px] text-rose-950 dark:text-rose-200 leading-relaxed font-medium pl-4.5">
                       {matchingAiExp?.why_wrong ||
                         (chosenIdx !== undefined
-                          ? `Bạn đã chọn "${chosenLetter}. ${chosenText}". Lựa chọn này chưa chuẩn xác với quy tắc ngữ pháp hoặc ngữ cảnh của đề bài.`
-                          : 'Bạn chưa đưa ra câu trả lời cho câu hỏi này.')}
+                          ? tUi('Bạn đã chọn "{{v0}}. {{v1}}". Lựa chọn này chưa chuẩn xác với quy tắc ngữ pháp hoặc ngữ cảnh của đề bài.', { v0: chosenLetter, v1: chosenText })
+                          : tUi('Bạn chưa đưa ra câu trả lời cho câu hỏi này.'))}
                     </p>
                   </div>
 
                   <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-800/50 space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-indigo-800 dark:text-indigo-300">
                       <CheckCircle size={13} className="shrink-0" />
-                      <span>✅ Đáp án chính xác ({correctLetter}):</span>
+                      <span>{tUi('✅ Đáp án chính xác (')}{correctLetter}):</span>
                     </div>
                     <p className="text-[11.5px] text-indigo-950 dark:text-indigo-200 leading-relaxed font-medium pl-4.5">
                       {matchingAiExp?.why_correct ||
-                        `"${correctLetter}. ${correctText}" là phương án đúng.`}
+                        tUi('"{{v0}}. {{v1}}" là phương án đúng.', { v0: correctLetter, v1: correctText })}
                     </p>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-900 dark:text-blue-200 space-y-1">
                   <span className="font-bold flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
-                    💡 Giải thích chi tiết:
+                    {tUi('💡 Giải thích chi tiết:')}
                   </span>
                   <p className="text-[11.5px] leading-relaxed pl-4 font-medium">
                     {effectiveExplanation}
@@ -294,7 +295,7 @@ export function TestRunnerQuestionItem({
                       className="animate-spin text-purple-600 dark:text-purple-400 shrink-0"
                     />
                     <span>
-                      Gia sư AI đang đối chiếu và tổng hợp hướng dẫn ôn tập trọng tâm...
+                      {tUi('Gia sư AI đang đối chiếu và tổng hợp hướng dẫn ôn tập trọng tâm...')}
                     </span>
                   </div>
                 )}
@@ -304,21 +305,19 @@ export function TestRunnerQuestionItem({
                     <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-50/90 to-purple-50/90 dark:from-indigo-950/40 dark:to-purple-950/40 border border-indigo-200/70 dark:border-indigo-800/60 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-indigo-950 dark:text-indigo-200 text-xs">
                         <Target size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-                        <span>🎯 Nên chú trọng học thêm chỗ nào:</span>
+                        <span>{tUi('🎯 Nên chú trọng học thêm chỗ nào:')}</span>
                       </div>
                       <p className="text-[11.5px] text-indigo-950 dark:text-indigo-200 leading-relaxed pl-5 font-semibold">
                         {matchingAiExp.study_focus ||
                           (matchingAiExp.recommended_topic
-                            ? `Bạn nên chú trọng học thêm phần "${matchingAiExp.recommended_topic}". Hãy ôn lại các dạng bài tập tương tự để nắm chắc bản chất.`
-                            : `Bạn nên chú trọng học thêm các bài học trong chương "${
-                                chapterTitle || 'này'
-                              }", ôn lại từ vựng và cấu trúc tương ứng.`)}
+                            ? tUi('Bạn nên chú trọng học thêm phần "{{v0}}". Hãy ôn lại các dạng bài tập tương tự để nắm chắc bản chất.', { v0: matchingAiExp.recommended_topic })
+                            : tUi('Bạn nên chú trọng học thêm các bài học trong chương "{{v0}}", ôn lại từ vựng và cấu trúc tương ứng.', { v0: chapterTitle || 'này' }))}
                       </p>
                     </div>
 
                     {matchingAiExp.trap_identified && (
                       <div className="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-1.5">
-                        <span className="font-bold shrink-0">⚠️ Cạm bẫy cần tránh:</span>
+                        <span className="font-bold shrink-0">{tUi('⚠️ Cạm bẫy cần tránh:')}</span>
                         <span className="opacity-95">{matchingAiExp.trap_identified}</span>
                       </div>
                     )}
@@ -333,21 +332,21 @@ export function TestRunnerQuestionItem({
               <div className="flex items-center justify-between gap-2 border-b border-indigo-500/20 pb-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
                   <CheckCircle size={15} className="text-indigo-600 dark:text-indigo-400" />
-                  <span>Đáp án chi tiết & Lời giải thích</span>
+                  <span>{tUi('Đáp án chi tiết & Lời giải thích')}</span>
                 </div>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-200">
-                  Bạn đã chọn đúng: {correctLetter}
+                  {tUi('Bạn đã chọn đúng:')} {correctLetter}
                 </span>
               </div>
 
               <div className="text-xs space-y-1.5">
                 <div className="p-2.5 rounded-xl bg-surface border border-indigo-500/20 text-indigo-950 dark:text-indigo-200">
                   <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                    ✅ Lựa chọn chính xác: {correctLetter}. {correctText}
+                    {tUi('✅ Lựa chọn chính xác:')} {correctLetter}. {correctText}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-surface border border-border text-xs text-text-secondary leading-relaxed">
-                  <span className="font-bold text-primary">💡 Giải thích chi tiết: </span>
+                  <span className="font-bold text-primary">{tUi('💡 Giải thích chi tiết:')} </span>
                   <span>{effectiveExplanation}</span>
                 </div>
               </div>

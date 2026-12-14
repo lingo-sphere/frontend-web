@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import type { FinalTestAttemptItem } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseSidebarFinalExamCardProps {
   finalTestQuestionsCount: number
@@ -96,7 +97,7 @@ export function CourseSidebarFinalExamCard({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-black text-text-primary">
-              Bài thi tốt nghiệp cuối khóa (Exit Test)
+              {tUi('Bài thi tốt nghiệp cuối khóa (Exit Test)')}
             </span>
           </div>
 
@@ -104,19 +105,19 @@ export function CourseSidebarFinalExamCard({
             {!isUnlocked ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                 <Lock size={9} />
-                <span>Đang khóa</span>
+                <span>{tUi('Đang khóa')}</span>
               </span>
             ) : hasCompletedTest ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <Crown size={10} className="text-amber-500" />
-                <span>Kỷ lục: {displayScore}%</span>
+                <span>{tUi('Kỷ lục:')} {displayScore}%</span>
               </span>
             ) : null}
 
             {Boolean(finalTestAudioUrl) && (
               <span className="inline-flex items-center gap-1 rounded-md border border-sky-200/80 bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300">
                 <Volume2 size={9} />
-                <span>Audio đề thi</span>
+                <span>{tUi('Audio đề thi')}</span>
               </span>
             )}
 

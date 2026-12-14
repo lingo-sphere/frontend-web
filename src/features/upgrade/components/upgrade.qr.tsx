@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { PaymentOrderResponse } from '@/features/upgrade/services/subscription.service'
+import { tUi } from '@/i18n/ui.text'
 
 interface UpgradePaymentQrStepProps {
   order: PaymentOrderResponse
@@ -121,7 +122,7 @@ export function UpgradePaymentQrStep({
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-text-primary tabular-nums">
-                  {order.amount.toLocaleString(locale)} đ
+                  {order.amount.toLocaleString(locale)} {tUi('đ')}
                 </span>
                 <button
                   type="button"

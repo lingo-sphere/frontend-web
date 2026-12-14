@@ -3,6 +3,7 @@
 
 import { FileText, RefreshCw, X, Pin, PinOff, Maximize2, Minimize2 } from 'lucide-react'
 import type { ChatRoom, ChatMessage } from '@/features/community/types/community.types'
+import { tUi } from '@/i18n/ui.text'
 
 export interface CommunityChatHeaderProps {
   room: ChatRoom | null
@@ -35,7 +36,7 @@ export function CommunityChatHeader({
   onClose,
   onUnpinMessage,
 }: CommunityChatHeaderProps) {
-  const displayTitle = room?.title ?? 'Chat Cộng Đồng'
+  const displayTitle = room?.title ?? tUi('Chat Cộng Đồng')
 
   return (
     <>
@@ -53,7 +54,7 @@ export function CommunityChatHeader({
         <div className="flex items-center gap-1 shrink-0 text-text-secondary dark:text-text-tertiary">
           <button
             type="button"
-            title="Thông tin phòng"
+            title={tUi('Thông tin phòng')}
             onClick={onToggleRoomInfo}
             className="rounded-full p-1.5 transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer"
           >
@@ -61,7 +62,7 @@ export function CommunityChatHeader({
           </button>
           <button
             type="button"
-            title="Làm mới"
+            title={tUi('Làm mới')}
             onClick={onRefreshData}
             disabled={isLoading}
             className="rounded-full p-1.5 transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer disabled:opacity-50"
@@ -71,8 +72,8 @@ export function CommunityChatHeader({
           {onToggleExpand && (
             <button
               type="button"
-              title={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
-              aria-label={isExpanded ? 'Thu nhỏ hộp thoại' : 'Phóng to hộp thoại'}
+              title={isExpanded ? tUi('Thu nhỏ hộp thoại') : tUi('Phóng to hộp thoại')}
+              aria-label={isExpanded ? tUi('Thu nhỏ hộp thoại') : tUi('Phóng to hộp thoại')}
               onClick={onToggleExpand}
               className="rounded-full p-1.5 transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer"
             >
@@ -81,7 +82,7 @@ export function CommunityChatHeader({
           )}
           <button
             type="button"
-            title="Đóng"
+            title={tUi('Đóng')}
             onClick={onClose}
             className="rounded-full p-1.5 transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer"
           >
@@ -104,17 +105,17 @@ export function CommunityChatHeader({
             </span>
             <span className="flex items-center gap-1 shrink-0 text-[11px] text-indigo-600 dark:text-indigo-400">
               <span className="h-2 w-2 rounded-full bg-indigo-500"></span>
-              {onlineCount} đang online
+              {onlineCount} {tUi('đang online')}
             </span>
           </div>
           {room && room.slow_mode_seconds > 0 && (
             <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">
-              ⚡ Đang bật Slow Mode: {room.slow_mode_seconds}s giữa mỗi tin nhắn.
+              {tUi('⚡ Đang bật Slow Mode:')} {room.slow_mode_seconds}{tUi('s giữa mỗi tin nhắn.')}
             </p>
           )}
           {room && !room.is_chat_enabled && (
             <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
-              🔒 Phòng chat hiện đang khóa tin nhắn từ thành viên thường.
+              {tUi('🔒 Phòng chat hiện đang khóa tin nhắn từ thành viên thường.')}
             </p>
           )}
         </div>
@@ -132,7 +133,7 @@ export function CommunityChatHeader({
           {canPin && (
             <button
               type="button"
-              title="Bỏ ghim tin nhắn này"
+              title={tUi('Bỏ ghim tin nhắn này')}
               onClick={() => onUnpinMessage(activePinnedMsg._id)}
               className="shrink-0 p-1 text-amber-600 hover:text-rose-600 dark:text-amber-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
             >

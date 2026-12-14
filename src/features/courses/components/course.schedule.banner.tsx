@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useMounted } from '@/hooks/use.mounted'
 import type { CourseChapterLockState } from '@/features/courses/types/schedule.types'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface UserScheduleData {
   reminder_time?: string
@@ -97,6 +98,7 @@ export function CourseScheduleBanner({
   onCancelSchedule,
   onRetest,
 }: CourseScheduleBannerProps) {
+  useUiLanguage()
   const { i18n } = useTranslation()
   const mounted = useMounted()
   const isVi = mounted ? i18n.language === 'vi' : true
@@ -124,7 +126,7 @@ export function CourseScheduleBanner({
                 </h3>
                 <span className="inline-flex items-center gap-1 rounded-full border border-rose-300/80 bg-rose-100/80 px-2.5 py-0.5 text-[10.5px] font-extrabold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/70 dark:text-rose-300">
                   <AlertTriangle size={11} />
-                  <span>5/5 lần vắng</span>
+                  <span>{tUi('5/5 lần vắng')}</span>
                 </span>
               </div>
               <p className="max-w-3xl text-xs leading-relaxed text-text-secondary">

@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/button'
 import { useTopicDrillQuery } from '@/features/practice/hooks/use.mistake.query'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface TopicDrillModalProps {
   open: boolean
@@ -25,6 +26,7 @@ interface TopicDrillModalProps {
 }
 
 export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProps) {
+  useUiLanguage()
   const { data, isLoading, refetch } = useTopicDrillQuery(topicTag, 10, open)
   const questions = useMemo(() => data?.questions || [], [data])
 
@@ -96,13 +98,13 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
             </div>
             <div>
               <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                <span>Luyện đề chuyên sâu theo chủ đề</span>
+                <span>{tUi('Luyện đề chuyên sâu theo chủ đề')}</span>
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">
                   {topicTag}
                 </span>
               </h3>
               <p className="text-[11px] text-text-secondary">
-                Rèn luyện phản xạ và củng cố vững chắc kiến thức câu sai
+                {tUi('Rèn luyện phản xạ và củng cố vững chắc kiến thức câu sai')}
               </p>
             </div>
           </div>
@@ -128,13 +130,13 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                 <Sparkles size={28} />
               </div>
               <h4 className="text-sm font-bold text-text-primary">
-                Chưa có thêm câu hỏi cho chủ đề này
+                {tUi('Chưa có thêm câu hỏi cho chủ đề này')}
               </h4>
               <p className="text-xs text-text-secondary max-w-sm">
-                Ngân hàng đề đang được bổ sung liên tục. Bạn hãy ôn lại câu hỏi trong sổ tay hoặc chọn chủ điểm khác nhé!
+                {tUi('Ngân hàng đề đang được bổ sung liên tục. Bạn hãy ôn lại câu hỏi trong sổ tay hoặc chọn chủ điểm khác nhé!')}
               </p>
               <Button onClick={handleClose} variant="outline" size="sm" className="mt-2">
-                Đóng
+                {tUi('Đóng')}
               </Button>
             </div>
           ) : isFinished ? (
@@ -143,9 +145,9 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                 <Trophy size={40} />
               </div>
               <div className="space-y-1">
-                <h4 className="text-lg font-bold text-text-primary">Hoàn thành bài luyện tập!</h4>
+                <h4 className="text-lg font-bold text-text-primary">{tUi('Hoàn thành bài luyện tập!')}</h4>
                 <p className="text-xs text-text-secondary">
-                  Chủ đề: <strong className="text-purple-600 dark:text-purple-400">{topicTag}</strong>
+                  {tUi('Chủ đề:')} <strong className="text-purple-600 dark:text-purple-400">{topicTag}</strong>
                 </p>
               </div>
 
@@ -154,32 +156,32 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                   <div className="text-2xl font-black text-text-primary">
                     {correctCount}/{questions.length}
                   </div>
-                  <div className="text-[11px] text-text-secondary font-medium">Số câu đúng</div>
+                  <div className="text-[11px] text-text-secondary font-medium">{tUi('Số câu đúng')}</div>
                 </div>
                 <div className="h-8 w-px bg-border" />
                 <div className="text-center">
                   <div className="text-2xl font-black text-purple-600 dark:text-purple-400">
                     {Math.round((correctCount / questions.length) * 100)}%
                   </div>
-                  <div className="text-[11px] text-text-secondary font-medium">Độ chính xác</div>
+                  <div className="text-[11px] text-text-secondary font-medium">{tUi('Độ chính xác')}</div>
                 </div>
               </div>
 
               <p className="text-xs text-text-secondary max-w-md">
                 {correctCount === questions.length
-                  ? 'Xuất sắc! Bạn đã hoàn toàn làm chủ kiến thức chủ đề này!'
+                  ? tUi('Xuất sắc! Bạn đã hoàn toàn làm chủ kiến thức chủ đề này!')
                   : correctCount >= questions.length * 0.7
-                  ? 'Rất tốt! Bạn đã tiến bộ rõ rệt và tự tin hơn rất nhiều với dạng câu hỏi này.'
-                  : 'Đừng nản lòng! Hãy tiếp tục duy trì ôn tập lặp lại ngắt quãng để ghi nhớ sâu sắc nhé.'}
+                  ? tUi('Rất tốt! Bạn đã tiến bộ rõ rệt và tự tin hơn rất nhiều với dạng câu hỏi này.')
+                  : tUi('Đừng nản lòng! Hãy tiếp tục duy trì ôn tập lặp lại ngắt quãng để ghi nhớ sâu sắc nhé.')}
               </p>
 
               <div className="flex items-center gap-3 pt-2">
                 <Button onClick={handleReset} variant="outline" size="sm" className="gap-1.5">
                   <RotateCcw size={14} />
-                  <span>Luyện lại bài này</span>
+                  <span>{tUi('Luyện lại bài này')}</span>
                 </Button>
                 <Button onClick={handleClose} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white">
-                  Hoàn tất
+                  {tUi('Hoàn tất')}
                 </Button>
               </div>
             </div>
@@ -188,9 +190,9 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-text-secondary font-semibold">
                   <span>
-                    Câu {currentIndex + 1} trên {questions.length}
+                    {tUi('Câu')} {currentIndex + 1} {tUi('trên')} {questions.length}
                   </span>
-                  <span>Đã đúng {correctCount} câu</span>
+                  <span>{tUi('Đã đúng')} {correctCount} {tUi('câu')}</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-secondary">
                   <div
@@ -259,11 +261,11 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                 <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 space-y-1.5 text-xs animate-in fade-in duration-200">
                   <div className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-200">
                     <Sparkles size={14} className="text-indigo-600 dark:text-indigo-400" />
-                    <span>Giải thích chi tiết:</span>
+                    <span>{tUi('Giải thích chi tiết:')}</span>
                   </div>
                   <p className="text-indigo-950 dark:text-indigo-200 leading-relaxed">
                     {currentQuestion.explanation ||
-                      `Đáp án đúng là "${currentQuestion.correct_answer}". Dạng bài này kiểm tra kiến thức về "${topicTag}".`}
+                      tUi('Đáp án đúng là "{{v0}}". Dạng bài này kiểm tra kiến thức về "{{v1}}".', { v0: currentQuestion.correct_answer, v1: topicTag })}
                   </p>
                 </div>
               )}
@@ -274,7 +276,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
         {!isLoading && questions.length > 0 && !isFinished && (
           <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface-secondary/50">
             <span className="text-xs text-text-tertiary">
-              {isAnswerRevealed ? 'Đã xem kết quả' : 'Chọn 1 phương án và kiểm tra'}
+              {isAnswerRevealed ? tUi('Đã xem kết quả') : tUi('Chọn 1 phương án và kiểm tra')}
             </span>
 
             <div className="flex items-center gap-2">
@@ -285,7 +287,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                   size="sm"
                   className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer px-4"
                 >
-                  Kiểm tra
+                  {tUi('Kiểm tra')}
                 </Button>
               ) : (
                 <Button
@@ -293,7 +295,7 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
                   size="sm"
                   className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer gap-1.5 px-4"
                 >
-                  <span>{currentIndex + 1 === questions.length ? 'Xem kết quả' : 'Câu kế tiếp'}</span>
+                  <span>{currentIndex + 1 === questions.length ? tUi('Xem kết quả') : tUi('Câu kế tiếp')}</span>
                   <ArrowRight size={14} />
                 </Button>
               )}

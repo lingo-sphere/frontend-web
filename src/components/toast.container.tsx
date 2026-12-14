@@ -8,6 +8,7 @@
 import { useToastStore, type ToastType } from '@/store/toast.store'
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
+import { tUi } from '@/i18n/ui.text'
 
 function ToastIcon({ type }: { type: ToastType }) {
   switch (type) {
@@ -79,7 +80,7 @@ export function ToastContainer() {
             <button
               onClick={() => removeToast(item.id)}
               className="text-text-tertiary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
-              aria-label="Đóng thông báo"
+              aria-label={tUi('Đóng thông báo')}
             >
               <X className="w-4 h-4" />
             </button>

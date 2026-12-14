@@ -34,6 +34,7 @@ import {
   FLY_TARGETS,
   useFlyAnimationStore,
 } from "@/store/fly.animation.store";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const DictionaryModal = dynamic(
   () =>
@@ -60,6 +61,7 @@ interface UtilityHeaderProps {
 export const UtilityHeader = memo(function UtilityHeader({
   onAction,
 }: UtilityHeaderProps) {
+  useUiLanguage()
   const mounted = useMounted();
   const router = useRouter();
   const { currentLanguage, toggleLanguage, isVietnamese } = useLanguage();
@@ -191,7 +193,7 @@ export const UtilityHeader = memo(function UtilityHeader({
             <TooltipTrigger asChild>
               <Button
                 aria-label={
-                  theme === "light" ? "Bật dark mode" : "Bật light mode"
+                  theme === "light" ? tUi('Bật dark mode') : tUi('Bật light mode')
                 }
                 className="h-9 w-9 rounded-xl border-border cursor-pointer"
                 onClick={toggleTheme}

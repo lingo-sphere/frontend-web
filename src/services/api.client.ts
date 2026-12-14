@@ -14,6 +14,7 @@ import {
 import { coordinateTokenRefresh } from '@/lib/refresh-lock'
 import type { ApiResponse } from '@/types/api.types'
 import type { ZodType } from 'zod'
+import { tUi } from '@/i18n/ui.text'
 
 export { ApiRequestError }
 
@@ -198,8 +199,8 @@ apiClient.interceptors.response.use(
         clearAllAuthTokens()
         const isBlocked = isAccountBlockedMessage(errorMsg)
         const resolvedMsg = isBlocked
-          ? 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
-          : errorMsg || 'Phiên đăng nhập đã bị đăng xuất từ thiết bị khác'
+          ? tUi('Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.')
+          : errorMsg || tUi('Phiên đăng nhập đã bị đăng xuất từ thiết bị khác')
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
             new CustomEvent('lingosphere:session_terminated', {
@@ -214,7 +215,7 @@ apiClient.interceptors.response.use(
       }
 
       if (isAuthEndpoint) {
-        return Promise.reject(new ApiRequestError(errorMsg || 'Thông tin xác thực không chính xác', 401))
+        return Promise.reject(new ApiRequestError(errorMsg || tUi('Thông tin xác thực không chính xác'), 401))
       }
 
       const existingAccessToken = readStoredAccessToken()
@@ -269,8 +270,8 @@ apiClient.interceptors.response.use(
             const isBlocked = isAccountBlockedMessage(refreshMsg)
             const kickoutErr = new ApiRequestError(
               isBlocked
-                ? 'Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.'
-                : refreshMsg || 'Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.',
+                ? tUi('Tài khoản của bạn đã bị tạm khóa bởi Quản trị viên. Bạn đã bị đăng xuất.')
+                : refreshMsg || tUi('Tài khoản của bạn vừa được đăng nhập trên một thiết bị khác. Bạn đã bị đăng xuất.'),
               401,
             )
             processQueue(kickoutErr, null)
@@ -289,7 +290,7 @@ apiClient.interceptors.response.use(
           }
 
           if (isUnauthorizedError(refreshError)) {
-            const sessionExpiredError = new ApiRequestError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 401)
+            const sessionExpiredError = new ApiRequestError(tUi('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'), 401)
             processQueue(sessionExpiredError, null)
             clearAllAuthTokens()
             if (typeof window !== 'undefined') {
@@ -374,7 +375,7 @@ function parseWithSchema<T>(data: unknown, schema?: ZodType<T>, endpoint = ''): 
     .map((issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`)
     .join('; ')
   console.error(`[ZodValidationError] Endpoint ${endpoint}: ${errorDetails}`, parsed.error.issues)
-  throw new Error(`Dữ liệu từ máy chủ không đúng định dạng (${endpoint}): ${errorDetails}`)
+  throw new Error(tUi('Dữ liệu từ máy chủ không đúng định dạng ({{v0}}): {{v1}}', { v0: endpoint, v1: errorDetails }))
 }
 
 export const api = {

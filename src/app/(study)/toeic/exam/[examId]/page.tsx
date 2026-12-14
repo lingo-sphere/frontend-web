@@ -32,6 +32,7 @@ import { UserScoreUpgradeModal } from '@/features/user/components/user.score.upg
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { userService } from '@/features/user/services/user.service'
 import { toast } from '@/store/toast.store'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const getToeicStageStorageKey = (examId?: string) =>
   examId ? `toeic-stage:${examId}` : null
@@ -80,6 +81,7 @@ const formatExamTimeLeft = (totalSeconds: number) => {
 }
 
 export default function ToeicExamAppPage() {
+  useUiLanguage()
   const { i18n } = useTranslation()
   const navigate = useNavigate()
   const { examId } = useParams<{ examId?: string }>()
@@ -328,7 +330,7 @@ export default function ToeicExamAppPage() {
     if (currentUser) {
       setUser({ ...currentUser, ...payload, ...(updatedUser || {}) })
     }
-    toast.success('Đã cập nhật điểm kỷ lục mới vào hồ sơ học tập của bạn!')
+    toast.success(tUi('Đã cập nhật điểm kỷ lục mới vào hồ sơ học tập của bạn!'))
   }
 
   const isSystemPlacementExam = Boolean(
@@ -402,7 +404,7 @@ export default function ToeicExamAppPage() {
       if (!pageMountedRef.current) return
       if (submittedOk) {
         clearPersistedToeicStage(examId)
-        toast.success('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.')
+        toast.success(tUi('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.'))
         setShowExitConfirm(false)
         navigate(exitTarget)
       } else {
@@ -513,7 +515,7 @@ export default function ToeicExamAppPage() {
             open={shouldShowUpgradeModal}
             onClose={() => setHasDismissedUpgrade(true)}
             variant={isPlacementExam ? 'placement' : 'record'}
-            examTitle={examData?.title || 'Đề thi TOEIC'}
+            examTitle={examData?.title || tUi('Đề thi TOEIC')}
             currentScores={{
               total: currentTotal,
               listening: currentListening,
@@ -543,7 +545,7 @@ export default function ToeicExamAppPage() {
       <div className="min-h-[calc(100vh-72px)] bg-surface-secondary">
         <TestRunnerStartConfirmModal
           isOpen
-          title={examData?.title || 'Đề thi TOEIC'}
+          title={examData?.title || tUi('Đề thi TOEIC')}
           description={examData?.description}
           durationMinutes={
             examData?.duration_minutes || (is4SkillsExam ? 60 : 40)
@@ -552,8 +554,8 @@ export default function ToeicExamAppPage() {
           is4Skills={is4SkillsExam}
           skillsText={
             is4SkillsExam
-              ? '4 Kỹ năng (Nghe, Đọc, Nói, Viết)'
-              : '2 Kỹ năng (Nghe & Đọc)'
+              ? tUi('4 Kỹ năng (Nghe, Đọc, Nói, Viết)')
+              : tUi('2 Kỹ năng (Nghe & Đọc)')
           }
           onCancel={() => navigate('/placement-test')}
           onConfirmStart={startExam}

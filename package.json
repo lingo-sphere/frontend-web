@@ -6,7 +6,8 @@
     "dev": "next dev -p 5174",
     "build": "next build",
     "start": "next start -p 5174",
-    "lint": "eslint"
+    "lint": "eslint",
+    "i18n:check": "node scripts/i18n.check.mjs"
   },
   "dependencies": {
     "@designcodeio/threeui": "1.1.0",

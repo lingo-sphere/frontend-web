@@ -8,6 +8,7 @@
 import { X, History, Crown, RotateCcw, CheckCircle2, FileQuestion, Clock } from 'lucide-react'
 import { Button } from '@/components/button'
 import { TestAttemptItem } from '@/features/courses/types/test.runner.types'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface TestRunnerHistoryModalProps {
   isOpen: boolean
@@ -39,9 +40,9 @@ export function TestRunnerHistoryModal({
               <History size={20} />
             </div>
             <div>
-              <h4 className="text-base font-bold text-text-primary">Lịch sử làm bài kiểm tra</h4>
+              <h4 className="text-base font-bold text-text-primary">{tUi('Lịch sử làm bài kiểm tra')}</h4>
               <p className="text-xs text-text-secondary">
-                {testTitle} • Tổng cộng {attemptsList.length} lượt nộp bài
+                {testTitle} {tUi('• Tổng cộng')} {attemptsList.length} {tUi('lượt nộp bài')}
               </p>
             </div>
           </div>
@@ -57,7 +58,7 @@ export function TestRunnerHistoryModal({
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col items-center justify-center text-center">
             <div className="flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-0.5">
               <Crown size={13} className="text-amber-500 shrink-0" />
-              <span>Điểm cao nhất</span>
+              <span>{tUi('Điểm cao nhất')}</span>
             </div>
             <span className="text-xl font-black text-amber-600 dark:text-amber-400">
               {bestScore > 0 ? `${bestScore}%` : '--'}
@@ -67,7 +68,7 @@ export function TestRunnerHistoryModal({
           <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col items-center justify-center text-center">
             <div className="flex items-center gap-1 text-[11px] font-bold text-primary mb-0.5">
               <RotateCcw size={13} className="shrink-0" />
-              <span>Số lần làm</span>
+              <span>{tUi('Số lần làm')}</span>
             </div>
             <span className="text-xl font-black text-primary">{attemptsList.length}</span>
           </div>
@@ -75,7 +76,7 @@ export function TestRunnerHistoryModal({
           <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex flex-col items-center justify-center text-center">
             <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 mb-0.5">
               <CheckCircle2 size={13} className="text-indigo-500 shrink-0" />
-              <span>Lượt đạt chuẩn</span>
+              <span>{tUi('Lượt đạt chuẩn')}</span>
             </div>
             <span className="text-xl font-black text-indigo-600 dark:text-indigo-400">
               {attemptsList.filter((a) => a.is_passed || a.score >= passingScore).length}
@@ -90,9 +91,9 @@ export function TestRunnerHistoryModal({
                 <FileQuestion size={28} />
               </div>
               <div>
-                <h5 className="text-sm font-bold text-text-primary">Chưa có lượt làm bài nào</h5>
+                <h5 className="text-sm font-bold text-text-primary">{tUi('Chưa có lượt làm bài nào')}</h5>
                 <p className="text-xs text-text-secondary mt-1 max-w-xs mx-auto">
-                  Hãy hoàn thành bài kiểm tra lần đầu tiên để hệ thống tự động ghi nhận điểm và xây dựng lịch sử của bạn nhé.
+                  {tUi('Hãy hoàn thành bài kiểm tra lần đầu tiên để hệ thống tự động ghi nhận điểm và xây dựng lịch sử của bạn nhé.')}
                 </p>
               </div>
             </div>
@@ -108,14 +109,14 @@ export function TestRunnerHistoryModal({
                 const isRecord = bestScore > 0 && att.score === bestScore
                 const attemptDate = new Date(att.submitted_at)
                 const formattedDate = !isNaN(attemptDate.getTime())
-                  ? attemptDate.toLocaleString('vi-VN', {
+                  ? attemptDate.toLocaleString(uiLocale(), {
                       day: '2-digit',
                       month: '2-digit',
                       year: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
                     })
-                  : 'Vừa xong'
+                  : tUi('Vừa xong')
 
                 return (
                   <div
@@ -142,21 +143,21 @@ export function TestRunnerHistoryModal({
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-bold text-text-primary">
-                            Lần thi #{attemptsList.length - idx}
+                            {tUi('Lần thi #')}{attemptsList.length - idx}
                           </span>
                           {isRecord && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40">
                               <Crown size={10} className="text-amber-500" />
-                              Kỷ lục cao nhất
+                              {tUi('Kỷ lục cao nhất')}
                             </span>
                           )}
                           {isPassedAttempt ? (
                             <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                              Đạt chuẩn
+                              {tUi('Đạt chuẩn')}
                             </span>
                           ) : (
                             <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">
-                              Chưa đạt
+                              {tUi('Chưa đạt')}
                             </span>
                           )}
                         </div>
@@ -167,7 +168,7 @@ export function TestRunnerHistoryModal({
                           </span>
                           {typeof att.correct_count === 'number' && att.correct_count >= 0 && (
                             <span>
-                              • Đúng {att.correct_count}/{att.total_questions || totalQuestionsCount} câu
+                              {tUi('• Đúng')} {att.correct_count}/{att.total_questions || totalQuestionsCount} {tUi('câu')}
                             </span>
                           )}
                         </div>
@@ -185,7 +186,7 @@ export function TestRunnerHistoryModal({
                         }`}
                       >
                         {att.score}%
-                        <span className="block text-[10px] font-normal">{att.grading_version ? 'Điểm nội bộ' : 'Phiên bản cũ'}</span>
+                        <span className="block text-[10px] font-normal">{att.grading_version ? tUi('Điểm nội bộ') : tUi('Phiên bản cũ')}</span>
                         {Object.entries(att.skill_scores || {}).map(([skill, score]) => <span className="block text-[10px] font-normal" key={skill}>{skill}: {score}/100</span>)}
                       </span>
                     </div>
@@ -201,7 +202,7 @@ export function TestRunnerHistoryModal({
             onClick={onClose}
             className="rounded-xl px-5 text-xs font-bold cursor-pointer"
           >
-            Đóng
+            {tUi('Đóng')}
           </Button>
         </div>
       </div>

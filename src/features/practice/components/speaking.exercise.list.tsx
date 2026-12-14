@@ -13,6 +13,7 @@ import {
 } from '@/features/practice/components/practice.context.select'
 import { practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
 import type { SpeakingExercise } from '@/features/practice/types/speaking'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface SpeakingExerciseListProps {
   embedded?: boolean
@@ -265,8 +266,9 @@ function ExerciseCard({
   typeLabels: Record<string, string>
   isVietnamese: boolean
 }) {
+  useUiLanguage()
   const displayTitle = isVietnamese ? (exercise.title_vi || exercise.title) : exercise.title
-  const displayDescription = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? `Chủ đề: ${exercise.topic_name}` : 'Luyện kỹ năng nói tiếng Anh giao tiếp chuẩn quốc tế.')
+  const displayDescription = (isVietnamese ? (exercise.description_vi || exercise.description) : exercise.description) || (exercise.topic_name ? tUi('Chủ đề: {{v0}}', { v0: exercise.topic_name }) : tUi('Luyện kỹ năng nói tiếng Anh giao tiếp chuẩn quốc tế.'))
   const cefrLevel = exercise.cefr_level || 'B1'
   const typeLabel = typeLabels[exercise.exercise_type] || exercise.exercise_type
   const exerciseCode = `#SP-${String(exercise.id).slice(-3).toUpperCase()}`
@@ -286,7 +288,7 @@ function ExerciseCard({
     >
       <div className="absolute top-0 left-0 z-20 flex flex-col justify-center rounded-br-[36px] bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 px-4 py-2.5 pr-7 shadow-xs">
         <span className="text-xs font-black tracking-wider uppercase text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)] sm:text-sm">
-          BÀI NÓI {cefrLevel}
+          {tUi('BÀI NÓI')} {cefrLevel}
         </span>
         <span className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-100 sm:text-[11px] whitespace-nowrap">
           {typeLabel}
@@ -318,7 +320,7 @@ function ExerciseCard({
       <div className="absolute right-3.5 bottom-9 z-20 flex max-w-[70%] items-center justify-end gap-2.5">
         <div className="space-y-0.5 text-right text-[10px] font-semibold leading-tight text-slate-200/95 sm:text-[11px]">
           <div className="flex items-center justify-end gap-1.5">
-            <span>{exercise.total_attempts !== undefined ? `${exercise.total_attempts} lượt làm` : 'Phòng thu AI'}</span>
+            <span>{exercise.total_attempts !== undefined ? tUi('{{v0}} lượt làm', { v0: exercise.total_attempts }) : tUi('Phòng thu AI')}</span>
           </div>
           <div className="flex items-center justify-end gap-1.5 text-indigo-400 font-bold">
             <span>{practiceDifficultyLabel(exercise.difficulty_level || 'MEDIUM', isVietnamese)} · {cefrLevel}</span>

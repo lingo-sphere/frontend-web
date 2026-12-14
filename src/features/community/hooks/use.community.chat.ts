@@ -15,6 +15,7 @@ import type {
   EligibilityResponse,
   MessageReaction,
 } from '@/features/community/types/community.types';
+import { tUi } from '@/i18n/ui.text'
 
 export function useCommunityChat() {
   const user = useAuthStore((s) => s.user);
@@ -77,7 +78,7 @@ export function useCommunityChat() {
       setHasMore(Boolean(msgData?.has_more));
       setNextCursor(msgData?.next_cursor);
     } catch {
-      setErrorBanner('Không thể kết nối đến máy chủ cộng đồng');
+      setErrorBanner(tUi('Không thể kết nối đến máy chủ cộng đồng'));
     } finally {
       setIsLoading(false);
     }
@@ -110,7 +111,7 @@ export function useCommunityChat() {
           }
         }
       } catch {
-        if (isMounted) setErrorBanner('Không thể kết nối đến máy chủ cộng đồng');
+        if (isMounted) setErrorBanner(tUi('Không thể kết nối đến máy chủ cộng đồng'));
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -180,19 +181,19 @@ export function useCommunityChat() {
           socket.auth = { token: newToken };
           socket.connect();
         } else {
-          setErrorBanner('Phiên đăng nhập chat đã hết hạn');
+          setErrorBanner(tUi('Phiên đăng nhập chat đã hết hạn'));
         }
       } catch {
-        setErrorBanner('Phiên đăng nhập chat đã hết hạn');
+        setErrorBanner(tUi('Phiên đăng nhập chat đã hết hạn'));
       }
     });
 
     socket.on('auth:forbidden', (data: EligibilityResponse) => {
       setEligibility(data);
       if (data.status === 'BANNED') {
-        setErrorBanner(`Bạn đã bị cấm: ${data.banned_reason || 'Vi phạm tiêu chuẩn cộng đồng'}`);
+        setErrorBanner(tUi('Bạn đã bị cấm: {{v0}}', { v0: data.banned_reason || 'Vi phạm tiêu chuẩn cộng đồng' }));
       } else if (data.status === 'KICKED') {
-        setErrorBanner('Bạn đang trong thời gian chờ sau khi bị đuổi khỏi phòng chat');
+        setErrorBanner(tUi('Bạn đang trong thời gian chờ sau khi bị đuổi khỏi phòng chat'));
       }
     });
 
@@ -268,7 +269,7 @@ export function useCommunityChat() {
 
     socket.on('member:muted', (data: { target_user_id: string; muted_until: string }) => {
       if (user?.user_id === data.target_user_id) {
-        setErrorBanner(`Bạn vừa bị cấm phát ngôn trong phòng chat đến ${new Date(data.muted_until).toLocaleTimeString()}`);
+        setErrorBanner(tUi('Bạn vừa bị cấm phát ngôn trong phòng chat đến {{v0}}', { v0: new Date(data.muted_until).toLocaleTimeString() }));
       }
     });
 
@@ -280,12 +281,12 @@ export function useCommunityChat() {
     });
 
     socket.on('member:kicked', (data: { message: string; kicked_cooldown_until: string }) => {
-      setErrorBanner(data.message || 'Bạn đã bị đuổi khỏi phòng chat');
+      setErrorBanner(data.message || tUi('Bạn đã bị đuổi khỏi phòng chat'));
       socket.disconnect();
     });
 
     socket.on('member:banned', (data: { message: string; reason: string }) => {
-      setErrorBanner(data.message || 'Bạn đã bị cấm tham gia cộng đồng');
+      setErrorBanner(data.message || tUi('Bạn đã bị cấm tham gia cộng đồng'));
       socket.disconnect();
     });
 

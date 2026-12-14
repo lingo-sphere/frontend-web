@@ -21,6 +21,7 @@ import { useReviewMistakeMutation } from '@/features/practice/hooks/use.mistake.
 import type { UserMistakeItem } from '@/features/practice/types/mistake'
 import { MistakeStatus } from '@/features/practice/types/mistake'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface MistakeReviewModalProps {
   open: boolean
@@ -55,6 +56,7 @@ export function MistakeReviewModal(props: MistakeReviewModalProps) {
 }
 
 function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeReviewModalProps) {
+  useUiLanguage()
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [revealed, setRevealed] = useState(false)
   const [error, setError] = useState('')
@@ -69,34 +71,35 @@ function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeRe
     try {
       await mutation.mutateAsync({ mistakeId: mistake._id, payload: { is_correct: correct, user_answer: JSON.stringify(answers) } })
       setRevealed(true); onSuccess?.()
-    } catch { setError('Không thể lưu kết quả ôn tập. Vui lòng thử lại.') }
+    } catch { setError(tUi('Không thể lưu kết quả ôn tập. Vui lòng thử lại.')) }
   }
-  return <div role="dialog" aria-modal="true" aria-label="Ôn tập nghe" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+  return <div role="dialog" aria-modal="true" aria-label={tUi('Ôn tập nghe')} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
     <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface p-6 space-y-5">
-      <div className="flex justify-between gap-3"><h3 className="font-bold">Ôn tập nghe · {mistake.question_text}</h3><button type="button" aria-label="Đóng" onClick={onClose}><X size={20} /></button></div>
-      {review.image_url && <img src={review.image_url} alt="Hình minh họa bài nghe" className="max-h-64 mx-auto rounded-xl" />}
+      <div className="flex justify-between gap-3"><h3 className="font-bold">{tUi('Ôn tập nghe ·')} {mistake.question_text}</h3><button type="button" aria-label={tUi('Đóng')} onClick={onClose}><X size={20} /></button></div>
+      {review.image_url && <img src={review.image_url} alt={tUi('Hình minh họa bài nghe')} className="max-h-64 mx-auto rounded-xl" />}
       {review.audio_url ? (
         <CustomAudioPlayer
           src={review.audio_url}
           startTime={review.start_time}
           endTime={review.end_time}
-          title="Audio bài nghe ôn tập"
+          title={tUi('Audio bài nghe ôn tập')}
         />
       ) : (
-        <p>Audio của bài nghe hiện không khả dụng.</p>
+        <p>{tUi('Audio của bài nghe hiện không khả dụng.')}</p>
       )}
-      {questions.map((q, i) => <fieldset key={i} className="rounded-xl border border-border p-4 space-y-2"><legend className="px-1 font-semibold">Câu {i + 1}{q.was_incorrect ? ' · Đã sai lần trước' : ''}</legend><p>{q.question_text}</p>
-        {q.options?.length ? q.options.map(o => <label key={o.key} className="flex gap-2 p-2"><input type="radio" name={`review-${i}`} value={o.key} checked={answers[i] === o.key} disabled={revealed} onChange={() => setAnswers(v => ({ ...v, [i]: o.key }))} />{o.key}. {o.text}</label>) : <input className="w-full rounded-xl border border-border p-2" value={answers[i] || ''} disabled={revealed} onChange={e => setAnswers(v => ({ ...v, [i]: e.target.value }))} placeholder="Nhập từ nghe được" />}
-        {revealed && <p className="text-sm text-indigo-600">Đáp án: {q.correct_answer}</p>}
+      {questions.map((q, i) => <fieldset key={i} className="rounded-xl border border-border p-4 space-y-2"><legend className="px-1 font-semibold">{tUi('Câu')} {i + 1}{q.was_incorrect ? tUi(' · Đã sai lần trước') : ''}</legend><p>{q.question_text}</p>
+        {q.options?.length ? q.options.map(o => <label key={o.key} className="flex gap-2 p-2"><input type="radio" name={`review-${i}`} value={o.key} checked={answers[i] === o.key} disabled={revealed} onChange={() => setAnswers(v => ({ ...v, [i]: o.key }))} />{o.key}. {o.text}</label>) : <input className="w-full rounded-xl border border-border p-2" value={answers[i] || ''} disabled={revealed} onChange={e => setAnswers(v => ({ ...v, [i]: e.target.value }))} placeholder={tUi('Nhập từ nghe được')} />}
+        {revealed && <p className="text-sm text-indigo-600">{tUi('Đáp án:')} {q.correct_answer}</p>}
       </fieldset>)}
       {error && <p role="alert" className="text-red-600">{error}</p>}
-      {!revealed && <Button onClick={submit} disabled={mutation.isPending || questions.length === 0 || questions.some((_, i) => !answers[i]?.trim())}>Kiểm tra và lưu kết quả</Button>}
-      {revealed && <Button onClick={onClose}>Hoàn tất</Button>}
+      {!revealed && <Button onClick={submit} disabled={mutation.isPending || questions.length === 0 || questions.some((_, i) => !answers[i]?.trim())}>{tUi('Kiểm tra và lưu kết quả')}</Button>}
+      {revealed && <Button onClick={onClose}>{tUi('Hoàn tất')}</Button>}
     </div>
   </div>
 }
 
 function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: MistakeReviewModalProps) {
+  useUiLanguage()
   const [selectedOption, setSelectedOption] = useState<string | null>(null)
   const [fillBlankInput, setFillBlankInput] = useState<string>('')
   const [reorderSelectedWords, setReorderSelectedWords] = useState<string[]>([])
@@ -234,7 +237,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
       playLearningSoundEffect(res.is_correct ? 'correct' : 'incorrect')
       onSuccess?.()
     } catch {
-      toast.error('Chưa lưu được kết quả ôn tập. Vui lòng thử lại.')
+      toast.error(tUi('Chưa lưu được kết quả ôn tập. Vui lòng thử lại.'))
     }
   }
 
@@ -267,18 +270,18 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
             </div>
             <div>
               <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                <span>Ôn tập ngắt quãng (SRS)</span>
+                <span>{tUi('Ôn tập ngắt quãng (SRS)')}</span>
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
-                  Chuỗi đúng: {mistake.consecutive_correct}/3
+                  {tUi('Chuỗi đúng:')} {mistake.consecutive_correct}/3
                 </span>
                 <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary border border-border">
-                  {questionType === 'MULTIPLE_CHOICE' && 'Trắc nghiệm'}
-                  {questionType === 'FILL_BLANK' && 'Điền từ'}
-                  {questionType === 'ORDERING' && 'Ghép câu'}
+                  {questionType === 'MULTIPLE_CHOICE' && tUi('Trắc nghiệm')}
+                  {questionType === 'FILL_BLANK' && tUi('Điền từ')}
+                  {questionType === 'ORDERING' && tUi('Ghép câu')}
                 </span>
               </h3>
               <p className="text-[11px] text-text-secondary">
-                {mistake.topic_name_vi || mistake.topic_tags[0] || 'Câu hỏi cần ôn tập'}
+                {mistake.topic_name_vi || mistake.topic_tags[0] || tUi('Câu hỏi cần ôn tập')}
               </p>
             </div>
           </div>
@@ -296,11 +299,11 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
           <div className="p-4 rounded-2xl bg-surface-secondary border border-border space-y-2">
             <div className="flex items-center justify-between text-[11px] text-text-secondary">
               <span className="font-semibold text-rose-600 dark:text-rose-400 line-clamp-1">
-                Lần làm trước: Bạn đã chọn &ldquo;{mistake.user_answer || 'Chưa có'}&rdquo; (Chưa đúng)
+                Lần làm trước: Bạn đã chọn &ldquo;{mistake.user_answer || tUi('Chưa có')}&rdquo; (Chưa đúng)
               </span>
               <span className="flex items-center gap-1 shrink-0">
                 <Calendar size={12} />
-                <span>Cần ôn</span>
+                <span>{tUi('Cần ôn')}</span>
               </span>
             </div>
             <p className="text-sm font-bold text-text-primary leading-relaxed">
@@ -309,7 +312,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
           </div>
 
           {mistake.question_data?.course_review?.image_url && (
-            <img src={resolveMediaUrl(mistake.question_data.course_review.image_url)} alt="Hình minh họa câu hỏi" className="max-h-64 mx-auto rounded-xl" />
+            <img src={resolveMediaUrl(mistake.question_data.course_review.image_url)} alt={tUi('Hình minh họa câu hỏi')} className="max-h-64 mx-auto rounded-xl" />
           )}
           {mistake.question_data?.course_review?.audio_url && (
             <CustomAudioPlayer src={resolveMediaUrl(mistake.question_data.course_review.audio_url)} />
@@ -366,7 +369,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
           {questionType === 'FILL_BLANK' && (
             <div className="space-y-3 pt-1">
               <label className="text-xs font-semibold text-text-secondary">
-                Nhập từ hoặc cụm từ chính xác:
+                {tUi('Nhập từ hoặc cụm từ chính xác:')}
               </label>
               <input
                 type="text"
@@ -379,7 +382,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                     handleSubmitReview()
                   }
                 }}
-                placeholder="Nhập câu trả lời của bạn..."
+                placeholder={tUi('Nhập câu trả lời của bạn...')}
                 className={`w-full rounded-2xl border px-4 py-3 text-sm font-medium text-text-primary placeholder:text-text-tertiary transition-all ${
                   isAnswerRevealed
                     ? reviewResult?.is_correct
@@ -391,7 +394,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
 
               {isAnswerRevealed && !reviewResult?.is_correct && (
                 <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30 p-3 text-xs text-rose-950 dark:text-rose-200">
-                  <span className="font-semibold text-rose-600 dark:text-rose-400">Đáp án chính xác: </span>
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">{tUi('Đáp án chính xác:')} </span>
                   <span className="font-bold">{mistake.correct_answer}</span>
                 </div>
               )}
@@ -405,7 +408,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
               <div className="min-h-[64px] rounded-2xl border-2 border-dashed border-rose-400/40 bg-surface-secondary/40 p-3 flex flex-wrap items-center gap-2">
                 {reorderSelectedWords.length === 0 ? (
                   <span className="text-xs text-text-tertiary select-none">
-                    Nhấp vào các khối từ bên dưới để ghép thành câu hoàn chỉnh...
+                    {tUi('Nhấp vào các khối từ bên dưới để ghép thành câu hoàn chỉnh...')}
                   </span>
                 ) : (
                   reorderSelectedWords.map((word, idx) => (
@@ -426,14 +429,14 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
               {/* Word Bank */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] text-text-tertiary font-semibold uppercase tracking-wider">
-                  <span>Ngân hàng từ:</span>
+                  <span>{tUi('Ngân hàng từ:')}</span>
                   {reorderSelectedWords.length > 0 && !isAnswerRevealed && (
                     <button
                       type="button"
                       onClick={handleResetReorder}
                       className="text-text-secondary hover:text-rose-600 dark:hover:text-rose-400 transition-colors lowercase font-normal cursor-pointer"
                     >
-                      Đặt lại
+                      {tUi('Đặt lại')}
                     </button>
                   )}
                 </div>
@@ -465,7 +468,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
 
               {isAnswerRevealed && !reviewResult?.is_correct && (
                 <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30 p-3 text-xs text-rose-950 dark:text-rose-200">
-                  <span className="font-semibold text-rose-600 dark:text-rose-400">Đáp án chính xác: </span>
+                  <span className="font-semibold text-rose-600 dark:text-rose-400">{tUi('Đáp án chính xác:')} </span>
                   <span className="font-bold">{mistake.correct_answer}</span>
                 </div>
               )}
@@ -493,19 +496,19 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                 {reviewResult.status === MistakeStatus.MASTERED ? (
                   <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-bold text-[10px]">
                     <Award size={12} />
-                    <span>Đã làm chủ hoàn toàn!</span>
+                    <span>{tUi('Đã làm chủ hoàn toàn!')}</span>
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-[11px] font-semibold text-text-secondary">
                     <Flame size={12} className="text-amber-500" />
-                    <span>Tiến độ: {reviewResult.consecutive_correct}/3</span>
+                    <span>{tUi('Tiến độ:')} {reviewResult.consecutive_correct}/3</span>
                   </span>
                 )}
               </div>
 
               {mistake.explanation && (
                 <div className="pt-2 border-t border-border/50 text-[11px] leading-relaxed">
-                  <strong>Giải thích: </strong>
+                  <strong>{tUi('Giải thích:')} </strong>
                   <span>{mistake.explanation}</span>
                 </div>
               )}
@@ -516,7 +519,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-surface-secondary/50">
           <span className="text-xs text-text-tertiary">
-            {isAnswerRevealed ? 'Đã lưu kết quả ôn tập' : 'Nhập hoặc chọn đáp án đúng'}
+            {isAnswerRevealed ? tUi('Đã lưu kết quả ôn tập') : tUi('Nhập hoặc chọn đáp án đúng')}
           </span>
 
           <div className="flex items-center gap-2">
@@ -528,7 +531,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                 className="bg-rose-600 hover:bg-rose-700 text-white cursor-pointer px-4 gap-1.5"
               >
                 <Sparkles size={14} />
-                <span>{reviewMutation.isPending ? 'Đang lưu...' : 'Xác nhận đáp án'}</span>
+                <span>{reviewMutation.isPending ? tUi('Đang lưu...') : tUi('Xác nhận đáp án')}</span>
               </Button>
             ) : (
               <Button
@@ -536,7 +539,7 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
                 size="sm"
                 className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer px-4"
               >
-                Đóng
+                {tUi('Đóng')}
               </Button>
             )}
           </div>

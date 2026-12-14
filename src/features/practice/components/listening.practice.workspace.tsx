@@ -23,6 +23,7 @@ import type {
   ListeningGroup,
   ListeningKind,
 } from '@/features/practice/types/listening-lifecycle'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 function LiveDictationInput({
   sessionId,
@@ -53,6 +54,7 @@ function LiveDictationInput({
   onNext?: () => void
   onChange: (value: string) => void
 }) {
+  useUiLanguage()
   const [feedback, setFeedback] = useState<{ answer: string; correct: boolean } | null>(null)
   const [unavailable, setUnavailable] = useState(false)
   const composing = useRef(false)
@@ -125,7 +127,7 @@ function LiveDictationInput({
         disabled={disabled}
         maxLength={3000}
         style={isLongSentenceBlank ? undefined : { width: `${widthCh}ch` }}
-        title={unavailable && !current ? 'Chưa kiểm tra được, hãy thử sửa lại.' : undefined}
+        title={unavailable && !current ? tUi('Chưa kiểm tra được, hãy thử sửa lại.') : undefined}
         onFocus={onFocus}
         onCompositionStart={() => {
           composing.current = true
@@ -180,6 +182,7 @@ export function ListeningPracticeWorkspace({
   onStarted: (id: string) => void
   onBack: () => void
 }) {
+  useUiLanguage()
   const { i18n } = useTranslation(),
     vi = i18n.language === 'vi'
   const [preset, setPreset] = useState('standard')
@@ -259,7 +262,7 @@ export function ListeningPracticeWorkspace({
       blankInputs.current[key]?.focus({ preventScroll: true })
     } catch (failure) {
       setHintError(
-        failure instanceof Error ? failure.message : 'Không lấy được gợi ý',
+        failure instanceof Error ? failure.message : tUi('Không lấy được gợi ý'),
       )
     } finally {
       setHintBusy('')
@@ -1173,6 +1176,7 @@ function ListeningSegmentAudio({
   onPrevious?: () => void
   onNext?: () => void
 }) {
+  useUiLanguage()
   const audio = useRef<HTMLAudioElement>(null)
   const media = useListeningMedia(group.audio)
   const seekableMediaUrl = useSeekableAudioSrc(media.url)
@@ -1238,7 +1242,7 @@ function ListeningSegmentAudio({
       setIsAuthorized(false)
     } catch (failure) {
       setError(
-        failure instanceof Error ? failure.message : 'Không lưu được lượt nghe',
+        failure instanceof Error ? failure.message : tUi('Không lưu được lượt nghe'),
       )
       completing.current = false
       setCompletionFailed(true)
@@ -1302,7 +1306,7 @@ function ListeningSegmentAudio({
       await element.play()
     } catch (failure) {
       setError(
-        failure instanceof Error ? failure.message : 'Không phát được audio',
+        failure instanceof Error ? failure.message : tUi('Không phát được audio'),
       )
       try { await onRefresh() } catch { setPending(false) }
     } finally {

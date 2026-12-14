@@ -41,6 +41,7 @@ import { getAutoAdvanceDelay } from "@/features/vocabulary/lib/practice-controls
 import { useMobilePractice } from "@/features/vocabulary/hooks/use.mobile.practice";
 import { useSettings } from "@/features/settings/store/settings.store";
 import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface VocabularyLearningSessionProps {
   deck?: VocabularyDeck;
@@ -123,6 +124,7 @@ export function VocabularyLearningSession({
   onExit,
   onAction,
 }: VocabularyLearningSessionProps) {
+  useUiLanguage()
   const { i18n } = useTranslation();
   const isVietnamese = i18n.language === "vi";
 
@@ -286,7 +288,7 @@ export function VocabularyLearningSession({
     };
   }, [currentQuestion?.question_id, userInput, selectedOptionId]);
   const saveState = (action: "SAVE" | "PAUSE" | "RESUME") => {
-    if (!sessionId) return Promise.reject(new Error("Phiên chưa sẵn sàng"));
+    if (!sessionId) return Promise.reject(new Error(tUi('Phiên chưa sẵn sàng')));
     const draft = { ...draftRef.current };
     return serialize(async () => {
       const result = await vocabularyService.saveLearningSession(sessionId, {

@@ -10,6 +10,7 @@ import {
   resolvePhonemeStatus,
   stripPhonemeSlashes,
 } from '@/features/practice/lib/pronunciation.helpers'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface PhonemeDetailDrawerProps {
   isOpen: boolean
@@ -29,6 +30,7 @@ export function PhonemeDetailDrawer({
   onPlaySound,
   onStartTargetedPractice,
 }: PhonemeDetailDrawerProps) {
+  useUiLanguage()
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
 
@@ -98,7 +100,7 @@ export function PhonemeDetailDrawer({
                 type="button"
                 onClick={onPlaySound}
                 className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white shadow-md transition hover:bg-primary-hover active:scale-95 cursor-pointer"
-                title="Nghe lại âm này"
+                title={tUi('Nghe lại âm này')}
               >
                 <Volume2 size={24} />
               </button>

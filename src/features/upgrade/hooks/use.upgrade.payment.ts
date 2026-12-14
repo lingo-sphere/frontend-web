@@ -13,6 +13,7 @@ import { getRemainingSubscriptionText } from '@/layouts/header.utils'
 import { getPlans, type Plan } from '@/features/upgrade/components/upgrade.data'
 import { useSubscriptionPlansQuery } from '@/features/upgrade/hooks/use.subscription.query'
 import { Analytics } from '@/lib/posthog'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface UseUpgradePaymentOptions {
   open: boolean
@@ -91,12 +92,12 @@ export function useUpgradePayment({ open, onOpenChange }: UseUpgradePaymentOptio
               : { en: '1 Month', vi: '1 tháng' }
 
           const formattedPerMonth = isMonthly
-            ? `${new Intl.NumberFormat('vi-VN').format(dp.price)}đ/tháng`
+            ? tUi('{{v0}}đ/tháng', { v0: new Intl.NumberFormat(uiLocale()).format(dp.price) })
             : isQuarterly
-            ? `~${new Intl.NumberFormat('vi-VN').format(Math.round(dp.price / 3))}đ/tháng`
+            ? tUi('~{{v0}}đ/tháng', { v0: new Intl.NumberFormat(uiLocale()).format(Math.round(dp.price / 3)) })
             : isYearly
-            ? `~${new Intl.NumberFormat('vi-VN').format(Math.round(dp.price / 12))}đ/tháng`
-            : 'Trọn đời'
+            ? tUi('~{{v0}}đ/tháng', { v0: new Intl.NumberFormat(uiLocale()).format(Math.round(dp.price / 12)) })
+            : tUi('Trọn đời')
 
           const originalPriceNum = dp.original_price ? Number(dp.original_price) : 0
 
@@ -174,10 +175,10 @@ export function useUpgradePayment({ open, onOpenChange }: UseUpgradePaymentOptio
     )
     const planName =
       selectedPlan === '1-month'
-        ? '+30 ngày'
+        ? tUi('+30 ngày')
         : selectedPlan === '3-month'
-        ? '+90 ngày'
-        : '+1 năm'
+        ? tUi('+90 ngày')
+        : tUi('+1 năm')
     return isVietnamese
       ? `Đến ngày ${formatted} (${planName})`
       : `Until ${formatted} (${planName})`

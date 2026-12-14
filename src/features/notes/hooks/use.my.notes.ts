@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { courseService, type UserCourseNoteItem } from '@/features/courses/services/course.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { toast } from '@/store/toast.store'
+import { tUi } from '@/i18n/ui.text'
 
 export const MY_NOTES_QUERY_KEY = ['my-course-notes'] as const
 
@@ -26,10 +27,10 @@ export function useDeleteCourseNoteMutation() {
     mutationFn: (noteId: string) => courseService.deleteCourseNote(noteId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: MY_NOTES_QUERY_KEY })
-      toast.success('Đã xóa ghi chú bài học thành công!')
+      toast.success(tUi('Đã xóa ghi chú bài học thành công!'))
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : 'Không thể xóa ghi chú bài học.'
+      const msg = err instanceof Error ? err.message : tUi('Không thể xóa ghi chú bài học.')
       toast.error(msg)
     },
   })

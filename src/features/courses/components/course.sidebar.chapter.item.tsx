@@ -12,6 +12,7 @@ import type { Chapter, Lesson } from '@/features/courses/types/course'
 import { toast } from '@/store/toast.store'
 import { CourseSidebarLessonRow } from '@/features/courses/components/course.sidebar.lesson.row'
 import { CourseSidebarChallengeTestCard } from '@/features/courses/components/course.sidebar.challenge.test.card'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseSidebarChapterItemProps {
   chapter: Chapter
@@ -97,35 +98,35 @@ export function CourseSidebarChapterItem({
                   : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60'
               }`}
             >
-              Chương {chapter.order || chIdx + 1}
+              {tUi('Chương')} {chapter.order || chIdx + 1}
             </span>
 
             {isLockedByReminder ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300">
                 <Lock size={10} />
-                <span>Khóa do vắng ({violationCount || 5}/5)</span>
+                <span>{tUi('Khóa do vắng (')}{violationCount || 5}/5)</span>
               </span>
             ) : isChapterLocked ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                 <Lock size={10} />
-                <span>Đang khóa</span>
+                <span>{tUi('Đang khóa')}</span>
               </span>
             ) : isChapterCompleted ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <CheckCircle2 size={10} />
                 <span>
-                  Hoàn thành
+                  {tUi('Hoàn thành')}
                   {challengeScore >= passingScore ? ` (${challengeScore}%)` : ''}
                 </span>
               </span>
             ) : hasTakenChallenge ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                 <RotateCcw size={10} />
-                <span>Chưa đạt ({challengeScore}%)</span>
+                <span>{tUi('Chưa đạt (')}{challengeScore}%)</span>
               </span>
             ) : (
               <span className="inline-flex items-center rounded-md border border-sky-200/90 bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-300">
-                Đang học
+                {tUi('Đang học')}
               </span>
             )}
           </div>
@@ -141,7 +142,7 @@ export function CourseSidebarChapterItem({
           </div>
 
           <div className="text-[11px] font-semibold text-text-tertiary tabular-nums">
-            {chCompleted}/{chTotal} bài • ~{Math.round(chTotal * 8)} phút
+            {chCompleted}/{chTotal} {tUi('bài • ~')}{Math.round(chTotal * 8)} {tUi('phút')}
           </div>
         </div>
 
@@ -164,15 +165,15 @@ export function CourseSidebarChapterItem({
                 onSelect={() => {
                   if (isLockedByReminder) {
                     toast.error(
-                      'Chương này đang bị khóa do bạn đã vắng mặt 5 lần nhắc học. Vui lòng thi lại bài kiểm tra của chương trước để mở khóa!',
-                      'Chương bị khóa',
+                      tUi('Chương này đang bị khóa do bạn đã vắng mặt 5 lần nhắc học. Vui lòng thi lại bài kiểm tra của chương trước để mở khóa!'),
+                      tUi('Chương bị khóa'),
                     )
                     return
                   }
                   if (isChapterLocked) {
                     toast.warning(
-                      `Chương này đang bị khóa! Bạn cần làm bài test thử thách của Chương ${prevChapter?.order || chIdx} (đạt tối thiểu ${prevChapter?.challengeTest?.passingScore || 80}%) để mở khóa nhé.`,
-                      'Chương đang khóa',
+                      tUi('Chương này đang bị khóa! Bạn cần làm bài test thử thách của Chương {{v0}} (đạt tối thiểu {{v1}}%) để mở khóa nhé.', { v0: prevChapter?.order || chIdx, v1: prevChapter?.challengeTest?.passingScore || 80 }),
+                      tUi('Chương đang khóa'),
                     )
                     return
                   }
@@ -182,13 +183,13 @@ export function CourseSidebarChapterItem({
                   if (!isEnrolled) {
                     e.stopPropagation()
                     toast.warning(
-                      'Vui lòng mua khóa học để ghi nhận tiến độ bài học!',
+                      tUi('Vui lòng mua khóa học để ghi nhận tiến độ bài học!'),
                     )
                     return
                   }
                   if (isChapterLocked) {
                     e.stopPropagation()
-                    toast.warning('Chương này đang bị khóa!')
+                    toast.warning(tUi('Chương này đang bị khóa!'))
                     return
                   }
                   onToggleLessonComplete(lesson.id, e)
@@ -197,8 +198,8 @@ export function CourseSidebarChapterItem({
                   e.stopPropagation()
                   if (!isEnrolled) {
                     toast.warning(
-                      'Vui lòng mua khóa học để tải tài liệu!',
-                      'Yêu cầu mở khóa',
+                      tUi('Vui lòng mua khóa học để tải tài liệu!'),
+                      tUi('Yêu cầu mở khóa'),
                     )
                     return
                   }
@@ -222,8 +223,8 @@ export function CourseSidebarChapterItem({
             onTakeTest={() => {
               if (isChapterLocked) {
                 toast.warning(
-                  `Chương này đang bị khóa! Bạn cần vượt qua bài test thử thách của Chương ${prevChapter?.order || chIdx} (đạt tối thiểu ${prevChapter?.challengeTest?.passingScore || 80}%) để mở khóa nhé.`,
-                  'Chương đang khóa',
+                  tUi('Chương này đang bị khóa! Bạn cần vượt qua bài test thử thách của Chương {{v0}} (đạt tối thiểu {{v1}}%) để mở khóa nhé.', { v0: prevChapter?.order || chIdx, v1: prevChapter?.challengeTest?.passingScore || 80 }),
+                  tUi('Chương đang khóa'),
                 )
                 return
               }

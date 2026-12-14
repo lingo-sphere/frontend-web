@@ -18,6 +18,7 @@ import type {
   GrammarSession,
   GrammarQuestionItem,
 } from '@/features/practice/types/grammar-practice'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface GrammarWorkspaceProps {
   session: GrammarSession
@@ -34,6 +35,7 @@ export function GrammarWorkspace({
   onRetry,
   backLabel,
 }: GrammarWorkspaceProps) {
+  useUiLanguage()
   const state = useGrammarSession(session, userId)
   const {
     index: currentIndex,
@@ -84,7 +86,7 @@ export function GrammarWorkspace({
       onClose()
     } catch {
       setExitError(
-        'Chưa đồng bộ được bản nháp. Hãy thử lại hoặc tiếp tục làm bài.',
+        tUi('Chưa đồng bộ được bản nháp. Hãy thử lại hoặc tiếp tục làm bài.'),
       )
       setShowExitConfirm(false)
       state.setPaused(false)
@@ -113,7 +115,7 @@ export function GrammarWorkspace({
   if (!currentQuestion) {
     return (
       <p role="alert">
-        Phiên không có câu hỏi. <Button onClick={onClose}>Quay lại</Button>
+        {tUi('Phiên không có câu hỏi.')} <Button onClick={onClose}>{tUi('Quay lại')}</Button>
       </p>
     )
   }
@@ -196,9 +198,9 @@ export function GrammarWorkspace({
         isOpen={showExitConfirm}
         onClose={handleResume}
         onConfirmExit={handleConfirmExit}
-        title="Tạm dừng bài luyện ngữ pháp?"
-        description="Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn dừng bài luyện tập ngữ pháp này?"
-        savedNotice="Đáp án và thời gian được lưu để làm tiếp. Câu sai chưa được thêm vào Sổ tay lỗi sai; bạn cần mở lại phiên và nộp cả bài thành công."
+        title={tUi('Tạm dừng bài luyện ngữ pháp?')}
+        description={tUi('Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn dừng bài luyện tập ngữ pháp này?')}
+        savedNotice={tUi('Đáp án và thời gian được lưu để làm tiếp. Câu sai chưa được thêm vào Sổ tay lỗi sai; bạn cần mở lại phiên và nộp cả bài thành công.')}
       />
     </PracticeKeyboard>
   )

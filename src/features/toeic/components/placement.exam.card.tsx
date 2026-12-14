@@ -79,7 +79,7 @@ export function PlacementExamCard({
           onStartExam(exam._id)
         }
       }}
-      className="group relative w-full overflow-hidden rounded-[32px] border border-indigo-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/60 hover:shadow-2xl hover:shadow-indigo-950/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
+      className="@container group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[32px] border border-indigo-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/60 hover:shadow-2xl hover:shadow-indigo-950/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
     >
       <div className="relative min-h-[190px] sm:min-h-[210px] w-full overflow-hidden bg-[#151C6B]">
         <svg
@@ -145,7 +145,7 @@ export function PlacementExamCard({
                 </span>
               </div>
 
-              <h3 className="text-lg sm:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-2 break-words">
+              <h3 className="text-lg @2xl:text-2xl font-black uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] line-clamp-2 break-words">
                 {exam.title}
               </h3>
               <p className="text-xs sm:text-sm font-medium text-indigo-50/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] line-clamp-2 leading-relaxed">
@@ -164,8 +164,8 @@ export function PlacementExamCard({
         </div>
       </div>
 
-      <div className="relative z-10 p-6 sm:p-7 pt-4 sm:pt-5 bg-surface dark:bg-card">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="relative z-10 flex-1 p-6 sm:p-7 pt-4 sm:pt-5 bg-surface dark:bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-5 sm:gap-6 shrink-0">
             <div className="flex flex-col items-center justify-center text-center">
               <div className="relative flex h-16 w-16 sm:h-18 sm:w-18 items-center justify-center rounded-full border-2 border-amber-400/80 bg-gradient-to-b from-surface to-surface-subtle shadow-md dark:border-amber-400/60">
@@ -184,7 +184,7 @@ export function PlacementExamCard({
             <div className="hidden sm:block h-28 w-[1.5px] bg-slate-200 dark:bg-slate-700/80 shrink-0" />
           </div>
 
-          <div className="flex-1 space-y-2.5 min-w-0">
+          <div className="flex-1 basis-56 space-y-2.5 min-w-0">
             <div className="flex items-center gap-3">
               <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-800 text-white shadow-xs">
                 <Headphones size={15} />
@@ -246,14 +246,14 @@ export function PlacementExamCard({
             </div>
           </div>
 
-          <div className="flex sm:flex-col justify-end items-end shrink-0 pt-2 md:pt-0">
+          <div className="flex w-full @2xl:w-auto justify-end shrink-0">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 onStartExam(exam._id)
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-indigo-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
+              className="w-full @2xl:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-indigo-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
             >
               <span>{isVietnamese ? 'Bắt đầu làm bài thi' : 'Start Placement Exam'}</span>
               <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />

@@ -19,6 +19,7 @@ import { courseKeys } from '@/features/courses/keys/course.keys'
 import { toast } from '@/store/toast.store'
 import { CourseWorkspaceTabs } from '@/features/courses/components/course.workspace.tabs'
 import { CourseWorkspaceSidebar } from '@/features/courses/components/course.workspace.sidebar'
+import { CourseTestStartPrompt } from '@/features/courses/components/course.test.start.prompt'
 import { CourseScheduleBanner } from '@/features/courses/components/course.schedule.banner'
 import { CourseScheduleModal } from '@/features/courses/components/course.schedule.modal'
 import { CourseLandingView } from '@/features/courses/components/course.landing.view'
@@ -90,6 +91,9 @@ export function CourseDetailClient({
     handleAddReview,
     handleAddToCart,
     handleTakeTest,
+    pendingTestStart,
+    confirmPendingTestStart,
+    cancelPendingTestStart,
     user,
     isAuthenticated,
     isInCart,
@@ -266,7 +270,22 @@ export function CourseDetailClient({
       <CourseWorkspaceHeader
         courseTitle={course.title}
         onBack={handleBack}
-        onOpenRating={() => setShowRatingModal(true)}
+        onOpenRating={() => {
+          const alreadyReviewed = Boolean(
+            user?.user_id &&
+              (course.reviews || []).some((r) => r.userId && String(r.userId) === String(user.user_id))
+          )
+          if (alreadyReviewed) {
+            toast.info(
+              isVietnamese
+                ? 'Bạn đã đánh giá khóa học này rồi. Mỗi tài khoản chỉ được đánh giá một lần.'
+                : 'You have already reviewed this course. Each account can review a course only once.',
+              isVietnamese ? 'Đã đánh giá' : 'Already reviewed'
+            )
+            return
+          }
+          setShowRatingModal(true)
+        }}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
       />
@@ -378,7 +397,13 @@ export function CourseDetailClient({
                     (ch, idx) => Number(ch.order || idx + 1) === retestOrder
                   )
                   const targetModId = courseLockState?.retest_module_id || retestChapter?.id
-                  navigate(`/course/${course.id}/exam?type=challenge&chapterId=${targetModId || ''}&retry=true`)
+                  const targetChapter =
+                    course.chapters.find((ch) => String(ch.id) === String(targetModId)) || retestChapter
+                  if (targetChapter) {
+                    handleTakeTest(targetChapter, 'challenge', true)
+                  } else {
+                    navigate(`/course/${course.id}/exam?type=challenge&chapterId=${targetModId || ''}&retry=true`)
+                  }
                 }}
               />
             </div>
@@ -421,6 +446,13 @@ export function CourseDetailClient({
           onTakeTest={handleTakeTest}
         />
       </div>
+
+      <CourseTestStartPrompt
+        course={course}
+        pending={pendingTestStart}
+        onCancel={cancelPendingTestStart}
+        onConfirm={confirmPendingTestStart}
+      />
 
       {showRatingModal && (
         <CourseRatingModal

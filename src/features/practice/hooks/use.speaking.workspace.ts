@@ -33,6 +33,7 @@ import type {
   DifficultyLevel,
   DialogueTurnAttemptResult,
 } from '@/features/practice/types/speaking'
+import { tUi } from '@/i18n/ui.text'
 
 export type SpeakingView = 'home' | 'list' | 'workspace' | 'result' | 'history'
 
@@ -342,7 +343,7 @@ export function useSpeakingWorkspace() {
   const handleSelectExercise = useCallback((exercise: SpeakingExercise, chosenTier?: DifficultyLevel) => {
     const { isAuthenticated } = useAuthStore.getState()
     if (!isAuthenticated) {
-      toast.warning('Vui lòng đăng nhập để bắt đầu bài luyện nói!')
+      toast.warning(tUi('Vui lòng đăng nhập để bắt đầu bài luyện nói!'))
       window.dispatchEvent(new CustomEvent('lingosphere:open-auth-modal'))
       return
     }
@@ -436,7 +437,7 @@ export function useSpeakingWorkspace() {
       if (!selectedExercise) return
       const authUser = useAuthStore.getState().user
       if (!authUser) {
-        toast.error('Vui lòng đăng nhập để gửi bài thu âm và nhận đánh giá AI!')
+        toast.error(tUi('Vui lòng đăng nhập để gửi bài thu âm và nhận đánh giá AI!'))
         return
       }
       if (activeForegroundSubmitIdRef.current !== 0) return
@@ -460,7 +461,7 @@ export function useSpeakingWorkspace() {
         try {
           audioBase64 = await blobToBase64(audioBlob)
         } catch (e) {
-          throw new Error('Không đọc được bản ghi âm. Bản thu chưa được gửi.')
+          throw new Error(tUi('Không đọc được bản ghi âm. Bản thu chưa được gửi.'))
         }
       }
 
@@ -474,7 +475,7 @@ export function useSpeakingWorkspace() {
           difficulty_chosen: difficultyChosen || exerciseSnapshot.difficulty_level || 'MEDIUM',
           dialogue_turns_results: dialogueTurnsResults || [],
         }
-        if (payload.exercise_id !== exerciseSnapshot.id) throw new Error('Bài chờ chấm không khớp bài đang mở')
+        if (payload.exercise_id !== exerciseSnapshot.id) throw new Error(tUi('Bài chờ chấm không khớp bài đang mở'))
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)))
         const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
         const draftKey = `practice-speaking:${authUser.user_id}:${exerciseSnapshot.id}`
@@ -505,7 +506,7 @@ export function useSpeakingWorkspace() {
             toast.warning(
               quotaDenied
                 ? buildFreeAiQuotaToastMessage(backendResponse?.quota_resets_at, 'Bản ghi âm', 'Your recording')
-                : backendResponse.error || 'Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.'
+                : backendResponse.error || tUi('Bản thu đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên kiểm tra.')
             )
           } else if (isForeground() || backgroundExitNotifiedSubmitIdRef.current !== submitId) {
             toast.info(
@@ -521,7 +522,7 @@ export function useSpeakingWorkspace() {
           return;
         }
         const saved = backendResponse?.attempt || backendResponse
-        if (!saved?._id || !Number.isFinite(saved.overall_score)) throw new Error('Chưa nhận được kết quả hợp lệ; bài đã lưu để thử lại.')
+        if (!saved?._id || !Number.isFinite(saved.overall_score)) throw new Error(tUi('Chưa nhận được kết quả hợp lệ; bài đã lưu để thử lại.'))
         await writeSkillDraft(draftKey, undefined).catch(() => { })
         if (isForeground()) setPendingSpeaking(null)
         if (speakingRequestRef.current?.id === request.id) {
@@ -540,7 +541,7 @@ export function useSpeakingWorkspace() {
       } catch (submitErr: any) {
         console.error('Submit speaking attempt error:', submitErr)
         const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
-        const errMsg = submitErr?.message || 'Nộp bài luyện nói thất bại, vui lòng thử lại!'
+        const errMsg = submitErr?.message || tUi('Nộp bài luyện nói thất bại, vui lòng thử lại!')
         toast.error(
           isFreeAiQuotaError(errCode, errMsg)
             ? buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bản ghi âm', 'Your recording')
@@ -550,7 +551,7 @@ export function useSpeakingWorkspace() {
       }
 
       if (!backendResponse || (!backendResponse.attempt && !backendResponse._id)) {
-        toast.error('Không nhận được kết quả chấm điểm từ AI, vui lòng thử lại!')
+        toast.error(tUi('Không nhận được kết quả chấm điểm từ AI, vui lòng thử lại!'))
         return
       }
 
@@ -577,15 +578,15 @@ export function useSpeakingWorkspace() {
       const finalTranscript = attempt.transcription || transcription
 
       const phonemeIssues = (analysis.pronunciation_analysis?.phoneme_errors || []).map(
-        (p: any) => `Âm /${p.phoneme_expected}/ bị phát âm thành /${p.phoneme_actual}/ trong từ "${p.word}"`
+        (p: any) => tUi('Âm /{{v0}}/ bị phát âm thành /{{v1}}/ trong từ "{{v2}}"', { v0: p.phoneme_expected, v1: p.phoneme_actual, v2: p.word })
       )
       const mispronouncedSuggestions = (analysis.pronunciation_analysis?.mispronounced_words || []).map(
-        (w: any) => `Luyện tập từ: "${w.word}" (/ ${w.phoneme_expected || ''} /)`
+        (w: any) => tUi('Luyện tập từ: "{{v0}}" (/ {{v1}} /)', { v0: w.word, v1: w.phoneme_expected || '' })
       )
 
       const fluencyIssues = [
-        analysis.fluency_analysis?.words_per_minute ? `Tốc độ nói: ${analysis.fluency_analysis.words_per_minute} WPM` : '',
-        analysis.fluency_analysis?.total_pauses_count ? `Số lần ngắt nghỉ: ${analysis.fluency_analysis.total_pauses_count}` : '',
+        analysis.fluency_analysis?.words_per_minute ? tUi('Tốc độ nói: {{v0}} WPM', { v0: analysis.fluency_analysis.words_per_minute }) : '',
+        analysis.fluency_analysis?.total_pauses_count ? tUi('Số lần ngắt nghỉ: {{v0}}', { v0: analysis.fluency_analysis.total_pauses_count }) : '',
       ].filter(Boolean)
 
       const grammarIssues = (analysis.grammar_analysis?.error_breakdown || []).map(
@@ -593,21 +594,21 @@ export function useSpeakingWorkspace() {
       )
 
       const vocabIssues = analysis.vocabulary_analysis?.cefr_distribution
-        ? [`Phân bổ từ vựng: ${analysis.vocabulary_analysis.cefr_distribution.A1_A2_percent || 0}% A1-A2, ${analysis.vocabulary_analysis.cefr_distribution.B1_B2_percent || 0}% B1-B2`]
+        ? [tUi('Phân bổ từ vựng: {{v0}}% A1-A2, {{v1}}% B1-B2', { v0: analysis.vocabulary_analysis.cefr_distribution.A1_A2_percent || 0, v1: analysis.vocabulary_analysis.cefr_distribution.B1_B2_percent || 0 })]
         : []
       const vocabSuggestions = (analysis.vocabulary_analysis?.target_keywords_used || []).map(
-        (k: string) => `Từ khóa đã vận dụng: "${k}"`
+        (k: string) => tUi('Từ khóa đã vận dụng: "{{v0}}"', { v0: k })
       )
 
       const coherenceIssues = (analysis.naturalness_analysis?.awkward_expressions || []).map(
-        (a: any) => `Cụm diễn đạt: "${a.awkward_phrase}" ➔ Nên dùng: "${a.natural_alternative}"`
+        (a: any) => tUi('Cụm diễn đạt: "{{v0}}" ➔ Nên dùng: "{{v1}}"', { v0: a.awkward_phrase, v1: a.natural_alternative })
       )
       const coherenceSuggestions = analysis.naturalness_analysis?.vietnamese_transfer_tendencies || []
 
-      const contentIssues = (analysis.task_achievement_analysis?.missing_ideas || []).map((m: string) => `Ý còn thiếu: ${m}`)
-      const contentSuggestions = (analysis.task_achievement_analysis?.covered_ideas || []).map((c: string) => `Ý đã đạt: ${c}`)
+      const contentIssues = (analysis.task_achievement_analysis?.missing_ideas || []).map((m: string) => tUi('Ý còn thiếu: {{v0}}', { v0: m }))
+      const contentSuggestions = (analysis.task_achievement_analysis?.covered_ideas || []).map((c: string) => tUi('Ý đã đạt: {{v0}}', { v0: c }))
 
-      const feedback = analysis.pedagogical_feedback?.summary_vi || attempt.ai_evaluation?.detailed_feedback || 'Đã hoàn thành bài nói và phân tích AI'
+      const feedback = analysis.pedagogical_feedback?.summary_vi || attempt.ai_evaluation?.detailed_feedback || tUi('Đã hoàn thành bài nói và phân tích AI')
       const improvementTips = analysis.pedagogical_feedback?.next_actionable_drills || []
 
       const newSubmission: SpeakingAttempt = {
@@ -679,7 +680,7 @@ export function useSpeakingWorkspace() {
       setView('result')
       navigate(`/speaking/result/${attemptId}`)
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Không thể gửi bản thu')
+        toast.error(error instanceof Error ? error.message : tUi('Không thể gửi bản thu'))
       } finally {
         if (activeForegroundSubmitIdRef.current === submitId) {
           activeForegroundSubmitIdRef.current = 0
@@ -699,7 +700,7 @@ export function useSpeakingWorkspace() {
     const user = useAuthStore.getState().user
     if (!user || !selectedExercise) return
     const draft = await readSkillDraft<{ hash: string; id: string; payload: Record<string, any> }>(`practice-speaking:${user.user_id}:${selectedExercise.id}`).catch(() => undefined)
-    if (!draft?.id || !draft.payload) { toast.error('Chưa tải được bản nộp đã lưu. Vui lòng thử lại.'); return }
+    if (!draft?.id || !draft.payload) { toast.error(tUi('Chưa tải được bản nộp đã lưu. Vui lòng thử lại.')); return }
     const p = draft.payload
     await handleSubmitRecording(p.transcription || '', p.recording_duration_seconds ?? 0, undefined, p.difficulty_chosen, p.dialogue_turns_results, { recording_session_id: p.recording_session_id, recording_take_id: p.recording_take_id }, draft)
   }, [pendingSpeaking, isSubmitting, selectedExercise, handleSubmitRecording])

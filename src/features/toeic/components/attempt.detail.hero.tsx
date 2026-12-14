@@ -10,6 +10,7 @@ import {
   Hash,
   RotateCcw,
 } from 'lucide-react'
+import { tUi } from '@/i18n/ui.text'
 
 interface AttemptDetailHeroProps {
   title: string
@@ -45,7 +46,7 @@ export function AttemptDetailHero({
           <button
             type="button"
             onClick={onBack}
-            title="Quay lại lịch sử bài làm"
+            title={tUi('Quay lại lịch sử bài làm')}
             className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border/90 bg-card text-text-secondary shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 cursor-pointer"
           >
             <ArrowLeft size={18} />
@@ -55,18 +56,18 @@ export function AttemptDetailHero({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-300">
                 <FileCheck2 size={12} />
-                <span>{isCourseTest ? 'Bài kiểm tra khóa học' : 'Luyện thi TOEIC'}</span>
+                <span>{isCourseTest ? tUi('Bài kiểm tra khóa học') : tUi('Luyện thi TOEIC')}</span>
               </span>
 
               {isPassed ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <CheckCircle2 size={12} />
-                  <span>Đạt chuẩn</span>
+                  <span>{tUi('Đạt chuẩn')}</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
                   <AlertCircle size={12} />
-                  <span>Cần cải thiện</span>
+                  <span>{tUi('Cần cải thiện')}</span>
                 </span>
               )}
 
@@ -93,7 +94,7 @@ export function AttemptDetailHero({
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-indigo-200/90 bg-indigo-50/80 px-4 text-xs font-extrabold text-indigo-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-100/80 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300 cursor-pointer"
             >
               <BookOpen size={14} />
-              <span>Ôn câu sai (SRS)</span>
+              <span>{tUi('Ôn câu sai (SRS)')}</span>
             </button>
           )}
 
@@ -103,7 +104,7 @@ export function AttemptDetailHero({
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-4 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:brightness-105 cursor-pointer"
           >
             <RotateCcw size={14} />
-            <span>{isCourseTest ? 'Làm lại bài' : 'Làm lại đề thi'}</span>
+            <span>{isCourseTest ? tUi('Làm lại bài') : tUi('Làm lại đề thi')}</span>
           </button>
 
           <button
@@ -111,7 +112,7 @@ export function AttemptDetailHero({
             onClick={onBack}
             className="inline-flex h-10 items-center rounded-xl border border-border/90 bg-card px-4 text-xs font-bold text-text-secondary shadow-2xs transition hover:border-border hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
           >
-            Quay lại
+            {tUi('Quay lại')}
           </button>
         </div>
       </div>

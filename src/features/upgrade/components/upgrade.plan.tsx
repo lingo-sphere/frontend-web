@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { Plan } from '@/features/upgrade/components/upgrade.data'
+import { tUi } from '@/i18n/ui.text'
 
 interface UpgradeSelectPlanStepProps {
   plans: Plan[]
@@ -155,11 +156,11 @@ export function UpgradeSelectPlanStep({
 
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <p className="text-xl font-black tracking-tight text-text-primary tabular-nums sm:text-[22px]">
-                      {plan.price.toLocaleString(locale)} đ
+                      {plan.price.toLocaleString(locale)} {tUi('đ')}
                     </p>
                     {plan.originalPrice && (
                       <p className="text-xs font-medium text-text-tertiary line-through tabular-nums">
-                        {plan.originalPrice.toLocaleString(locale)} đ
+                        {plan.originalPrice.toLocaleString(locale)} {tUi('đ')}
                       </p>
                     )}
                   </div>
@@ -172,7 +173,7 @@ export function UpgradeSelectPlanStep({
                   {savings > 0 && (
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {isVi ? 'Tiết kiệm ' : 'Save '}
-                      {savings.toLocaleString(locale)}đ
+                      {savings.toLocaleString(locale)}{tUi('đ')}
                     </span>
                   )}
                 </div>
@@ -198,7 +199,7 @@ export function UpgradeSelectPlanStep({
                   {activeSavings > 0 && (
                     <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {isVi ? 'Tiết kiệm ' : 'Save '}
-                      {activeSavings.toLocaleString(locale)}đ
+                      {activeSavings.toLocaleString(locale)}{tUi('đ')}
                     </span>
                   )}
                 </div>
@@ -209,7 +210,7 @@ export function UpgradeSelectPlanStep({
                   {isVi ? 'Tổng thanh toán' : 'Total due'}
                 </p>
                 <p className="text-xl font-black tracking-tight text-primary tabular-nums">
-                  {activePlan.price.toLocaleString(locale)} đ
+                  {activePlan.price.toLocaleString(locale)} {tUi('đ')}
                 </p>
               </div>
             </div>

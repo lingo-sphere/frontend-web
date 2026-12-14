@@ -8,6 +8,7 @@
 import Link from "next/link"
 import { motion } from "motion/react"
 import type { LandingLocale } from "@/features/landing/components/landing.locales"
+import { tUi } from '@/i18n/ui.text'
 
 interface LandingFooterProps {
   t: LandingLocale
@@ -91,9 +92,9 @@ export function LandingFooter({ t }: LandingFooterProps) {
       <div className="relative z-10 mx-auto max-w-7xl border-t border-white/10 mt-16 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
         <div>{t.footer.copyright}</div>
         <div className="flex items-center gap-6">
-          <Link href="/blog" className="hover:text-white transition-colors">Cẩm Nang TOEIC</Link>
-          <Link href="/about" className="hover:text-white transition-colors">Về LingoSphere</Link>
-          <Link href="/privacy" className="hover:text-white transition-colors">Chính Sách Bảo Mật</Link>
+          <Link href="/blog" className="hover:text-white transition-colors">{tUi('Cẩm Nang TOEIC')}</Link>
+          <Link href="/about" className="hover:text-white transition-colors">{tUi('Về LingoSphere')}</Link>
+          <Link href="/privacy" className="hover:text-white transition-colors">{tUi('Chính Sách Bảo Mật')}</Link>
           <span className="hover:text-white transition-colors cursor-pointer">System Operational</span>
         </div>
       </div>

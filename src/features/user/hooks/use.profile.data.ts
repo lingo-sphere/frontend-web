@@ -6,6 +6,7 @@ import type { UserScoreData } from '@/features/user/utils/user.score.utils'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { toast } from '@/store/toast.store'
+import { tUi } from '@/i18n/ui.text'
 
 export function formatNumber(val?: number): string {
   if (val === undefined || val === null) return '0'
@@ -254,10 +255,10 @@ export function useProfileData() {
           avatar_url: formData.avatar_url !== undefined ? formData.avatar_url : currentAuth.avatar_url,
         })
       }
-      toast.success('Cập nhật thông tin hồ sơ thành công!')
+      toast.success(tUi('Cập nhật thông tin hồ sơ thành công!'))
       setIsEditing(false)
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Cập nhật hồ sơ thất bại, vui lòng thử lại!'
+      const msg = err instanceof Error ? err.message : tUi('Cập nhật hồ sơ thất bại, vui lòng thử lại!')
       toast.error(msg)
     }
   }

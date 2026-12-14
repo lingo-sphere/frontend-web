@@ -22,6 +22,7 @@ import {
 } from '@/features/progress/hooks/use.progress.growth.analytics'
 import type { Course } from '@/types/api.types'
 import { useState } from 'react'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface ProgressGrowthAnalyticsTabProps {
   recentActivities: ProgressRecentActivity[]
@@ -95,13 +96,14 @@ function RadialDonutGauge({
   percentage,
   size = 96,
   strokeWidth = 10,
-  label = 'Đạt chuẩn',
+  label = tUi('Đạt chuẩn'),
 }: {
   percentage: number
   size?: number
   strokeWidth?: number
   label?: string
 }) {
+  useUiLanguage()
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference

@@ -18,6 +18,7 @@ import { ElasticSlider } from '@/components/elastic.slider'
 import { formatTime } from '@/features/courses/types/player.types'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import type { Lesson } from '@/features/courses/types/course'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface CourseMiniPlayerProps {
   lesson: Lesson
@@ -62,6 +63,7 @@ export function CourseMiniPlayer({
   onMaximize,
   onClose,
 }: CourseMiniPlayerProps) {
+  useUiLanguage()
   const [isDraggingSeek, setIsDraggingSeek] = useState(false)
   const [dragSeekTime, setDragSeekTime] = useState<number | null>(null)
   const [isDraggingVolume, setIsDraggingVolume] = useState(false)
@@ -159,7 +161,7 @@ export function CourseMiniPlayer({
                 type="button"
                 onClick={onMaximize}
                 className="flex h-7.5 w-7.5 items-center justify-center rounded-xl text-slate-300 transition hover:scale-105 hover:bg-white/12 hover:text-white active:scale-95 cursor-pointer"
-                title="Phóng to trình phát"
+                title={tUi('Phóng to trình phát')}
               >
                 <Maximize2 size={14} />
               </button>
@@ -167,7 +169,7 @@ export function CourseMiniPlayer({
                 type="button"
                 onClick={onClose}
                 className="flex h-7.5 w-7.5 items-center justify-center rounded-xl text-slate-300 transition hover:scale-105 hover:bg-rose-500/20 hover:text-rose-300 active:scale-95 cursor-pointer"
-                title="Đóng mini player"
+                title={tUi('Đóng mini player')}
               >
                 <X size={15} />
               </button>
@@ -204,7 +206,7 @@ export function CourseMiniPlayer({
               growOnHover
               wheel={false}
               jumpToClick
-              ariaLabel="Thanh tua bài giảng"
+              ariaLabel={tUi('Thanh tua bài giảng')}
               className="w-full"
             />
             <div className="mt-0.5 flex items-center justify-between px-0.5 font-mono text-[11px] tabular-nums">
@@ -229,7 +231,7 @@ export function CourseMiniPlayer({
                 type="button"
                 onClick={handlePrev}
                 className="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-90 cursor-pointer"
-                title={hasPrevLesson ? 'Bài trước' : 'Lùi 10 giây'}
+                title={hasPrevLesson ? tUi('Bài trước') : tUi('Lùi 10 giây')}
               >
                 <SkipBack size={17} strokeWidth={2.1} />
               </button>
@@ -238,7 +240,7 @@ export function CourseMiniPlayer({
                 type="button"
                 onClick={onTogglePlay}
                 className="flex h-10 w-12 items-center justify-center rounded-2xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-md shadow-indigo-600/30 transition hover:brightness-110 active:scale-95 cursor-pointer"
-                title={isPlaying ? 'Tạm dừng' : 'Phát bài học'}
+                title={isPlaying ? tUi('Tạm dừng') : tUi('Phát bài học')}
               >
                 {isPlaying ? (
                   <Pause
@@ -259,7 +261,7 @@ export function CourseMiniPlayer({
                 type="button"
                 onClick={handleNext}
                 className="flex h-8.5 w-8.5 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-90 cursor-pointer"
-                title={hasNextLesson ? 'Bài tiếp theo' : 'Tiến 10 giây'}
+                title={hasNextLesson ? tUi('Bài tiếp theo') : tUi('Tiến 10 giây')}
               >
                 <SkipForward size={17} strokeWidth={2.1} />
               </button>
@@ -283,7 +285,7 @@ export function CourseMiniPlayer({
                         ? 'text-rose-400 hover:text-rose-300'
                         : 'text-slate-300 hover:text-white'
                     }`}
-                    title={volumePercent === 0 ? 'Bật âm thanh' : 'Tắt tiếng'}
+                    title={volumePercent === 0 ? tUi('Bật âm thanh') : tUi('Tắt tiếng')}
                   >
                     <VolumeIcon size={16} strokeWidth={2} />
                   </button>
@@ -296,7 +298,7 @@ export function CourseMiniPlayer({
                       onVolumeChange(1)
                     }}
                     className="grid place-items-center text-slate-400 transition-colors hover:text-white cursor-pointer"
-                    title="Âm lượng tối đa"
+                    title={tUi('Âm lượng tối đa')}
                   >
                     <span className="min-w-[28px] text-right font-mono text-[10px] font-bold tabular-nums">
                       {volumePercent}%
@@ -328,7 +330,7 @@ export function CourseMiniPlayer({
                 thumb
                 thumbColor="#ffffff"
                 jumpToClick
-                ariaLabel="Thanh âm lượng"
+                ariaLabel={tUi('Thanh âm lượng')}
                 className="w-36 sm:w-40"
               />
             </div>

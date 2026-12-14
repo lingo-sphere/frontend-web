@@ -7,6 +7,7 @@ import type { QnAItem } from '@/features/courses/types/course'
 import { CourseQnAAskForm } from '@/features/courses/components/course.qna.ask.form'
 import { CourseQnAFiltersBar } from '@/features/courses/components/course.qna.filters.bar'
 import { CourseQnAThreadItem } from '@/features/courses/components/course.qna.thread.item'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseQnATabProps {
   qnaList: QnAItem[]
@@ -31,6 +32,7 @@ export function CourseQnATab({
   onAddAnswer,
   onUpvote,
 }: CourseQnATabProps) {
+  useUiLanguage()
   const [qna, setQna] = useState<QnAItem[]>(qnaList)
   const [searchQuery, setSearchQuery] = useState('')
   const [showAskForm, setShowAskForm] = useState(false)
@@ -103,13 +105,13 @@ export function CourseQnATab({
       } else {
         const newQuestion: QnAItem = {
           id: `qna-${Date.now()}`,
-          lessonTitle: currentLessonTitle || 'Bài học hiện tại',
-          author: isAnonymous ? 'Bạn (Ẩn danh)' : 'Bạn (Học viên)',
+          lessonTitle: currentLessonTitle || tUi('Bài học hiện tại'),
+          author: isAnonymous ? tUi('Bạn (Ẩn danh)') : tUi('Bạn (Học viên)'),
           isAnonymous,
           userId: currentUserId,
           title: questionTitle,
           body: questionBody,
-          createdAt: 'Vừa xong',
+          createdAt: tUi('Vừa xong'),
           upvotes: 0,
           answersCount: 1,
           isAnswered: true,
@@ -228,11 +230,10 @@ export function CourseQnATab({
               <MessageSquare size={22} />
             </div>
             <div className="text-sm font-bold text-text-primary">
-              Chưa có câu hỏi nào trong danh mục này
+              {tUi('Chưa có câu hỏi nào trong danh mục này')}
             </div>
             <p className="text-xs text-text-secondary max-w-sm leading-relaxed">
-              Bạn có thắc mắc về bài học? Hãy đặt câu hỏi ngay để nhận giải đáp trực tiếp từ Giảng
-              viên.
+              {tUi('Bạn có thắc mắc về bài học? Hãy đặt câu hỏi ngay để nhận giải đáp trực tiếp từ Giảng viên.')}
             </p>
           </div>
         ) : (

@@ -2,6 +2,7 @@
 'use client'
 
 import { Keyboard, X } from 'lucide-react'
+import { tUi } from '@/i18n/ui.text'
 
 interface PlayerShortcutsModalProps {
   isOpen: boolean
@@ -9,16 +10,16 @@ interface PlayerShortcutsModalProps {
 }
 
 const SHORTCUT_ITEMS = [
-  { key: 'Space / K', desc: 'Phát / Tạm dừng video' },
-  { key: '← / J', desc: 'Tua lùi 10 giây' },
-  { key: '→ / L', desc: 'Tua tiến 10 giây' },
-  { key: '↑', desc: 'Tăng âm lượng 10%' },
-  { key: '↓', desc: 'Giảm âm lượng 10%' },
-  { key: 'M', desc: 'Tắt / Bật tiếng' },
-  { key: 'F', desc: 'Toàn màn hình' },
-  { key: 'T', desc: 'Chế độ rạp chiếu' },
-  { key: 'P', desc: 'Hình trong hình (PiP)' },
-  { key: 'N', desc: 'Tạo ghi chú nhanh' },
+  { key: 'Space / K', get desc() { return tUi('Phát / Tạm dừng video') } },
+  { key: '← / J', get desc() { return tUi('Tua lùi 10 giây') } },
+  { key: '→ / L', get desc() { return tUi('Tua tiến 10 giây') } },
+  { key: '↑', get desc() { return tUi('Tăng âm lượng 10%') } },
+  { key: '↓', get desc() { return tUi('Giảm âm lượng 10%') } },
+  { key: 'M', get desc() { return tUi('Tắt / Bật tiếng') } },
+  { key: 'F', get desc() { return tUi('Toàn màn hình') } },
+  { key: 'T', get desc() { return tUi('Chế độ rạp chiếu') } },
+  { key: 'P', get desc() { return tUi('Hình trong hình (PiP)') } },
+  { key: 'N', get desc() { return tUi('Tạo ghi chú nhanh') } },
 ]
 
 export function PlayerShortcutsModal({ isOpen, onClose }: PlayerShortcutsModalProps) {
@@ -34,7 +35,7 @@ export function PlayerShortcutsModal({ isOpen, onClose }: PlayerShortcutsModalPr
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <h4 className="text-sm font-bold text-white flex items-center gap-2">
             <Keyboard className="text-[#ff0000]" size={18} />
-            <span>Phím tắt điều khiển Video</span>
+            <span>{tUi('Phím tắt điều khiển Video')}</span>
           </h4>
           <button
             onClick={onClose}

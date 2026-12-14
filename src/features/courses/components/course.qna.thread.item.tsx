@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { QnAItem } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseQnAThreadItemProps {
   item: QnAItem
@@ -44,11 +45,11 @@ export function CourseQnAThreadItem({
   const isAuthorCurrent = Boolean(currentUserId && item.userId && item.userId === currentUserId)
   const authorDisplayName = item.isAnonymous
     ? isAuthorCurrent
-      ? 'Bạn (Ẩn danh)'
-      : 'Học viên ẩn danh'
+      ? tUi('Bạn (Ẩn danh)')
+      : tUi('Học viên ẩn danh')
     : isAuthorCurrent
-      ? `${item.author || 'Bạn'} (Bạn)`
-      : item.author || 'Học viên'
+      ? tUi('{{v0}} (Bạn)', { v0: item.author || 'Bạn' })
+      : item.author || tUi('Học viên')
 
   return (
     <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6 shadow-xs space-y-4 hover:border-border-hover transition-all">
@@ -78,7 +79,7 @@ export function CourseQnAThreadItem({
                 {authorDisplayName}
                 {item.isAnonymous && (
                   <span className="inline-flex items-center gap-0.5 rounded-md bg-purple-500/10 px-1.5 py-0.2 text-[10px] font-bold text-purple-600 dark:text-purple-400">
-                    <ShieldCheck size={11} /> Ẩn danh
+                    <ShieldCheck size={11} /> {tUi('Ẩn danh')}
                   </span>
                 )}
               </span>
@@ -126,7 +127,7 @@ export function CourseQnAThreadItem({
                   <div className="flex items-center gap-2 text-xs">
                     {isAI ? (
                       <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-lg text-[10px]">
-                        <Bot size={12} /> Trợ lý AI
+                        <Bot size={12} /> {tUi('Trợ lý AI')}
                       </span>
                     ) : ans.authorAvatar ? (
                       <img
@@ -136,7 +137,7 @@ export function CourseQnAThreadItem({
                       />
                     ) : (
                       <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-lg text-[10px]">
-                        <CheckCircle2 size={12} /> {ans.authorRole || 'Giảng viên'}
+                        <CheckCircle2 size={12} /> {ans.authorRole || tUi('Giảng viên')}
                       </span>
                     )}
                     <span className="font-bold text-text-primary text-xs">{ans.author}</span>
@@ -158,11 +159,11 @@ export function CourseQnAThreadItem({
             <div className="space-y-3 p-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/[0.03] animate-in fade-in duration-200">
               <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400">
                 <GraduationCap size={15} />
-                <span>Giải đáp thắc mắc với tư cách Giảng viên</span>
+                <span>{tUi('Giải đáp thắc mắc với tư cách Giảng viên')}</span>
               </div>
               <textarea
                 rows={2}
-                placeholder="Nhập nội dung giải đáp chuyên môn cho học viên..."
+                placeholder={tUi('Nhập nội dung giải đáp chuyên môn cho học viên...')}
                 value={replyText}
                 onChange={(e) => onReplyTextChange(e.target.value)}
                 className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-tertiary focus:border-indigo-500 focus:outline-hidden resize-none"
@@ -175,7 +176,7 @@ export function CourseQnAThreadItem({
                   onClick={onCancelReply}
                   className="text-xs font-bold text-text-secondary cursor-pointer"
                 >
-                  Hủy
+                  {tUi('Hủy')}
                 </Button>
                 <Button
                   type="button"
@@ -185,7 +186,7 @@ export function CourseQnAThreadItem({
                   className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold gap-1.5 rounded-xl cursor-pointer shadow-xs"
                 >
                   <Send size={13} />
-                  <span>Gửi giải đáp</span>
+                  <span>{tUi('Gửi giải đáp')}</span>
                 </Button>
               </div>
             </div>
@@ -196,14 +197,14 @@ export function CourseQnAThreadItem({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition-colors cursor-pointer"
             >
               <GraduationCap size={14} />
-              <span>Phản hồi với tư cách Giảng viên</span>
+              <span>{tUi('Phản hồi với tư cách Giảng viên')}</span>
             </button>
           )
         ) : (
           (!item.answers || item.answers.length === 0) && (
             <div className="inline-flex items-center gap-1.5 text-[11px] text-text-tertiary bg-surface-hover/50 px-2.5 py-1 rounded-lg">
               <Clock size={12} />
-              <span>Đang chờ Giảng viên giải đáp</span>
+              <span>{tUi('Đang chờ Giảng viên giải đáp')}</span>
             </div>
           )
         )}

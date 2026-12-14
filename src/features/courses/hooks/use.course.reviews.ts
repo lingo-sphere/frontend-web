@@ -40,6 +40,18 @@ export function useCourseReviews({
       )
       return
     }
+    const alreadyReviewed = (course.reviews || []).some(
+      (review) => review.userId && String(review.userId) === String(user.user_id)
+    )
+    if (alreadyReviewed) {
+      toast.info(
+        isVietnamese
+          ? 'Bạn đã đánh giá khóa học này rồi. Mỗi tài khoản chỉ được đánh giá một lần.'
+          : 'You have already reviewed this course. Each account can review a course only once.',
+        isVietnamese ? 'Đã đánh giá' : 'Already reviewed'
+      )
+      return
+    }
     try {
       const res = await courseService.createCourseReview(String(course.id), {
         rating,
@@ -48,6 +60,7 @@ export function useCourseReviews({
 
       const newRev: CourseReviewItem = {
         id: res.review._id,
+        userId: user.user_id ? String(user.user_id) : undefined,
         author: isVietnamese ? 'Bạn (Học viên)' : 'You (Learner)',
         rating,
         date: isVietnamese ? 'Vừa xong' : 'Just now',

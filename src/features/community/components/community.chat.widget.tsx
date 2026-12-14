@@ -9,6 +9,7 @@ import { CommunityChatHeader } from '@/features/community/components/community.c
 import { CommunityChatInputBar } from '@/features/community/components/community.chat.input.bar'
 import { CommunityChatReactionsModal } from '@/features/community/components/community.chat.reactions.modal'
 import { CommunityChatMessageItem } from '@/features/community/components/community.chat.message.item'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CommunityChatWidgetProps {
   chatState: ReturnType<typeof useCommunityChat>
@@ -16,6 +17,7 @@ interface CommunityChatWidgetProps {
 }
 
 export function CommunityChatWidget({ chatState, position }: CommunityChatWidgetProps) {
+  useUiLanguage()
   const {
     isOpen,
     setIsOpen,
@@ -167,13 +169,13 @@ export function CommunityChatWidget({ chatState, position }: CommunityChatWidget
         {isLoadingMore && (
           <div className="flex items-center justify-center py-2 text-text-tertiary">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary mr-1.5" />
-            <span className="text-[11px]">Đang tải tin nhắn cũ hơn...</span>
+            <span className="text-[11px]">{tUi('Đang tải tin nhắn cũ hơn...')}</span>
           </div>
         )}
 
         {!hasMore && messages.length >= 20 && (
           <div className="py-1.5 text-center text-[10px] text-text-tertiary/70">
-            Đã hiển thị toàn bộ lịch sử tin nhắn
+            {tUi('Đã hiển thị toàn bộ lịch sử tin nhắn')}
           </div>
         )}
 
@@ -192,8 +194,8 @@ export function CommunityChatWidget({ chatState, position }: CommunityChatWidget
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center text-text-tertiary">
             <MessageCircle className="mb-2 h-8 w-8 text-text-tertiary" />
-            <p className="text-xs">Chưa có tin nhắn nào trong phòng chat chung</p>
-            <p className="mt-0.5 text-[11px] text-text-tertiary">Hãy là người đầu tiên mở lời chào nhé!</p>
+            <p className="text-xs">{tUi('Chưa có tin nhắn nào trong phòng chat chung')}</p>
+            <p className="mt-0.5 text-[11px] text-text-tertiary">{tUi('Hãy là người đầu tiên mở lời chào nhé!')}</p>
           </div>
         ) : (
           messages.map((msg) => (
@@ -223,7 +225,7 @@ export function CommunityChatWidget({ chatState, position }: CommunityChatWidget
       {typingUsers.length > 0 && (
         <div className="flex items-center gap-2 px-4 py-1.5 text-[11px] italic text-text-tertiary bg-surface/90 dark:bg-[#131e1e]/90 border-t border-border/40 shrink-0 transition-all duration-150">
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-          <span className="truncate">{typingUsers.join(', ')} đang soạn tin...</span>
+          <span className="truncate">{typingUsers.join(', ')} {tUi('đang soạn tin...')}</span>
         </div>
       )}
 

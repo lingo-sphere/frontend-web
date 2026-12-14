@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { resolveAudioUrl } from '@/utils/media.utils'
 import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface CustomAudioPlayerProps {
   src?: string | null
@@ -62,6 +63,7 @@ export function CustomAudioPlayer({
   onEnded,
   onError,
 }: CustomAudioPlayerProps) {
+  useUiLanguage()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -248,7 +250,7 @@ export function CustomAudioPlayer({
     return (
       <div className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-surface-subtle border border-border text-xs text-text-tertiary ${className}`}>
         <VolumeX size={16} className="text-text-muted shrink-0" />
-        <span>Chưa có tệp âm thanh.</span>
+        <span>{tUi('Chưa có tệp âm thanh.')}</span>
       </div>
     )
   }
@@ -258,7 +260,7 @@ export function CustomAudioPlayer({
       <div className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300 ${className}`}>
         <div className="flex items-center gap-2 min-w-0">
           <AlertCircle size={16} className="text-rose-500 shrink-0" />
-          <span className="truncate">Không thể tải tệp âm thanh.</span>
+          <span className="truncate">{tUi('Không thể tải tệp âm thanh.')}</span>
         </div>
         <button
           type="button"
@@ -271,7 +273,7 @@ export function CustomAudioPlayer({
           }}
           className="shrink-0 font-bold hover:underline cursor-pointer"
         >
-          Thử lại
+          {tUi('Thử lại')}
         </button>
       </div>
     )
@@ -291,7 +293,7 @@ export function CustomAudioPlayer({
           type="button"
           onClick={togglePlay}
           disabled={isLoading}
-          aria-label={isPlaying ? 'Tạm dừng' : 'Phát audio'}
+          aria-label={isPlaying ? tUi('Tạm dừng') : tUi('Phát audio')}
           className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-hover active:scale-95 transition-all shadow-xs cursor-pointer shrink-0 disabled:opacity-60"
         >
           {isLoading ? (
@@ -324,7 +326,7 @@ export function CustomAudioPlayer({
           type="button"
           onClick={togglePlay}
           disabled={isLoading}
-          aria-label={isPlaying ? 'Tạm dừng' : 'Phát audio'}
+          aria-label={isPlaying ? tUi('Tạm dừng') : tUi('Phát audio')}
           className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-hover active:scale-95 transition-all shadow-xs cursor-pointer shrink-0 disabled:opacity-60"
         >
           {isLoading ? (
@@ -355,7 +357,7 @@ export function CustomAudioPlayer({
               step={0.1}
               value={currentTime}
               onChange={handleSeek}
-              aria-label="Thanh tiến trình audio"
+              aria-label={tUi('Thanh tiến trình audio')}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
           </div>
@@ -369,7 +371,7 @@ export function CustomAudioPlayer({
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            aria-label={isMuted ? tUi('Bật âm thanh') : tUi('Tắt âm thanh')}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
           >
             {isMuted || volume === 0 ? (
@@ -421,7 +423,7 @@ export function CustomAudioPlayer({
           type="button"
           onClick={togglePlay}
           disabled={isLoading}
-          aria-label={isPlaying ? 'Tạm dừng' : 'Phát audio'}
+          aria-label={isPlaying ? tUi('Tạm dừng') : tUi('Phát audio')}
           className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary-hover active:scale-95 transition-all shadow-sm hover:shadow cursor-pointer shrink-0 disabled:opacity-60"
         >
           {isLoading ? (
@@ -437,8 +439,8 @@ export function CustomAudioPlayer({
           <button
             type="button"
             onClick={handleReplay}
-            aria-label="Phát lại từ đầu"
-            title="Phát lại từ đầu"
+            aria-label={tUi('Phát lại từ đầu')}
+            title={tUi('Phát lại từ đầu')}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-surface-subtle transition-all cursor-pointer shrink-0"
           >
             <RotateCcw size={15} />
@@ -460,7 +462,7 @@ export function CustomAudioPlayer({
               step={0.1}
               value={currentTime}
               onChange={handleSeek}
-              aria-label="Thanh tiến trình audio"
+              aria-label={tUi('Thanh tiến trình audio')}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
           </div>
@@ -476,7 +478,7 @@ export function CustomAudioPlayer({
             <button
               type="button"
               onClick={cycleSpeed}
-              title="Đổi tốc độ phát"
+              title={tUi('Đổi tốc độ phát')}
               className="px-2 py-1 rounded-lg text-[11px] font-bold text-text-secondary hover:text-text-primary hover:bg-surface-subtle border border-border/60 transition-all cursor-pointer"
             >
               {currentSpeed}x
@@ -492,7 +494,7 @@ export function CustomAudioPlayer({
               <button
                 type="button"
                 onClick={toggleMute}
-                aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                aria-label={isMuted ? tUi('Bật âm thanh') : tUi('Tắt âm thanh')}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-surface-subtle transition-all cursor-pointer"
               >
                 {isMuted || volume === 0 ? (
@@ -513,7 +515,7 @@ export function CustomAudioPlayer({
                     step={0.05}
                     value={isMuted ? 0 : volume}
                     onChange={handleVolumeChange}
-                    aria-label="Thanh âm lượng"
+                    aria-label={tUi('Thanh âm lượng')}
                     className="w-18 h-1.5 accent-primary cursor-pointer"
                   />
                 </div>

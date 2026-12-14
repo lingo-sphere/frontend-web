@@ -12,6 +12,7 @@ import {
   PenTool,
 } from 'lucide-react'
 import type { ExamResultMetrics } from '@/features/toeic/components/toeic.exam.result'
+import { tUi } from '@/i18n/ui.text'
 
 interface ToeicScoreOverviewProps {
   results: ExamResultMetrics
@@ -86,7 +87,7 @@ export function ToeicScoreOverview({
                   <Headphones className="w-4 h-4" />
                   <span>{isVietnamese ? 'KỸ NĂNG NGHE' : 'LISTENING'}</span>
                 </span>
-                <span className="text-[11px] font-semibold text-text-tertiary">Thang điểm 495</span>
+                <span className="text-[11px] font-semibold text-text-tertiary">{tUi('Thang điểm 495')}</span>
               </div>
 
               <div className="mt-3 flex items-baseline gap-1.5">
@@ -156,7 +157,7 @@ export function ToeicScoreOverview({
                 <div className="mt-1">
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
                     <Award className="w-3.5 h-3.5" />
-                    <span>Mục tiêu: {targetBand}</span>
+                    <span>{tUi('Mục tiêu:')} {targetBand}</span>
                   </span>
                 </div>
               )}
@@ -178,7 +179,7 @@ export function ToeicScoreOverview({
                   <BookOpen className="w-4 h-4" />
                   <span>{isVietnamese ? 'KỸ NĂNG ĐỌC' : 'READING'}</span>
                 </span>
-                <span className="text-[11px] font-semibold text-text-tertiary">Thang điểm 495</span>
+                <span className="text-[11px] font-semibold text-text-tertiary">{tUi('Thang điểm 495')}</span>
               </div>
 
               <div className="mt-3 flex items-baseline gap-1.5">
@@ -233,7 +234,7 @@ export function ToeicScoreOverview({
                       {isVietnamese ? 'Kỹ Năng Nói (Speaking)' : 'Speaking Skill'}
                     </p>
                     <p className="text-[11px] text-text-secondary">
-                      {results.speakingCompleted ?? 0}/{results.speakingTotal ?? 0} bài đã nộp
+                      {results.speakingCompleted ?? 0}/{results.speakingTotal ?? 0} {tUi('bài đã nộp')}
                     </p>
                   </div>
                 </div>
@@ -257,7 +258,7 @@ export function ToeicScoreOverview({
                       {isVietnamese ? 'Kỹ Năng Viết (Writing)' : 'Writing Skill'}
                     </p>
                     <p className="text-[11px] text-text-secondary">
-                      {results.writingCompleted ?? 0}/{results.writingTotal ?? 0} bài đã nộp
+                      {results.writingCompleted ?? 0}/{results.writingTotal ?? 0} {tUi('bài đã nộp')}
                     </p>
                   </div>
                 </div>

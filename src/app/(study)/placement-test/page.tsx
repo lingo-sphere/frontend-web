@@ -429,7 +429,7 @@ export default function PlacementTestPage() {
           </div>
 
           {isLoading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 grid-cols-1 xl:grid-cols-2">
               {[1, 2].map((idx) => (
                 <div
                   key={idx}
@@ -459,7 +459,7 @@ export default function PlacementTestPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-6 grid-cols-1">
+            <div className="grid gap-6 grid-cols-1 xl:grid-cols-2">
               {placementExams.map((exam) => (
                 <PlacementExamCard
                   key={exam._id}

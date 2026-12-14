@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 import type { CredentialResponse } from '@react-oauth/google'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Analytics } from '@/lib/posthog'
+import { tUi } from '@/i18n/ui.text'
 
 export type AuthMode = 'login' | 'register' | 'verify_email_otp' | 'forgot_password' | 'reset_password'
 
@@ -105,10 +106,10 @@ export function useAuthModal({ onClose, initialMode = 'login', initialEmail = ''
       clearError()
       if (mode === 'verify_email_otp') {
         await resendVerificationOtp({ email })
-        setSuccessMessage('Đã gửi lại mã OTP kích hoạt tài khoản qua email của bạn!')
+        setSuccessMessage(tUi('Đã gửi lại mã OTP kích hoạt tài khoản qua email của bạn!'))
       } else {
         await forgotPassword({ email })
-        setSuccessMessage('Đã gửi lại mã OTP đặt lại mật khẩu qua email!')
+        setSuccessMessage(tUi('Đã gửi lại mã OTP đặt lại mật khẩu qua email!'))
       }
       setResendCooldown(60)
     } catch {}
@@ -129,7 +130,7 @@ export function useAuthModal({ onClose, initialMode = 'login', initialEmail = ''
       } else if (mode === 'register') {
         await register({ email, password, full_name: fullName, phone_number: phoneNumber })
         Analytics.userRegistered({ method: 'credentials' })
-        setSuccessMessage(`Mã OTP 6 số đã được gửi tới ${email}. Vui lòng kiểm tra hộp thư!`)
+        setSuccessMessage(tUi('Mã OTP 6 số đã được gửi tới {{v0}}. Vui lòng kiểm tra hộp thư!', { v0: email }))
         setMode('verify_email_otp')
         setResendCooldown(60)
       } else if (mode === 'verify_email_otp') {
@@ -139,14 +140,14 @@ export function useAuthModal({ onClose, initialMode = 'login', initialEmail = ''
         onClose()
       } else if (mode === 'forgot_password') {
         await forgotPassword({ email })
-        setSuccessMessage(`Mã xác thực đặt lại mật khẩu đã được gửi tới ${email}!`)
+        setSuccessMessage(tUi('Mã xác thực đặt lại mật khẩu đã được gửi tới {{v0}}!', { v0: email }))
         setMode('reset_password')
         setResendCooldown(60)
       } else if (mode === 'reset_password') {
         const fullOtp = otpDigits.join('')
         if (fullOtp.length < 6) return
         await resetPassword({ email, otp: fullOtp, new_password: newPassword })
-        setSuccessMessage('Đã đổi mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.')
+        setSuccessMessage(tUi('Đã đổi mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.'))
         setMode('login')
       }
     } catch {} finally {

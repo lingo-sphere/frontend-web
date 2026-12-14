@@ -198,6 +198,7 @@ export function CourseWorkspaceTabs({
                 ratingCount={course.ratingCount}
                 isEnrolled={isEnrolled}
                 isAuthenticated={isAuthenticated}
+                currentUserId={currentUserId}
                 onAddReview={onAddReview}
               />
             ),
