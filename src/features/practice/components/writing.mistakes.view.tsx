@@ -21,16 +21,9 @@ import {
 import { Button } from "@/components/button";
 import { Pagination } from "@/components/pagination";
 import { AppSelect } from "@/components/select";
-import {
-  Sheet as Dialog,
-  SheetContent as DialogContent,
-  SheetDescription as DialogDescription,
-  SheetHeader as DialogHeader,
-  SheetTitle as DialogTitle,
-} from "@/components/sheet";
 import { MistakeStatCards } from "@/features/practice/components/mistake.stat.cards";
-import { WritingCorrections } from "@/features/practice/components/writing.corrections";
 import { WritingMistakeCard } from "@/features/practice/components/writing.mistake.card";
+import { WritingSrsDetailModal } from "@/features/practice/components/writing.srs.detail.modal";
 import {
   useWritingSrsDetail,
   useWritingSrsQuery,
@@ -55,6 +48,7 @@ export function WritingMistakesView() {
   const queryClient = useQueryClient();
   const listRef = useRef<HTMLDivElement | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [startingKey, setStartingKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
   const [renderedAtMs] = useState(() => Date.now());
 
@@ -139,12 +133,20 @@ export function WritingMistakesView() {
       id: string;
       mode: "REWRITE" | "TRANSFER";
       exercise?: string;
-    }) => writingSrsService.start(id, mode, exercise),
-    onSuccess: (result) =>
+    }) => {
+      setStartingKey(mode === "REWRITE" ? "REWRITE" : exercise || "TRANSFER");
+      return writingSrsService.start(id, mode, exercise);
+    },
+    onSuccess: (result) => {
+      setStartingKey(null);
       navigate(
         `/writing/workspace/${result.exercise_id}?review_session=${result.review_session_id}`,
-      ),
-    onError: (error) => setActionError(errorText(error)),
+      );
+    },
+    onError: (error) => {
+      setStartingKey(null);
+      setActionError(errorText(error));
+    },
   });
 
   const pause = useMutation({
@@ -698,254 +700,42 @@ export function WritingMistakesView() {
         </details>
       )}
 
-      <Dialog
-        open={!!detailId}
-        onOpenChange={(open) => {
-          if (!open && !start.isPending) setDetailId(null);
+      <WritingSrsDetailModal
+        open={Boolean(detailId)}
+        onClose={() => {
+          if (!start.isPending) setDetailId(null);
         }}
-      >
-        <DialogContent className="h-full w-full overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>
-              {detail.data
-                ? label(detail.data.item)
-                : vi
-                  ? "Chi tiết mục ôn"
-                  : "Review target details"}
-            </DialogTitle>
-            <DialogDescription>
-              {vi
-                ? "Dẫn chứng thực tế và các cách luyện lại."
-                : "Observed evidence and practice options."}
-            </DialogDescription>
-          </DialogHeader>
-          {detail.isLoading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="animate-spin text-amber-600" />
-            </div>
-          ) : detail.isError ? (
-            <div role="alert" className="space-y-3 py-4">
-              <p className="text-sm text-rose-600 dark:text-rose-400">
-                {errorText(detail.error)}
-              </p>
-              <Button variant="outline" onClick={() => detail.refetch()}>
-                {vi ? "Thử lại" : "Retry"}
-              </Button>
-            </div>
-          ) : (
-            detail.data && (
-              <div className="space-y-5">
-                {actionError && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-sm text-rose-700 dark:text-rose-300"
-                  >
-                    {actionError}
-                  </p>
-                )}
-                <section className="space-y-2.5 rounded-2xl border border-border bg-surface-secondary/50 p-4">
-                  {detail.data.item.writing.original && (
-                    <p className="whitespace-pre-wrap text-sm text-text-primary">
-                      {detail.data.item.writing.original}
-                    </p>
-                  )}
-                  {detail.data.item.writing.corrected && (
-                    <p className="whitespace-pre-wrap text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-                      → {detail.data.item.writing.corrected}
-                    </p>
-                  )}
-                  <p className="text-sm text-text-secondary leading-relaxed">
-                    {detail.data.item.writing.explanation}
-                  </p>
-                  {(() => {
-                    const src = resolveSourceLink(detail.data.item.writing);
-                    return (
-                      <>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-text-tertiary">
-                          <span className="inline-flex items-center rounded-full border border-border bg-surface px-2 py-0.5 font-semibold text-text-primary">
-                            {sourceName(src.sourceType)}
-                          </span>
-                          <span>
-                            {detail.data.item.writing.last_error_exercise_title ||
-                              detail.data.item.writing.last_exercise_title ||
-                              (vi ? "Bài viết đã lưu" : "Saved writing")}
-                          </span>
-                        </div>
-                        {src.href && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="rounded-xl cursor-pointer"
-                            onClick={() => navigate(src.href)}
-                          >
-                            {src.label}
-                          </Button>
-                        )}
-                      </>
-                    );
-                  })()}
-                </section>
-                {(detail.data.item.writing.last_error_source_type ||
-                  detail.data.item.writing.last_source_type ||
-                  "PRACTICE") === "PRACTICE" &&
-                  detail.data.item.writing.original &&
-                  detail.data.item.writing.corrected &&
-                  ["GRAMMAR", "VOCABULARY"].includes(
-                    detail.data.item.writing.kind,
-                  ) && (
-                    <WritingCorrections
-                      compact
-                      submissionId={
-                        detail.data.item.writing.last_error_submission_id ||
-                        detail.data.item.writing.last_submission_id
-                      }
-                      errors={[
-                        {
-                          type:
-                            detail.data.item.writing.kind === "GRAMMAR"
-                              ? "GRAMMAR"
-                              : "VOCABULARY",
-                          original: detail.data.item.writing.original,
-                          correction: detail.data.item.writing.corrected,
-                          explanation: detail.data.item.writing.explanation,
-                        },
-                      ]}
-                    />
-                  )}
-                <section className="space-y-3">
-                  <h3 className="font-bold text-text-primary">
-                    {vi ? "Luyện lại có mục tiêu" : "Targeted practice"}
-                  </h3>
-                  <p className="text-sm text-text-secondary leading-relaxed">
-                    {vi
-                      ? "Sửa bài cũ không tăng mức ổn định. Để xác nhận tiến bộ cần vận dụng đúng ở ít nhất hai bài khác, cách nhau tối thiểu 24 giờ và không mở gợi ý trong lượt ôn. Bài cùng ngữ cảnh chỉ được ghi nhận nếu có cơ hội dùng đúng mục tiêu."
-                      : "Revising the original does not establish stability. Progress requires correct use in at least two different tasks, at least 24 hours apart, without in-session hints. Related tasks count only when they provide a genuine opportunity to use the target."}
-                  </p>
-                  <Button
-                    variant="outline"
-                    className="rounded-xl cursor-pointer"
-                    disabled={
-                      busy ||
-                      detail.data.item.status === "PAUSED" ||
-                      !detail.data.can_rewrite
-                    }
-                    onClick={() =>
-                      start.mutate({ id: detailId!, mode: "REWRITE" })
-                    }
-                  >
-                    {vi ? "Sửa lại bài gốc" : "Revise original"}
-                  </Button>
-                  {!detail.data.can_rewrite && (
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                      {(detail.data.item.writing.last_error_source_type ||
-                        detail.data.item.writing.last_source_type) === "EXAM"
-                        ? vi
-                          ? "Lỗi này ghi nhận từ bài thi TOEIC nên không sửa trực tiếp đề thi gốc. Hãy chọn một bài viết mới bên dưới để luyện vận dụng độc lập (SRS)."
-                          : "This error came from a TOEIC Exam, so the original test cannot be revised inline. Choose a new practice task below to confirm independent transfer."
-                        : (detail.data.item.writing.last_error_source_type ||
-                              detail.data.item.writing.last_source_type) ===
-                            "COURSE"
-                          ? vi
-                            ? "Lỗi này ghi nhận từ bài kiểm tra khóa học nên không sửa trực tiếp bài gốc. Hãy chọn một bài viết mới bên dưới để luyện vận dụng độc lập (SRS)."
-                            : "This error came from a course test, so the original prompt cannot be revised inline. Choose a new practice task below to confirm independent transfer."
-                          : vi
-                            ? "Bài gốc không còn khả dụng hoặc thiếu dữ kiện để chấm."
-                            : "The original task is unavailable or lacks grading context."}
-                    </p>
-                  )}
-                  {detail.data.candidates.length ? (
-                    <div className="space-y-2">
-                      {detail.data.candidates.map((candidate) => (
-                        <div
-                          key={candidate.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3.5"
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-text-primary">
-                              {vi
-                                ? candidate.title_vi || candidate.title
-                                : candidate.title}
-                            </p>
-                            <p className="text-xs text-text-secondary">
-                              {candidate.cefr_level} ·{" "}
-                              {candidate.match === "CONTEXT"
-                                ? vi
-                                  ? "Cùng ngữ cảnh"
-                                  : "Related context"
-                                : vi
-                                  ? "Có mục tiêu liên quan"
-                                  : "Related target"}
-                            </p>
-                          </div>
-                          <Button
-                            size="sm"
-                            className="rounded-xl cursor-pointer"
-                            disabled={
-                              busy || detail.data!.item.status === "PAUSED"
-                            }
-                            onClick={() =>
-                              start.mutate({
-                                id: detailId!,
-                                mode: "TRANSFER",
-                                exercise: candidate.id,
-                              })
-                            }
-                          >
-                            {vi ? "Viết bài mới" : "Write a new response"}
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="rounded-xl border border-border p-3.5 text-sm text-text-secondary">
-                      {vi
-                        ? "Chưa có bài khác phù hợp trong ngân hàng hiện tại. Bạn vẫn có thể sửa bài gốc hoặc luyện Writing; hệ thống không giả định đã tiến bộ vì thiếu bài kiểm chứng."
-                        : "No related alternative is available in the current bank. You can revise the original or practice writing; a lack of test opportunities is not counted as progress."}
-                    </p>
-                  )}
-                </section>
-                <section className="space-y-3">
-                  <h3 className="font-bold text-text-primary">
-                    {vi ? "Lịch sử bằng chứng gần đây" : "Recent evidence"}
-                  </h3>
-                  {detail.data.history.map((entry) => (
-                    <div
-                      key={entry.submission_id}
-                      className="rounded-xl border border-border bg-surface p-3.5 text-sm space-y-2"
-                    >
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-text-tertiary">
-                        <span>{formatDate(entry.created_at)}</span>
-                        <span>·</span>
-                        <span className="font-semibold text-text-secondary">
-                          {sourceName(entry.source_type)}
-                        </span>
-                      </div>
-                      {entry.observations.map((ob, index) => (
-                        <div key={index} className="space-y-1">
-                          <p className="font-semibold text-text-primary">
-                            {reason(ob.reason)}
-                          </p>
-                          <p className="text-text-secondary">
-                            {ob.explanation}
-                          </p>
-                          {ob.evidence.map((quote, i) => (
-                            <blockquote
-                              key={i}
-                              className="border-l-2 border-indigo-500/40 pl-3 text-text-primary italic"
-                            >
-                              “{quote}”
-                            </blockquote>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </section>
-              </div>
-            )
-          )}
-        </DialogContent>
-      </Dialog>
+        vi={vi}
+        previewItem={
+          detailId
+            ? query.data?.items.find((row) => row._id === detailId) || null
+            : null
+        }
+        detail={detail.data}
+        isLoading={detail.isLoading}
+        isError={detail.isError}
+        errorMessage={detail.isError ? errorText(detail.error) : ""}
+        actionError={actionError}
+        busy={busy}
+        startingKey={start.isPending ? startingKey : null}
+        isPausedToggling={pause.isPending}
+        renderedAtMs={renderedAtMs}
+        onRetryDetail={() => void detail.refetch()}
+        onNavigate={(href) => navigate(href)}
+        onStartPractice={(mode, exercise) => {
+          if (!detailId) return;
+          setActionError("");
+          start.mutate({ id: detailId, mode, exercise });
+        }}
+        onTogglePause={(id, paused) => pause.mutate({ id, paused })}
+        getLabel={label}
+        getKindLabel={kindName}
+        getStateLabel={stateName}
+        getSourceName={sourceName}
+        resolveSourceLink={resolveSourceLink}
+        formatDate={formatDate}
+        getReasonLabel={reason}
+      />
     </section>
   );
 }
