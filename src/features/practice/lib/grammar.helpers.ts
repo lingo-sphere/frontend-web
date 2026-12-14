@@ -70,6 +70,28 @@ export function getGrammarTopicAvailability(
   }
 }
 
+export function getPreviousGrammarLevel(cefrLevel?: string | null): string {
+  const upper = (cefrLevel || '').trim().toUpperCase()
+  if (upper === 'A2') return 'A1'
+  if (upper === 'B1') return 'A2'
+  if (upper === 'B2') return 'B1'
+  if (upper === 'C1') return 'B2'
+  return ''
+}
+
+export function buildLockedGrammarUnlockMessage(
+  topic: Pick<GrammarTopicItem, 'name_vi' | 'name_en' | 'cefr_level'>,
+  isVietnamese = true,
+): string {
+  const level = (topic.cefr_level || '').trim().toUpperCase()
+  const prevLevel = getPreviousGrammarLevel(level)
+  const name = (isVietnamese ? topic.name_vi || topic.name_en : topic.name_en || topic.name_vi) || ''
+  if (isVietnamese) {
+    return `Chủ điểm ngữ pháp "${name}"${level ? ` (cấp độ ${level})` : ''} chưa được mở khóa. Bạn cần học và hoàn thành ít nhất 80% chủ điểm cùng 80% độ chính xác ở ${prevLevel ? `cấp độ ${prevLevel}` : 'cấp độ trước đó'} để mở khóa luyện tập.`
+  }
+  return `Grammar topic "${name}"${level ? ` (${level})` : ''} is locked. Study and complete at least 80% of topics with 80% accuracy in ${prevLevel ? `level ${prevLevel}` : 'the previous level'} to unlock it for practice.`
+}
+
 export function buildGrammarPracticeUrl(params: {
   grammarKnowledgeId?: string | null
   topicCode?: string | null

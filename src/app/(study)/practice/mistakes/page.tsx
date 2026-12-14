@@ -2,6 +2,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   BookmarkCheck,
   RotateCcw,
@@ -17,6 +18,11 @@ import {
   CheckSquare,
 } from 'lucide-react'
 import { useWritingSrsQuery } from '@/features/practice/hooks/use.writing.srs'
+import { grammarPracticeService } from '@/features/practice/services/grammar-practice.service'
+import {
+  buildLockedGrammarUnlockMessage,
+  resolveTargetGrammarTopic,
+} from '@/features/practice/lib/grammar.helpers'
 import { useMounted } from '@/hooks/use.mounted'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Button } from '@/components/button'
@@ -52,6 +58,39 @@ export default function MistakeVaultPage() {
   const isVi = isVietnamese
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const isAuthLoading = useAuthStore((s) => s.isLoading)
+  const userId = useAuthStore((s) => s.user?.user_id)
+  const grammarTopicsQuery = useQuery({
+    queryKey: ['grammar-topics-all', userId, 'mistakes-lock-check'],
+    queryFn: () => grammarPracticeService.getTopics(undefined, userId),
+    enabled: Boolean(isAuthenticated && userId),
+    staleTime: 60_000,
+  })
+  const grammarTopics = useMemo(() => grammarTopicsQuery.data || [], [grammarTopicsQuery.data])
+
+  const resolveLockedGrammarTopicForMistake = (m: UserMistakeItem) => {
+    const snapshot = m.classification_snapshot
+    const grammarKnowledgeId = snapshot?.grammar_knowledge_id || ''
+    const rawDomain = (snapshot?.domain || '').toUpperCase()
+    const domain =
+      rawDomain && rawDomain !== 'GENERAL'
+        ? rawDomain
+        : m.question_data?.listening_review
+          ? 'LISTENING'
+          : grammarKnowledgeId
+            ? 'GRAMMAR'
+            : 'LISTENING'
+    if (domain !== 'GRAMMAR' || grammarTopics.length === 0) return undefined
+    const rawTopic = m.topic_name_vi || m.topic_tags?.[0] || ''
+    const topicName =
+      rawTopic && !rawTopic.startsWith('Chương') && !rawTopic.startsWith('Chapter')
+        ? rawTopic
+        : ''
+    const matched = resolveTargetGrammarTopic(grammarTopics, {
+      grammarKnowledgeId,
+      topicName,
+    })
+    return matched && matched.is_unlocked === false ? matched : undefined
+  }
   const searchParams = useSearchParams()
   const urlTopic = searchParams.get('topic')
   const urlDomain = searchParams.get('domain')
@@ -582,13 +621,30 @@ export default function MistakeVaultPage() {
                     isFetching ? 'opacity-65' : 'opacity-100'
                   }`}
                 >
-                  {mistakes.map((item) => (
+                  {mistakes.map((item) => {
+                    const lockedTopic = resolveLockedGrammarTopicForMistake(item)
+                    return (
                     <MistakeVaultCard
                       key={item._id}
                       mistake={item}
+                      lockedGrammarInfo={
+                        lockedTopic
+                          ? {
+                              cefrLevel: lockedTopic.cefr_level,
+                              topicName: isVi
+                                ? lockedTopic.name_vi || lockedTopic.name_en
+                                : lockedTopic.name_en || lockedTopic.name_vi,
+                            }
+                          : null
+                      }
                       onReview={(m) => setActiveReviewMistake(m)}
                       onDrillTopic={(topic) => setActiveDrillTopic(topic)}
                       onPracticeTopic={(m) => {
+                        const lockedGrammar = resolveLockedGrammarTopicForMistake(m)
+                        if (lockedGrammar) {
+                          toast.warning(buildLockedGrammarUnlockMessage(lockedGrammar, isVi))
+                          return
+                        }
                         const snapshot = m.classification_snapshot
                         const contextId = snapshot?.context_id || ''
                         const grammarKnowledgeId = snapshot?.grammar_knowledge_id || ''
@@ -644,7 +700,8 @@ export default function MistakeVaultPage() {
                       onDelete={handleDeleteMistake}
                       isDeleting={deletingId === item._id}
                     />
-                  ))}
+                    )
+                  })}
                 </div>
 
                 <Pagination

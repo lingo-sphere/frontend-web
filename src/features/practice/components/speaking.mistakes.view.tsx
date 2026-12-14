@@ -2,6 +2,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
@@ -27,6 +28,13 @@ import { SpeakingGrammarActions } from '@/features/practice/components/speaking.
 import { SpeakingLearningFeedback } from '@/features/practice/components/speaking.learning.feedback'
 import { SpeakingVocabularySaving } from '@/features/practice/components/speaking.vocabulary.saving'
 import { useSpeakingMistakesQuery } from '@/features/practice/hooks/use.mistake.query'
+import { grammarPracticeService } from '@/features/practice/services/grammar-practice.service'
+import {
+  buildLockedGrammarUnlockMessage,
+  resolveTargetGrammarTopic,
+} from '@/features/practice/lib/grammar.helpers'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import { toast } from '@/store/toast.store'
 import { speakingIssueWordTarget } from '@/features/practice/lib/speaking-vocabulary'
 import { useNavigate } from '@/lib/navigation'
 
@@ -143,6 +151,14 @@ export function SpeakingMistakesView() {
   const { i18n } = useTranslation()
   const vi = i18n.language.startsWith('vi')
   const { data, isLoading } = useSpeakingMistakesQuery()
+  const userId = useAuthStore((s) => s.user?.user_id)
+  const grammarTopicsQuery = useQuery({
+    queryKey: ['grammar-topics-all', userId, 'mistakes-lock-check'],
+    queryFn: () => grammarPracticeService.getTopics(undefined, userId),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  })
+  const grammarTopics = useMemo(() => grammarTopicsQuery.data || [], [grammarTopicsQuery.data])
   const contentRef = useRef<HTMLDivElement | null>(null)
 
   const [selectedSubTab, setSelectedSubTab] = useState<SpeakingSubTab | null>(
@@ -1291,6 +1307,14 @@ export function SpeakingMistakesView() {
                                       <Button
                                         size="sm"
                                         onClick={() => {
+                                          const matchedGrammar = resolveTargetGrammarTopic(grammarTopics, {
+                                            grammarKnowledgeId: ge.grammar_knowledge_id,
+                                            topicName: ge.error_category,
+                                          })
+                                          if (matchedGrammar && matchedGrammar.is_unlocked === false) {
+                                            toast.warning(buildLockedGrammarUnlockMessage(matchedGrammar, vi))
+                                            return
+                                          }
                                           const query = new URLSearchParams()
                                           if (ge.context_id) query.set('context_id', ge.context_id)
                                           if (ge.grammar_knowledge_id) query.set('grammar_knowledge_id', ge.grammar_knowledge_id)

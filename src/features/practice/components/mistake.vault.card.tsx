@@ -16,6 +16,7 @@ import {
   EyeOff,
   X,
   Loader2,
+  Lock,
   Calendar,
   Compass,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ import { tUi, useUiLanguage, uiLocale } from '@/i18n/ui.text'
 
 interface MistakeVaultCardProps {
   mistake: UserMistakeItem
+  lockedGrammarInfo?: { cefrLevel?: string; topicName?: string } | null
   onReview: (mistake: UserMistakeItem) => void
   onDrillTopic: (topicTag: string) => void
   onPracticeTopic?: (mistake: UserMistakeItem) => void
@@ -45,6 +47,7 @@ function isMatchingAnswer(opt: string, optIndex: number, targetAnswer: string): 
 
 export function MistakeVaultCard({
   mistake,
+  lockedGrammarInfo,
   onReview,
   onDrillTopic,
   onPracticeTopic,
@@ -54,8 +57,9 @@ export function MistakeVaultCard({
   useUiLanguage()
   const [showAnswers, setShowAnswers] = useState(false)
   const [showExplanation, setShowExplanation] = useState(false)
+  const [renderedAtMs] = useState(() => Date.now())
 
-  const isDueToday = new Date(mistake.next_due_at).getTime() <= Date.now()
+  const isDueToday = new Date(mistake.next_due_at).getTime() <= renderedAtMs
   const displayTopic = mistake.topic_name_vi || mistake.topic_tags[0] || tUi('Tổng hợp')
   const hasOptions = Array.isArray(mistake.options) && mistake.options.length > 0
   const listeningReview = mistake.question_data?.listening_review
@@ -353,6 +357,19 @@ export function MistakeVaultCard({
       </div>
 
       <div className="pt-3 mt-auto space-y-2.5">
+        {lockedGrammarInfo ? (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-300">
+            <Lock size={13} className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>
+              {lockedGrammarInfo.cefrLevel
+                ? tUi('Ngữ pháp {{v0}} chưa mở khóa — Cần học để mở khóa luyện tập.', {
+                    v0: lockedGrammarInfo.cefrLevel,
+                  })
+                : tUi('Chủ điểm ngữ pháp chưa mở khóa — Cần học để mở khóa luyện tập.')}
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex items-center gap-1.5">
           <div className="h-[2px] w-16 rounded-l-full bg-slate-900 dark:bg-slate-700" />
           <div className="h-[2px] w-5 -skew-x-25 rounded-xs bg-indigo-500" />
@@ -370,9 +387,17 @@ export function MistakeVaultCard({
             }}
             variant="outline"
             size="sm"
-            className="w-full text-[11px] font-bold border-border/80 hover:border-indigo-500/50 hover:bg-indigo-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
+            className={`w-full text-[11px] font-bold h-8.5 rounded-xl truncate cursor-pointer transition-all ${
+              lockedGrammarInfo
+                ? 'border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                : 'border-border/80 hover:border-indigo-500/50 hover:bg-indigo-500/5 text-text-primary'
+            }`}
           >
-            <Target size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            {lockedGrammarInfo ? (
+              <Lock size={12} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            ) : (
+              <Target size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            )}
             <span className="truncate">{tUi('Luyện đề')}</span>
           </Button>
 

@@ -525,10 +525,10 @@ export default function GrammarAppPage() {
               return true;
             });
 
-            const unlockedTopics = isSearching
+            const unlockedTopics = isFilteringAcrossLevels
               ? matchedTopics.filter((topic) => getGrammarTopicAvailability(topic, isVietnamese).isUnlocked)
               : matchedTopics;
-            const lockedMatches = isSearching
+            const lockedMatches = isFilteringAcrossLevels
               ? matchedTopics.filter((topic) => !getGrammarTopicAvailability(topic, isVietnamese).isUnlocked)
               : [];
 
