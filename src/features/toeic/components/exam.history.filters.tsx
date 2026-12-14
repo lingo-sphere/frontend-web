@@ -61,7 +61,7 @@ export function ExamHistoryFilters({
   ]
 
   return (
-    <div className="flex flex-col items-stretch justify-between gap-3 border-b border-border pb-3 md:flex-row md:items-center">
+    <div className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-slate-200/85 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-center">
       <div
         role="tablist"
         aria-label={isVi ? 'Lọc loại bài kiểm tra' : 'Filter test types'}

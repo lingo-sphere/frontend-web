@@ -4,10 +4,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
+  BarChart3,
+  BookOpen,
+  ChevronDown,
   FilterX,
+  Headphones,
+  Mic,
+  PenTool,
   RotateCcw,
   Sparkles,
   Trophy,
+  type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
@@ -28,6 +35,102 @@ import {
 } from '@/features/toeic/components/attempt.question.item'
 import { useExamAttemptDetail } from '@/features/toeic/hooks/use.exam.attempt.detail'
 import { CourseAttemptExtras } from '@/features/courses/components/course.attempt.extras'
+
+interface CourseSkillVisual {
+  labelVi: string
+  labelEn: string
+  subVi: string
+  subEn: string
+  icon: LucideIcon
+  cardClass: string
+  orbClass: string
+  stripClass: string
+  iconBoxClass: string
+  scoreTextClass: string
+  badgeClass: string
+  trackClass: string
+  barClass: string
+}
+
+const COURSE_SKILL_VISUALS: Record<string, CourseSkillVisual> = {
+  LISTENING: {
+    labelVi: 'Kỹ năng Nghe (Listening)',
+    labelEn: 'Listening',
+    subVi: 'Thang điểm nội bộ 100',
+    subEn: 'Internal 100-point scale',
+    icon: Headphones,
+    cardClass:
+      'border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-card to-card hover:border-indigo-300 dark:border-indigo-800/50 dark:from-indigo-950/30',
+    orbClass: 'bg-indigo-400/15',
+    stripClass: 'bg-indigo-500',
+    iconBoxClass:
+      'border-indigo-200/70 bg-indigo-50 text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-400',
+    scoreTextClass: 'text-indigo-700 dark:text-indigo-300',
+    badgeClass:
+      'border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300',
+    trackClass: 'bg-indigo-100/90 dark:bg-indigo-950/70',
+    barClass: 'from-[#232DC4] to-[#6366f1]',
+  },
+  READING: {
+    labelVi: 'Kỹ năng Đọc (Reading)',
+    labelEn: 'Reading',
+    subVi: 'Thang điểm nội bộ 100',
+    subEn: 'Internal 100-point scale',
+    icon: BookOpen,
+    cardClass:
+      'border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-card to-card hover:border-sky-300 dark:border-sky-800/50 dark:from-sky-950/30',
+    orbClass: 'bg-sky-400/15',
+    stripClass: 'bg-sky-500',
+    iconBoxClass:
+      'border-sky-200/70 bg-sky-50 text-sky-600 dark:border-sky-800/60 dark:bg-sky-950/60 dark:text-sky-400',
+    scoreTextClass: 'text-sky-700 dark:text-sky-300',
+    badgeClass:
+      'border-sky-200/80 bg-sky-50 text-sky-700 dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300',
+    trackClass: 'bg-sky-100/90 dark:bg-sky-950/70',
+    barClass: 'from-sky-500 to-blue-600',
+  },
+  SPEAKING: {
+    labelVi: 'Kỹ năng Nói (Speaking)',
+    labelEn: 'Speaking',
+    subVi: 'Đánh giá phát âm & phản xạ AI',
+    subEn: 'AI pronunciation & fluency check',
+    icon: Mic,
+    cardClass:
+      'border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-card to-card hover:border-amber-300 dark:border-amber-800/50 dark:from-amber-950/30',
+    orbClass: 'bg-amber-400/15',
+    stripClass: 'bg-amber-500',
+    iconBoxClass:
+      'border-amber-200/70 bg-amber-50 text-amber-600 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-400',
+    scoreTextClass: 'text-amber-700 dark:text-amber-300',
+    badgeClass:
+      'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/70 dark:text-amber-300',
+    trackClass: 'bg-amber-100/90 dark:bg-amber-950/70',
+    barClass: 'from-amber-500 to-orange-500',
+  },
+  WRITING: {
+    labelVi: 'Kỹ năng Viết (Writing)',
+    labelEn: 'Writing',
+    subVi: 'Đánh giá ngữ pháp & diễn đạt',
+    subEn: 'Grammar & expression scoring',
+    icon: PenTool,
+    cardClass:
+      'border-purple-200/80 bg-gradient-to-br from-purple-50/70 via-card to-card hover:border-purple-300 dark:border-purple-800/50 dark:from-purple-950/30',
+    orbClass: 'bg-purple-400/15',
+    stripClass: 'bg-purple-500',
+    iconBoxClass:
+      'border-purple-200/70 bg-purple-50 text-purple-600 dark:border-purple-800/60 dark:bg-purple-950/60 dark:text-purple-400',
+    scoreTextClass: 'text-purple-700 dark:text-purple-300',
+    badgeClass:
+      'border-purple-200/80 bg-purple-50 text-purple-700 dark:border-purple-800/60 dark:bg-purple-950/70 dark:text-purple-300',
+    trackClass: 'bg-purple-100/90 dark:bg-purple-950/70',
+    barClass: 'from-purple-500 to-fuchsia-600',
+  },
+}
+
+function getCourseSkillVisual(skill: string): CourseSkillVisual {
+  const normalized = skill.trim().toUpperCase()
+  return COURSE_SKILL_VISUALS[normalized] ?? COURSE_SKILL_VISUALS.LISTENING
+}
 
 function AttemptQuestionsSkeleton() {
   return (
@@ -264,81 +367,177 @@ export default function ExamAttemptDetailPage() {
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
 
-      {isCourseTest && Object.keys(courseSkillScores).length > 0 && (
-        <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-black tracking-tight text-text-primary sm:text-base">
-              {isVi
-                ? 'Kết quả 4 kỹ năng — điểm nội bộ khóa học'
-                : '4-Skill Results — Course Internal Scores'}
-            </h2>
-          </div>
+      {isCourseTest && Object.keys(courseSkillScores).length > 0 && (() => {
+        const skillEntries = Object.entries(courseSkillScores)
+        const skillGridClass =
+          skillEntries.length === 1
+            ? 'grid-cols-1'
+            : skillEntries.length === 2
+              ? 'grid-cols-1 sm:grid-cols-2'
+              : skillEntries.length === 3
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {Object.entries(courseSkillScores).map(([skill, score]) => (
-              <div
-                key={skill}
-                className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/60 via-card to-card p-3.5 dark:border-indigo-800/50 dark:from-indigo-950/30"
-              >
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-tertiary">
-                  {skill}
-                </span>
-                <div className="mt-1 flex items-baseline gap-1 tabular-nums">
-                  <span className="text-xl font-black text-indigo-700 dark:text-indigo-300">
-                    {score}
-                  </span>
-                  <span className="text-xs font-semibold text-text-tertiary">
-                    / 100
-                  </span>
+        return (
+          <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50 text-indigo-600 dark:border-indigo-800/60 dark:bg-indigo-950/60 dark:text-indigo-400">
+                  <BarChart3 size={18} />
+                </div>
+                <div>
+                  <h2 className="text-sm font-black tracking-tight text-text-primary sm:text-base">
+                    {isVi
+                      ? 'Kết quả 4 kỹ năng — điểm nội bộ khóa học'
+                      : '4-Skill Results — Course Internal Scores'}
+                  </h2>
+                  <p className="text-[11.5px] font-medium text-text-tertiary">
+                    {isVi
+                      ? 'Điểm chi tiết từng kỹ năng được tổng hợp từ bài kiểm tra khóa học'
+                      : 'Detailed skill breakdown aggregated from this course assessment'}
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-
-          {courseSkillSubmissions.length > 0 && (
-            <div className="space-y-2.5">
-              {courseSkillSubmissions.map((submission) => (
-                <details
-                  key={submission._id}
-                  className="rounded-2xl border border-border/80 bg-surface-subtle/40 p-3.5"
-                >
-                  <summary className="cursor-pointer text-xs font-extrabold text-text-primary sm:text-sm">
-                    {isVi ? 'Phản hồi' : 'Feedback'} {submission.skill} —{' '}
-                    {submission.final_score ?? submission.ai_score ?? 0}/100
-                  </summary>
-                  <div className="mt-3">
-                    {submission.skill === 'SPEAKING' && (
-                      <div className="mb-4">
-                        {submission.audio_url ? (
-                          <CustomAudioPlayer
-                            src={submission.audio_url}
-                            title={isVi ? 'Bản ghi âm của bạn' : 'Your recording'}
-                            preload="none"
-                          />
-                        ) : (
-                          <p className="text-sm text-text-secondary">
-                            {isVi
-                              ? 'Không có bản ghi âm cho câu trả lời này.'
-                              : 'No recording is available for this response.'}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                    <SkillEvaluationFeedback
-                      skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
-                      evaluation={
-                        submission.teacher_grading
-                          ? { ...submission.ai_evaluation, ...submission.teacher_grading }
-                          : submission.ai_evaluation
-                      }
-                    />
-                  </div>
-                </details>
-              ))}
+              <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
+                {skillEntries.length} {isVi ? 'kỹ năng' : 'skills'}
+              </span>
             </div>
-          )}
-        </section>
-      )}
+
+            <div className={`grid gap-4 ${skillGridClass}`}>
+              {skillEntries.map(([skill, rawScore]) => {
+                const visual = getCourseSkillVisual(skill)
+                const SkillIcon = visual.icon
+                const numericScore = Number.isFinite(Number(rawScore)) ? Math.round(Number(rawScore)) : 0
+                const clampedPct = Math.max(0, Math.min(100, numericScore))
+                const statusLabel =
+                  clampedPct >= 80
+                    ? (isVi ? 'Xuất sắc' : 'Excellent')
+                    : clampedPct >= 60
+                      ? (isVi ? 'Đạt chuẩn' : 'Passed')
+                      : (isVi ? 'Cần cải thiện' : 'Needs focus')
+                const statusToneClass =
+                  clampedPct >= 80
+                    ? 'border-emerald-200/90 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : clampedPct >= 60
+                      ? visual.badgeClass
+                      : 'border-amber-200/90 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300'
+
+                return (
+                  <div
+                    key={skill}
+                    className={`group relative overflow-hidden rounded-2xl border p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${visual.cardClass}`}
+                  >
+                    <div className={`absolute bottom-0 left-0 top-0 w-1 ${visual.stripClass}`} />
+                    <div className={`pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full blur-2xl ${visual.orbClass}`} />
+
+                    <div className="relative flex items-start justify-between gap-2.5 pl-1">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${visual.iconBoxClass}`}>
+                          <SkillIcon size={18} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-extrabold text-text-primary">
+                            {isVi ? visual.labelVi : visual.labelEn}
+                          </p>
+                          <p className="truncate text-[11px] font-medium text-text-tertiary">
+                            {isVi ? visual.subVi : visual.subEn}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${statusToneClass}`}>
+                        {statusLabel}
+                      </span>
+                    </div>
+
+                    <div className="relative mt-4 flex items-baseline justify-between gap-2 pl-1">
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className={`text-3xl font-black tracking-tight ${visual.scoreTextClass}`}>
+                          {numericScore}
+                        </span>
+                        <span className="text-xs font-bold text-text-tertiary">
+                          / 100 {isVi ? 'điểm' : 'pts'}
+                        </span>
+                      </div>
+                      <span className={`rounded-lg border px-2 py-0.5 text-xs font-extrabold tabular-nums ${visual.badgeClass}`}>
+                        {clampedPct}%
+                      </span>
+                    </div>
+
+                    <div className={`relative mt-3 ml-1 h-2 overflow-hidden rounded-full ${visual.trackClass}`}>
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${visual.barClass}`}
+                        style={{ width: `${Math.max(clampedPct > 0 ? 4 : 0, clampedPct)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {courseSkillSubmissions.length > 0 && (
+              <div className="space-y-2.5 pt-1">
+                {courseSkillSubmissions.map((submission) => {
+                  const visual = getCourseSkillVisual(submission.skill)
+                  const SkillIcon = visual.icon
+                  const displayScore = submission.final_score ?? submission.ai_score ?? 0
+
+                  return (
+                    <details
+                      key={submission._id}
+                      className="group overflow-hidden rounded-2xl border border-border/80 bg-surface-subtle/40 transition-colors hover:border-indigo-200/80 dark:hover:border-indigo-800/60"
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs font-extrabold text-text-primary sm:text-sm [&::-webkit-details-marker]:hidden">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${visual.iconBoxClass}`}>
+                            <SkillIcon size={15} />
+                          </span>
+                          <span className="truncate">
+                            {isVi ? 'Nhận xét chi tiết' : 'Detailed Feedback'} —{' '}
+                            {isVi ? visual.labelVi : visual.labelEn}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className={`rounded-lg border px-2.5 py-0.5 text-xs font-black tabular-nums ${visual.badgeClass}`}>
+                            {displayScore} / 100
+                          </span>
+                          <ChevronDown size={16} className="text-text-tertiary transition-transform duration-200 group-open:rotate-180" />
+                        </div>
+                      </summary>
+                      <div className="border-t border-border/60 bg-card/70 px-4 py-4">
+                        {submission.skill === 'SPEAKING' && (
+                          <div className="mb-4">
+                            {submission.audio_url ? (
+                              <CustomAudioPlayer
+                                src={submission.audio_url}
+                                title={isVi ? 'Bản ghi âm của bạn' : 'Your recording'}
+                                preload="none"
+                              />
+                            ) : (
+                              <p className="text-sm text-text-secondary">
+                                {isVi
+                                  ? 'Không có bản ghi âm cho câu trả lời này.'
+                                  : 'No recording is available for this response.'}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                        <SkillEvaluationFeedback
+                          skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
+                          evaluation={
+                            submission.teacher_grading
+                              ? { ...submission.ai_evaluation, ...submission.teacher_grading }
+                              : submission.ai_evaluation
+                          }
+                        />
+                      </div>
+                    </details>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )
+      })()}
 
       {isCourseTest && courseId && !isLoading && !isPending && (
         <CourseAttemptExtras
