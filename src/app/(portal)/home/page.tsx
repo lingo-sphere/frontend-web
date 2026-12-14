@@ -174,7 +174,7 @@ export default function HomeAppPage() {
           />
         </div>
 
-        <div className="lg:col-span-4 flex flex-col">
+        <div className="min-w-0 self-start lg:col-span-4">
           <GogoConfigurationCard
             targetScore={metrics.targetScore}
             currentScore={metrics.currentScore}

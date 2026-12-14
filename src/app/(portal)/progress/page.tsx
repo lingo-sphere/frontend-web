@@ -2,7 +2,7 @@
 'use client'
 
 import { useState, type ComponentType } from 'react'
-import { BookOpen, BarChart3, ClipboardCheck, TrendingUp } from 'lucide-react'
+import { BookOpen, BarChart3, ClipboardCheck } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import { useNavigate, useSearchParams } from '@/lib/navigation'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
@@ -10,16 +10,14 @@ import { ProgressMetricsHeader } from '@/features/progress/components/progress.m
 import { ProgressCoursesTab } from '@/features/progress/components/progress.courses.tab'
 import { ProgressSkillsTab } from '@/features/progress/components/progress.skills.tab'
 import { ProgressRecentTestsTab } from '@/features/progress/components/progress.recent.tests.tab'
-import { ProgressGrowthAnalyticsTab } from '@/features/progress/components/progress.growth.analytics.tab'
 import { KeepAliveTabPanels, TabIndicator } from '@/components/motion/tab.transition'
 import { CardsGridSkeleton } from '@/components/skeletons/page.skeleton'
 
-type ProgressTab = 'OVERVIEW' | 'SKILLS' | 'RECENT_TESTS' | 'GROWTH_ANALYTICS'
+type ProgressTab = 'OVERVIEW' | 'SKILLS' | 'RECENT_TESTS'
 
 function resolveInitialProgressTab(tabParam: string | null): ProgressTab {
   if (tabParam === 'SKILLS' || tabParam === 'skills') return 'SKILLS'
   if (tabParam === 'RECENT_TESTS') return 'RECENT_TESTS'
-  if (tabParam === 'GROWTH_ANALYTICS') return 'GROWTH_ANALYTICS'
   return 'OVERVIEW'
 }
 
@@ -43,9 +41,6 @@ export default function ProgressAppPage() {
     speakingScore,
     writingScore,
     placementSkillsType,
-    testAttempts,
-    toeicAttempts,
-    coursesMap,
   } = useProgressData(navigate)
 
   const currentUserId = activeUser?.user_id
@@ -85,11 +80,6 @@ export default function ProgressAppPage() {
       id: 'RECENT_TESTS',
       label: isVi ? 'Bài kiểm tra' : 'Recent Tests',
       icon: ClipboardCheck,
-    },
-    {
-      id: 'GROWTH_ANALYTICS',
-      label: isVi ? 'Biểu đồ phát triển' : 'Growth Charts',
-      icon: TrendingUp,
     },
   ]
 
@@ -186,26 +176,6 @@ export default function ProgressAppPage() {
               render: () => (
                 <ProgressRecentTestsTab
                   recentActivities={recentActivities}
-                  onNavigate={navigate}
-                />
-              ),
-            },
-            {
-              key: 'GROWTH_ANALYTICS',
-              render: () => (
-                <ProgressGrowthAnalyticsTab
-                  recentActivities={recentActivities}
-                  enrolledCourseCards={enrolledCourseCards}
-                  testAttempts={testAttempts}
-                  toeicAttempts={toeicAttempts}
-                  coursesMap={coursesMap}
-                  targetScore={metrics.targetScore}
-                  baselineScore={Number(activeUser?.placement_test_score) || 0}
-                  listeningScore={listeningScore}
-                  readingScore={readingScore}
-                  speakingScore={speakingScore}
-                  writingScore={writingScore}
-                  initialSkillsType={placementSkillsType}
                   onNavigate={navigate}
                 />
               ),
