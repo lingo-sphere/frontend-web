@@ -24,8 +24,7 @@
     ],
     "paths": {
       "@/*": [
-        "./src/*",
-        "./utils/*"
+        "./src/*"
       ]
     }
   },
@@ -35,8 +34,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "**/*.mts",
-    ".next/dev/types/**/*.ts",
-    "utils/**/*.ts"
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
