@@ -200,7 +200,7 @@ export default function PlacementTestPage() {
   return (
     <>
       <main className="w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
-        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
+        <h1 className="sr-only">
           {isVietnamese ? 'Đề thi đánh giá năng lực' : 'Placement Test'}
         </h1>
 
