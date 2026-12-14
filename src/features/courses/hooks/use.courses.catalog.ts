@@ -178,7 +178,7 @@ export function useCoursesCatalog() {
 
       if (activeTab === 'wishlist') {
         if (!isAuthenticated) return false
-        return matchesSearch && isInWishlist(c.id)
+        return matchesSearch && matchesCategory && isInWishlist(c.id)
       }
       if (activeTab === 'my-courses') {
         if (!isAuthenticated) return false
@@ -187,7 +187,7 @@ export function useCoursesCatalog() {
           (c.slug ? isEnrolled(c.slug) : false) ||
           Boolean(user?.is_premium) ||
           user?.role === 'INSTRUCTOR'
-        return matchesSearch && hasAccess
+        return matchesSearch && matchesCategory && hasAccess
       }
 
       // Tab Khám phá chỉ hiện khóa chưa mua; khóa đã mua nằm ở tab Khóa học của tôi
