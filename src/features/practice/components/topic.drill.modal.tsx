@@ -18,6 +18,7 @@ import { Button } from '@/components/button'
 import { useTopicDrillQuery } from '@/features/practice/hooks/use.mistake.query'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface TopicDrillModalProps {
   open: boolean
@@ -80,9 +81,9 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
   if (!open) return null
 
   return (
-    <div
+    <ViewportOverlay
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
     >
       <div
@@ -303,6 +304,6 @@ export function TopicDrillModal({ open, onClose, topicTag }: TopicDrillModalProp
           </div>
         )}
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

@@ -18,6 +18,7 @@ import { resolveWritingPromptBlocks } from '@/features/practice/lib/writing-prom
 import { WritingHintsAccordion } from '@/features/practice/components/writing.hints.accordion'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
 import { AiGradingModal } from '@/features/practice/components/ai.grading.modal'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface WritingWorkspaceProps {
   attemptId?: string
@@ -236,8 +237,8 @@ export function WritingWorkspace({
                 </section>
 
                 {isImagePreviewOpen && (
-                  <div
-                    role="dialog" aria-modal="true" aria-label={isVietnamese ? "Xem ảnh đề bài" : "Task image"} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+                  <ViewportOverlay
+                    role="dialog" aria-modal="true" aria-label={isVietnamese ? "Xem ảnh đề bài" : "Task image"} className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
                     onClick={() => setIsImagePreviewOpen(false)}
                   >
                     <button
@@ -253,7 +254,7 @@ export function WritingWorkspace({
                       className="max-h-[90vh] max-w-[90vw] object-contain rounded-xl shadow-2xl"
                       onClick={(e) => e.stopPropagation()}
                     />
-                  </div>
+                  </ViewportOverlay>
                 )}
               </>
             )}

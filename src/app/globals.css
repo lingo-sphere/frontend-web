@@ -256,15 +256,15 @@
   }
 
   .animate-page-enter {
-    animation: lingoPageEnter 185ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: lingoPageEnter 185ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .animate-tab-enter {
-    animation: lingoTabEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: lingoTabEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .animate-fade-in-subtle {
-    animation: lingoFadeIn 150ms ease-out both;
+    animation: lingoFadeIn 150ms ease-out backwards;
   }
 
   .animate-skeleton-delayed {

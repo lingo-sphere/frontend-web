@@ -41,6 +41,7 @@ import type {
   SpeakingLearningIssue,
 } from '@/features/practice/types/speaking'
 import { resolveMediaUrlAsync } from '@/utils/media.utils'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface SpeakingResultProps {
   submission: SpeakingAttempt
@@ -527,8 +528,8 @@ export function SpeakingResult({
                       />
                     </button>
                     {isImagePreviewOpen && (
-                      <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                      <ViewportOverlay
+                        className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
                         onClick={() => setIsImagePreviewOpen(false)}
                       >
                         <button
@@ -552,7 +553,7 @@ export function SpeakingResult({
                             className="rounded-xl object-contain"
                           />
                         </div>
-                      </div>
+                      </ViewportOverlay>
                     )}
                   </div>
                 )}

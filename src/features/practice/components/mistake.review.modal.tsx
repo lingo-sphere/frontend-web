@@ -22,6 +22,7 @@ import type { UserMistakeItem } from '@/features/practice/types/mistake'
 import { MistakeStatus } from '@/features/practice/types/mistake'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface MistakeReviewModalProps {
   open: boolean
@@ -73,7 +74,7 @@ function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeRe
       setRevealed(true); onSuccess?.()
     } catch { setError(tUi('Không thể lưu kết quả ôn tập. Vui lòng thử lại.')) }
   }
-  return <div role="dialog" aria-modal="true" aria-label={tUi('Ôn tập nghe')} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+  return <ViewportOverlay role="dialog" aria-modal="true" aria-label={tUi('Ôn tập nghe')} className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-900/60 p-4">
     <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-surface p-6 space-y-5">
       <div className="flex justify-between gap-3"><h3 className="font-bold">{tUi('Ôn tập nghe ·')} {mistake.question_text}</h3><button type="button" aria-label={tUi('Đóng')} onClick={onClose}><X size={20} /></button></div>
       {review.image_url && <img src={review.image_url} alt={tUi('Hình minh họa bài nghe')} className="max-h-64 mx-auto rounded-xl" />}
@@ -95,7 +96,7 @@ function ListeningMistakeReview({ open, onClose, mistake, onSuccess }: MistakeRe
       {!revealed && <Button onClick={submit} disabled={mutation.isPending || questions.length === 0 || questions.some((_, i) => !answers[i]?.trim())}>{tUi('Kiểm tra và lưu kết quả')}</Button>}
       {revealed && <Button onClick={onClose}>{tUi('Hoàn tất')}</Button>}
     </div>
-  </div>
+  </ViewportOverlay>
 }
 
 function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: MistakeReviewModalProps) {
@@ -251,9 +252,9 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
   }
 
   return (
-    <div
+    <ViewportOverlay
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
     >
       <div
@@ -545,6 +546,6 @@ function StandardMistakeReviewModal({ open, onClose, mistake, onSuccess }: Mista
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

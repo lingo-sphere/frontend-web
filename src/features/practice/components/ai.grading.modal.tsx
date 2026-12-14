@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface AiGradingModalProps {
   isOpen: boolean
@@ -53,11 +54,11 @@ export function AiGradingModal({
       : 'Analyzing grammar, vocabulary, and task fulfillment. Results will open automatically once complete.'
 
   return (
-    <div
+    <ViewportOverlay
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-grading-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
     >
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 text-center shadow-2xl space-y-4">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -98,6 +99,6 @@ export function AiGradingModal({
           </Button>
         )}
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

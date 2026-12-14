@@ -31,6 +31,7 @@ import { refreshGamificationAfterActivity } from "@/features/progress/utils/gami
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
 import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface IpaPracticeModalProps {
   isOpen: boolean;
@@ -364,7 +365,7 @@ export function IpaPracticeModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border/80 bg-surface px-6 py-4">
@@ -762,6 +763,6 @@ export function IpaPracticeModal({
             : "Questions you already answered have been saved to your pronunciation profile."
         }
       />
-    </div>
+    </ViewportOverlay>
   );
 }

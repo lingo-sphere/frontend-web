@@ -11,6 +11,7 @@ import {
   stripPhonemeSlashes,
 } from '@/features/practice/lib/pronunciation.helpers'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface PhonemeDetailDrawerProps {
   isOpen: boolean
@@ -65,7 +66,7 @@ export function PhonemeDetailDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-2xs animate-in fade-in duration-150">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex justify-end bg-black/50 backdrop-blur-2xs animate-in fade-in duration-150">
       <div className="relative flex h-full w-full max-w-md flex-col border-l border-border bg-surface p-6 shadow-2xl animate-in slide-in-from-right duration-200 overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/80 pb-4">
@@ -270,6 +271,6 @@ export function PhonemeDetailDrawer({
           </Button>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

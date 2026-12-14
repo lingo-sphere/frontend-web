@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { resolveWritingPromptBlocks } from '@/features/practice/lib/writing-prompt-display'
 import type { WritingExercise } from '@/features/practice/types/writing'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 export interface WritingResultPromptCardProps {
   exercise: WritingExercise
@@ -86,11 +87,11 @@ export function WritingResultPromptCard({
             </button>
 
             {isImagePreviewOpen && (
-              <div
+              <ViewportOverlay
                 role="dialog"
                 aria-modal="true"
                 aria-label={exercise.title}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
                 onClick={() => setIsImagePreviewOpen(false)}
               >
                 <button
@@ -113,7 +114,7 @@ export function WritingResultPromptCard({
                     className="object-contain"
                   />
                 </div>
-              </div>
+              </ViewportOverlay>
             )}
           </div>
         )}

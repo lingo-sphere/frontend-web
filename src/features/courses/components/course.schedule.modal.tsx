@@ -28,6 +28,7 @@ import {
 } from '@/features/courses/types/schedule.types'
 import { ScheduleDaysSelector } from '@/features/courses/components/schedule.days.selector'
 import { ScheduleTimePicker } from '@/features/courses/components/schedule.time.picker'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface CourseScheduleModalProps {
   courseId?: string
@@ -222,7 +223,7 @@ export function CourseScheduleModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="w-full max-w-lg rounded-3xl border border-border bg-surface p-6 sm:p-7 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
@@ -373,6 +374,6 @@ export function CourseScheduleModal({
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

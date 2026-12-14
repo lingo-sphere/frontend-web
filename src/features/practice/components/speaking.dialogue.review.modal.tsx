@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import type { DialogueTurn } from '@/features/practice/types/speaking'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 export interface SpeakingDialogueReviewModalProps {
   isOpen: boolean
@@ -67,11 +68,11 @@ export function SpeakingDialogueReviewModal({
   const isBusy = isSubmitting || preparingSubmission
 
   return (
-    <div
+    <ViewportOverlay
       role="dialog"
       aria-modal="true"
       aria-label={isVietnamese ? 'Xem lại hội thoại' : 'Review dialogue'}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs animate-in fade-in duration-200 sm:p-5"
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs animate-in fade-in duration-200 sm:p-5"
     >
       <div
         className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[24px] border border-border bg-card shadow-2xl"
@@ -296,6 +297,6 @@ export function SpeakingDialogueReviewModal({
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

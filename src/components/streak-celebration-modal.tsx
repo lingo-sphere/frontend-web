@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Flame, Trophy, Sparkles, X, ArrowRight, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/button'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface StreakCelebrationModalProps {
   open: boolean
@@ -34,9 +35,9 @@ export function StreakCelebrationModal({
   if (!open) return null
 
   return (
-    <div
+    <ViewportOverlay
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-4"
       role="dialog"
     >
       {/* Backdrop */}
@@ -105,7 +106,7 @@ export function StreakCelebrationModal({
           <ArrowRight size={16} />
         </Button>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }
 

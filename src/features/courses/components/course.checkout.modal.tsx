@@ -6,6 +6,7 @@ import { X, AlertCircle, RefreshCw, GraduationCap, ShieldCheck } from 'lucide-re
 import { useCourseCheckout, type CheckoutCourseItem } from '@/features/courses/hooks/use.course.checkout'
 import { CheckoutQrCard } from '@/features/courses/components/checkout.qr.card'
 import { CheckoutSuccessView } from '@/features/courses/components/checkout.success.view'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 export type { CheckoutCourseItem }
 
@@ -48,7 +49,7 @@ export function CourseCheckoutModal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
         onClick={() => {
@@ -134,6 +135,6 @@ export function CourseCheckoutModal({
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

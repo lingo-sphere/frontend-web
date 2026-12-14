@@ -29,6 +29,7 @@ import { resolveWritingPromptBlocks } from '@/features/practice/lib/writing-prom
 import { WritingHintsAccordion } from '@/features/practice/components/writing.hints.accordion'
 import type { ExerciseType, WritingExercise } from '@/features/practice/types/writing'
 import { resolveMediaUrlAsync } from '@/utils/media.utils'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface WritingExerciseDetailProps {
   exercise: WritingExercise
@@ -500,11 +501,11 @@ export function WritingExerciseDetail({
       )}
 
       {isImageZoomOpen && imageUrl && (
-        <div
+        <ViewportOverlay
           role="dialog"
           aria-modal="true"
           aria-label={exercise.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
           onClick={() => setIsImageZoomOpen(false)}
         >
           <button
@@ -528,7 +529,7 @@ export function WritingExerciseDetail({
               className="rounded-xl object-contain"
             />
           </div>
-        </div>
+        </ViewportOverlay>
       )}
     </main>
   )

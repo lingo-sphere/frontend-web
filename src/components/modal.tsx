@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/button'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface ModalProps {
   open: boolean
@@ -44,9 +45,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', zIn
   if (!open) return null
 
   return (
-    <div
+    <ViewportOverlay
       aria-modal="true"
-      className={`fixed inset-0 ${zIndexClassName || 'z-[100000]'} flex items-center justify-center`}
+      className={`fixed inset-0 ${zIndexClassName || 'z-[150]'} flex items-center justify-center`}
       role="dialog"
     >
 
@@ -81,6 +82,6 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', zIn
           </div>
         )}
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

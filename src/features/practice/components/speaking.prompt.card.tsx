@@ -34,6 +34,7 @@ import type {
 import { resolveMediaUrlAsync } from "@/utils/media.utils";
 import { practiceService } from "@/features/practice/services/practice.service";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface SpeakingPromptCardProps {
   exercise: SpeakingExercise;
@@ -203,8 +204,8 @@ export function SpeakingPromptCard({
 
               {/* Lightbox Fullscreen Modal */}
               {isLightboxOpen && (
-                <div
-                  className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in duration-200"
+                <ViewportOverlay
+                  className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-md animate-in fade-in duration-200"
                   onClick={() => setIsLightboxOpen(false)}
                 >
                   <div
@@ -240,7 +241,7 @@ export function SpeakingPromptCard({
                         : "Click outside or X to return to workspace."}
                     </p>
                   </div>
-                </div>
+                </ViewportOverlay>
               )}
 
               {/* 4-Step Guided Outline Scaffolding for Describe Picture */}

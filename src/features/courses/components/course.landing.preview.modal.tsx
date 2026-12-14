@@ -1,7 +1,8 @@
 // Modal xem truoc video bai hoc mau danh cho hoc vien voi danh sach bai giang mien phi.
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   X,
@@ -19,6 +20,10 @@ import { CoursePreviewVideoPlayer } from '@/features/courses/components/course.p
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
 import { triggerFlyToCart } from '@/store/fly.animation.store'
 import { tUi, useUiLanguage, uiLocale } from '@/i18n/ui.text'
+
+const subscribePortal = () => () => {}
+const getPortalClientSnapshot = () => true
+const getPortalServerSnapshot = () => false
 
 interface CourseLandingPreviewModalProps {
   open: boolean
@@ -132,7 +137,15 @@ export function CourseLandingPreviewModal({
     originalPrice > 0 ? Math.max(0, Math.round(((originalPrice - effectivePrice) / originalPrice) * 100)) : 0
   const displayTitle = course?.title || courseTitle || tUi('Khóa học LingoSphere')
 
-  return (
+  const portalMounted = useSyncExternalStore(
+    subscribePortal,
+    getPortalClientSnapshot,
+    getPortalServerSnapshot,
+  )
+
+  if (!portalMounted) return null
+
+  return createPortal(
     <AnimatePresence>
       {open && activeLesson && (
         <motion.div
@@ -141,7 +154,7 @@ export function CourseLandingPreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-black/75 backdrop-blur-sm"
         >
           <motion.div
             key="course-preview-card"
@@ -364,6 +377,7 @@ export function CourseLandingPreviewModal({
       </motion.div>
     </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

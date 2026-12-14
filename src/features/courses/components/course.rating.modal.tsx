@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Star, X, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useLanguage } from '@/hooks/use.language'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface CourseRatingModalProps {
   courseTitle?: string
@@ -47,7 +48,7 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -139,6 +140,6 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
           </Button>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

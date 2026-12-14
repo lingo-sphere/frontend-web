@@ -46,6 +46,7 @@ import type {
   CourseTestQuestion,
   TestAttemptItem,
 } from '@/features/courses/types/test.runner.types'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 export type { CourseTestQuestion, TestAttemptItem }
 
@@ -1276,7 +1277,7 @@ export function CourseTestRunnerWorkspace({
       )}
 
       {pendingTargetStage && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
@@ -1372,7 +1373,7 @@ export function CourseTestRunnerWorkspace({
               </Button>
             </div>
           </div>
-        </div>
+        </ViewportOverlay>
       )}
 
       <TestRunnerExitConfirmModal

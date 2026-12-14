@@ -33,6 +33,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { userService } from '@/features/user/services/user.service'
 import { toast } from '@/store/toast.store'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 const getToeicStageStorageKey = (examId?: string) =>
   examId ? `toeic-stage:${examId}` : null
@@ -765,10 +766,10 @@ export default function ToeicExamAppPage() {
       />
 
       {isSubmittingAttempt && (
-        <div
+        <ViewportOverlay
           role="status"
           aria-live="polite"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
         >
           <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 sm:p-7 text-center shadow-2xl space-y-4">
             <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
@@ -799,7 +800,7 @@ export default function ToeicExamAppPage() {
               </Button>
             )}
           </div>
-        </div>
+        </ViewportOverlay>
       )}
     </div>
   )

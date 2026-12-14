@@ -9,6 +9,7 @@ import { X, History, Crown, RotateCcw, CheckCircle2, FileQuestion, Clock } from 
 import { Button } from '@/components/button'
 import { TestAttemptItem } from '@/features/courses/types/test.runner.types'
 import { tUi, uiLocale } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface TestRunnerHistoryModalProps {
   isOpen: boolean
@@ -32,7 +33,7 @@ export function TestRunnerHistoryModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-in fade-in duration-150">
       <div className="flex flex-col w-full max-w-xl max-h-[85vh] rounded-3xl bg-surface border border-border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between border-b border-border bg-surface-subtle/70 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -206,6 +207,6 @@ export function TestRunnerHistoryModal({
           </Button>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

@@ -3,6 +3,7 @@
 
 import { Keyboard, X } from 'lucide-react'
 import { tUi } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface PlayerShortcutsModalProps {
   isOpen: boolean
@@ -26,8 +27,8 @@ export function PlayerShortcutsModal({ isOpen, onClose }: PlayerShortcutsModalPr
   if (!isOpen) return null
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+    <ViewportOverlay
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
     >
       <div
         className="relative w-full max-w-md overflow-hidden rounded-2xl bg-[#0f0f0f] border border-white/10 p-5 shadow-2xl text-white space-y-4"
@@ -59,6 +60,6 @@ export function PlayerShortcutsModal({ isOpen, onClose }: PlayerShortcutsModalPr
           ))}
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }

@@ -7,6 +7,7 @@ import { X } from 'lucide-react'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import type { MessageReaction, ReactionUser } from '@/features/community/types/community.types'
 import { tUi } from '@/i18n/ui.text'
+import { ViewportOverlay } from '@/components/viewport.overlay'
 
 interface CommunityChatReactionsModalProps {
   isOpen: boolean
@@ -63,8 +64,8 @@ export function CommunityChatReactionsModal({
         })()
 
   return (
-    <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+    <ViewportOverlay
+      className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
     >
       <div
         className="relative flex h-[390px] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-2xl border border-border dark:border-white/15 bg-surface dark:bg-[#141e1e] text-text-primary shadow-2xl animate-in zoom-in-95 duration-150"
@@ -187,6 +188,6 @@ export function CommunityChatReactionsModal({
           </div>
         </div>
       </div>
-    </div>
+    </ViewportOverlay>
   )
 }
