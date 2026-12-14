@@ -1,7 +1,7 @@
 // Trang làm bài thi khóa học toàn màn hình.
 'use client'
 
-import { useCallback, useMemo, Suspense, useEffect } from 'react'
+import { useCallback, useMemo, Suspense, useEffect, useState } from 'react'
 import { useParams, useSearchParams, useNavigate } from '@/lib/navigation'
 import { mapCourseDataToWorkspace } from '@/features/courses/helpers/course.workspace.adapter'
 import {
@@ -43,6 +43,16 @@ function CourseExamContent() {
     | 'final-test'
   const chapterId = searchParams.get('chapterId') || searchParams.get('moduleId')
   const isRetry = searchParams.get('retry') === 'true'
+  // start=1: học viên đã xác nhận ở trang học. Đọc một lần rồi xóa khỏi URL để F5 không tự vào bài lại.
+  const [autoStart] = useState(() => searchParams.get('start') === '1')
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('start')) {
+      url.searchParams.delete('start')
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
+  }, [])
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const isAuthLoading = useAuthStore((s) => s.isLoading)
@@ -244,6 +254,7 @@ function CourseExamContent() {
       finalTestPassingScore={course.final_test_passing_score}
       assessmentConfig={activeAssessmentConfig}
       isRetry={isRetry}
+      autoStart={autoStart}
       finalTestQuestions={course.final_test_questions}
       finalTestAudioUrl={testType === 'final-test' ? course.final_test_audio_url : undefined}
       speakingPrompt={

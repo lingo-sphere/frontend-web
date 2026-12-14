@@ -47,6 +47,7 @@ import {
   TestRunnerStartConfirmModal,
   TestRunnerSubmitConfirmModal,
 } from '@/features/courses/components/test.runner.confirm.modal'
+import { CourseExamLoadingState } from '@/features/courses/components/course.exam.loading.state'
 import { TopicDrillModal } from '@/features/practice/components/topic.drill.modal'
 import { useCourseTestRunner } from '@/features/courses/hooks/use.course.test.runner'
 import type {
@@ -65,6 +66,8 @@ export interface CourseTestRunnerWorkspaceProps {
   finalTestPassingScore?: number
   assessmentConfig?: CourseAssessmentConfig
   isRetry?: boolean
+  /** Đã xác nhận bắt đầu ở trang học -> vào bài luôn, không hỏi lại */
+  autoStart?: boolean
   finalTestQuestions?: CourseTestQuestion[]
   finalTestAudioUrl?: string
   speakingPrompt?: string
@@ -124,6 +127,7 @@ export function CourseTestRunnerWorkspace({
   finalTestPassingScore,
   assessmentConfig,
   isRetry,
+  autoStart = false,
   finalTestQuestions,
   finalTestAudioUrl,
   speakingPrompt,
@@ -141,7 +145,7 @@ export function CourseTestRunnerWorkspace({
   const isVietnamese = i18n.language === 'vi'
   const navigate = useNavigate()
 
-  const [hasStarted, setHasStarted] = useState(false)
+  const [hasStarted, setHasStarted] = useState(autoStart)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [flaggedQuestions, setFlaggedQuestions] = useState<number[]>([])
   const [drillTopic, setDrillTopic] = useState<string | null>(null)
@@ -541,6 +545,10 @@ export function CourseTestRunnerWorkspace({
 
   const isWaitingSessionInit =
     hasStarted && testType !== 'exercise' && !sessionId && !sessionInitDone
+
+  if (autoStart && hasStarted && isWaitingSessionInit && !isSubmitted) {
+    return <CourseExamLoadingState onBack={onClose} />
+  }
 
   if ((!hasStarted || isWaitingSessionInit) && !isSubmitted) {
     return (

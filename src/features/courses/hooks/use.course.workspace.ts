@@ -501,7 +501,24 @@ export function useCourseWorkspace(courseId: string) {
           queryClient.invalidateQueries({ queryKey: [...courseKeys.detail(String(activeCourse.id)), 'progress'] })
           refreshGamificationAfterActivity(queryClient)
         })
-        .catch(() => {})
+        .catch((err: unknown) => {
+          // Server không ghi được -> bỏ dấu hoàn thành tạm thời để giao diện khớp với dữ liệu thật
+          setCourse((prev) => {
+            if (!prev) return prev
+            return {
+              ...prev,
+              chapters: prev.chapters.map((ch) => ({
+                ...ch,
+                status: ch.status === 'completed' && ch.lessons.some((l) => l.id === lessonId) ? 'in-progress' : ch.status,
+                lessons: ch.lessons.map((l) =>
+                  l.id === lessonId ? { ...l, status: 'in-progress' as Lesson['status'], progress } : l
+                ),
+              })),
+            }
+          })
+          const msg = err instanceof Error && err.message ? err.message : 'Không lưu được tiến độ bài học. Vui lòng thử lại.'
+          toast.error(msg, 'Lưu tiến độ thất bại')
+        })
     }
   }
 
@@ -568,6 +585,9 @@ export function useCourseWorkspace(courseId: string) {
     handleTakeTest,
     handleTestComplete,
     currentTestModalData,
+    pendingTestStart,
+    confirmPendingTestStart,
+    cancelPendingTestStart,
   } = useCourseTests({
     courseId,
     isEnrolled,
@@ -631,6 +651,9 @@ export function useCourseWorkspace(courseId: string) {
     handleAddToCart: modals.handleAddToCart,
     handleTakeTest,
     handleTestComplete,
+    pendingTestStart,
+    confirmPendingTestStart,
+    cancelPendingTestStart,
     user,
     isAuthenticated,
     isInCart,

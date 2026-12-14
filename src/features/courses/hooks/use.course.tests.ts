@@ -21,6 +21,12 @@ interface ActiveTestModalState {
   testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test'
 }
 
+export interface PendingTestStart {
+  chapter: Chapter | null
+  testType: 'challenge' | 'exercise' | 'post-mini' | 'final-test'
+  url: string
+}
+
 interface UseCourseTestsParams {
   courseId?: string
   isEnrolled: boolean
@@ -42,6 +48,16 @@ export function useCourseTests({
     chapter: null,
     testType: 'challenge',
   })
+  const [pendingTestStart, setPendingTestStart] = useState<PendingTestStart | null>(null)
+
+  const confirmPendingTestStart = () => {
+    if (!pendingTestStart) return
+    const { url } = pendingTestStart
+    setPendingTestStart(null)
+    navigate(url)
+  }
+
+  const cancelPendingTestStart = () => setPendingTestStart(null)
 
   const handleTakeTest = (
     chapter: Chapter | null,
@@ -83,7 +99,12 @@ export function useCourseTests({
     if (targetCourseId) {
       const chapterParam = chapter?.id ? `&chapterId=${chapter.id}` : ''
       const retryParam = retryFlag ? '&retry=true' : ''
-      navigate(`/course/${targetCourseId}/exam?type=${testType}${chapterParam}${retryParam}`)
+      // Hỏi xác nhận ngay tại trang học; chỉ chuyển trang khi học viên bấm "Bắt đầu"
+      setPendingTestStart({
+        chapter,
+        testType,
+        url: `/course/${targetCourseId}/exam?type=${testType}${chapterParam}${retryParam}&start=1`,
+      })
       return
     }
 
@@ -213,5 +234,8 @@ export function useCourseTests({
     handleTakeTest,
     handleTestComplete,
     currentTestModalData,
+    pendingTestStart,
+    confirmPendingTestStart,
+    cancelPendingTestStart,
   }
 }
