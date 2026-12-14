@@ -1,18 +1,17 @@
 // Trang chủ phân tích học tập LingoSphere thiết kế theo phong cách dashboard Cuba Next.js hiện đại.
 'use client'
 
-import { useState } from 'react'
-import { useLanguage } from '@/hooks/use.language'
+import { useMemo, useState } from 'react'
 import { useNavigate } from '@/lib/navigation'
 import { DashboardSkeleton } from '@/components/skeletons/page.skeleton'
 import { useProgressData } from '@/features/progress/hooks/use.progress.data'
-import { useProgressGrowthAnalytics } from '@/features/progress/hooks/use.progress.growth.analytics'
 import type { SkillsSummary, TimePeriod } from '@/features/progress/services/progress.service'
 import { usePracticeDashboardQuery, useAdaptiveRecommendationsQuery } from '@/features/progress/hooks/use.progress.query'
 import { useVocabularyDashboard } from '@/features/vocabulary/hooks/use.vocabulary.dashboard'
 import { GogoWelcomeHero } from '@/features/dashboard/components/gogo/gogo.welcome.hero'
 import { GogoStatsGrid } from '@/features/dashboard/components/gogo/gogo.stats.grid'
 import { GogoGrowthChartCard } from '@/features/dashboard/components/gogo/gogo.growth.chart.card'
+import type { ChapterCourseMetadata } from '@/features/progress/utils/course.chapter.analytics'
 import { GogoGrowthVelocityCard } from '@/features/dashboard/components/gogo/gogo.growth.velocity.card'
 import { GogoDailyPracticeCard } from '@/features/dashboard/components/gogo/gogo.daily.practice.card'
 import { GogoConfigurationCard } from '@/features/dashboard/components/gogo/gogo.configuration.card'
@@ -24,7 +23,6 @@ import { GogoWeaknessStatusCard, type HomeWeaknessItem } from '@/features/dashbo
 import { GogoRecentAssessmentsCard } from '@/features/dashboard/components/gogo/gogo.recent.assessments.card'
 
 export default function HomeAppPage() {
-  const { isVietnamese: isVi } = useLanguage()
   const navigate = useNavigate()
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('7d')
 
@@ -44,7 +42,6 @@ export default function HomeAppPage() {
     testAttemptsLoading,
     testAttemptsError,
     coursesMap,
-    placementSkillsType,
   } = useProgressData(navigate)
 
   const userId = activeUser?.user_id
@@ -72,19 +69,11 @@ export default function HomeAppPage() {
         activeUser?.placement_4skills_test_score,
     ) || 0
 
-  const growthAnalytics = useProgressGrowthAnalytics({
-    isVi,
-    enrolledCourseCards,
-    testAttempts,
-    toeicAttempts,
-    coursesMap,
-    baselineScore,
-    listeningScore,
-    readingScore,
-    speakingScore,
-    writingScore,
-    placementSkillsType,
-  })
+  const growthCourses = useMemo(() => {
+    const courses = new Map<string, ChapterCourseMetadata>(enrolledCourseCards.map(course => [course.course_id, course]))
+    coursesMap?.forEach((course, id) => courses.set(id, course))
+    return courses
+  }, [enrolledCourseCards, coursesMap])
 
   if (isLoading) {
     return <DashboardSkeleton />
@@ -176,12 +165,10 @@ export default function HomeAppPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 flex flex-col">
+        <div className="min-w-0 lg:col-span-8 flex flex-col">
           <GogoGrowthChartCard
-            data2K={growthAnalytics.chapter2SkillsPoints}
-            stats2K={growthAnalytics.chapter2SkillsSummary}
-            data4K={growthAnalytics.chapter4SkillsPoints}
-            stats4K={growthAnalytics.chapter4SkillsSummary}
+            attempts={testAttempts}
+            courses={growthCourses}
             isLoading={testAttemptsLoading}
             isError={testAttemptsError}
           />

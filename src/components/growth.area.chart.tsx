@@ -107,17 +107,18 @@ function getAreaPath(points: { x: number; y: number }[], bottomY: number): strin
 /** Tách nhãn dạng "12/12 · Chương 1 · Cuối chương · Lần 1/3" thành dòng phụ (ngày) và dòng chính. */
 function splitTickLabel(label: string): { main: string; sub?: string } {
   const parts = label.split(' · ')
-  if (parts.length >= 2 && /^\d{1,2}\/\d{1,2}/.test(parts[0])) {
+  if (parts.length >= 2 && /^\d{1,2}[/.\-]\d{1,2}/.test(parts[0])) {
     return { sub: parts[0], main: parts.slice(1).join(' · ') }
   }
   return { main: label }
 }
 
-function pickTickIndices(total: number): Set<number> {
-  if (total <= MAX_X_TICKS) return new Set(Array.from({ length: total }, (_, i) => i))
-  const step = (total - 1) / (MAX_X_TICKS - 1)
+function pickTickIndices(total: number, maxTicks: number): Set<number> {
+  if (total <= maxTicks) return new Set(Array.from({ length: total }, (_, i) => i))
+  if (maxTicks === 1) return new Set([total - 1])
+  const step = (total - 1) / (maxTicks - 1)
   const indices = new Set<number>()
-  for (let i = 0; i < MAX_X_TICKS; i++) indices.add(Math.round(i * step))
+  for (let i = 0; i < maxTicks; i++) indices.add(Math.round(i * step))
   return indices
 }
 
@@ -259,19 +260,20 @@ export function GrowthAreaChart({
 
   const allCoords = useMemo(() => seriesRenderData.flatMap((s) => s.coords), [seriesRenderData])
 
+  const maxTickCount = Math.max(1, Math.min(MAX_X_TICKS, Math.floor(xSpan / 112) + 1))
   const xTicks = useMemo(() => {
     if (isSingleSeries) {
       const s = activeSeriesList[0]
-      const keep = pickTickIndices(s.data.length)
+      const keep = pickTickIndices(s.data.length, maxTickCount)
       return s.data
         .map((p, idx) => ({ key: `${s.id}_tick_${idx}`, label: p.label, x: xAt(idx, s.data.length), idx }))
         .filter((t) => keep.has(t.idx))
     }
-    const keep = pickTickIndices(timelineKeys.length)
+    const keep = pickTickIndices(timelineKeys.length, maxTickCount)
     return timelineKeys
       .map((item, idx) => ({ key: item.key, label: item.label, x: xAt(idx, timelineKeys.length), idx }))
       .filter((t) => keep.has(t.idx))
-  }, [isSingleSeries, activeSeriesList, timelineKeys, xAt])
+  }, [isSingleSeries, activeSeriesList, timelineKeys, xAt, maxTickCount])
 
   if (activeSeriesList.length === 0 || allPoints.length === 0) {
     return (
@@ -559,7 +561,9 @@ export function GrowthAreaChart({
         <div className="relative" style={{ height: X_LABEL_HEIGHT }}>
           {xTicks.map((t, i) => {
             const { main, sub } = splitTickLabel(t.label)
-            const colWidth = Math.max(70, Math.min(180, xSpan / Math.max(1, xTicks.length - 1) - 8))
+            const previousGap = i > 0 ? t.x - xTicks[i - 1].x : Infinity
+            const nextGap = i < xTicks.length - 1 ? xTicks[i + 1].x - t.x : Infinity
+            const colWidth = Math.max(1, Math.min(144, previousGap, nextGap, xSpan) - 12)
             const isActive = currentCoord ? Math.abs(currentCoord.x - t.x) < 4 && Boolean(activeCoord) : false
             const align = xTicks.length > 1 && i === 0 && t.x - colWidth / 2 < 0
               ? 'start'
@@ -582,7 +586,7 @@ export function GrowthAreaChart({
               >
                 {sub && (
                   <div
-                    className={`text-[10px] font-semibold tabular-nums ${
+                    className={`truncate text-[10px] font-semibold tabular-nums ${
                       isActive ? 'text-primary' : 'text-text-tertiary'
                     }`}
                   >
