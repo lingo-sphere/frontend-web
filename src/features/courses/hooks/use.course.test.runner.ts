@@ -321,14 +321,21 @@ export function useCourseTestRunner({
     ) => Promise<void>
   >(async () => {})
   const sessionIdRef = useRef<string | null>(null)
+  const clientAttemptKeyRef = useRef<string | null>(null)
+  const getClientAttemptKey = useCallback(() => {
+    if (!clientAttemptKeyRef.current) clientAttemptKeyRef.current = crypto.randomUUID()
+    return clientAttemptKeyRef.current
+  }, [])
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const expiresAtMsRef = useRef<number | null>(null)
+  const serverClockOffsetMsRef = useRef(0)
   const examClockStoppedRef = useRef(false)
   const warned5mRef = useRef(false)
   const warned1mRef = useRef(false)
   const hasAutoSubmittedRef = useRef(false)
   const selectedAnswersRef = useRef<Record<number, number>>({})
   const rawQuestionsRef = useRef<CourseTestQuestion[]>([])
+  const leaveStateRef = useRef({ active: false, sent: false })
   const [timeLeft, setTimeLeft] = useState<number>(effectiveDurationMinutes * 60)
 
   useEffect(() => {
@@ -338,6 +345,35 @@ export function useCourseTestRunner({
   useEffect(() => {
     rawQuestionsRef.current = rawQuestions
   }, [rawQuestions])
+
+  useEffect(() => {
+    leaveStateRef.current.active = isOpen && Boolean(sessionId) && !isSubmitted && !awaitingGrading && !isSaving && testType !== 'exercise'
+    if (sessionId) leaveStateRef.current.sent = false
+  }, [isOpen, sessionId, isSubmitted, awaitingGrading, isSaving, testType])
+
+  useEffect(() => {
+    const submitOnLeave = () => {
+      const state = leaveStateRef.current
+      const id = sessionIdRef.current
+      if (!state.active || state.sent || !id) return
+      state.sent = true
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current)
+        syncTimeoutRef.current = null
+      }
+      const answers = Object.entries(selectedAnswersRef.current).map(([index, selected_index]) => ({
+        question_index: Number(index), selected_index,
+      }))
+      void courseService.submitCourseTestOnLeave(id, answers).catch(() => { state.sent = false })
+    }
+    window.addEventListener('pagehide', submitOnLeave)
+    return () => {
+      window.removeEventListener('pagehide', submitOnLeave)
+      queueMicrotask(() => {
+        if (!mountedRef.current) submitOnLeave()
+      })
+    }
+  }, [])
 
   useEffect(() => {
     mountedRef.current = true
@@ -351,9 +387,13 @@ export function useCourseTestRunner({
   }, [])
 
   const anchorExamDeadline = useCallback(
-    (expiresAt?: string | null, fallbackTotalSecs?: number, session?: { status: string; submitted_at?: string | null }) => {
+    (expiresAt?: string | null, fallbackTotalSecs?: number, session?: { status: string; submitted_at?: string | null; server_now?: string }) => {
       const totalSecs = Math.max(0, fallbackTotalSecs ?? effectiveDurationMinutes * 60)
-      const clock = resolveCourseTestClock(expiresAt, totalSecs, Date.now(), session)
+      if (session?.server_now) {
+        const serverNow = Date.parse(session.server_now)
+        if (Number.isFinite(serverNow)) serverClockOffsetMsRef.current = serverNow - Date.now()
+      }
+      const clock = resolveCourseTestClock(expiresAt, totalSecs, Date.now() + serverClockOffsetMsRef.current, session)
       expiresAtMsRef.current = clock.deadlineMs
       examClockStoppedRef.current = clock.stopped
       hasAutoSubmittedRef.current = false
@@ -369,8 +409,8 @@ export function useCourseTestRunner({
   const stopExamClock = useCallback((submittedAt?: string) => {
     const deadline = expiresAtMsRef.current
     if (deadline !== null) {
-      const clock = resolveCourseTestClock(new Date(deadline).toISOString(), effectiveDurationMinutes * 60, Date.now(), {
-        status: 'AWAITING_GRADING', submitted_at: submittedAt || new Date().toISOString(),
+      const clock = resolveCourseTestClock(new Date(deadline).toISOString(), effectiveDurationMinutes * 60, Date.now() + serverClockOffsetMsRef.current, {
+        status: 'AWAITING_GRADING', submitted_at: submittedAt || new Date(Date.now() + serverClockOffsetMsRef.current).toISOString(),
       })
       setTimeLeft(clock.remaining)
     }
@@ -444,6 +484,7 @@ export function useCourseTestRunner({
   }
 
   const handleRetry = useCallback(() => {
+    clientAttemptKeyRef.current = crypto.randomUUID()
     clearTestDraftStorage(courseId, testType, chapter?.id)
     sessionIdRef.current = null
     expiresAtMsRef.current = null
@@ -472,6 +513,7 @@ export function useCourseTestRunner({
     setSessionInitDone(false)
     courseService
       .startCourseTestSession(courseId, chapter?.id || 'final', {
+        client_attempt_key: getClientAttemptKey(),
         test_type: testType,
         duration_minutes: effectiveDurationMinutes,
         passing_score: passingScore,
@@ -525,6 +567,7 @@ export function useCourseTestRunner({
     passingScore,
     rawQuestions,
     anchorExamDeadline,
+    getClientAttemptKey,
   ])
 
   const handleSubmitTest = useCallback(
@@ -868,6 +911,7 @@ export function useCourseTestRunner({
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Chưa lưu được kết quả. Bài làm vẫn được giữ để thử lại.')
         if (mountedRef.current) setShowSubmitConfirm(false)
+        if (isExit) throw error
       } finally {
         if (mountedRef.current) setIsSaving(false)
 
@@ -936,6 +980,7 @@ export function useCourseTestRunner({
       setIsStartingSession(true)
       courseService
         .startCourseTestSession(courseId, chapter?.id || 'final', {
+          client_attempt_key: getClientAttemptKey(),
           test_type: testType,
           duration_minutes: effectiveDurationMinutes,
           passing_score: passingScore,
@@ -996,6 +1041,7 @@ export function useCourseTestRunner({
 
     courseService
       .startCourseTestSession(courseId, chapter?.id || 'final', {
+        client_attempt_key: getClientAttemptKey(),
         test_type: testType,
         duration_minutes: effectiveDurationMinutes,
         passing_score: passingScore,
@@ -1082,6 +1128,7 @@ export function useCourseTestRunner({
     rawQuestions,
     isRetry,
     anchorExamDeadline,
+    getClientAttemptKey,
   ])
 
   // Wall-clock server-anchored countdown: immune to background tab throttling
@@ -1097,7 +1144,7 @@ export function useCourseTestRunner({
       if (examClockStoppedRef.current) return
       const deadlineMs = expiresAtMsRef.current
       if (deadlineMs === null) return
-      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000))
+      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now() - serverClockOffsetMsRef.current) / 1000))
       setTimeLeft((prev) => (prev === remaining ? prev : remaining))
 
       if (remaining > 0 && remaining <= 60 && !warned1mRef.current) {

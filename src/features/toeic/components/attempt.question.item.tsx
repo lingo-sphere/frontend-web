@@ -181,6 +181,7 @@ export interface CourseQuestionDetail {
   is_correct?: boolean
   explanation?: string
   media_url?: string
+  audio_url?: string
   image_url?: string
 }
 
@@ -994,6 +995,7 @@ export function CourseQuestionCard({
   testType,
 }: CourseQuestionCardProps) {
   const { isVietnamese: isVi } = useLanguage()
+  const audioSrc = question.audio_url || (isAudioString(question.media_url) ? question.media_url : undefined)
   const isAnswered =
     (question.selected_index !== undefined && question.selected_index >= 0) ||
     Boolean(question.selected_option)
@@ -1110,9 +1112,9 @@ export function CourseQuestionCard({
                 </p>
               )}
 
-              {question.media_url && (
+              {audioSrc && (
                 <CustomAudioPlayer
-                  src={resolveMediaUrl(question.media_url)}
+                  src={resolveMediaUrl(audioSrc)}
                   title={
                     isVi
                       ? `Audio câu ${question.question_number}`
@@ -1144,10 +1146,10 @@ export function CourseQuestionCard({
               </p>
             )}
 
-            {question.media_url && (
+            {audioSrc && (
               <div className="max-w-2xl">
                 <CustomAudioPlayer
-                  src={resolveMediaUrl(question.media_url)}
+                  src={resolveMediaUrl(audioSrc)}
                   title={
                     isVi
                       ? `Audio câu ${question.question_number}`
