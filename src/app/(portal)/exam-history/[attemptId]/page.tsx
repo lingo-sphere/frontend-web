@@ -74,6 +74,7 @@ export default function ExamAttemptDetailPage() {
     totalQ,
     correctQ,
     isPassed,
+    isPending,
     submittedAt,
     durationSeconds,
     formatDuration,
@@ -234,6 +235,7 @@ export default function ExamAttemptDetailPage() {
   return (
     <main className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       <AttemptDetailHero
+        isPending={isPending}
         title={title}
         attemptId={attemptId}
         isCourseTest={isCourseTest}
@@ -246,6 +248,7 @@ export default function ExamAttemptDetailPage() {
       />
 
       <AttemptSummaryCard
+        isPending={isPending}
         scoreDisplay={scoreDisplay}
         isPassed={isPassed}
         correctQ={correctQ}
@@ -321,7 +324,7 @@ export default function ExamAttemptDetailPage() {
         </section>
       )}
 
-      {isCourseTest && courseId && !isLoading && (
+      {isCourseTest && courseId && !isLoading && !isPending && (
         <CourseAttemptExtras
           courseId={courseId}
           testType={testType}

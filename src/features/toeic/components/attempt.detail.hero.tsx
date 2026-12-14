@@ -18,6 +18,7 @@ interface AttemptDetailHeroProps {
   isCourseTest: boolean
   isProfilePlacement: boolean
   isPassed: boolean
+  isPending?: boolean
   hasMistakes: boolean
   onBack: () => void
   onReviewMistakes: () => void
@@ -30,6 +31,7 @@ export function AttemptDetailHero({
   isCourseTest,
   isProfilePlacement,
   isPassed,
+  isPending = false,
   hasMistakes,
   onBack,
   onReviewMistakes,
@@ -59,7 +61,9 @@ export function AttemptDetailHero({
                 <span>{isCourseTest ? tUi('Bài kiểm tra khóa học') : tUi('Luyện thi TOEIC')}</span>
               </span>
 
-              {isPassed ? (
+              {isPending ? (
+                <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700">{tUi('Đang chờ chấm')}</span>
+              ) : isPassed ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <CheckCircle2 size={12} />
                   <span>{tUi('Đạt chuẩn')}</span>

@@ -38,6 +38,8 @@ export const toeicQueries = {
   courseAttempts: (enabled = true) =>
     queryOptions({
       queryKey: toeicKeys.courseAttempts(),
+      refetchOnMount: 'always',
+      refetchInterval: query => query.state.data?.some(item => item.score === null) ? 15000 : false,
       queryFn: async (): Promise<CourseTestAttemptRecord[]> => {
         const res = await courseService.getMyCourseTestAttempts()
         return Array.isArray(res) ? res : []

@@ -64,7 +64,7 @@ export default function ExamHistoryPage() {
   const readingScore = Number(user?.placement_reading_score) || 0
 
   const recentActivities = useMemo<ProgressRecentActivity[]>(() => {
-    return unifiedList.map((item) => ({
+    return unifiedList.filter(item => item.scoreValue !== null).map((item) => ({
       id: item.id,
       courseId: item.courseId,
       moduleId: item.moduleId,
@@ -121,10 +121,10 @@ export default function ExamHistoryPage() {
     if (item.examId) query.set('examId', item.examId)
     if (item.title) query.set('title', item.title)
     if (item.scoreDisplay) query.set('score', item.scoreDisplay)
-    if (item.scoreValue !== undefined) query.set('scoreVal', String(item.scoreValue))
-    if (item.correctCount !== undefined) query.set('correct', String(item.correctCount))
+    if (item.scoreValue != null) query.set('scoreVal', String(item.scoreValue))
+    if (item.correctCount != null) query.set('correct', String(item.correctCount))
     if (item.totalQuestions !== undefined) query.set('total', String(item.totalQuestions))
-    if (item.isPassed !== undefined) query.set('isPassed', String(item.isPassed))
+    if (item.isPassed != null) query.set('isPassed', String(item.isPassed))
     if (item.submittedAt) query.set('submittedAt', item.submittedAt)
     if (item.durationSeconds !== undefined) query.set('duration', String(item.durationSeconds))
 

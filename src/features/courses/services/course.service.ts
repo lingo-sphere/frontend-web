@@ -14,6 +14,15 @@ import type {
   UpdateCourseSchedulePayload,
 } from '@/features/courses/types/schedule.types'
 import type { CourseTestQuestion, GradedQuestionItem, TestAttemptItem, WrongQuestionItem } from '@/features/courses/types/test.runner.types'
+import type { CourseTestAttemptItem } from '@/features/progress/types/course.test.attempt'
+
+export type CourseTestHistoryItem = Omit<CourseTestAttemptItem, 'score' | 'is_passed' | 'correct_count'> & {
+  score: number | null
+  is_passed: boolean | null
+  correct_count: number | null
+  status?: string
+  total_time_seconds?: number
+}
 
 export interface SkillEvaluation {
   acoustic_provider_version?: string
@@ -267,6 +276,7 @@ export const courseService = {
   },
 
   async getCourseAttemptDetail(attemptId: string): Promise<{
+    assessment_status?: string
     total_time_seconds?: number
     skill_scores?: Record<string, number>
     skill_submissions?: SpeakingSubmissionResponse[]
@@ -275,10 +285,10 @@ export const courseService = {
     test_type: string
     course_id: string
     module_id?: string
-    score: number
+    score: number | null
     correct_count: number
     total_questions: number
-    is_passed: boolean
+    is_passed: boolean | null
     submitted_at: string
     questions: Array<{
       question_number: number
@@ -738,19 +748,7 @@ export const courseService = {
     return api.get(`/progress/courses/${encodeURIComponent(courseId)}/skills/${encodeURIComponent(sessionId)}/${skill}${taskQuery}`)
   },
 
-  async getMyCourseTestAttempts(): Promise<Array<{
-    attempt_id: string
-    test_type: string
-    course_id: string
-    course_title?: string
-    module_id?: string
-    order_index?: number
-    score: number
-    correct_count: number
-    total_questions: number
-    is_passed: boolean
-    submitted_at: string
-  }>> {
-    return api.get('/progress/test-attempts')
+  async getMyCourseTestAttempts(): Promise<CourseTestHistoryItem[]> {
+    return api.get('/progress/test-attempts?include_pending=true')
   },
 }
