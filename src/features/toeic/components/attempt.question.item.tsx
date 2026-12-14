@@ -19,6 +19,7 @@ import {
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
 import { useLanguage } from '@/hooks/use.language'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { CourseQuestionAiExplain } from '@/features/toeic/components/course.question.ai.explain'
 
 export interface AiGrammarErrorItem {
   original?: string
@@ -983,11 +984,14 @@ interface CourseQuestionCardProps {
   question: CourseQuestionDetail
   courseTitle?: string
   courseId?: string
+  testType?: string
 }
 
 export function CourseQuestionCard({
   question,
   courseTitle,
+  courseId,
+  testType,
 }: CourseQuestionCardProps) {
   const { isVietnamese: isVi } = useLanguage()
   const isAnswered =
@@ -1213,6 +1217,27 @@ export function CourseQuestionCard({
               {question.explanation}
             </p>
           </div>
+        )}
+
+        {courseId && !isAudioAns && (
+          <CourseQuestionAiExplain
+            courseId={courseId}
+            testTitle={courseTitle}
+            testType={testType}
+            questionNumber={question.question_number}
+            questionText={question.question_text}
+            selectedAnswer={
+              question.selected_index !== undefined && question.selected_index >= 0
+                ? question.options?.[question.selected_index] ?? question.selected_option ?? ''
+                : question.selected_option ?? ''
+            }
+            correctAnswer={
+              question.correct_index !== undefined && question.correct_index >= 0
+                ? question.options?.[question.correct_index] ?? question.correct_answer
+                : question.correct_answer
+            }
+            isCorrect={isCorrect}
+          />
         )}
       </div>
     </article>

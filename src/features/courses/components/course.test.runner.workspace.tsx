@@ -15,40 +15,32 @@ import {
   Lock,
   Mic,
   PenTool,
-  RotateCcw,
   Send,
 } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
 import { toast } from '@/store/toast.store'
-import { courseService, type SpeakingSubmissionResponse } from '@/features/courses/services/course.service'
-import { courseSkillPracticeUrl } from '@/features/courses/lib/mistake-domain'
+import { type SpeakingSubmissionResponse } from '@/features/courses/services/course.service'
 import {
   mapCourseQuestionsToToeic,
   mapSelectedAnswersToToeic,
 } from '@/features/courses/helpers/course.test.toeic.adapter'
 import { resolveMediaUrl } from '@/utils/media.utils'
-import type { Course } from '@/types/api.types'
 import type { Chapter, CourseAssessmentConfig } from '@/features/courses/types/course'
 import { ToeicExamHeader } from '@/features/toeic/components/toeic.exam.header'
 import { ToeicQuestionCard } from '@/features/toeic/components/toeic.question.card'
 import { ToeicQuestionNav } from '@/features/toeic/components/toeic.question.nav'
 import { PART_TIMINGS, PART_TIPS } from '@/features/toeic/components/toeic.constants'
 import { TestRunnerAudioPlayer } from '@/features/courses/components/test.runner.audio.player'
-import { TestRunnerQuestionItem } from '@/features/courses/components/test.runner.question.item'
-import { TestRunnerSidebar } from '@/features/courses/components/test.runner.sidebar'
-import { TestRunnerResultView } from '@/features/courses/components/test.runner.result.view'
 import { TestRunnerSpeakingSection } from '@/features/courses/components/test.runner.speaking.section'
 import { TestRunnerWritingSection } from '@/features/courses/components/test.runner.writing.section'
 import { CourseGradingPendingStatus } from '@/features/courses/components/course.grading.pending.status'
-import { TestRunnerHistoryModal } from '@/features/courses/components/test.runner.history.modal'
 import {
   TestRunnerExitConfirmModal,
   TestRunnerStartConfirmModal,
   TestRunnerSubmitConfirmModal,
 } from '@/features/courses/components/test.runner.confirm.modal'
 import { CourseExamLoadingState } from '@/features/courses/components/course.exam.loading.state'
-import { TopicDrillModal } from '@/features/practice/components/topic.drill.modal'
 import { useCourseTestRunner } from '@/features/courses/hooks/use.course.test.runner'
 import type {
   CourseTestQuestion,
@@ -148,7 +140,6 @@ export function CourseTestRunnerWorkspace({
   const [hasStarted, setHasStarted] = useState(autoStart)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [flaggedQuestions, setFlaggedQuestions] = useState<number[]>([])
-  const [drillTopic, setDrillTopic] = useState<string | null>(null)
   const [isExiting, setIsExiting] = useState(false)
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [showStageIntro, setShowStageIntro] = useState(false)
@@ -163,9 +154,6 @@ export function CourseTestRunnerWorkspace({
   }, [])
   const [isAdvancingStage, setIsAdvancingStage] = useState(false)
   const smartResumedSessionRef = useRef<string | null>(null)
-  const [nextCourses, setNextCourses] = useState<
-    (Course & { recommendation_reason?: string; match_score?: number })[]
-  >([])
 
   const {
     sessionId,
@@ -178,7 +166,6 @@ export function CourseTestRunnerWorkspace({
     skillScores,
     missingSkills,
     skillProfiles,
-    minimumScores,
     is4Skills,
     hasSpeakingPrompt,
     hasWritingPrompt,
@@ -188,25 +175,13 @@ export function CourseTestRunnerWorkspace({
     effectiveSpeakingFileUrl,
     effectiveWritingPrompt,
     effectiveWritingFileUrl,
-    showHistoryModal,
-    setShowHistoryModal,
-    attemptsList,
-    bestScore,
-    isNewHighScore,
     activeSection,
     setActiveSection,
     selectedAnswers,
     isSubmitted,
     scoreResult,
+    resultAttemptId,
     isSaving,
-    progressionNote,
-    growthDiff,
-    isLoadingAi,
-    showAiDetails,
-    setShowAiDetails,
-    aiExplanations,
-    wrongQuestionsList,
-    handleExplainMistakes,
     showExitConfirm,
     setShowExitConfirm,
     showSubmitConfirm,
@@ -219,7 +194,6 @@ export function CourseTestRunnerWorkspace({
     formatTime,
     handleSelectOption,
     flushMcqAnswersNow,
-    handleRetry,
     handleSubmitTest,
   } = useCourseTestRunner({
     isOpen: hasStarted,
@@ -474,18 +448,6 @@ export function CourseTestRunnerWorkspace({
     setShowSubmitConfirm(true)
   }
 
-  const handleRetryExam = () => {
-    clearPersistedCourseStage(sessionId)
-    smartResumedSessionRef.current = null
-    setCurrentQuestionIndex(0)
-    setFlaggedQuestions([])
-    setActiveStageIndex(0)
-    setShowStageIntro(false)
-    setPendingNextStageIndex(null)
-    setActiveSection('QUIZ')
-    handleRetry()
-  }
-
   const handleBackgroundExitToCourse = () => {
     clearPersistedCourseStage(sessionId)
     toast.info(
@@ -520,28 +482,30 @@ export function CourseTestRunnerWorkspace({
     }
   }
 
+  // Nộp bài xong thì mở trang xem lại bài làm (giống Lịch sử bài kiểm tra), có nút Giải thích AI ở từng câu
   useEffect(() => {
-    if (testType !== 'final-test' || !isSubmitted || !scoreResult?.isPassed) {
-      return
-    }
-    let isMounted = true
-    courseService
-      .getRecommendedCourses({
-        current_course_id: courseId,
-        category,
-      })
-      .then((res) => {
-        if (isMounted && res?.recommendations) {
-          setNextCourses(res.recommendations)
-        }
-      })
-      .catch(() => {
-        if (isMounted) setNextCourses([])
-      })
-    return () => {
-      isMounted = false
-    }
-  }, [testType, isSubmitted, scoreResult?.isPassed, courseId, category])
+    if (!isSubmitted || !resultAttemptId || !scoreResult) return
+    const query = new URLSearchParams({
+      sourceType: 'COURSE',
+      testType,
+      courseId,
+      title: testTitle,
+      score: `${scoreResult.score}%`,
+      scoreVal: String(scoreResult.score),
+      correct: String(scoreResult.correctCount),
+      total: String(scoreResult.totalQuestions),
+      isPassed: String(scoreResult.isPassed),
+      submittedAt: new Date().toISOString(),
+    })
+    if (testType !== 'final-test' && chapter?.id) query.set('moduleId', chapter.id)
+    navigate(`/exam-history/${encodeURIComponent(resultAttemptId)}?${query.toString()}`, { replace: true })
+  }, [isSubmitted, resultAttemptId, scoreResult, testType, courseId, testTitle, chapter?.id, navigate])
+
+  // Không có lượt thi để xem lại (bài luyện tập): nộp xong quay về khóa học. Thoát giữa chừng thì handleConfirmExit tự đóng.
+  useEffect(() => {
+    if (!isSubmitted || resultAttemptId || !scoreResult || isExiting) return
+    onClose()
+  }, [isSubmitted, resultAttemptId, scoreResult, isExiting, onClose])
 
   const isWaitingSessionInit =
     hasStarted && testType !== 'exercise' && !sessionId && !sessionInitDone
@@ -578,138 +542,7 @@ export function CourseTestRunnerWorkspace({
   }
 
   if (isSubmitted) {
-    return (
-      <div className="flex min-h-screen flex-col bg-surface-secondary text-text-primary antialiased">
-        <header className="sticky top-0 z-40 flex w-full shrink-0 items-center justify-between border-b border-border bg-surface/95 px-4 py-3.5 shadow-xs backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="gap-2 rounded-xl font-semibold hover:bg-surface-subtle cursor-pointer"
-            >
-              <ArrowLeft size={16} />
-              <span>Quay lại khóa học</span>
-            </Button>
-            <div>
-              <h1 className="text-sm font-bold text-text-primary sm:text-base">
-                {testTitle}
-              </h1>
-              <p className="text-xs text-text-secondary">
-                {rawQuestions.length} câu hỏi • Điểm đạt yêu cầu:{' '}
-                <span className="font-bold text-text-primary">
-                  {passingScore}%
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <Button
-            onClick={handleRetryExam}
-            className="gap-2 rounded-xl bg-primary font-bold text-white shadow-md hover:bg-primary/90 cursor-pointer"
-          >
-            <RotateCcw size={14} />
-            <span>Làm lại bài thi</span>
-          </Button>
-        </header>
-
-        <main className="flex w-full flex-1 flex-col gap-6 overflow-hidden px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
-          <div className="flex-1 space-y-6 overflow-y-auto pr-0 lg:pr-2">
-            {scoreResult && (
-              <TestRunnerResultView
-                scoreResult={scoreResult}
-                testType={testType}
-                passingScore={passingScore}
-                bestScore={bestScore}
-                isNewHighScore={isNewHighScore}
-                progressionNote={progressionNote}
-                growthDiff={growthDiff}
-                wrongQuestionsList={wrongQuestionsList}
-                skillScores={skillScores}
-                skillSubmissions={skillSubmissions}
-                minimumScores={minimumScores}
-                is4Skills={is4Skills}
-                isLoadingAi={isLoadingAi}
-                showAiDetails={showAiDetails}
-                aiExplanations={aiExplanations}
-                attemptsCount={attemptsList.length}
-                recommendedNextCourses={nextCourses}
-                onShowHistory={() => setShowHistoryModal(true)}
-                onRetry={handleRetryExam}
-                onExplainMistakes={handleExplainMistakes}
-                onToggleAiDetails={() => setShowAiDetails(!showAiDetails)}
-                onBackToLessons={onClose}
-                onNavigateCourse={(slugOrId) =>
-                  navigate(
-                    slugOrId.startsWith('/') ? slugOrId : `/course/${slugOrId}`,
-                  )
-                }
-                onDrillTopic={(topic) => setDrillTopic(topic)}
-                onPracticeTopic={(item) =>
-                  navigate(courseSkillPracticeUrl(item))
-                }
-                onOpenMistakeVault={() => navigate('/practice/mistakes')}
-              />
-            )}
-
-            {rawQuestions.map((q, idx) => (
-              <TestRunnerQuestionItem
-                key={q.id || idx}
-                question={q}
-                index={idx}
-                chosenIdx={selectedAnswers[idx]}
-                isSubmitted
-                isLocked
-                testAudioUrl={testAudioUrl}
-                chapterTitle={chapter?.title}
-                matchingAiExp={aiExplanations?.explanations?.find(
-                  (exp) => exp.question_number === idx + 1,
-                )}
-                isLoadingAi={isLoadingAi}
-                onSelectOption={handleSelectOption}
-              />
-            ))}
-          </div>
-
-          <div className="w-full shrink-0 lg:w-80 xl:w-88">
-            <TestRunnerSidebar
-              questions={rawQuestions}
-              selectedAnswers={selectedAnswers}
-              isSubmitted
-              isSaving={isSaving}
-              isWaiting={awaitingGrading}
-              correctCount={scoreResult?.correctCount || 0}
-              wrongCount={wrongQuestionsList.length}
-              onQuestionClick={(idx: number) => {
-                document
-                  .getElementById(`question-card-${idx}`)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-              }}
-              onSubmitClick={() => setShowSubmitConfirm(true)}
-              onRetryClick={handleRetryExam}
-            />
-          </div>
-        </main>
-
-        <TestRunnerHistoryModal
-          isOpen={showHistoryModal}
-          testTitle={testTitle}
-          attemptsList={attemptsList}
-          bestScore={bestScore}
-          passingScore={passingScore}
-          totalQuestionsCount={rawQuestions.length}
-          onClose={() => setShowHistoryModal(false)}
-        />
-
-        {drillTopic && (
-          <TopicDrillModal
-            open={Boolean(drillTopic)}
-            onClose={() => setDrillTopic(null)}
-            topicTag={drillTopic}
-          />
-        )}
-      </div>
-    )
+    return <CourseExamLoadingState onBack={onClose} />
   }
 
   const currentToeicQuestion = toeicQuestions[safeQuestionIndex]
