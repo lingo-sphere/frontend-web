@@ -276,13 +276,17 @@ export default function MistakeVaultPage() {
           {activeSection === 'WRITING' && (
             <TabIndicator
               layoutId="mistakes-section-tab"
-              className="bg-amber-600 shadow-md shadow-amber-600/25"
+              className="bg-indigo-600 shadow-md shadow-indigo-600/25"
             />
           )}
           <span className="relative z-10 inline-flex items-center gap-2">
             <PenTool size={16} />
             <span>{isVi ? 'Luyện viết (Writing)' : 'Writing Practice'}</span>
-            {!!writingData?.summary.due && <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">{writingData.summary.due}</span>}
+            {!!writingData?.summary.due && (
+              <span className="rounded-full bg-rose-500 px-1.5 py-0.2 text-[10px] font-black text-white">
+                {writingData.summary.due}
+              </span>
+            )}
           </span>
         </button>
       </div>

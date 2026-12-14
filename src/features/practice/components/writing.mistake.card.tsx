@@ -46,10 +46,10 @@ const STATE_STYLES: Record<
 > = {
   NEEDS_PRACTICE: {
     badge:
-      'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
-    strip: 'from-amber-500 to-orange-600',
-    skew: 'bg-amber-500',
-    accent: 'hover:border-amber-500/50 hover:shadow-amber-500/10',
+      'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+    strip: 'from-indigo-500 to-blue-600',
+    skew: 'bg-indigo-500',
+    accent: 'hover:border-indigo-500/50 hover:shadow-indigo-500/10',
   },
   IMPROVING: {
     badge: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
@@ -126,7 +126,7 @@ export function WritingMistakeCard({
         : {
             label: vi ? 'Luyện viết' : 'Practice',
             className:
-              'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+              'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
           }
 
   return (
@@ -172,7 +172,7 @@ export function WritingMistakeCard({
           <h3 className="text-[15px] font-black tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[40px]">
             {label}
           </h3>
-          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate">
             <span
               className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[9.5px] font-extrabold normal-case tracking-normal ${sourceBadge.className}`}
             >
@@ -194,12 +194,12 @@ export function WritingMistakeCard({
         </div>
 
         {item.writing.original ? (
-          <blockquote className="rounded-xl border border-amber-500/20 border-l-[3px] border-l-amber-500 bg-amber-500/[0.06] dark:bg-amber-950/30 px-3 py-2.5 text-xs text-text-primary italic leading-relaxed line-clamp-2 min-h-[52px]">
+          <blockquote className="rounded-xl border border-indigo-500/20 border-l-[3px] border-l-indigo-500 bg-indigo-500/[0.05] dark:bg-indigo-950/30 px-3 py-2.5 text-xs text-text-primary italic leading-relaxed line-clamp-2 min-h-[52px]">
             “{item.writing.original}”
           </blockquote>
         ) : (
           <div className="flex items-center gap-2 rounded-xl border border-dashed border-border/70 bg-surface-secondary/40 px-3 py-2.5 text-[11.5px] text-text-tertiary min-h-[52px]">
-            <Target size={13} className="shrink-0 text-amber-500/70" />
+            <Target size={13} className="shrink-0 text-indigo-500/70" />
             <span className="line-clamp-2">
               {vi
                 ? 'Áp dụng ổn định tiêu chí này trong bài viết mới để hoàn tất chu kỳ SRS.'
@@ -261,13 +261,13 @@ export function WritingMistakeCard({
 
           <div className="flex flex-col items-center justify-between shrink-0 pl-3 border-l border-border/40 gap-2">
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25 shadow-2xs">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 shadow-2xs">
                 <PenTool size={15} />
               </div>
               <span className="mt-1 text-[8px] font-black tracking-widest uppercase text-slate-900 dark:text-white">
                 LINGOSPHERE
               </span>
-              <span className="text-[7px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <span className="text-[7px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                 WRITING SRS
               </span>
             </div>
@@ -289,7 +289,7 @@ export function WritingMistakeCard({
               variant="outline"
               size="sm"
               onClick={() => onPracticeTopic(item)}
-              className="w-full text-[11px] font-bold border-amber-500/40 hover:border-amber-500 hover:bg-amber-500/10 text-amber-800 dark:text-amber-300 h-8.5 rounded-xl truncate cursor-pointer transition-all"
+              className="w-full text-[11px] font-bold border-indigo-500/40 hover:border-indigo-500 hover:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 h-8.5 rounded-xl truncate cursor-pointer transition-all"
             >
               <Target size={12} className="shrink-0" />
               <span className="truncate">{vi ? 'Luyện đề cùng ngữ cảnh' : 'Practice matching tasks'}</span>
@@ -301,7 +301,7 @@ export function WritingMistakeCard({
               size="sm"
               disabled={busy}
               onClick={() => onTogglePause(item._id, !isPaused)}
-              className="w-full text-[11px] font-bold border-border/80 hover:border-amber-500/50 hover:bg-amber-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
+              className="w-full text-[11px] font-bold border-border/80 hover:border-indigo-500/50 hover:bg-indigo-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
             >
               {isPaused ? (
                 <Play size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -322,7 +322,7 @@ export function WritingMistakeCard({
             <Button
               size="sm"
               onClick={() => onOpenDetail(item._id)}
-              className="w-full text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-8.5 rounded-xl shadow-md shadow-amber-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
+              className="w-full text-[11px] font-black bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white h-8.5 rounded-xl shadow-md shadow-indigo-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
             >
               <span className="truncate">
                 {vi ? 'Chi tiết & luyện' : 'Practice'}

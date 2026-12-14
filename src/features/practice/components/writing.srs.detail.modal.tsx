@@ -167,7 +167,7 @@ function VocabularyLinkAction({
   if (source.isPending) {
     return (
       <p className="text-xs text-text-secondary flex items-center gap-1.5">
-        <Loader2 size={13} className="animate-spin text-amber-600" />
+        <Loader2 size={13} className="animate-spin text-indigo-600" />
         <span>
           {vi ? "Đang đối chiếu từ vựng sổ tay…" : "Matching notebook vocabulary…"}
         </span>
@@ -290,15 +290,14 @@ export function WritingSrsDetailModal({
           onInteractOutside={preventNativeDialogDismiss}
           className="fixed top-1/2 left-1/2 z-[150] flex max-h-[90vh] w-[calc(100vw-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] border border-border/80 bg-surface dark:bg-card shadow-2xl duration-200 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 sm:w-[calc(100vw-3rem)]"
         >
-          {/* Signature Writing SRS Dark Header */}
-          <div className="relative shrink-0 overflow-hidden border-b border-amber-500/20 bg-gradient-to-r from-slate-900 via-amber-950/95 to-slate-900 px-5 py-4 text-white sm:px-7 sm:py-5">
+          <div className="relative shrink-0 overflow-hidden border-b border-indigo-500/20 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-5 py-4 text-white sm:px-7 sm:py-5">
             <div className="pointer-events-none absolute inset-0 opacity-[0.05] [background-image:repeating-linear-gradient(45deg,#fff,#fff_1px,transparent_1px,transparent_10px)]" />
-            <div className="pointer-events-none absolute -top-12 right-10 h-32 w-56 rounded-full bg-amber-500/15 blur-2xl" />
+            <div className="pointer-events-none absolute -top-12 right-10 h-32 w-56 rounded-full bg-indigo-500/15 blur-2xl" />
 
             <div className="relative z-10 flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-indigo-300">
                     <PenTool size={12} />
                     <span>WRITING SRS</span>
                   </span>
@@ -352,7 +351,7 @@ export function WritingSrsDetailModal({
                         ? "Chi tiết mục ôn Writing"
                         : "Writing review target details"}
                   </DialogPrimitive.Title>
-                  <DialogPrimitive.Description className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-100/80 sm:text-sm">
+                  <DialogPrimitive.Description className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-indigo-100/80 sm:text-sm">
                     <span>
                       {vi
                         ? "Dẫn chứng lỗi thực tế, tiến độ vận dụng độc lập và lựa chọn bài luyện mục tiêu."
@@ -379,7 +378,7 @@ export function WritingSrsDetailModal({
           <div className="flex-1 overflow-y-auto bg-surface-subtle/40 dark:bg-background/30 px-5 py-5 sm:px-7 sm:py-6">
             {isLoading && !detail ? (
               <div className="flex flex-col items-center justify-center rounded-3xl border border-border/80 bg-surface py-16 space-y-3">
-                <Loader2 size={30} className="animate-spin text-amber-600" />
+                <Loader2 size={30} className="animate-spin text-indigo-600" />
                 <p className="text-xs font-semibold text-text-secondary">
                   {vi
                     ? "Đang tải chi tiết dẫn chứng và bài luyện gợi ý…"
@@ -869,13 +868,12 @@ export function WritingSrsDetailModal({
                       </div>
                     )}
 
-                    {/* Primary SRS Transfer Practice Card */}
-                    <section className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-surface dark:bg-card p-5 shadow-sm space-y-4">
-                      <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600" />
+                    <section className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-surface dark:bg-card p-5 shadow-sm space-y-4">
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600" />
 
                       <div className="flex items-start justify-between gap-2 pt-1">
                         <div className="flex items-center gap-2.5">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-900/20">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-sm shadow-indigo-900/20">
                             <Target size={17} />
                           </div>
                           <div>
@@ -884,7 +882,7 @@ export function WritingSrsDetailModal({
                                 ? "Luyện lại có mục tiêu"
                                 : "Targeted Practice"}
                             </h3>
-                            <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                            <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-400">
                               {vi
                                 ? "Vận dụng độc lập để nâng mức ổn định SRS"
                                 : "Independent transfer builds SRS stability"}
@@ -893,8 +891,7 @@ export function WritingSrsDetailModal({
                         </div>
                       </div>
 
-                      {/* Transfer Progress Bar + Rules Summary */}
-                      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] dark:bg-amber-950/25 p-3.5 space-y-2.5">
+                      <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] dark:bg-indigo-950/25 p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-text-primary">
                             {vi
@@ -908,7 +905,7 @@ export function WritingSrsDetailModal({
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-border/60">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300"
+                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
                             style={{ width: `${transferProgressPct}%` }}
                           />
                         </div>
@@ -919,7 +916,6 @@ export function WritingSrsDetailModal({
                         </p>
                       </div>
 
-                      {/* Candidate Tasks List */}
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-black uppercase tracking-wider text-text-tertiary">
@@ -927,7 +923,7 @@ export function WritingSrsDetailModal({
                               ? "Bài viết mới gợi ý (Tính SRS)"
                               : "Recommended new tasks (Counts for SRS)"}
                           </span>
-                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                          <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                             {detail.candidates.length}{" "}
                             {vi ? "bài phù hợp" : "available"}
                           </span>
@@ -941,7 +937,7 @@ export function WritingSrsDetailModal({
                               return (
                                 <div
                                   key={candidate.id}
-                                  className="group rounded-2xl border border-border/80 bg-surface-subtle/55 p-3.5 transition-all hover:border-amber-500/50 hover:bg-amber-500/[0.04] space-y-3"
+                                  className="group rounded-2xl border border-border/80 bg-surface-subtle/55 p-3.5 transition-all hover:border-indigo-500/50 hover:bg-indigo-500/[0.04] space-y-3"
                                 >
                                   <div className="space-y-1.5">
                                     <div className="flex flex-wrap items-center gap-1.5">
@@ -951,7 +947,7 @@ export function WritingSrsDetailModal({
                                       <span
                                         className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                                           candidate.match === "CONTEXT"
-                                            ? "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                                            ? "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300"
                                             : "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300"
                                         }`}
                                       >
@@ -973,7 +969,7 @@ export function WritingSrsDetailModal({
 
                                   <Button
                                     size="sm"
-                                    className="w-full h-9 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-xs shadow-sm shadow-amber-900/15 gap-1.5 cursor-pointer transition-all"
+                                    className="w-full h-9 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs shadow-sm shadow-indigo-900/15 gap-1.5 cursor-pointer transition-all"
                                     disabled={busy || isPaused}
                                     onClick={() =>
                                       onStartPractice("TRANSFER", candidate.id)
@@ -1036,7 +1032,7 @@ export function WritingSrsDetailModal({
 
                       <Button
                         variant="outline"
-                        className="w-full h-9 rounded-xl border-border/80 font-bold text-xs gap-1.5 hover:border-amber-500/50 hover:bg-amber-500/5 cursor-pointer"
+                        className="w-full h-9 rounded-xl border-border/80 font-bold text-xs gap-1.5 hover:border-indigo-500/50 hover:bg-indigo-500/5 cursor-pointer"
                         disabled={busy || isPaused || !detail.can_rewrite}
                         onClick={() => onStartPractice("REWRITE")}
                       >
@@ -1092,7 +1088,7 @@ export function WritingSrsDetailModal({
                   size="sm"
                   disabled={busy}
                   onClick={() => onTogglePause(item._id, !isPaused)}
-                  className="h-9 rounded-xl border-border/80 text-xs font-bold gap-1.5 hover:border-amber-500/50 hover:bg-amber-500/5 cursor-pointer"
+                  className="h-9 rounded-xl border-border/80 text-xs font-bold gap-1.5 hover:border-indigo-500/50 hover:bg-indigo-500/5 cursor-pointer"
                 >
                   {isPausedToggling ? (
                     <Loader2 size={13} className="animate-spin" />

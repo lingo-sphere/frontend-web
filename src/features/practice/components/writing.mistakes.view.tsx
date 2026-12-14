@@ -273,13 +273,13 @@ export function WritingMistakesView() {
       className="space-y-6"
       aria-label={vi ? "Ôn tập Writing" : "Writing review"}
     >
-      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-3xl border border-amber-500/20 bg-gradient-to-r from-slate-900 via-amber-950/95 to-slate-900 p-6 sm:p-7 text-white shadow-xl">
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-7 text-white shadow-xl">
         <div className="space-y-2 max-w-3xl">
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-white/10 text-amber-200 border border-white/10">
+            <span className="p-2 rounded-xl bg-white/10 text-indigo-200 border border-white/10">
               <PenTool size={19} />
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
               Writing Spaced Repetition & Transfer Evidence (SRS)
             </span>
           </div>
@@ -288,7 +288,7 @@ export function WritingMistakesView() {
               ? "Ôn Writing theo lỗi và ngữ cảnh"
               : "Writing Review by Error & Context"}
           </h2>
-          <p className="text-xs sm:text-sm text-amber-50/85 leading-relaxed">
+          <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
             {vi
               ? "Theo dõi cách bạn dùng ngữ pháp, từ vựng và hoàn thành mục đích giao tiếp. Sửa bài cũ giúp hiểu lỗi; vận dụng đúng trong các bài mới cách ngày giúp xác nhận tiến bộ. Điểm TOEIC được giữ riêng."
               : "Track grammar, vocabulary and communication goals. Revision helps you understand errors; correct use in new tasks on later days provides evidence of progress. TOEIC scores stay separate."}
@@ -511,7 +511,7 @@ export function WritingMistakesView() {
                 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-tertiary"
               />
               <input
-                className="h-10 w-full rounded-xl border border-border bg-surface-secondary/70 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-amber-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-amber-500/15 transition"
+                className="h-10 w-full rounded-xl border border-border bg-surface-secondary/70 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/15 transition"
                 key={filters.search}
                 name="search"
                 defaultValue={filters.search}
@@ -528,7 +528,7 @@ export function WritingMistakesView() {
           <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-2">
             <Button
               type="submit"
-              className="h-10 flex-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold gap-1.5 cursor-pointer shadow-xs"
+              className="h-10 flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-1.5 cursor-pointer shadow-xs"
             >
               <Search size={15} />
               <span>{vi ? "Tìm" : "Search"}</span>
@@ -559,7 +559,7 @@ export function WritingMistakesView() {
             role="status"
             className="flex flex-col items-center justify-center rounded-3xl border border-border bg-surface py-16 space-y-3"
           >
-            <Loader2 size={28} className="animate-spin text-amber-600" />
+            <Loader2 size={28} className="animate-spin text-indigo-600" />
             <p className="text-xs font-medium text-text-secondary">
               {vi ? "Đang tải lịch ôn Writing…" : "Loading writing reviews…"}
             </p>
@@ -583,7 +583,7 @@ export function WritingMistakesView() {
           </div>
         ) : !query.data?.items.length ? (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-surface px-8 py-14 text-center space-y-3">
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
               <PenTool size={28} />
             </div>
             <h3 className="text-base font-bold text-text-primary">
@@ -601,7 +601,7 @@ export function WritingMistakesView() {
                 : "Targets come from graded writing. No recorded errors alone does not establish mastery."}
             </p>
             <Button
-              className="mt-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold gap-2 cursor-pointer"
+              className="mt-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2 cursor-pointer"
               onClick={() => navigate("/writing/exercises")}
             >
               <span>{vi ? "Luyện viết ngay" : "Practice writing"}</span>
@@ -672,7 +672,7 @@ export function WritingMistakesView() {
 
       {classifiedContexts.length > 0 && (
         <details className="rounded-2xl border border-border bg-surface p-4 shadow-2xs">
-          <summary className="cursor-pointer text-sm font-bold text-text-primary hover:text-amber-600 dark:hover:text-amber-400 transition">
+          <summary className="cursor-pointer text-sm font-bold text-text-primary hover:text-indigo-600 dark:hover:text-indigo-400 transition">
             {vi ? "Bằng chứng theo ngữ cảnh" : "Evidence by context"}
           </summary>
           <p className="my-2 text-xs text-text-secondary">
