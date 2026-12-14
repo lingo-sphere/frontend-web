@@ -8,6 +8,7 @@ import { useAuthStore } from '@/features/auth/store/auth.store'
 import { authService } from '@/features/auth/services/auth.service'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { API_CONFIG } from '@/config/api.config'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const PUBLIC_EXACT_ROUTES = new Set([
   '/',
@@ -27,6 +28,7 @@ function isPublicRoute(pathname: string): boolean {
 const emptySubscribe = () => () => {}
 
 export function GlobalRouteGuard({ children }: { children: ReactNode }) {
+  useUiLanguage()
   const pathname = usePathname() || '/'
   const userRole = useAuthStore((state) => state.user?.role)
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -85,7 +87,7 @@ export function GlobalRouteGuard({ children }: { children: ReactNode }) {
           <div className="absolute -inset-3 rounded-3xl border-2 border-primary/30 border-t-primary animate-spin" />
         </div>
         <p className="text-sm font-semibold tracking-wide text-text-primary">LingoSphere Security</p>
-        <p className="text-xs text-text-secondary mt-1 animate-pulse">Đang xác thực phiên học viên...</p>
+        <p className="text-xs text-text-secondary mt-1 animate-pulse">{tUi('Đang xác thực phiên học viên...')}</p>
       </div>
     )
   }
@@ -97,8 +99,8 @@ export function GlobalRouteGuard({ children }: { children: ReactNode }) {
     }
     return (
       <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-background text-text-primary p-6 text-center">
-        <p className="text-sm font-semibold text-rose-500 mb-2">Tài khoản Quản trị viên (ADMIN)</p>
-        <p className="text-xs text-text-secondary max-w-md">Tài khoản quản trị không sử dụng giao diện học viên. Đang chuyển hướng sang Trang Quản Trị...</p>
+        <p className="text-sm font-semibold text-rose-500 mb-2">{tUi('Tài khoản Quản trị viên (ADMIN)')}</p>
+        <p className="text-xs text-text-secondary max-w-md">{tUi('Tài khoản quản trị không sử dụng giao diện học viên. Đang chuyển hướng sang Trang Quản Trị...')}</p>
       </div>
     )
   }

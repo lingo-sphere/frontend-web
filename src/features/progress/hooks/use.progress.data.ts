@@ -19,6 +19,7 @@ import {
 import { useAllCoursesQuery, useMyEnrollmentsQuery } from '@/features/courses/hooks/use.courses.query'
 import type { Course, CourseEnrollment } from '@/types/api.types'
 import type { UserCourseProgressItem } from '@/features/progress/services/progress.service'
+import { tUi } from '@/i18n/ui.text'
 
 export interface VocabStatsSummary {
   learned_words: number
@@ -184,7 +185,7 @@ export function useProgressData(navigate: (path: string) => void) {
       const progress = courseProgressMap.get(courseId)
       const catalogCourse = coursesMap.get(courseId) || enrollment?.course
 
-      const title = catalogCourse?.title || 'Khóa học'
+      const title = catalogCourse?.title || tUi('Khóa học')
       const thumbnail_url = catalogCourse?.thumbnail_url
       const target_score = catalogCourse?.target_score
       const category = catalogCourse?.category || 'TOEIC'
@@ -301,8 +302,8 @@ export function useProgressData(navigate: (path: string) => void) {
       const courseMeta = coursesMap.get(c.course_id)
       const testName =
         c.test_type === 'final-test'
-          ? 'Bài thi tốt nghiệp Exit Test'
-          : `Kiểm tra chương ${c.order_index ?? ''}`
+          ? tUi('Bài thi tốt nghiệp Exit Test')
+          : tUi('Kiểm tra chương {{v0}}', { v0: c.order_index ?? '' })
 
       const score = Math.round(c.score || 0)
       const correct = c.correct_count ?? 0

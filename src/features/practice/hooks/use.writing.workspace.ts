@@ -28,6 +28,7 @@ import type {
   WritingSkillType,
   WritingRecommendation,
 } from '@/features/practice/types/writing'
+import { tUi } from '@/i18n/ui.text'
 
 export type WritingView = 'home' | 'exercises' | 'detail' | 'workspace' | 'result' | 'history'
 
@@ -281,12 +282,12 @@ export function useWritingWorkspace() {
               } as WritingExercise
             : mappedResEx || listMatch
           if (ex) setSelectedExercise(ex)
-          else setInitError('Không còn thông tin đề bài để xem kết quả')
+          else setInitError(tUi('Không còn thông tin đề bài để xem kết quả'))
         })
         .catch((err) => {
           if (cancelled) return
           console.error('[useWritingWorkspace] Error fetching submission:', err)
-          setInitError('Không thể tải kết quả bài làm')
+          setInitError(tUi('Không thể tải kết quả bài làm'))
         })
     }
     return () => { cancelled = true }
@@ -303,7 +304,7 @@ export function useWritingWorkspace() {
   // Set error nếu fetch failed
   useEffect(() => {
     if (exerciseError && exerciseIdFromUrl) {
-      setInitError('Không thể tải bài tập. Vui lòng thử lại.')
+      setInitError(tUi('Không thể tải bài tập. Vui lòng thử lại.'))
     }
   }, [exerciseError, exerciseIdFromUrl])
 
@@ -604,7 +605,7 @@ export function useWritingWorkspace() {
       if (!selectedExercise) return false
       const authUser = useAuthStore.getState().user
       if (!authUser) {
-        toast.error('Vui lòng đăng nhập để nộp bài và nhận đánh giá AI!')
+        toast.error(tUi('Vui lòng đăng nhập để nộp bài và nhận đánh giá AI!'))
         return false
       }
 
@@ -651,7 +652,7 @@ export function useWritingWorkspace() {
             toast.warning(
               quotaDenied
                 ? buildFreeAiQuotaToastMessage(subData?.quota_resets_at, 'Bài viết', 'Your writing')
-                : subData?.error || 'Bài viết đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên hỗ trợ.'
+                : subData?.error || tUi('Bài viết đã lưu nhưng chưa chấm được. Xem lịch sử để thử lại hoặc nhờ giáo viên hỗ trợ.')
             )
           } else if (isForeground() || backgroundExitNotifiedSubmitIdRef.current !== submitId) {
             toast.info(
@@ -693,7 +694,7 @@ export function useWritingWorkspace() {
           setDraftContent(content)
         }
         const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
-        const errMsg = submitErr instanceof Error ? submitErr.message : 'Chưa chấm được bài. Nội dung được giữ lại; vui lòng thử lại.'
+        const errMsg = submitErr instanceof Error ? submitErr.message : tUi('Chưa chấm được bài. Nội dung được giữ lại; vui lòng thử lại.')
         const displayMsg = isFreeAiQuotaError(errCode, errMsg)
           ? buildFreeAiQuotaToastMessage(submitErr?.quota_resets_at, 'Bài viết', 'Your writing')
           : errMsg
@@ -782,7 +783,7 @@ export function useWritingWorkspace() {
     isLoading: currentView !== 'history' && (!isInitialized || isLoadingExercises || (!!exerciseIdFromUrl && (isLoadingExerciseById || selectedExercise?.id !== exerciseIdFromUrl)) ||
       (currentView === 'result' && (!currentSubmission || currentSubmission.id !== submissionIdFromUrl || !selectedExercise))),
     isLoadingExercise: isLoadingExerciseById,
-    error: initError || (exerciseError ? 'Không thể tải bài tập' : null),
+    error: initError || (exerciseError ? tUi('Không thể tải bài tập') : null),
     // Handlers
     handleGoHome,
     handleGoExercises,

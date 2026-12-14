@@ -10,6 +10,7 @@ import { courseKeys } from '@/features/courses/keys/course.keys'
 import { courseService } from '@/features/courses/services/course.service'
 import { subscriptionService, type PaymentOrderResponse } from '@/features/upgrade/services/subscription.service'
 import { toast } from '@/store/toast.store'
+import { uiLocale } from '@/i18n/ui.text'
 
 export interface CheckoutCourseItem {
   id: string
@@ -55,7 +56,7 @@ export function useCourseCheckout({
   const totalAmount = courses.reduce((acc, c) => acc + (c.price || 0), 0)
   const checkoutKey = JSON.stringify(courses.map(({ id, price }) => ({ id, price })))
   const formattedTotal =
-    totalAmount > 0 ? `₫${totalAmount.toLocaleString('vi-VN')}` : 'Miễn phí'
+    totalAmount > 0 ? `₫${totalAmount.toLocaleString(uiLocale())}` : 'Miễn phí'
 
   const stopAllTimers = useCallback(() => {
     if (pollingRef.current) {
@@ -273,8 +274,8 @@ export function useCourseCheckout({
         })
         toast.warning(
           isVi
-            ? `Hệ thống đã nhận được ₫${(res.received_amount || 0).toLocaleString('vi-VN')} (còn thiếu ₫${(res.remaining_amount || 0).toLocaleString('vi-VN')}). Vui lòng quét mã QR mới bên dưới để chuyển nốt ₫${(res.remaining_amount || 0).toLocaleString('vi-VN')} để kích hoạt ngay!`
-            : `Received ₫${(res.received_amount || 0).toLocaleString('vi-VN')} (missing ₫${(res.remaining_amount || 0).toLocaleString('vi-VN')}). Please scan the updated QR code below to pay the remaining balance!`,
+            ? `Hệ thống đã nhận được ₫${(res.received_amount || 0).toLocaleString(uiLocale())} (còn thiếu ₫${(res.remaining_amount || 0).toLocaleString(uiLocale())}). Vui lòng quét mã QR mới bên dưới để chuyển nốt ₫${(res.remaining_amount || 0).toLocaleString(uiLocale())} để kích hoạt ngay!`
+            : `Received ₫${(res.received_amount || 0).toLocaleString(uiLocale())} (missing ₫${(res.remaining_amount || 0).toLocaleString(uiLocale())}). Please scan the updated QR code below to pay the remaining balance!`,
           isVi ? 'Thanh toán thiếu tiền' : 'Underpaid'
         )
       } else {

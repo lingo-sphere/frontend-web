@@ -1,4 +1,5 @@
 import { Card } from "@/components/card";
+import { tUi } from '@/i18n/ui.text'
 
 export interface ContextBreakdownItem {
   context_name?: string;
@@ -16,7 +17,7 @@ export interface ContextBreakdownProps {
 
 export function ContextBreakdown({
   byContext,
-  title = "Hiệu quả Ngữ pháp theo Ngữ cảnh Thực tế (Contextual Fluency)",
+  title = tUi('Hiệu quả Ngữ pháp theo Ngữ cảnh Thực tế (Contextual Fluency)'),
   onSelectContext,
 }: ContextBreakdownProps) {
   if (!byContext || Object.keys(byContext).length === 0) {
@@ -35,7 +36,7 @@ export function ContextBreakdown({
         <div>
           <h4 className="text-xs font-bold text-text-primary">{title}</h4>
           <p className="text-[11px] text-text-tertiary">
-            Mức độ áp dụng ngữ pháp chính xác khi giao tiếp theo từng tình huống
+            {tUi('Mức độ áp dụng ngữ pháp chính xác khi giao tiếp theo từng tình huống')}
           </p>
         </div>
       </div>
@@ -66,7 +67,7 @@ export function ContextBreakdown({
 
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px]">
-                  <span className="text-text-tertiary">Độ chính xác</span>
+                  <span className="text-text-tertiary">{tUi('Độ chính xác')}</span>
                   <span className="font-bold text-text-primary">{acc}%</span>
                 </div>
                 <div className="w-full bg-surface-subtle h-1.5 rounded-full overflow-hidden border border-border/40">

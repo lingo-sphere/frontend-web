@@ -6,6 +6,7 @@ import { Loader2, PlusCircle, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
 import { speakingVocabularyService } from '@/features/practice/services/speaking-vocabulary.service'
 import type { SpeakingWordDetail } from '@/features/practice/types/speaking-vocabulary'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 function splitCommaList(value: string): string[] {
   return value
@@ -25,6 +26,7 @@ export function SpeakingVocabularyContributeForm({
   disabled?: boolean
   onCreated: (created: SpeakingWordDetail) => void
 }) {
+  useUiLanguage()
   const [expanded, setExpanded] = useState(false)
   const [word, setWord] = useState(initialWord)
   const [lexicalType, setLexicalType] = useState('word')
@@ -238,7 +240,7 @@ export function SpeakingVocabularyContributeForm({
           <input
             value={exampleVi}
             onChange={(e) => setExampleVi(e.target.value)}
-            placeholder="Một người đàn ông khác đã tham gia nhóm."
+            placeholder={tUi('Một người đàn ông khác đã tham gia nhóm.')}
             className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm"
           />
         </label>

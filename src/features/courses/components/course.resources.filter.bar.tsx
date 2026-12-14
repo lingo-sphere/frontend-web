@@ -4,6 +4,7 @@
  */
 
 import { Search } from 'lucide-react'
+import { tUi } from '@/i18n/ui.text'
 
 export type ResourceFilterType = 'all' | 'current' | 'pdf' | 'slide'
 
@@ -23,8 +24,8 @@ export function CourseResourcesFilterBar({
   onSearchChange,
 }: CourseResourcesFilterBarProps) {
   const filters: { id: ResourceFilterType; label: string }[] = [
-    { id: 'all', label: `Tất cả (${totalResourcesCount})` },
-    { id: 'current', label: 'Bài học này' },
+    { id: 'all', label: tUi('Tất cả ({{v0}})', { v0: totalResourcesCount }) },
+    { id: 'current', label: tUi('Bài học này') },
     { id: 'pdf', label: '📄 PDF' },
     { id: 'slide', label: '📊 Slide & Mindmap' },
   ]
@@ -54,7 +55,7 @@ export function CourseResourcesFilterBar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Tìm theo tên file tài liệu..."
+          placeholder={tUi('Tìm theo tên file tài liệu...')}
           className="w-full pl-9 pr-3 py-1.5 bg-background border border-border rounded-xl text-xs text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>

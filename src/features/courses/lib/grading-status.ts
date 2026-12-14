@@ -1,4 +1,5 @@
 import type { SpeakingSubmissionResponse } from '../services/course.service'
+import { tUi } from '@/i18n/ui.text'
 
 type SubmissionStatus = { status?: string }
 type TeacherSubmission = Pick<SpeakingSubmissionResponse, 'status' | 'grading_error' | 'teacher_handoff_reason'>
@@ -11,7 +12,7 @@ export const isCourseTeacherGrading = (submission?: SubmissionStatus) =>
 
 export function courseTeacherGradingMessage(submission?: TeacherSubmission): string {
   if (submission?.status === 'TEACHER_GRADING') {
-    return 'Giáo viên đang chấm bài nộp. Kết quả sẽ được cập nhật khi chấm xong.'
+    return tUi('Giáo viên đang chấm bài nộp. Kết quả sẽ được cập nhật khi chấm xong.')
   }
-  return 'Điểm AI được dùng để cập nhật tiến độ khóa học. Giáo viên có thể xem lại và điều chỉnh điểm sau.'
+  return tUi('Điểm AI được dùng để cập nhật tiến độ khóa học. Giáo viên có thể xem lại và điều chỉnh điểm sau.')
 }

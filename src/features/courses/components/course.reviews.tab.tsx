@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Star, Send, MessageSquarePlus } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { CourseReviewItem } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseReviewsTabProps {
   reviewsList: CourseReviewItem[]
@@ -77,7 +78,7 @@ export function CourseReviewsTab({
             ))}
           </div>
           <div className="text-xs font-semibold text-text-tertiary">
-            Đánh giá khóa học • {effectiveCount.toLocaleString('en-US')} lượt đánh giá
+            {tUi('Đánh giá khóa học •')} {effectiveCount.toLocaleString('en-US')} {tUi('lượt đánh giá')}
           </div>
           {isEnrolled && isAuthenticated && hasReviewed ? (
             <div className="pt-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
@@ -127,18 +128,18 @@ export function CourseReviewsTab({
       {showReviewForm && onAddReview && !hasReviewed && (
         <form onSubmit={handleSubmit} className="rounded-2xl border border-primary/20 bg-primary-soft/10 p-5 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-text-primary">Đánh giá trải nghiệm học tập của bạn</h4>
+            <h4 className="text-sm font-bold text-text-primary">{tUi('Đánh giá trải nghiệm học tập của bạn')}</h4>
             <button
               type="button"
               onClick={() => setShowReviewForm(false)}
               className="text-xs text-text-tertiary hover:text-text-primary cursor-pointer"
             >
-              Hủy
+              {tUi('Hủy')}
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-text-secondary mr-1">Chấm điểm:</span>
+            <span className="text-xs font-medium text-text-secondary mr-1">{tUi('Chấm điểm:')}</span>
             {Array.from({ length: 5 }).map((_, i) => {
               const starVal = i + 1
               return (
@@ -164,7 +165,7 @@ export function CourseReviewsTab({
           <textarea
             value={reviewContent}
             onChange={(e) => setReviewContent(e.target.value)}
-            placeholder="Chia sẻ nhận xét của bạn về chất lượng bài giảng, giảng viên hoặc kiến thức tiếp thu được..."
+            placeholder={tUi('Chia sẻ nhận xét của bạn về chất lượng bài giảng, giảng viên hoặc kiến thức tiếp thu được...')}
             rows={3}
             className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-xs text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none resize-none"
           />
@@ -177,7 +178,7 @@ export function CourseReviewsTab({
               onClick={() => setShowReviewForm(false)}
               className="text-xs cursor-pointer"
             >
-              Hủy
+              {tUi('Hủy')}
             </Button>
             <Button
               type="submit"
@@ -186,7 +187,7 @@ export function CourseReviewsTab({
               className="gap-1.5 text-xs font-semibold cursor-pointer"
             >
               <Send size={13} />
-              {isSubmitting ? 'Đang gửi...' : 'Gửi đánh giá'}
+              {isSubmitting ? tUi('Đang gửi...') : tUi('Gửi đánh giá')}
             </Button>
           </div>
         </form>
@@ -195,11 +196,11 @@ export function CourseReviewsTab({
       
       <div className="space-y-4">
         <h3 className="text-sm font-bold text-text-primary">
-          Đánh giá từ học viên {reviewsList.length > 0 ? `(${reviewsList.length})` : ''}
+          {tUi('Đánh giá từ học viên')} {reviewsList.length > 0 ? `(${reviewsList.length})` : ''}
         </h3>
         {reviewsList.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-text-tertiary">
-            Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận về khóa học này!
+            {tUi('Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận về khóa học này!')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

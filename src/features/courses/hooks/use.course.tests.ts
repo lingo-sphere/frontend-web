@@ -11,6 +11,7 @@ import type {
   ModuleAttemptItem,
   ModuleProgressInfo,
 } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 export type { FinalTestAttemptItem }
 export type CourseProgressDetailData = CourseProgressDetailInfo
@@ -66,8 +67,8 @@ export function useCourseTests({
   ) => {
     if (!isEnrolled) {
       toast.warning(
-        'Vui lòng mua khóa học hoặc nâng cấp gói thành viên để làm bài kiểm tra và đề thi này!',
-        'Yêu cầu mở khóa'
+        tUi('Vui lòng mua khóa học hoặc nâng cấp gói thành viên để làm bài kiểm tra và đề thi này!'),
+        tUi('Yêu cầu mở khóa')
       )
       return
     }

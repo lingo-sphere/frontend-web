@@ -33,6 +33,7 @@ import type {
 } from "@/features/practice/types/speaking";
 import { resolveMediaUrlAsync } from "@/utils/media.utils";
 import { practiceService } from "@/features/practice/services/practice.service";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface SpeakingPromptCardProps {
   exercise: SpeakingExercise;
@@ -47,6 +48,7 @@ export function SpeakingPromptCard({
   typeLabels,
   showHints = true,
 }: SpeakingPromptCardProps) {
+  useUiLanguage()
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
@@ -456,7 +458,7 @@ export function SpeakingPromptCard({
                 </div>
                 <div className="flex items-center gap-2 text-[12px]">
                   <span className="rounded-full bg-blue-100 px-2.5 py-0.5 font-medium text-blue-700">
-                    {exercise.dialogue_scenario.user_role} (Bạn)
+                    {exercise.dialogue_scenario.user_role} {tUi('(Bạn)')}
                   </span>
                   <span className="text-text-tertiary">vs</span>
                   <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-medium text-indigo-700">

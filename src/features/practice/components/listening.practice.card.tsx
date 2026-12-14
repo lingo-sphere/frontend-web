@@ -19,6 +19,7 @@ import type {
   Part4Item,
   DictationItem,
 } from '@/features/practice/types/listening-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export type ListeningPracticeCardType = 'PART_2' | 'PART_3' | 'PART_4' | 'DICTATION'
 
@@ -87,11 +88,11 @@ export function ListeningPracticeCard({
 
   const p3Speakers = p3Item
     ? `${p3Item.speaker_1_name || 'Speaker 1'} & ${p3Item.speaker_2_name || 'Speaker 2'}`
-    : '2 người đối thoại'
+    : tUi('2 người đối thoại')
 
   const p4Speaker = p4Item
     ? `${p4Item.speaker_name || 'Speaker'}${p4Item.speaker_role ? ` (${p4Item.speaker_role})` : ''}`
-    : '1 người thuyết trình'
+    : tUi('1 người thuyết trình')
 
   const dictSegments = dictItem
     ? dictItem.total_segments || dictItem.segments?.length || 0
@@ -273,7 +274,7 @@ export function ListeningPracticeCard({
 
       <div className="relative z-20 flex items-center justify-between border-t border-border/40 px-4 sm:px-5 py-2.5 bg-surface/40 dark:bg-card/40 backdrop-blur-xs gap-2">
         <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Cấu trúc">
+          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Cấu trúc')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               {type === 'PART_2' ? (
                 <ListOrdered size={10} strokeWidth={2.4} />
@@ -285,21 +286,21 @@ export function ListeningPracticeCard({
             </div>
             <span className="text-[11px] font-bold whitespace-nowrap flex-shrink-0">
               {type === 'PART_2'
-                ? '3 câu'
+                ? tUi('3 câu')
                 : type === 'DICTATION'
-                  ? `${dictSegments} câu`
-                  : `${questionCount} câu`}
+                  ? tUi('{{v0}} câu', { v0: dictSegments })
+                  : tUi('{{v0}} câu', { v0: questionCount })}
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Cấp độ">
+          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Cấp độ')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <Target size={10} strokeWidth={2.4} />
             </div>
             <span className="text-[11px] font-bold whitespace-nowrap flex-shrink-0">{cefr}</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Thời lượng">
+          <div className="hidden sm:flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Thời lượng')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <Clock size={10} strokeWidth={2.4} />
             </div>

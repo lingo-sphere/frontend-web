@@ -18,6 +18,7 @@ import {
   IMAGE_FALLBACK_PLACEHOLDER,
   resolveMediaUrl,
 } from '@/utils/media.utils'
+import { tUi } from '@/i18n/ui.text'
 
 const QUICK_EMOJIS = ['👍', '❤️', '😆', '😲', '😭', '😡']
 
@@ -127,12 +128,12 @@ export function CommunityChatMessageItem({
             {msg.sender_name}
           </span>
           {msg.sender_role === 'ADMIN' && (
-            <span title="Quản trị viên">
+            <span title={tUi('Quản trị viên')}>
               <Shield className="h-3 w-3 fill-amber-500 text-amber-500" />
             </span>
           )}
           {msg.sender_badge === 'PRO' && (
-            <span title="Thành viên PRO">
+            <span title={tUi('Thành viên PRO')}>
               <Star className="h-3 w-3 fill-indigo-500 text-indigo-500" />
             </span>
           )}
@@ -156,7 +157,7 @@ export function CommunityChatMessageItem({
               >
                 <button
                   type="button"
-                  title="Thả cảm xúc"
+                  title={tUi('Thả cảm xúc')}
                   onClick={() =>
                     onSetActiveEmojiPicker(
                       activeEmojiPicker === msg._id ? null : msg._id,
@@ -194,7 +195,7 @@ export function CommunityChatMessageItem({
                     <div className="mx-0.5 h-3 w-[1px] bg-border dark:bg-white/20" />
                     <button
                       type="button"
-                      title="Đóng"
+                      title={tUi('Đóng')}
                       onClick={(e) => {
                         e.stopPropagation()
                         onSetActiveEmojiPicker(null)
@@ -212,7 +213,7 @@ export function CommunityChatMessageItem({
             {canPin && !msg.is_deleted && (
               <button
                 type="button"
-                title={msg.is_pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}
+                title={msg.is_pinned ? tUi('Bỏ ghim tin nhắn') : tUi('Ghim tin nhắn')}
                 onClick={() =>
                   msg.is_pinned ? onUnpin(msg._id) : onPin(msg._id)
                 }
@@ -233,7 +234,7 @@ export function CommunityChatMessageItem({
             {canDelete && !msg.is_deleted && (
               <button
                 type="button"
-                title="Xóa tin nhắn"
+                title={tUi('Xóa tin nhắn')}
                 onClick={() => onDelete(msg._id)}
                 className="rounded p-1 text-text-tertiary transition-colors hover:bg-rose-500/10 hover:text-rose-500 cursor-pointer"
               >
@@ -260,7 +261,7 @@ export function CommunityChatMessageItem({
 
         {msg.is_deleted ? (
           <p className="mt-1 rounded-xl border border-border/50 bg-surface-subtle/60 px-3 py-1.5 text-xs italic text-text-tertiary">
-            [Tin nhắn đã bị thu hồi]
+            {tUi('[Tin nhắn đã bị thu hồi]')}
           </p>
         ) : (
           <div
@@ -324,7 +325,7 @@ export function CommunityChatMessageItem({
               >
                 <button
                   type="button"
-                  title="Xem danh sách người thả biểu cảm"
+                  title={tUi('Xem danh sách người thả biểu cảm')}
                   onClick={() => onSelectReactionsModal(msg._id)}
                   className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface px-2 py-0.5 shadow-2xs transition-all hover:bg-surface-hover dark:border-white/15 dark:bg-[#1a2626] dark:hover:bg-white/10 cursor-pointer"
                 >
@@ -347,7 +348,7 @@ export function CommunityChatMessageItem({
                   <button
                     key={ur.emoji}
                     type="button"
-                    title={`Thả thêm ${ur.emoji}`}
+                    title={tUi('Thả thêm {{v0}}', { v0: ur.emoji })}
                     onClick={() => onReact(msg._id, ur.emoji, 'add')}
                     className="flex h-5 w-5 items-center justify-center rounded-full border border-rose-200 bg-rose-50/80 text-xs shadow-2xs transition-transform hover:scale-110 dark:border-rose-400/40 dark:bg-rose-950/40 cursor-pointer"
                   >
@@ -360,7 +361,7 @@ export function CommunityChatMessageItem({
             {msg.is_pinned && (
               <div className="mt-1 inline-flex items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-bold text-amber-600 dark:text-amber-300">
                 <Pin className="h-2.5 w-2.5 fill-amber-500 text-amber-600 dark:text-amber-400" />
-                <span>Đã ghim</span>
+                <span>{tUi('Đã ghim')}</span>
               </div>
             )}
           </div>

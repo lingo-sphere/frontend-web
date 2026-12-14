@@ -13,6 +13,7 @@ import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { useAllCoursesQuery, useUserEnrollments } from '@/features/courses/hooks/use.courses.query'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { stripHtmlTags } from '@/utils/html.utils'
+import { tUi } from '@/i18n/ui.text'
 
 export function useCoursesCatalog() {
   const { i18n } = useTranslation()
@@ -117,9 +118,9 @@ export function useCoursesCatalog() {
           : Number(raw.total_duration_minutes || 0)
       const durationText =
         totalMinutes >= 60
-          ? `${Math.floor(totalMinutes / 60)} giờ${totalMinutes % 60 > 0 ? ` ${totalMinutes % 60} phút` : ''}`
+          ? tUi('{{v0}} giờ{{v1}}', { v0: Math.floor(totalMinutes / 60), v1: totalMinutes % 60 > 0 ? ` ${totalMinutes % 60} phút` : '' })
           : totalMinutes > 0
-            ? `${totalMinutes} phút`
+            ? tUi('{{v0}} phút', { v0: totalMinutes })
             : ''
 
       const rawPrice = Number(raw.price ?? 0)
@@ -159,7 +160,7 @@ export function useCoursesCatalog() {
         price: finalPrice,
         discountPrice: originalPrice > finalPrice ? originalPrice : undefined,
         targetScore: Number(raw.target_score) || 0,
-        badge: is4Skills ? 'TOEIC 4 Kỹ Năng' : 'TOEIC 2 Kỹ Năng',
+        badge: is4Skills ? tUi('TOEIC 4 Kỹ Năng') : tUi('TOEIC 2 Kỹ Năng'),
         is_bestseller: Boolean(raw.is_bestseller),
         progress: 0,
         hasCertificate: true,
@@ -222,7 +223,7 @@ export function useCoursesCatalog() {
     try {
       await toggleItemMutation(id)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể cập nhật danh sách yêu thích'
+      const msg = err instanceof Error ? err.message : tUi('Không thể cập nhật danh sách yêu thích')
       toast.error(msg, isVi ? 'Lỗi' : 'Error')
     }
     setActiveMenuId(null)

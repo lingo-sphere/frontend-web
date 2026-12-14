@@ -1,3 +1,4 @@
+import { tUi } from '@/i18n/ui.text'
 /**
  * @file writing.ts
  * @description Định nghĩa kiểu dữ liệu TypeScript cho hệ thống giao diện Web
@@ -38,23 +39,23 @@ export const TIME_MODE_OPTIONS: TimeModeConfig[] = [
     mode: 'fast',
     label: 'Nhanh',
     labelVi: 'Nhanh',
-    description: 'Luyện tốc độ',
+    get description() { return tUi('Luyện tốc độ') },
     descriptionVi: 'Luyện tốc độ',
     seconds: 0, // Sẽ được set theo exercise type
   },
   {
     mode: 'normal',
-    label: 'Bình thường',
+    get label() { return tUi('Bình thường') },
     labelVi: 'Bình thường',
-    description: 'Tiêu chuẩn',
+    get description() { return tUi('Tiêu chuẩn') },
     descriptionVi: 'Tiêu chuẩn',
     seconds: 0,
   },
   {
     mode: 'slow',
-    label: 'Chậm',
+    get label() { return tUi('Chậm') },
     labelVi: 'Chậm',
-    description: 'Tập trung chất lượng',
+    get description() { return tUi('Tập trung chất lượng') },
     descriptionVi: 'Tập trung chất lượng',
     seconds: 0,
   },

@@ -9,6 +9,7 @@ import { motion } from 'motion/react'
 import { Mail, CheckCircle2, AlertCircle, RefreshCw, ArrowRight, ShieldCheck } from 'lucide-react'
 import { authService } from '@/features/auth/services/auth.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 type VerifyState = 'VERIFYING' | 'OTP_ENTRY' | 'SUCCESS'
 
@@ -16,6 +17,7 @@ const inFlightVerifications = new Set<string>()
 const completedVerifications = new Set<string>()
 
 function VerifyEmailContent() {
+  useUiLanguage()
   const { t } = useTranslation()
   const searchParams = useSearchParams()
   const rawToken = searchParams?.get('token') || ''
@@ -69,7 +71,7 @@ function VerifyEmailContent() {
     if (state !== 'VERIFYING') return
     const timeout = setTimeout(() => {
       setState('OTP_ENTRY')
-      setErrorMessage('Thời gian kích hoạt tự động quá lâu. Vui lòng nhập mã OTP 6 số từ email để kích hoạt.')
+      setErrorMessage(tUi('Thời gian kích hoạt tự động quá lâu. Vui lòng nhập mã OTP 6 số từ email để kích hoạt.'))
     }, 5000)
     return () => clearTimeout(timeout)
   }, [state])
@@ -184,7 +186,7 @@ function VerifyEmailContent() {
       setSuccessInfoMessage(t('auth.verifyOtpDesc', { email: email.trim() }))
       setResendCooldown(60)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể gửi lại mã OTP. Vui lòng thử lại sau.'
+      const msg = err instanceof Error ? err.message : tUi('Không thể gửi lại mã OTP. Vui lòng thử lại sau.')
       setErrorMessage(msg)
     }
   }
@@ -193,11 +195,11 @@ function VerifyEmailContent() {
     e.preventDefault()
     const fullOtp = otpDigits.join('')
     if (!email.trim()) {
-      setErrorMessage('Vui lòng nhập địa chỉ email của bạn')
+      setErrorMessage(tUi('Vui lòng nhập địa chỉ email của bạn'))
       return
     }
     if (fullOtp.length < 6) {
-      setErrorMessage('Vui lòng nhập đủ 6 chữ số mã OTP')
+      setErrorMessage(tUi('Vui lòng nhập đủ 6 chữ số mã OTP'))
       return
     }
 
@@ -231,7 +233,7 @@ function VerifyEmailContent() {
 
       setState('SUCCESS')
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Mã xác thực OTP không chính xác hoặc đã hết hạn'
+      const msg = err instanceof Error ? err.message : tUi('Mã xác thực OTP không chính xác hoặc đã hết hạn')
       setErrorMessage(msg)
     } finally {
       setIsSubmittingOtp(false)
@@ -285,7 +287,7 @@ function VerifyEmailContent() {
                 onClick={() => setState('OTP_ENTRY')}
                 className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline font-semibold cursor-pointer transition-colors"
               >
-                Nhập mã OTP thay thế →
+                {tUi('Nhập mã OTP thay thế →')}
               </button>
             </div>
           </div>
@@ -334,7 +336,7 @@ function VerifyEmailContent() {
                 {t('auth.verifyOtpTitle')}
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed px-2">
-                Nhập mã OTP 6 chữ số đã được gửi tới email của bạn để kích hoạt tài khoản
+                {tUi('Nhập mã OTP 6 chữ số đã được gửi tới email của bạn để kích hoạt tài khoản')}
               </p>
             </div>
 
@@ -420,11 +422,11 @@ function VerifyEmailContent() {
               {isSubmittingOtp ? (
                 <>
                   <RefreshCw size={16} className="animate-spin" />
-                  <span>Đang kích hoạt...</span>
+                  <span>{tUi('Đang kích hoạt...')}</span>
                 </>
               ) : (
                 <>
-                  <span>Kích Hoạt Bằng Mã OTP</span>
+                  <span>{tUi('Kích Hoạt Bằng Mã OTP')}</span>
                   <ArrowRight size={16} />
                 </>
               )}

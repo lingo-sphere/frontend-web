@@ -16,6 +16,7 @@ import type {
   GrammarQuestionItem,
   GrammarSession,
 } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarSessionSidebarProps {
   session: GrammarSession
@@ -28,10 +29,10 @@ const QUESTION_TYPE_LABELS: Record<
   GrammarQuestionItem['question_type'],
   string
 > = {
-  MULTIPLE_CHOICE: 'Trắc nghiệm',
-  FILL_BLANK: 'Điền vào chỗ trống',
-  ORDERING: 'Sắp xếp câu',
-  SHORT_ANSWER: 'Trả lời ngắn',
+  get MULTIPLE_CHOICE() { return tUi('Trắc nghiệm') },
+  get FILL_BLANK() { return tUi('Điền vào chỗ trống') },
+  get ORDERING() { return tUi('Sắp xếp câu') },
+  get SHORT_ANSWER() { return tUi('Trả lời ngắn') },
 }
 
 export function GrammarSessionSidebar({
@@ -64,7 +65,7 @@ export function GrammarSessionSidebar({
 
   return (
     <aside
-      aria-label="Tiến độ và thông tin phiên luyện ngữ pháp"
+      aria-label={tUi('Tiến độ và thông tin phiên luyện ngữ pháp')}
       className="space-y-4 lg:col-span-4 lg:sticky lg:top-20"
     >
       <div className="rounded-[22px] border border-border/85 bg-card p-5 shadow-xs space-y-4">
@@ -74,19 +75,19 @@ export function GrammarSessionSidebar({
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Lộ trình câu hỏi
+              {tUi('Lộ trình câu hỏi')}
             </h2>
           </div>
 
           <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-bold text-text-secondary tabular-nums">
-            {checkedCount}/{session.total_questions} đã chấm
+            {checkedCount}/{session.total_questions} {tUi('đã chấm')}
           </span>
         </div>
 
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-border/75 bg-surface-subtle/50 p-2.5 text-center">
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-text-tertiary">
-              Chính xác
+              {tUi('Chính xác')}
             </p>
             <p className="mt-1 text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
               {correctCount}
@@ -95,7 +96,7 @@ export function GrammarSessionSidebar({
 
           <div className="rounded-xl border border-border/75 bg-surface-subtle/50 p-2.5 text-center">
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-text-tertiary">
-              Chưa đúng
+              {tUi('Chưa đúng')}
             </p>
             <p className="mt-1 text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">
               {incorrectCount}
@@ -104,7 +105,7 @@ export function GrammarSessionSidebar({
 
           <div className="rounded-xl border border-border/75 bg-surface-subtle/50 p-2.5 text-center">
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-text-tertiary">
-              Tỉ lệ đúng
+              {tUi('Tỉ lệ đúng')}
             </p>
             <p className="mt-1 text-lg font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
               {accuracyRate !== null ? `${accuracyRate}%` : '—'}
@@ -148,11 +149,11 @@ export function GrammarSessionSidebar({
         <div className="flex flex-wrap items-center gap-3 border-t border-border/60 pt-3 text-[11px] font-medium text-text-tertiary">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
-            <span>Đang làm</span>
+            <span>{tUi('Đang làm')}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 size={12} className="text-emerald-600" />
-            <span>Đúng</span>
+            <span>{tUi('Đúng')}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <XCircle size={12} className="text-rose-600" />
@@ -169,7 +170,7 @@ export function GrammarSessionSidebar({
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-            Cấu trúc phiên luyện tập
+            {tUi('Cấu trúc phiên luyện tập')}
           </h3>
         </div>
 
@@ -197,7 +198,7 @@ export function GrammarSessionSidebar({
                   {QUESTION_TYPE_LABELS[type]}
                 </span>
                 <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-extrabold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 tabular-nums">
-                  {count} câu
+                  {count} {tUi('câu')}
                 </span>
               </div>
             ))}
@@ -207,10 +208,9 @@ export function GrammarSessionSidebar({
         <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/45 p-3 text-[11.5px] leading-relaxed text-text-secondary dark:border-indigo-800/50 dark:bg-indigo-950/25">
           <div className="mb-1 flex items-center gap-1.5 font-bold text-indigo-700 dark:text-indigo-300">
             <Sparkles size={12} />
-            <span>Chấm tức thì & Lưu lỗi sai</span>
+            <span>{tUi('Chấm tức thì & Lưu lỗi sai')}</span>
           </div>
-          Mỗi câu được chấm ngay kèm giải thích quy tắc. Các câu chưa chính xác
-          sẽ tự động lưu vào Sổ tay lỗi sai khi bạn hoàn tất phiên.
+          {tUi('Mỗi câu được chấm ngay kèm giải thích quy tắc. Các câu chưa chính xác sẽ tự động lưu vào Sổ tay lỗi sai khi bạn hoàn tất phiên.')}
         </div>
       </div>
 
@@ -221,7 +221,7 @@ export function GrammarSessionSidebar({
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-text-secondary">
-              Từ vựng xuất hiện trong câu
+              {tUi('Từ vựng xuất hiện trong câu')}
             </h3>
           </div>
 

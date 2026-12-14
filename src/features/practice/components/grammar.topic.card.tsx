@@ -4,6 +4,7 @@
 import { BookOpen, Target, Compass, Play, ArrowRight, CheckCircle2, Lock } from 'lucide-react'
 import { getGrammarTopicAvailability } from '@/features/practice/lib/grammar.helpers'
 import type { GrammarTopicItem } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 interface GrammarTopicCardProps {
   topic: GrammarTopicItem
@@ -16,7 +17,7 @@ export function GrammarTopicCard({
   isStarting = false,
   onStartPractice,
 }: GrammarTopicCardProps) {
-  const categoryLabel = topic.category?.replace(/_/g, ' ') || 'NGỮ PHÁP'
+  const categoryLabel = topic.category?.replace(/_/g, ' ') || tUi('NGỮ PHÁP')
   const title = topic.name_vi || topic.name_en
   const subtitle = topic.name_en
   const cefr = topic.cefr_level || 'A1'
@@ -138,20 +139,20 @@ export function GrammarTopicCard({
         {!isUnlocked ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[9.5px] font-extrabold text-amber-700 dark:text-amber-400 border border-amber-500/30 backdrop-blur-xs flex-shrink-0 whitespace-nowrap shadow-2xs">
             <Lock size={10} />
-            <span>Chưa mở khóa</span>
+            <span>{tUi('Chưa mở khóa')}</span>
           </span>
         ) : !availability.hasEnoughQuestions ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-[9.5px] font-bold text-text-tertiary border border-border/60 flex-shrink-0 whitespace-nowrap shadow-2xs">
-            <span>{questionCount}/6 câu</span>
+            <span>{questionCount}{tUi('/6 câu')}</span>
           </span>
         ) : topic.is_completed ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[9.5px] font-extrabold text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 backdrop-blur-xs flex-shrink-0 whitespace-nowrap shadow-2xs">
             <CheckCircle2 size={11} />
-            <span>Đã hoàn thành</span>
+            <span>{tUi('Đã hoàn thành')}</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5 text-[9.5px] font-bold text-text-tertiary border border-border/60 flex-shrink-0 whitespace-nowrap shadow-2xs">
-            <span>{questionCount} bài tập</span>
+            <span>{questionCount} {tUi('bài tập')}</span>
           </span>
         )}
       </div>
@@ -170,7 +171,7 @@ export function GrammarTopicCard({
         {topic.structure_pattern ? (
           <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-950/20 px-3 py-1.5 shadow-2xs">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block">
-              Cấu trúc:
+              {tUi('Cấu trúc:')}
             </span>
             <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 block line-clamp-1 mt-0.5">
               {topic.structure_pattern}
@@ -185,19 +186,19 @@ export function GrammarTopicCard({
 
       <div className="relative z-20 flex items-center justify-between border-t border-border/40 px-4 sm:px-5 py-2.5 bg-surface/40 dark:bg-card/40 backdrop-blur-xs gap-2">
         <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Số câu hỏi">
+          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Số câu hỏi')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <BookOpen size={10} strokeWidth={2.4} />
             </div>
-            <span className="text-[11px] font-bold whitespace-nowrap flex-shrink-0">{questionCount} câu</span>
+            <span className="text-[11px] font-bold whitespace-nowrap flex-shrink-0">{questionCount} {tUi('câu')}</span>
           </div>
-          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Cấp độ">
+          <div className="flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Cấp độ')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <Target size={10} strokeWidth={2.4} />
             </div>
             <span className="text-[11px] font-bold whitespace-nowrap flex-shrink-0">{cefr}</span>
           </div>
-          <div className="hidden sm:flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title="Chủ điểm">
+          <div className="hidden sm:flex items-center gap-1 text-xs text-text-secondary whitespace-nowrap flex-shrink-0" title={tUi('Chủ điểm')}>
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-700 dark:bg-indigo-600 text-white shadow-2xs flex-shrink-0">
               <Compass size={10} strokeWidth={2.4} />
             </div>
@@ -222,14 +223,14 @@ export function GrammarTopicCard({
           {!isUnlocked ? (
             <>
               <Lock size={10} className="flex-shrink-0" />
-              <span className="whitespace-nowrap flex-shrink-0">Đã khóa</span>
+              <span className="whitespace-nowrap flex-shrink-0">{tUi('Đã khóa')}</span>
             </>
           ) : !availability.hasEnoughQuestions ? (
-            <span className="whitespace-nowrap flex-shrink-0">Chưa đủ bài</span>
+            <span className="whitespace-nowrap flex-shrink-0">{tUi('Chưa đủ bài')}</span>
           ) : (
             <>
               <Play size={10} className="fill-current flex-shrink-0" />
-              <span className="whitespace-nowrap flex-shrink-0">{isStarting ? 'Đang vào...' : 'Luyện tập'}</span>
+              <span className="whitespace-nowrap flex-shrink-0">{isStarting ? tUi('Đang vào...') : tUi('Luyện tập')}</span>
               <ArrowRight size={11} className="transition-transform duration-200 group-hover:translate-x-0.5 flex-shrink-0" />
             </>
           )}

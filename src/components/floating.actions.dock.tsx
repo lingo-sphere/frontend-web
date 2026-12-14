@@ -7,12 +7,14 @@ import { ScrollToTopButton } from '@/components/scroll.to.top.button'
 import { AiTutorFloatingButton } from '@/features/ai-learning/components/ai.tutor.floating.button'
 import { CommunityChatFloatingButton } from '@/features/community/components/community.chat.floating.button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/tooltip'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const DEFAULT_BOTTOM_PX = 104
 const MIN_BOTTOM_PX = 20
 const TOP_SAFE_OFFSET_PX = 76
 
 export function FloatingActionsDock({ readingMode = false }: { readingMode?: boolean }) {
+  useUiLanguage()
   const [bottomPx, setBottomPx] = useState(DEFAULT_BOTTOM_PX)
   const [isDragging, setIsDragging] = useState(false)
 
@@ -77,13 +79,13 @@ export function FloatingActionsDock({ readingMode = false }: { readingMode?: boo
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             className="flex h-5.5 w-9 items-center justify-center rounded-full border border-border/80 bg-surface/95 text-text-tertiary shadow-sm backdrop-blur-md transition-all hover:border-indigo-500/50 hover:text-indigo-600 hover:shadow-md dark:bg-card/95 dark:hover:text-indigo-400 cursor-grab active:cursor-grabbing touch-none select-none"
-            aria-label="Kéo thả để chỉnh vị trí hiển thị"
+            aria-label={tUi('Kéo thả để chỉnh vị trí hiển thị')}
           >
             <GripHorizontal className="h-3.5 w-3.5 stroke-[2.2]" />
           </div>
         </TooltipTrigger>
         <TooltipContent side="left" sideOffset={10}>
-          <span className="text-xs font-medium">Kéo lên/xuống để chỉnh vị trí</span>
+          <span className="text-xs font-medium">{tUi('Kéo lên/xuống để chỉnh vị trí')}</span>
         </TooltipContent>
       </Tooltip>
 

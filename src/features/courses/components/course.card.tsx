@@ -36,6 +36,7 @@ import {
   triggerFlyToCart,
   triggerFlyToWishlist,
 } from '@/store/fly.animation.store'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseCardProps {
   course: CourseCardData
@@ -56,6 +57,7 @@ export function CourseCard({
   onClick,
   onCloseMenu,
 }: CourseCardProps) {
+  useUiLanguage()
   const { i18n } = useTranslation()
   const mounted = useMounted()
   const isVi = mounted ? i18n.language === 'vi' : true
@@ -250,7 +252,7 @@ export function CourseCard({
 
         <div className="pointer-events-none absolute left-3.5 top-3.5 z-10 flex flex-col items-start gap-1.5">
           <span className="inline-flex items-center rounded-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-3.5 py-1 text-[11.5px] font-semibold text-[#5b4df2] dark:text-[#8b7eff] shadow-[0_2px_8px_rgba(0,0,0,0.12)] border border-white/80 dark:border-white/10 tracking-tight whitespace-nowrap">
-            {course.badge || (course.category === 'TOEIC_4_SKILLS' ? 'TOEIC 4 Kỹ Năng' : 'TOEIC 2 Kỹ Năng')}
+            {course.badge || (course.category === 'TOEIC_4_SKILLS' ? tUi('TOEIC 4 Kỹ Năng') : tUi('TOEIC 2 Kỹ Năng'))}
           </span>
 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#5b4df2] to-[#705df8] text-white px-3 py-1 text-[11px] font-semibold shadow-[0_2px_10px_rgba(91,77,242,0.4)] border border-white/20 tracking-tight whitespace-nowrap">
@@ -296,7 +298,7 @@ export function CourseCard({
           onClick={handleWishlistClick}
           className="absolute left-3.5 bottom-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 dark:bg-zinc-900/90 backdrop-blur-md shadow-[0_2px_8px_rgba(0,0,0,0.12)] border border-white/60 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-rose-500 hover:scale-110 active:scale-95 transition-all cursor-pointer"
           title={isFavorite ? (isVi ? 'Bỏ yêu thích' : 'Remove from wishlist') : (isVi ? 'Thêm vào yêu thích' : 'Add to wishlist')}
-          aria-label={isFavorite ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+          aria-label={isFavorite ? tUi('Bỏ yêu thích') : tUi('Thêm vào yêu thích')}
         >
           <Heart
             size={15}

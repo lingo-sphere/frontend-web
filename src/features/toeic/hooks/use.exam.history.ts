@@ -7,6 +7,7 @@ import { useToeicHistoryQuery, useCourseTestAttemptsQuery } from '@/features/toe
 import { useAllCoursesQuery } from '@/features/courses/hooks/use.courses.query'
 import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
 import { authService } from '@/features/auth/services/auth.service'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 export interface ToeicHistoryItem {
   _id: string
@@ -190,7 +191,7 @@ export function useExamHistory() {
 
     courseAttempts.forEach((c) => {
       const testType = c.test_type
-      let testName = 'Kiểm tra'
+      let testName = tUi('Kiểm tra')
 
       if (c.test_type === 'final-test') {
         testName = 'Bài thi tốt nghiệp Exit Test'
@@ -198,7 +199,7 @@ export function useExamHistory() {
         testName = `Kiểm tra chương ${c.order_index ?? ''}`
       }
 
-      const courseTitle = courseTitleMap[c.course_id] || 'Khóa học'
+      const courseTitle = courseTitleMap[c.course_id] || tUi('Khóa học')
 
       list.push({
         id: c.attempt_id,
@@ -265,17 +266,17 @@ export function useExamHistory() {
   }, [unifiedList])
 
   const formatDuration = (seconds?: number) => {
-    if (!seconds) return '30 phút'
+    if (!seconds) return tUi('30 phút')
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return `${mins}p ${secs > 0 ? `${secs}s` : ''}`
   }
 
   const formatDate = (dateStr?: string) => {
-    if (!dateStr) return 'Vừa xong'
+    if (!dateStr) return tUi('Vừa xong')
     try {
       const d = new Date(dateStr)
-      return d.toLocaleDateString('vi-VN', {
+      return d.toLocaleDateString(uiLocale(), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',

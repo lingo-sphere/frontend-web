@@ -39,6 +39,7 @@ import {
   mapCourseDataToWorkspace,
   formatExactDuration,
 } from '@/features/courses/helpers/course.workspace.adapter'
+import { tUi } from '@/i18n/ui.text'
 
 export function useCourseWorkspace(courseId: string) {
   const user = useAuthStore((s) => s.user)
@@ -371,8 +372,8 @@ export function useCourseWorkspace(courseId: string) {
 
     if (!isEnrolled) {
       toast.warning(
-        'Bạn đang trong chế độ học thử. Hãy đăng ký khóa học để lưu tiến độ hoàn thành bài học nhé!',
-        'Chế độ học thử'
+        tUi('Bạn đang trong chế độ học thử. Hãy đăng ký khóa học để lưu tiến độ hoàn thành bài học nhé!'),
+        tUi('Chế độ học thử')
       )
       return
     }
@@ -430,9 +431,9 @@ export function useCourseWorkspace(courseId: string) {
       .catch(() => {})
 
     if (isNowCompleted) {
-      toast.success('Đã lưu tiến độ hoàn thành bài học vào hệ thống!', 'Hoàn thành bài học')
+      toast.success(tUi('Đã lưu tiến độ hoàn thành bài học vào hệ thống!'), tUi('Hoàn thành bài học'))
     } else {
-      toast.info('Đã hủy hoàn thành bài học', 'Cập nhật tiến độ')
+      toast.info(tUi('Đã hủy hoàn thành bài học'), tUi('Cập nhật tiến độ'))
     }
   }
 
@@ -516,8 +517,8 @@ export function useCourseWorkspace(courseId: string) {
               })),
             }
           })
-          const msg = err instanceof Error && err.message ? err.message : 'Không lưu được tiến độ bài học. Vui lòng thử lại.'
-          toast.error(msg, 'Lưu tiến độ thất bại')
+          const msg = err instanceof Error && err.message ? err.message : tUi('Không lưu được tiến độ bài học. Vui lòng thử lại.')
+          toast.error(msg, tUi('Lưu tiến độ thất bại'))
         })
     }
   }

@@ -13,6 +13,7 @@ import type {
 } from '@/features/courses/types/course'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { hasGrantedChapterAccess } from '@/features/courses/lib/chapter-access'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface RawOptionInput {
   text?: string
@@ -197,11 +198,11 @@ export interface RawQnAInput {
 }
 
 export function formatExactDuration(seconds: number): string {
-  if (!seconds || seconds <= 0) return '0 phút'
+  if (!seconds || seconds <= 0) return tUi('0 phút')
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
   if (h > 0) return `${h} giờ ${m > 0 ? `${m} phút` : ''}`.trim()
-  return `${m} phút`
+  return tUi('{{v0}} phút', { v0: m })
 }
 
 export function mapCourseDataToWorkspace(
@@ -251,7 +252,7 @@ export function mapCourseDataToWorkspace(
         id: lesId,
         chapterId: modId,
         order: l.order_index ?? (lIdx + 1),
-        title: String(l.title || `Bài ${lIdx + 1}`),
+        title: String(l.title || tUi('Bài {{v0}}', { v0: lIdx + 1 })),
         duration: typeof l.duration_seconds === 'number' ? l.duration_seconds : 0,
         type: (l.lesson_type === 'audio' || l.lesson_type === 'reading' || l.lesson_type === 'mixed' ? l.lesson_type : 'video') as Lesson['type'],
         status: isCompleted ? 'completed' : (l.status as Lesson['status']) || 'available',
@@ -286,7 +287,7 @@ export function mapCourseDataToWorkspace(
     return {
       id: modId,
       courseId: String(courseId),
-      title: String(mod.title || `Chương ${cIdx + 1}`),
+      title: String(mod.title || tUi('Chương {{v0}}', { v0: cIdx + 1 })),
       order: mod.order_index ?? (cIdx + 1),
       description: mod.description || '',
       status: chapterStatus,
@@ -342,7 +343,7 @@ export function mapCourseDataToWorkspace(
       challengeTest: {
         id: `challenge_${modId}`,
         chapterId: modId,
-        title: `Bài kiểm tra thử thách - ${mod.title || `Chương ${cIdx + 1}`}`,
+        title: tUi('Bài kiểm tra thử thách - {{v0}}', { v0: mod.title || `Chương ${cIdx + 1}` }),
         questionsCount: chQuestions.length,
         passingScore: mod.challenge_passing_score || 80,
         durationMinutes: mod.challenge_duration_minutes || 15,
@@ -366,10 +367,10 @@ export function mapCourseDataToWorkspace(
     return {
       id: String(r._id || r.id),
       userId: r.user_id ? String(r.user_id) : undefined,
-      author: String(r.user_name || r.author_name || r.author || 'Học viên'),
+      author: String(r.user_name || r.author_name || r.author || tUi('Học viên')),
       authorAvatar: rawAvatar ? resolveMediaUrl(rawAvatar) : undefined,
       rating: Number(r.rating) || 0,
-      date: r.created_at ? new Date(r.created_at).toLocaleDateString('vi-VN') : '',
+      date: r.created_at ? new Date(r.created_at).toLocaleDateString(uiLocale()) : '',
       content: String(r.content || ''),
     }
   })
@@ -377,33 +378,33 @@ export function mapCourseDataToWorkspace(
   const mappedNotes: NoteItem[] = (Array.isArray(notesRes) ? notesRes : []).map((n: RawNoteInput) => ({
     id: String(n._id || n.id),
     lessonId: String(n.lesson_id),
-    lessonTitle: String(n.lesson_title || 'Bài học'),
+    lessonTitle: String(n.lesson_title || tUi('Bài học')),
     timestamp: Number(n.timestamp) || 0,
     formattedTime: String(n.formatted_time || '0:00'),
     content: String(n.content || ''),
-    createdAt: n.created_at ? new Date(n.created_at).toLocaleDateString('vi-VN') : 'Gần đây',
+    createdAt: n.created_at ? new Date(n.created_at).toLocaleDateString(uiLocale()) : tUi('Gần đây'),
   }))
 
   const mappedQnA: QnAItem[] = (Array.isArray(qnaRes) ? qnaRes : []).map((q: RawQnAInput) => ({
     id: String(q._id || q.id),
-    lessonTitle: String(q.lesson_title || 'Bài học'),
+    lessonTitle: String(q.lesson_title || tUi('Bài học')),
     userId: q.user_id ? String(q.user_id) : undefined,
     isAnonymous: Boolean(q.is_anonymous),
-    author: String(q.author_name || (q.is_anonymous ? 'Học viên ẩn danh' : 'Học viên')),
+    author: String(q.author_name || (q.is_anonymous ? tUi('Học viên ẩn danh') : tUi('Học viên'))),
     authorAvatar: q.author_avatar || undefined,
     title: String(q.title || ''),
     body: String(q.body || ''),
-    createdAt: q.created_at ? new Date(q.created_at).toLocaleDateString('vi-VN') : 'Gần đây',
+    createdAt: q.created_at ? new Date(q.created_at).toLocaleDateString(uiLocale()) : tUi('Gần đây'),
     upvotes: Number(q.upvotes) || 0,
     answersCount: Array.isArray(q.answers) ? q.answers.length : 0,
     isAnswered: Array.isArray(q.answers) && q.answers.length > 0,
     answers: (q.answers || []).map((a: RawQnAAnswerInput) => ({
       id: String(a._id || a.id),
-      author: String(a.author_name || 'Học viên'),
-      authorRole: a.author_role || (a.is_tutor ? 'Gia sư AI' : 'Học viên'),
+      author: String(a.author_name || tUi('Học viên')),
+      authorRole: a.author_role || (a.is_tutor ? tUi('Gia sư AI') : tUi('Học viên')),
       authorAvatar: a.author_avatar || undefined,
       body: String(a.body || ''),
-      createdAt: a.created_at ? new Date(a.created_at).toLocaleDateString('vi-VN') : 'Gần đây',
+      createdAt: a.created_at ? new Date(a.created_at).toLocaleDateString(uiLocale()) : tUi('Gần đây'),
       upvotes: Number(a.upvotes) || 0,
     })),
   }))
@@ -505,7 +506,7 @@ export function mapCourseDataToWorkspace(
           const audioPath = q.audio_url || q.media_url || ''
           return {
             id: String(q._id || q.id || `fq_${qIdx}`),
-            question_text: String(q.question_text || q.prompt || `Câu hỏi ${qIdx + 1}`),
+            question_text: String(q.question_text || q.prompt || tUi('Câu hỏi {{v0}}', { v0: qIdx + 1 })),
             options: opts,
             correct_answer: String(q.correct_answer || q.correct_option || 'A'),
             explanation: q.explanation || '',

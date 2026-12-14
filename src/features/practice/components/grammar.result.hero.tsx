@@ -21,6 +21,7 @@ import type {
   GrammarSession,
   GrammarSessionResult,
 } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarResultHeroProps {
   session: GrammarSession
@@ -67,13 +68,13 @@ export function GrammarResultHero({
             className="inline-flex items-center gap-1.5 rounded-xl border border-border/85 bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary shadow-2xs transition hover:border-primary/40 hover:text-primary cursor-pointer"
           >
             <ArrowLeft size={14} />
-            <span>{backLabel || 'Về danh sách chủ đề'}</span>
+            <span>{backLabel || tUi('Về danh sách chủ đề')}</span>
           </button>
 
           <span className="hidden h-4 w-px bg-border sm:inline-block" />
 
           <span className="rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-            Luyện tập Ngữ pháp
+            {tUi('Luyện tập Ngữ pháp')}
           </span>
 
           {session.cefr_level && (
@@ -85,7 +86,7 @@ export function GrammarResultHero({
           )}
 
           <span className="hidden rounded-lg border border-border/75 bg-surface px-2.5 py-1 text-[11px] font-semibold text-text-secondary sm:inline-flex tabular-nums">
-            {result.total_questions} câu hỏi
+            {result.total_questions} {tUi('câu hỏi')}
           </span>
         </div>
 
@@ -97,7 +98,7 @@ export function GrammarResultHero({
             className="flex items-center gap-1.5 rounded-xl cursor-pointer"
           >
             <RotateCcw size={14} />
-            <span>Luyện lại</span>
+            <span>{tUi('Luyện lại')}</span>
           </Button>
           {wrongCount > 0 && (
             <Button
@@ -106,7 +107,7 @@ export function GrammarResultHero({
               className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] text-white shadow-sm hover:brightness-105 cursor-pointer"
             >
               <BookOpen size={14} />
-              <span>Ôn lỗi sai (SRS)</span>
+              <span>{tUi('Ôn lỗi sai (SRS)')}</span>
             </Button>
           )}
         </div>
@@ -144,7 +145,7 @@ export function GrammarResultHero({
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-text-tertiary">
-                Chính xác
+                {tUi('Chính xác')}
               </span>
               <span className="mt-0.5 text-[28px] font-black leading-none tracking-tight text-text-primary tabular-nums">
                 {score}%
@@ -202,7 +203,7 @@ export function GrammarResultHero({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-medium text-text-tertiary tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span>{result.correct_count} đúng</span>
+                  <span>{result.correct_count} {tUi('đúng')}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-rose-500" />
@@ -211,7 +212,7 @@ export function GrammarResultHero({
                 {result.skipped_count > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-slate-400" />
-                    <span>{result.skipped_count} bỏ qua</span>
+                    <span>{result.skipped_count} {tUi('bỏ qua')}</span>
                   </span>
                 )}
               </div>
@@ -223,7 +224,7 @@ export function GrammarResultHero({
           <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-text-secondary">
-                Câu đúng
+                {tUi('Câu đúng')}
               </span>
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 size={15} />
@@ -248,7 +249,7 @@ export function GrammarResultHero({
           <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-text-secondary">
-                Chưa đúng
+                {tUi('Chưa đúng')}
               </span>
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400">
                 <XCircle size={15} />
@@ -258,21 +259,21 @@ export function GrammarResultHero({
               <span className="text-3xl font-black tracking-tight text-rose-600 dark:text-rose-400">
                 {wrongCount}
               </span>
-              <span className="text-sm font-bold text-text-tertiary">câu</span>
+              <span className="text-sm font-bold text-text-tertiary">{tUi('câu')}</span>
             </div>
             <p className="mt-2 text-[11px] font-medium text-text-tertiary truncate">
               {result.skipped_count > 0
-                ? `${result.incorrect_count} sai · ${result.skipped_count} bỏ qua`
+                ? tUi('{{v0}} sai · {{v1}} bỏ qua', { v0: result.incorrect_count, v1: result.skipped_count })
                 : wrongCount > 0
-                  ? 'Đã lưu vào Sổ tay lỗi sai'
-                  : 'Không có câu sai nào'}
+                  ? tUi('Đã lưu vào Sổ tay lỗi sai')
+                  : tUi('Không có câu sai nào')}
             </p>
           </div>
 
           <div className="flex flex-col justify-between rounded-2xl border border-border/75 bg-surface-subtle/55 p-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-text-secondary">
-                Thời gian
+                {tUi('Thời gian')}
               </span>
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Clock size={15} />

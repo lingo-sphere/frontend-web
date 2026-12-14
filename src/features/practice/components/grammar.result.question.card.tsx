@@ -25,6 +25,7 @@ import type {
   GrammarQuestionItem,
   GrammarSessionResultDetail,
 } from '@/features/practice/types/grammar-practice'
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarResultQuestionCardProps {
   detail: GrammarSessionResultDetail
@@ -125,7 +126,7 @@ export function GrammarResultQuestionCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-extrabold text-text-primary">
-                Câu {detail.question_index + 1}
+                {tUi('Câu')} {detail.question_index + 1}
               </span>
               <span className="rounded-md border border-border/75 bg-card/85 px-2 py-0.5 text-[10.5px] font-bold text-text-secondary">
                 {questionTypeLabel}
@@ -143,17 +144,17 @@ export function GrammarResultQuestionCard({
           {detail.is_correct ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-100/90 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/70 dark:text-emerald-300">
               <Check size={12} strokeWidth={3} />
-              <span>Đúng</span>
+              <span>{tUi('Đúng')}</span>
             </span>
           ) : isSkipped ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-bold text-text-secondary">
               <MinusCircle size={12} />
-              <span>Bỏ qua</span>
+              <span>{tUi('Bỏ qua')}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-rose-200/90 bg-rose-100/90 px-2.5 py-0.5 text-xs font-bold text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/70 dark:text-rose-300">
               <XCircle size={12} strokeWidth={2.5} />
-              <span>Chưa đúng</span>
+              <span>{tUi('Chưa đúng')}</span>
             </span>
           )}
 
@@ -229,12 +230,12 @@ export function GrammarResultQuestionCard({
                     <div className="flex shrink-0 items-center gap-1.5">
                       {isOptCorrect && (
                         <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                          Đáp án đúng
+                          {tUi('Đáp án đúng')}
                         </span>
                       )}
                       {isWrongPick && (
                         <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                          Bạn chọn
+                          {tUi('Bạn chọn')}
                         </span>
                       )}
                     </div>
@@ -246,7 +247,7 @@ export function GrammarResultQuestionCard({
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-2.5 text-xs sm:text-sm dark:border-emerald-900/50 dark:bg-emerald-950/25">
               <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
                 <CheckCircle2 size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span className="font-semibold">Đáp án của bạn:</span>
+                <span className="font-semibold">{tUi('Đáp án của bạn:')}</span>
               </div>
               <span className="rounded-lg bg-emerald-100/90 px-2.5 py-0.5 font-extrabold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">
                 {userAnswerDisplay}
@@ -257,7 +258,7 @@ export function GrammarResultQuestionCard({
               <div className="rounded-xl border border-rose-200/85 bg-rose-50/55 px-4 py-3 dark:border-rose-900/50 dark:bg-rose-950/25">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                   <XCircle size={13} />
-                  <span>Đáp án của bạn</span>
+                  <span>{tUi('Đáp án của bạn')}</span>
                 </div>
                 <p
                   className={`mt-1.5 text-sm font-bold ${
@@ -273,7 +274,7 @@ export function GrammarResultQuestionCard({
               <div className="rounded-xl border border-emerald-200/85 bg-emerald-50/55 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/25">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 size={13} />
-                  <span>Đáp án đúng</span>
+                  <span>{tUi('Đáp án đúng')}</span>
                 </div>
                 <p className="mt-1.5 text-sm font-extrabold text-emerald-800 dark:text-emerald-200">
                   {correctAnswerDisplay}
@@ -289,7 +290,7 @@ export function GrammarResultQuestionCard({
                   size={14}
                   className="shrink-0"
                 />
-                <span>Quy tắc ngữ pháp & Giải thích</span>
+                <span>{tUi('Quy tắc ngữ pháp & Giải thích')}</span>
               </div>
               <p className="text-xs leading-relaxed text-text-secondary sm:text-[13.5px]">
                 {explanation}
@@ -300,7 +301,7 @@ export function GrammarResultQuestionCard({
           {targetVocabularies.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary">
-                Từ vựng trọng tâm:
+                {tUi('Từ vựng trọng tâm:')}
               </span>
               {targetVocabularies.map((vocab, idx) => (
                 <span

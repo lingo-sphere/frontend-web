@@ -13,6 +13,7 @@ import {
 import type { Chapter, Lesson } from '@/features/courses/types/course'
 import { toast } from '@/store/toast.store'
 import { useLanguage } from '@/hooks/use.language'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseLandingCurriculumProps {
   chapters: Chapter[]
@@ -34,6 +35,7 @@ export function CourseLandingCurriculum({
   totalDuration,
   onOpenPreviewLesson,
 }: CourseLandingCurriculumProps) {
+  useUiLanguage()
   const { isVietnamese } = useLanguage()
   // Mặc định đóng tất cả chương, học viên tự mở khi cần (đồng bộ với ứng dụng di động)
   const [expandedChapterIds, setExpandedChapterIds] = useState<string[]>([])
@@ -69,10 +71,10 @@ export function CourseLandingCurriculum({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-          <span>{chapters.length} phần</span> • <span>{totalLessons} bài giảng</span>
+          <span>{chapters.length} {tUi('phần')}</span> • <span>{totalLessons} {tUi('bài giảng')}</span>
           {totalDuration && totalDuration !== '0 phút' ? (
             <>
-              {' '}• <span>{totalDuration} tổng thời lượng</span>
+              {' '}• <span>{totalDuration} {tUi('tổng thời lượng')}</span>
             </>
           ) : null}
         </div>
@@ -82,7 +84,7 @@ export function CourseLandingCurriculum({
           onClick={handleToggleAll}
           className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer self-start sm:self-auto"
         >
-          {isAllExpanded ? 'Thu gọn tất cả các phần' : 'Mở rộng tất cả các phần'}
+          {isAllExpanded ? tUi('Thu gọn tất cả các phần') : tUi('Mở rộng tất cả các phần')}
         </button>
       </div>
 
@@ -112,12 +114,12 @@ export function CourseLandingCurriculum({
                     )}
                   </span>
                   <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
-                    Phần {idx + 1}: {chapter.title}
+                    {tUi('Phần')} {idx + 1}: {chapter.title}
                   </span>
                 </div>
 
                 <div className="text-right text-xs text-slate-400 shrink-0 whitespace-nowrap">
-                  <span>{lessons.length} bài giảng</span>
+                  <span>{lessons.length} {tUi('bài giảng')}</span>
                   {chapterDurationText ? (
                     <>
                       {' '}• <span>{chapterDurationText}</span>
@@ -165,7 +167,7 @@ export function CourseLandingCurriculum({
                               className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>Xem trước</span>
+                              <span>{tUi('Xem trước')}</span>
                             </button>
                           ) : (
                             <button

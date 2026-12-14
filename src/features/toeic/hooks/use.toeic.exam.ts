@@ -26,6 +26,7 @@ import { Analytics } from '@/lib/posthog'
 import { useLanguage } from '@/hooks/use.language'
 import { toast } from '@/store/toast.store'
 import { resolveExamClock } from '@/lib/exam-clock'
+import { tUi } from '@/i18n/ui.text'
 
 function resolveExamDurationSeconds(
   examData: BackendToeicExam | null | undefined,
@@ -402,7 +403,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
     if (hasCompletedBackendSubmissionRef.current) return true
     const { user } = useAuthStore.getState()
     if (!user) {
-      toast.error('Vui lòng đăng nhập để nộp bài thi và lưu kết quả vào hệ thống!')
+      toast.error(tUi('Vui lòng đăng nhập để nộp bài thi và lưu kết quả vào hệ thống!'))
       return false
     }
 
@@ -466,7 +467,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
         }
       }
       if (!currentAttemptId) {
-        toast.error('Không thể khởi tạo phiên thi trên hệ thống. Vui lòng thử lại.')
+        toast.error(tUi('Không thể khởi tạo phiên thi trên hệ thống. Vui lòng thử lại.'))
         return false
       }
       const submitRes = await examService.submitExamAttempt(currentAttemptId, formattedAnswers, timeSpent)
@@ -548,7 +549,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
       void queryClient.invalidateQueries({ queryKey: ['notifications'] })
       refreshGamificationAfterActivity(queryClient)
     } catch {
-      toast.error('Không thể lưu kết quả bài thi lên hệ thống. Vui lòng kiểm tra kết nối và thử lại.')
+      toast.error(tUi('Không thể lưu kết quả bài thi lên hệ thống. Vui lòng kiểm tra kết nối và thử lại.'))
       return false
     } finally {
       isSubmittingAttemptBackendRef.current = false
@@ -665,10 +666,10 @@ export function useToeicExam(examId?: string, autoStart = false) {
       if (remaining > 0 && remaining <= 60 && !warnedOneMinRef.current) {
         warnedOneMinRef.current = true
         warnedFiveMinRef.current = true
-        toast.warning('Chỉ còn 1 phút! Bài thi sẽ tự động nộp khi hết giờ.')
+        toast.warning(tUi('Chỉ còn 1 phút! Bài thi sẽ tự động nộp khi hết giờ.'))
       } else if (remaining > 60 && remaining <= 300 && !warnedFiveMinRef.current) {
         warnedFiveMinRef.current = true
-        toast.warning('Còn 5 phút cuối cùng của bài thi!')
+        toast.warning(tUi('Còn 5 phút cuối cùng của bài thi!'))
       }
 
       if (remaining === 0 && !hasAutoSubmittedTimeoutRef.current) {
@@ -677,7 +678,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
           clearInterval(timerRef.current)
           timerRef.current = null
         }
-        toast.warning('Hết thời gian làm bài! Hệ thống đã tự động thu bài và chấm điểm các câu bạn đã làm.')
+        toast.warning(tUi('Hết thời gian làm bài! Hệ thống đã tự động thu bài và chấm điểm các câu bạn đã làm.'))
         void handleSubmitAttemptAsyncRef.current()
       }
     }
@@ -710,7 +711,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
       if (isKickedOut && !wasKickedOutRef.current && state.started && !state.submitted) {
         wasKickedOutRef.current = true
         toast.warning(
-          'Tài khoản của bạn vừa đăng nhập ở thiết bị khác. Hệ thống đã tự động thu bài và chấm điểm các câu đã làm!'
+          tUi('Tài khoản của bạn vừa đăng nhập ở thiết bị khác. Hệ thống đã tự động thu bài và chấm điểm các câu đã làm!')
         )
         void handleSubmitAttemptAsync()
       }

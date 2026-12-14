@@ -3,6 +3,7 @@
 
 import { ArrowLeft, Clock, Send, Volume2, Image as ImageIcon } from 'lucide-react'
 import { Button } from '@/components/button'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseExamLoadingStateProps {
   onBack?: () => void
@@ -20,7 +21,7 @@ export function CourseExamLoadingState({ onBack }: CourseExamLoadingStateProps) 
             className="rounded-xl gap-2 font-semibold cursor-pointer hover:bg-surface-subtle"
           >
             <ArrowLeft size={16} />
-            <span>Thoát</span>
+            <span>{tUi('Thoát')}</span>
           </Button>
           <div className="space-y-1.5">
             <div className="h-5 w-64 sm:w-96 rounded-lg bg-surface-subtle animate-pulse" />
@@ -113,7 +114,7 @@ export function CourseExamLoadingState({ onBack }: CourseExamLoadingStateProps) 
           <div className="space-y-1.5 pb-2 border-b border-border">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase tracking-wider text-text-primary">
-                Bảng câu hỏi
+                {tUi('Bảng câu hỏi')}
               </span>
               <div className="h-3 w-10 rounded bg-surface-subtle animate-pulse" />
             </div>
@@ -147,7 +148,7 @@ export function CourseExamLoadingState({ onBack }: CourseExamLoadingStateProps) 
           <div className="pt-2">
             <div className="h-11 w-full rounded-xl bg-primary/20 animate-pulse flex items-center justify-center gap-2 text-primary/60 font-bold text-xs">
               <Send size={15} />
-              <span>Đang tải bài thi...</span>
+              <span>{tUi('Đang tải bài thi...')}</span>
             </div>
           </div>
         </aside>

@@ -24,6 +24,7 @@ import { useLessonVideoPlayer } from '@/features/courses/hooks/use.lesson.video.
 import { formatTime } from '@/features/courses/types/player.types'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import type { MaximizeMiniPlayerDetail } from '@/features/courses/components/global.course.mini.player'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface LessonPlayerProps {
   lesson: Lesson
@@ -64,6 +65,7 @@ export function LessonPlayer({
   onAddNoteAtTimestamp,
   onDurationChange,
 }: LessonPlayerProps) {
+  useUiLanguage()
   const miniState = useCourseMiniPlayerStore()
   const isMiniPlayer = miniState.isOpen && miniState.courseId === (courseId || '')
 
@@ -312,8 +314,7 @@ export function LessonPlayer({
             <div className="max-w-sm space-y-1">
               <h4 className="text-sm font-bold text-white">{lesson.title}</h4>
               <p className="text-xs text-white/60">
-                Bài giảng đang chuẩn bị nội dung video hoặc sử dụng tài liệu lý
-                thuyết đính kèm bên dưới.
+                {tUi('Bài giảng đang chuẩn bị nội dung video hoặc sử dụng tài liệu lý thuyết đính kèm bên dưới.')}
               </p>
             </div>
           </div>
@@ -399,19 +400,18 @@ export function LessonPlayer({
               }`}
             />
             <span>
-              {miniState.isPlaying ? 'Đang phát thu nhỏ' : 'Đang tạm dừng'} •{' '}
+              {miniState.isPlaying ? tUi('Đang phát thu nhỏ') : tUi('Đang tạm dừng')} •{' '}
               {formatTime(miniState.currentTime)} /{' '}
               {formatTime(miniState.duration || duration)}
             </span>
           </div>
 
           <h4 className="text-base font-black tracking-tight text-white sm:text-lg">
-            Bài giảng đang phát ở góc màn hình
+            {tUi('Bài giảng đang phát ở góc màn hình')}
           </h4>
 
           <p className="text-xs leading-relaxed text-slate-300/85">
-            Bạn có thể tự do xem tài liệu, ghi chú hoặc làm bài tập trong khi
-            bài giảng vẫn tiếp tục phát ở góc dưới bên phải.
+            {tUi('Bạn có thể tự do xem tài liệu, ghi chú hoặc làm bài tập trong khi bài giảng vẫn tiếp tục phát ở góc dưới bên phải.')}
           </p>
 
           <button
@@ -420,7 +420,7 @@ export function LessonPlayer({
             className="mt-1 inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#232DC4] to-[#4f46e5] px-5 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:scale-[1.03] hover:brightness-110 active:scale-95 cursor-pointer"
           >
             <Maximize2 size={14} />
-            <span>Phóng to bài giảng trở lại</span>
+            <span>{tUi('Phóng to bài giảng trở lại')}</span>
           </button>
         </div>
       </div>

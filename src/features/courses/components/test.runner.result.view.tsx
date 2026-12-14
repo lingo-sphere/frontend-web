@@ -17,6 +17,7 @@ import { TestRunnerResultHeader } from '@/features/courses/components/test.runne
 import { TestRunnerNextCourses } from '@/features/courses/components/test.runner.next.courses'
 import { TestRunnerAiTutor } from '@/features/courses/components/test.runner.ai.tutor'
 import { TestRunnerSkillReview } from '@/features/courses/components/test.runner.skill.review'
+import { tUi } from '@/i18n/ui.text'
 
 interface TestRunnerResultViewProps {
   scoreResult: {
@@ -107,10 +108,10 @@ export function TestRunnerResultView({
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-black text-text-primary">
-              {is4Skills ? 'Bảng điểm 4 kỹ năng (thang 0–100)' : 'Bảng điểm theo kỹ năng (thang 0–100)'}
+              {is4Skills ? tUi('Bảng điểm 4 kỹ năng (thang 0–100)') : tUi('Bảng điểm theo kỹ năng (thang 0–100)')}
             </h3>
             <span className="text-xs font-semibold text-text-secondary">
-              Ngưỡng đạt: {passingScore}/100
+              {tUi('Ngưỡng đạt:')} {passingScore}/100
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -134,7 +135,7 @@ export function TestRunnerResultView({
                         meetsFloor ? 'text-emerald-600' : 'text-rose-600'
                       }`}
                     >
-                      Sàn: ≥ {minFloor}
+                      {tUi('Sàn: ≥')} {minFloor}
                     </p>
                   )}
                 </div>
@@ -167,7 +168,7 @@ export function TestRunnerResultView({
                 open
               >
                 <summary className="cursor-pointer text-xs font-extrabold text-text-primary sm:text-sm">
-                  Đánh giá AI {submission.skill} —{' '}
+                  {tUi('Đánh giá AI')} {submission.skill} —{' '}
                   {submission.final_score ?? submission.ai_score ?? 0}/100
                 </summary>
                 <div className="mt-3 space-y-3">
@@ -175,7 +176,7 @@ export function TestRunnerResultView({
                     <CustomAudioPlayer
                       key={segment?.take || 0}
                       src={resolvedAudioUrl}
-                      title="Bản ghi âm bài nói đã nộp"
+                      title={tUi('Bản ghi âm bài nói đã nộp')}
                       startTime={segment?.offset}
                       endTime={segment?.end}
                       autoPlay={Boolean(segment)}
@@ -186,7 +187,7 @@ export function TestRunnerResultView({
                     <div className="space-y-1 rounded-xl border border-violet-200/70 bg-violet-50/50 p-3 dark:border-violet-800/50 dark:bg-violet-950/25">
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300">
                         <Volume2 size={13} />
-                        <span>Nội dung bài nói đã nhận diện (Transcript)</span>
+                        <span>{tUi('Nội dung bài nói đã nhận diện (Transcript)')}</span>
                       </div>
                       <p className="text-xs italic leading-relaxed text-text-primary">
                         &ldquo;{submission.whisper_transcript}&rdquo;
@@ -199,10 +200,10 @@ export function TestRunnerResultView({
                       <div className="flex items-center justify-between gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                         <span className="flex items-center gap-1.5">
                           <PenTool size={13} />
-                          <span>Bài viết đã nộp</span>
+                          <span>{tUi('Bài viết đã nộp')}</span>
                         </span>
                         <span className="text-[11px] font-medium text-text-tertiary tabular-nums">
-                          {essayWordCount} từ
+                          {essayWordCount} {tUi('từ')}
                         </span>
                       </div>
                       <p className="whitespace-pre-wrap rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-text-primary">
@@ -233,7 +234,7 @@ export function TestRunnerResultView({
                     />
                   ) : (
                     <p className="text-xs text-text-secondary">
-                      {submission.grading_error || 'Bài làm đang được hệ thống xử lý.'}
+                      {submission.grading_error || tUi('Bài làm đang được hệ thống xử lý.')}
                     </p>
                   )}
 
@@ -241,7 +242,7 @@ export function TestRunnerResultView({
                     <div className="space-y-1 rounded-xl border border-indigo-200/80 bg-indigo-50/60 p-3.5 text-xs dark:border-indigo-800/50 dark:bg-indigo-950/30">
                       <div className="flex items-center gap-1.5 font-extrabold text-indigo-700 dark:text-indigo-300">
                         <MessageSquareQuote size={14} />
-                        <span>Nhận xét từ giáo viên</span>
+                        <span>{tUi('Nhận xét từ giáo viên')}</span>
                       </div>
                       <p className="whitespace-pre-wrap leading-relaxed text-text-secondary">
                         {submission.teacher_feedback}

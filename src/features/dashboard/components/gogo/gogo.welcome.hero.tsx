@@ -6,6 +6,7 @@ import { AppSelect } from '@/components/select'
 import { useLanguage } from '@/hooks/use.language'
 import type { User } from '@/types/api.types'
 import type { AdaptiveRecommendationAction } from '@/features/progress/services/progress.service'
+import { tUi } from '@/i18n/ui.text'
 
 interface GogoWelcomeHeroProps {
   user?: User | null
@@ -23,13 +24,13 @@ interface GogoWelcomeHeroProps {
 }
 
 const SKILL_LABEL_VI: Record<string, string> = {
-  grammar: 'Ngữ pháp',
-  reading: 'Đọc hiểu',
-  listening: 'Nghe hiểu',
-  writing: 'Kỹ năng Viết',
-  speaking: 'Kỹ năng Nói',
-  pronunciation: 'Phát âm IPA',
-  vocabulary: 'Từ vựng',
+  get grammar() { return tUi('Ngữ pháp') },
+  get reading() { return tUi('Đọc hiểu') },
+  get listening() { return tUi('Nghe hiểu') },
+  get writing() { return tUi('Kỹ năng Viết') },
+  get speaking() { return tUi('Kỹ năng Nói') },
+  get pronunciation() { return tUi('Phát âm IPA') },
+  get vocabulary() { return tUi('Từ vựng') },
 }
 
 export function GogoWelcomeHero({

@@ -5,6 +5,7 @@
 import { RotateCcw, Compass } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { ExamResultMetrics } from '@/features/toeic/components/toeic.exam.result'
+import { tUi } from '@/i18n/ui.text'
 
 interface ToeicPartBreakdownProps {
   results: ExamResultMetrics
@@ -102,7 +103,7 @@ export function ToeicPartBreakdown({
                   {acc}%
                 </span>
                 <span className="text-[11px] text-text-tertiary font-medium">
-                  {stat.correct}/{stat.total} câu
+                  {stat.correct}/{stat.total} {tUi('câu')}
                 </span>
                 <span
                   className={`mt-1.5 rounded-full px-2 py-0.5 text-[9px] font-bold ${

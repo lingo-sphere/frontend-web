@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/button'
 import { useLanguage } from '@/hooks/use.language'
 import { ViewportOverlay } from '@/components/viewport.overlay'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface UpgradeScoreBreakdown {
   total: number
@@ -50,6 +51,7 @@ export function UserScoreUpgradeModal({
   onConfirm,
   variant = 'record',
 }: UserScoreUpgradeModalProps) {
+  useUiLanguage()
   const { isVietnamese: isVi } = useLanguage()
   const [isUpdating, setIsUpdating] = useState(false)
 
@@ -166,10 +168,10 @@ export function UserScoreUpgradeModal({
                 <>
                   Bạn vừa hoàn thành <strong className="text-text-primary">{examTitle}</strong>.{' '}
                   {isLower
-                    ? 'Kết quả lần này thấp hơn điểm hồ sơ hiện tại. Cập nhật để lộ trình và khóa học gợi ý sát với trình độ thực tế của bạn.'
+                    ? tUi('Kết quả lần này thấp hơn điểm hồ sơ hiện tại. Cập nhật để lộ trình và khóa học gợi ý sát với trình độ thực tế của bạn.')
                     : isImproved
-                      ? 'Kết quả lần này cao hơn điểm hồ sơ hiện tại. Cập nhật để hồ sơ phản ánh đúng trình độ mới.'
-                      : 'Cập nhật để hồ sơ phản ánh đúng kết quả bài test đầu vào mới nhất.'}
+                      ? tUi('Kết quả lần này cao hơn điểm hồ sơ hiện tại. Cập nhật để hồ sơ phản ánh đúng trình độ mới.')
+                      : tUi('Cập nhật để hồ sơ phản ánh đúng kết quả bài test đầu vào mới nhất.')}
                 </>
               ) : (
                 <>

@@ -30,6 +30,7 @@ import { progressKeys } from "@/features/progress/keys/progress.keys";
 import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
 import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface IpaPracticeModalProps {
   isOpen: boolean;
@@ -48,6 +49,7 @@ export function IpaPracticeModal({
   mode = "FREE_PRACTICE",
   onPracticeComplete,
 }: IpaPracticeModalProps) {
+  useUiLanguage()
   const { i18n } = useTranslation();
   const isVietnamese = i18n.language === "vi";
   const queryClient = useQueryClient();
@@ -525,7 +527,7 @@ export function IpaPracticeModal({
                       ? "bg-primary text-white ring-4 ring-primary/20 scale-105"
                       : "bg-primary text-white hover:bg-primary-hover"
                   }`}
-                  title="Nghe lại phát âm"
+                  title={tUi('Nghe lại phát âm')}
                 >
                   <Volume2
                     size={30}

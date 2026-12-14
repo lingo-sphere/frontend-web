@@ -12,6 +12,7 @@ import type {
   GrammarSession,
   GrammarSessionResult,
 } from '@/features/practice/types/grammar-practice'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface GrammarResultViewProps {
   session: GrammarSession
@@ -32,6 +33,7 @@ export function GrammarResultView({
   onClose,
   backLabel,
 }: GrammarResultViewProps) {
+  useUiLanguage()
   const navigate = useNavigate()
   const wrongCount = result.incorrect_count + result.skipped_count
 
@@ -124,13 +126,13 @@ export function GrammarResultView({
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <section
-          aria-label="Chi tiết từng câu hỏi đã làm"
+          aria-label={tUi('Chi tiết từng câu hỏi đã làm')}
           className="space-y-4 lg:col-span-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/85 bg-card px-4 py-3 shadow-2xs">
             <div
               role="tablist"
-              aria-label="Lọc danh sách câu hỏi"
+              aria-label={tUi('Lọc danh sách câu hỏi')}
               className="flex flex-wrap items-center gap-1.5"
             >
               <button
@@ -144,7 +146,7 @@ export function GrammarResultView({
                     : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span>Tất cả</span>
+                <span>{tUi('Tất cả')}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
                     activeFilter === 'ALL'
@@ -167,7 +169,7 @@ export function GrammarResultView({
                     : 'bg-surface-subtle text-text-secondary hover:text-rose-600 dark:hover:text-rose-400'
                 }`}
               >
-                <span>Câu sai</span>
+                <span>{tUi('Câu sai')}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
                     activeFilter === 'WRONG'
@@ -190,7 +192,7 @@ export function GrammarResultView({
                     : 'bg-surface-subtle text-text-secondary hover:text-emerald-600 dark:hover:text-emerald-400'
                 }`}
               >
-                <span>Câu đúng</span>
+                <span>{tUi('Câu đúng')}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
                     activeFilter === 'CORRECT'
@@ -212,12 +214,12 @@ export function GrammarResultView({
                 {allFilteredExpanded ? (
                   <>
                     <ChevronsDownUp size={14} />
-                    <span>Thu gọn tất cả</span>
+                    <span>{tUi('Thu gọn tất cả')}</span>
                   </>
                 ) : (
                   <>
                     <ChevronsUpDown size={14} />
-                    <span>Mở rộng tất cả</span>
+                    <span>{tUi('Mở rộng tất cả')}</span>
                   </>
                 )}
               </button>
@@ -231,13 +233,13 @@ export function GrammarResultView({
               </span>
               <h3 className="mt-3 text-sm font-extrabold text-text-primary">
                 {activeFilter === 'WRONG'
-                  ? 'Tuyệt vời! Bạn không có câu sai nào'
-                  : 'Chưa có câu nào khớp bộ lọc hiện tại'}
+                  ? tUi('Tuyệt vời! Bạn không có câu sai nào')
+                  : tUi('Chưa có câu nào khớp bộ lọc hiện tại')}
               </h3>
               <p className="mt-1 text-xs text-text-secondary">
                 {activeFilter === 'WRONG'
-                  ? 'Tất cả câu hỏi trong phiên này đều được trả lời chính xác.'
-                  : 'Hãy chuyển sang bộ lọc "Tất cả" để xem toàn bộ bài làm.'}
+                  ? tUi('Tất cả câu hỏi trong phiên này đều được trả lời chính xác.')
+                  : tUi('Hãy chuyển sang bộ lọc "Tất cả" để xem toàn bộ bài làm.')}
               </p>
             </div>
           ) : (

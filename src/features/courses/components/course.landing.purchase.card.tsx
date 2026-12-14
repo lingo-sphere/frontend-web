@@ -21,6 +21,7 @@ import type { Course } from '@/features/courses/types/course'
 import { getCourseEffectivePrice } from '@/features/courses/helpers/course.workspace.adapter'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { triggerFlyToCart } from '@/store/fly.animation.store'
+import { tUi, useUiLanguage, uiLocale } from '@/i18n/ui.text'
 
 interface CourseLandingPurchaseCardProps {
   course: Course
@@ -41,6 +42,7 @@ export function CourseLandingPurchaseCard({
   isAddingToCart,
   isAuthenticated = false,
 }: CourseLandingPurchaseCardProps) {
+  useUiLanguage()
   const [isCopied, setIsCopied] = useState(false)
   const thumbnailRef = useRef<HTMLDivElement>(null)
 
@@ -126,7 +128,7 @@ export function CourseLandingPurchaseCard({
             <Play className="ml-1 h-7 w-7 fill-slate-900" />
           </div>
           <span className="text-xs font-bold tracking-wide text-white drop-shadow-md">
-            {hasPreviewLesson ? 'Xem trước khóa học này' : 'Thông tin xem trước'}
+            {hasPreviewLesson ? tUi('Xem trước khóa học này') : tUi('Thông tin xem trước')}
           </span>
         </div>
       </div>
@@ -136,17 +138,17 @@ export function CourseLandingPurchaseCard({
           <div className="flex flex-wrap items-baseline gap-2.5">
             <span className="text-3xl font-black text-slate-900 tabular-nums dark:text-slate-100">
               {effectivePrice > 0
-                ? `₫${effectivePrice.toLocaleString('vi-VN')}`
-                : 'Miễn phí'}
+                ? `₫${effectivePrice.toLocaleString(uiLocale())}`
+                : tUi('Miễn phí')}
             </span>
             {originalPrice > effectivePrice && (
               <span className="text-sm font-semibold text-slate-400 line-through tabular-nums">
-                ₫{originalPrice.toLocaleString('vi-VN')}
+                ₫{originalPrice.toLocaleString(uiLocale())}
               </span>
             )}
             {discountPercent > 0 && (
               <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-black text-rose-600 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-400">
-                Giảm {discountPercent}%
+                {tUi('Giảm')} {discountPercent}%
               </span>
             )}
           </div>
@@ -154,7 +156,7 @@ export function CourseLandingPurchaseCard({
             <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               <Tag className="h-3.5 w-3.5" />
               <span>
-                Tiết kiệm ₫{savingsAmount.toLocaleString('vi-VN')} so với giá gốc
+                {tUi('Tiết kiệm ₫')}{savingsAmount.toLocaleString(uiLocale())} {tUi('so với giá gốc')}
               </span>
             </div>
           )}
@@ -168,7 +170,7 @@ export function CourseLandingPurchaseCard({
           >
             <Sparkles className="h-4 w-4" />
             <span>
-              {effectivePrice > 0 ? 'Mua ngay / Đăng ký học' : 'Đăng ký học miễn phí'}
+              {effectivePrice > 0 ? tUi('Mua ngay / Đăng ký học') : tUi('Đăng ký học miễn phí')}
             </span>
           </button>
 
@@ -186,7 +188,7 @@ export function CourseLandingPurchaseCard({
               >
                 <ShoppingCart className="h-4 w-4" />
                 <span>
-                  {isInCart ? 'Đã có trong giỏ hàng' : 'Thêm vào giỏ hàng'}
+                  {isInCart ? tUi('Đã có trong giỏ hàng') : tUi('Thêm vào giỏ hàng')}
                 </span>
               </button>
             )}
@@ -195,35 +197,35 @@ export function CourseLandingPurchaseCard({
               type="button"
               onClick={handleShare}
               className="cursor-pointer rounded-2xl border border-slate-300 p-3 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              title="Sao chép liên kết chia sẻ khóa học"
+              title={tUi('Sao chép liên kết chia sẻ khóa học')}
             >
               <Share2 className="h-4 w-4" />
             </button>
           </div>
           {isCopied && (
             <p className="text-center text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-              Đã sao chép liên kết khóa học!
+              {tUi('Đã sao chép liên kết khóa học!')}
             </p>
           )}
         </div>
 
         <div className="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-            Khóa học này bao gồm:
+            {tUi('Khóa học này bao gồm:')}
           </h4>
 
           <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
             {hasDuration && (
               <li className="flex items-center gap-2.5">
                 <Video className="h-4 w-4 shrink-0 text-indigo-500" />
-                <span>{course.duration} thời lượng bài giảng</span>
+                <span>{course.duration} {tUi('thời lượng bài giảng')}</span>
               </li>
             )}
 
             <li className="flex items-center gap-2.5">
               <Layers className="h-4 w-4 shrink-0 text-indigo-500" />
               <span>
-                {course.totalChapters} chương học • {course.totalLessons} bài giảng
+                {course.totalChapters} {tUi('chương học •')} {course.totalLessons} {tUi('bài giảng')}
               </span>
             </li>
 
@@ -231,7 +233,7 @@ export function CourseLandingPurchaseCard({
               <li className="flex items-center gap-2.5">
                 <FileText className="h-4 w-4 shrink-0 text-indigo-500" />
                 <span className="truncate">
-                  {course.document_name || 'Tài liệu & giáo trình đính kèm'}
+                  {course.document_name || tUi('Tài liệu & giáo trình đính kèm')}
                 </span>
               </li>
             )}
@@ -239,28 +241,28 @@ export function CourseLandingPurchaseCard({
             {chapterChallengeCount > 0 && (
               <li className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-500" />
-                <span>{chapterChallengeCount} bài kiểm tra đánh giá chặng chương</span>
+                <span>{chapterChallengeCount} {tUi('bài kiểm tra đánh giá chặng chương')}</span>
               </li>
             )}
 
             {hasFinalTest && (
               <li className="flex items-center gap-2.5">
                 <Award className="h-4 w-4 shrink-0 text-indigo-500" />
-                <span>Bài thi tổng kết cuối khóa (Exit Test)</span>
+                <span>{tUi('Bài thi tổng kết cuối khóa (Exit Test)')}</span>
               </li>
             )}
 
             {course.target_score ? (
               <li className="flex items-center gap-2.5">
                 <Target className="h-4 w-4 shrink-0 text-indigo-500" />
-                <span>Mục tiêu đầu ra {course.target_score}+ TOEIC</span>
+                <span>{tUi('Mục tiêu đầu ra')} {course.target_score}+ TOEIC</span>
               </li>
             ) : null}
 
             {course.skills && course.skills.length > 0 && (
               <li className="flex items-center gap-2.5">
                 <BookOpen className="h-4 w-4 shrink-0 text-indigo-500" />
-                <span>Kỹ năng: {course.skills.join(', ')}</span>
+                <span>{tUi('Kỹ năng:')} {course.skills.join(', ')}</span>
               </li>
             )}
           </ul>

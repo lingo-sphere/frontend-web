@@ -23,6 +23,7 @@ import { SkillEvaluationFeedback } from "@/features/practice/components/skill.ev
 import { AiGradingModal } from "@/features/practice/components/ai.grading.modal";
 import { resolveMediaUrl } from "@/utils/media.utils";
 import { toast } from "@/store/toast.store";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 type SpeakingSkillProfile = CourseSkillProfile & {
   prep_time_seconds?: number;
@@ -66,6 +67,7 @@ export function TestRunnerSpeakingSection({
   isActive = true,
   onResult,
 }: Props) {
+  useUiLanguage()
   const recorder = useSpeakingRecorder();
   const { isRecording, stopRecording, setAudioFile, startRecording } = recorder;
   const restoreAudioFile = useRef(setAudioFile);
@@ -192,7 +194,7 @@ export function TestRunnerSpeakingSection({
       })
       .catch(() =>
         toast.warning(
-          "Trình duyệt chưa lưu được bản nháp âm thanh. Hãy giữ trang này mở.",
+          tUi('Trình duyệt chưa lưu được bản nháp âm thanh. Hãy giữ trang này mở.'),
         ),
       )
       .finally(() => {
@@ -206,7 +208,7 @@ export function TestRunnerSpeakingSection({
   useEffect(() => {
     if (ready && recorder.recordedBlob && !sent)
       writeSkillDraft(key, { blob: recorder.recordedBlob }).catch(() =>
-        toast.warning("Chưa lưu được bản nháp âm thanh trên thiết bị."),
+        toast.warning(tUi('Chưa lưu được bản nháp âm thanh trên thiết bị.')),
       );
   }, [ready, recorder.recordedBlob, sent, key]);
 
@@ -327,7 +329,7 @@ export function TestRunnerSpeakingSection({
       if (remaining <= 0 && !responseAutoStoppedRef.current) {
         responseAutoStoppedRef.current = true;
         stopRecordingRef.current();
-        toast.info("Hết thời gian trả lời! Bản thu âm của bạn đã được tự động lưu.");
+        toast.info(tUi('Hết thời gian trả lời! Bản thu âm của bạn đã được tự động lưu.'));
       }
     };
 
@@ -387,18 +389,18 @@ export function TestRunnerSpeakingSection({
     setBusy(true);
     try {
       if (recorder.recordedBlob && recorder.recordedBlob.size > 8 * 1024 * 1024)
-        throw new Error("Bản ghi âm tối đa 8MB. Hãy thu lại bản ngắn hơn.");
+        throw new Error(tUi('Bản ghi âm tối đa 8MB. Hãy thu lại bản ngắn hơn.'));
       let audio = frozenAudio || result?.audio_url;
       if (!audio && recorder.recordedBlob)
         audio = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error("Không đọc được bản ghi âm"));
+          reader.onerror = () => reject(new Error(tUi('Không đọc được bản ghi âm')));
           reader.readAsDataURL(recorder.recordedBlob!);
         });
       if (!audio)
         throw new Error(
-          "Vui lòng ghi âm hoặc chọn tệp âm thanh trước khi nộp.",
+          tUi('Vui lòng ghi âm hoặc chọn tệp âm thanh trước khi nộp.'),
         );
       const response = await courseService.submitSpeakingSubmission(courseId, {
         session_id: sessionId,
@@ -417,7 +419,7 @@ export function TestRunnerSpeakingSection({
         response.status === "TEACHER_REVIEWED"
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
-        toast.success("Đã chấm bài nói thành công.");
+        toast.success(tUi('Đã chấm bài nói thành công.'));
       } else {
         await writeSkillDraft(key, {
           blob: recorder.recordedBlob ?? undefined,
@@ -426,9 +428,9 @@ export function TestRunnerSpeakingSection({
         }).catch(() => {});
         toast.info(
           ["PENDING", "PROCESSING"].includes(response.status)
-            ? "Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác."
+            ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
             : response.grading_error ||
-                "Chưa chấm được bài nói. Bài chưa được ghi nhận điểm; bạn có thể thử chấm lại.",
+                tUi('Chưa chấm được bài nói. Bài chưa được ghi nhận điểm; bạn có thể thử chấm lại.'),
         );
       }
     } catch (error) {
@@ -442,7 +444,7 @@ export function TestRunnerSpeakingSection({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Chưa chấm được bài nói. Hãy thử lại với bản ghi âm hiện tại.",
+          : tUi('Chưa chấm được bài nói. Hãy thử lại với bản ghi âm hiện tại.'),
       );
     } finally {
       submitting.current = false;
@@ -458,7 +460,7 @@ export function TestRunnerSpeakingSection({
   return (
     <section className="space-y-5">
       <div className="rounded-2xl border border-border p-4">
-        <p className="font-semibold">Đề bài Speaking</p>
+        <p className="font-semibold">{tUi('Đề bài Speaking')}</p>
         <RichTextContent html={prompt} className="mt-1.5 text-sm text-text-primary" />
         <CourseSkillPromptContext profile={profile} />
         {resolvedFileUrl && (
@@ -467,7 +469,7 @@ export function TestRunnerSpeakingSection({
               <div className="overflow-hidden rounded-xl border border-border bg-surface-subtle">
                 <img
                   src={resolvedFileUrl}
-                  alt="Hình minh họa đề bài Speaking"
+                  alt={tUi('Hình minh họa đề bài Speaking')}
                   className="max-h-80 w-full object-contain"
                 />
               </div>
@@ -478,7 +480,7 @@ export function TestRunnerSpeakingSection({
               target="_blank"
               rel="noreferrer"
             >
-              Xem tài liệu đính kèm
+              {tUi('Xem tài liệu đính kèm')}
             </a>
           </div>
         )}
@@ -486,7 +488,7 @@ export function TestRunnerSpeakingSection({
       <p className="text-sm text-text-secondary">
         {waitingForTeacher
           ? courseTeacherGradingMessage(result)
-          : "AI đánh giá trực tiếp bản ghi âm theo dạng bài. Nội dung được khóa khi nộp; hệ thống sẽ tự chờ và thử lại nếu dịch vụ chấm gián đoạn."}
+          : tUi('AI đánh giá trực tiếp bản ghi âm theo dạng bài. Nội dung được khóa khi nộp; hệ thống sẽ tự chờ và thử lại nếu dịch vụ chấm gián đoạn.')}
       </p>
       {!graded && (
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
@@ -519,7 +521,7 @@ export function TestRunnerSpeakingSection({
                               : "bg-indigo-500"
                         }`}
                       />
-                      <span>ĐANG GHI ÂM</span>
+                      <span>{tUi('ĐANG GHI ÂM')}</span>
                     </div>
                     <div
                       className={`font-mono text-sm sm:text-base font-bold tabular-nums ${
@@ -530,7 +532,7 @@ export function TestRunnerSpeakingSection({
                             : "text-indigo-400"
                       }`}
                     >
-                      Thời gian trả lời còn lại: {formatCountdown(responseRemaining)}
+                      {tUi('Thời gian trả lời còn lại:')} {formatCountdown(responseRemaining)}
                     </div>
                   </div>
 
@@ -592,7 +594,7 @@ export function TestRunnerSpeakingSection({
                       className="text-neutral-400 hover:text-white hover:bg-neutral-800 text-xs rounded-xl h-10 px-3 cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      Hủy
+                      {tUi('Hủy')}
                     </Button>
                   </div>
                 </div>
@@ -603,7 +605,7 @@ export function TestRunnerSpeakingSection({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   <Clock size={15} />
-                  <span>Thời gian chuẩn bị (Preparation Time)</span>
+                  <span>{tUi('Thời gian chuẩn bị (Preparation Time)')}</span>
                 </div>
                 <span
                   className={`font-mono text-2xl font-black tabular-nums ${
@@ -628,8 +630,8 @@ export function TestRunnerSpeakingSection({
               </div>
 
               <p className="text-xs text-text-secondary leading-relaxed">
-                Hãy đọc kỹ đề bài và sắp xếp ý chính. Khi hết giờ chuẩn bị, hệ thống sẽ tự động bắt đầu ghi âm trong{" "}
-                <strong className="text-text-primary tabular-nums">{responseTotalSeconds} giây</strong>.
+                {tUi('Hãy đọc kỹ đề bài và sắp xếp ý chính. Khi hết giờ chuẩn bị, hệ thống sẽ tự động bắt đầu ghi âm trong')}{" "}
+                <strong className="text-text-primary tabular-nums">{responseTotalSeconds} {tUi('giây')}</strong>.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -640,10 +642,10 @@ export function TestRunnerSpeakingSection({
                   className="bg-primary hover:bg-primary-hover text-white font-bold gap-2 text-xs rounded-xl px-5 h-10 shadow cursor-pointer"
                 >
                   <Play size={13} className="fill-current" />
-                  Bắt đầu nói ngay
+                  {tUi('Bắt đầu nói ngay')}
                 </Button>
                 <label className="text-xs text-text-secondary cursor-pointer inline-flex items-center gap-2">
-                  <span>Hoặc chọn tệp audio (tối đa 8MB):</span>
+                  <span>{tUi('Hoặc chọn tệp audio (tối đa 8MB):')}</span>
                   <input
                     disabled={locked}
                     type="file"
@@ -656,7 +658,7 @@ export function TestRunnerSpeakingSection({
                         !file.type.startsWith("audio/") ||
                         file.size > 8 * 1024 * 1024
                       ) {
-                        toast.error("Hãy chọn tệp âm thanh tối đa 8MB.");
+                        toast.error(tUi('Hãy chọn tệp âm thanh tối đa 8MB.'));
                         return;
                       }
                       prepStartedRef.current = true;
@@ -671,7 +673,7 @@ export function TestRunnerSpeakingSection({
             <div className="space-y-3">
               {prepExpiredFallback && (
                 <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                  Trình duyệt cần thao tác bấm trực tiếp để mở micro. Nhấn nút bên dưới để bắt đầu ghi âm ngay ({responseTotalSeconds} giây trả lời).
+                  {tUi('Trình duyệt cần thao tác bấm trực tiếp để mở micro. Nhấn nút bên dưới để bắt đầu ghi âm ngay (')}{responseTotalSeconds} {tUi('giây trả lời).')}
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-3">
@@ -687,11 +689,11 @@ export function TestRunnerSpeakingSection({
                 >
                   <Mic size={14} />
                   {prepExpiredFallback
-                    ? "Hết giờ chuẩn bị — Bấm để ghi âm ngay"
-                    : "Bắt đầu ghi âm"}
+                    ? tUi('Hết giờ chuẩn bị — Bấm để ghi âm ngay')
+                    : tUi('Bắt đầu ghi âm')}
                 </Button>
                 <label className="text-xs text-text-secondary cursor-pointer inline-flex items-center gap-2">
-                  <span>Chọn audio (tối đa 8MB):</span>
+                  <span>{tUi('Chọn audio (tối đa 8MB):')}</span>
                   <input
                     disabled={locked}
                     type="file"
@@ -704,7 +706,7 @@ export function TestRunnerSpeakingSection({
                         !file.type.startsWith("audio/") ||
                         file.size > 8 * 1024 * 1024
                       ) {
-                        toast.error("Hãy chọn tệp âm thanh tối đa 8MB.");
+                        toast.error(tUi('Hãy chọn tệp âm thanh tối đa 8MB.'));
                         return;
                       }
                       recorder.setAudioFile(file);
@@ -720,15 +722,15 @@ export function TestRunnerSpeakingSection({
               {hasSubmitted && (
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 size={13} />
-                  <span>Đã nộp bản thu âm Speaking</span>
+                  <span>{tUi('Đã nộp bản thu âm Speaking')}</span>
                 </div>
               )}
               <CustomAudioPlayer
                 src={recorder.recordedUrl || frozenAudio || result?.audio_url || ""}
                 title={
                   hasSubmitted
-                    ? "Bản ghi âm đã nộp"
-                    : "Nghe lại bản thu âm của bạn"
+                    ? tUi('Bản ghi âm đã nộp')
+                    : tUi('Nghe lại bản thu âm của bạn')
                 }
               />
             </div>
@@ -750,7 +752,7 @@ export function TestRunnerSpeakingSection({
                 className="gap-2 rounded-xl border-border text-xs font-bold h-10 px-4 cursor-pointer"
               >
                 <RotateCcw size={13} />
-                Thu âm lại
+                {tUi('Thu âm lại')}
               </Button>
             )}
             <Button
@@ -768,12 +770,12 @@ export function TestRunnerSpeakingSection({
               className="rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs px-5 h-10 cursor-pointer"
             >
               {waitingForTeacher
-                ? "Chờ giáo viên chấm bài nộp"
+                ? tUi('Chờ giáo viên chấm bài nộp')
                 : busy || processing
-                  ? "AI đang chấm bài nói…"
+                  ? tUi('AI đang chấm bài nói…')
                   : sent || result
-                    ? "Thử chấm lại bài đã nộp"
-                    : "Nộp bài nói để AI chấm"}
+                    ? tUi('Thử chấm lại bài đã nộp')
+                    : tUi('Nộp bài nói để AI chấm')}
             </Button>
           </div>
         </div>
@@ -786,13 +788,13 @@ export function TestRunnerSpeakingSection({
           {waitingForTeacher
             ? courseTeacherGradingMessage(result)
             : result?.grading_error ||
-              "Đã lưu bài nộp Speaking. AI đang chấm ở chế độ nền và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau."}
+              tUi('Đã lưu bài nộp Speaking. AI đang chấm ở chế độ nền và sẽ tự thử lại nếu dịch vụ gián đoạn. Điểm sẽ được cập nhật để tiếp tục tiến độ khóa học; giáo viên có thể xem lại sau.')}
         </p>
       )}
       {graded && (
         <div className="space-y-4 rounded-2xl border border-indigo-500 p-5">
           <p className="font-semibold">
-            Kết quả Speaking: {result?.final_score ?? result?.ai_score}/100
+            {tUi('Kết quả Speaking:')} {result?.final_score ?? result?.ai_score}/100
           </p>
           {result?.whisper_transcript && (
             <blockquote className="border-l-2 pl-3 text-sm italic">
@@ -803,7 +805,7 @@ export function TestRunnerSpeakingSection({
             <CustomAudioPlayer
               key={audioSegment?.take || 0}
               src={recorder.recordedUrl || frozenAudio || result!.audio_url!}
-              title="Bản ghi âm đã nộp"
+              title={tUi('Bản ghi âm đã nộp')}
               startTime={audioSegment?.offset}
               endTime={audioSegment?.end}
               autoPlay={!!audioSegment}

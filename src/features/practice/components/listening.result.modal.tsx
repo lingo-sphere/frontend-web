@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Icon } from '@/components/icon.map'
 import type { ListeningExercise, ListeningAttempt } from '@/features/practice/types/listening'
+import { tUi } from '@/i18n/ui.text'
 
 interface ResultViewProps {
   exercise: ListeningExercise
@@ -34,7 +35,7 @@ export function ResultView({
     <main className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-text-primary mb-2">
-          Kết quả luyện nghe
+          {tUi('Kết quả luyện nghe')}
         </h2>
         <p className="text-text-secondary">{exercise.title}</p>
       </div>
@@ -45,7 +46,7 @@ export function ResultView({
             {attempt.accuracy}%
           </div>
           <p className="text-text-secondary mb-6">
-            {attempt.totalCorrectBlanks} / {attempt.totalBlanks} từ đúng
+            {attempt.totalCorrectBlanks} / {attempt.totalBlanks} {tUi('từ đúng')}
           </p>
 
           <div className="grid grid-cols-3 gap-4">
@@ -54,19 +55,19 @@ export function ResultView({
                 {Math.floor(attempt.totalTimeSeconds / 60)}:
                 {String(attempt.totalTimeSeconds % 60).padStart(2, '0')}
               </div>
-              <div className="text-xs text-text-tertiary">Thời gian</div>
+              <div className="text-xs text-text-tertiary">{tUi('Thời gian')}</div>
             </div>
             <div className="p-3 bg-surface-subtle rounded-xl">
               <div className="text-2xl font-bold text-text-primary">
                 {attempt.totalHintsUsed}
               </div>
-              <div className="text-xs text-text-tertiary">Gợi ý đã dùng</div>
+              <div className="text-xs text-text-tertiary">{tUi('Gợi ý đã dùng')}</div>
             </div>
             <div className="p-3 bg-surface-subtle rounded-xl">
               <div className="text-2xl font-bold text-text-primary">
                 {attempt.totalReplays}
               </div>
-              <div className="text-xs text-text-tertiary">Lần nghe lại</div>
+              <div className="text-xs text-text-tertiary">{tUi('Lần nghe lại')}</div>
             </div>
           </div>
         </CardContent>
@@ -78,7 +79,7 @@ export function ResultView({
             <div className="flex items-center gap-2 mb-3">
               <Icon name="sparkles" className="text-primary" size={18} />
               <span className="font-semibold text-text-primary">
-                Phân tích AI
+                {tUi('Phân tích AI')}
               </span>
             </div>
             <p className="text-sm text-text-secondary mb-3">
@@ -106,7 +107,7 @@ export function ResultView({
           className="w-full bg-primary hover:bg-primary-hover"
         >
           <Icon name="clipboard-check" size={16} />
-          Xem lại lỗi sai
+          {tUi('Xem lại lỗi sai')}
         </Button>
         <div className="flex gap-3">
           <Button
@@ -115,7 +116,7 @@ export function ResultView({
             className="flex-1 border-border"
           >
             <Icon name="rotate-ccw" size={16} />
-            Luyện lại
+            {tUi('Luyện lại')}
           </Button>
           <Button
             variant="outline"
@@ -123,7 +124,7 @@ export function ResultView({
             className="flex-1 border-border"
           >
             <Icon name="home" size={16} />
-            Quay về
+            {tUi('Quay về')}
           </Button>
         </div>
       </div>
@@ -152,10 +153,10 @@ export function ReviewView({
           className="flex items-center gap-2 text-text-secondary hover:text-text-primary"
         >
           <Icon name="arrow-left" size={20} />
-          <span className="font-medium">Quay lại</span>
+          <span className="font-medium">{tUi('Quay lại')}</span>
         </button>
         <h2 className="text-lg font-semibold text-text-primary">
-          Xem lại lỗi sai
+          {tUi('Xem lại lỗi sai')}
         </h2>
         <div />
       </div>
@@ -181,15 +182,15 @@ export function ReviewView({
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div className="text-sm font-medium text-text-primary">
-                    Câu {index + 1}
+                    {tUi('Câu')} {index + 1}
                   </div>
                   {hasErrors ? (
                     <span className="text-xs px-2 py-1 bg-error-soft text-error rounded-full">
-                      Cần ôn tập
+                      {tUi('Cần ôn tập')}
                     </span>
                   ) : (
                     <span className="text-xs px-2 py-1 bg-success-soft text-success rounded-full">
-                      Tốt
+                      {tUi('Tốt')}
                     </span>
                   )}
                 </div>
@@ -220,7 +221,7 @@ export function ReviewView({
                       {!blankRes.isCorrect && (
                         <div className="text-sm">
                           <span className="text-error line-through">
-                            {blankRes.userAnswer || '(trống)'}
+                            {blankRes.userAnswer || tUi('(trống)')}
                           </span>
                           <span className="text-success ml-2">
                             → {blank.answer}
@@ -240,7 +241,7 @@ export function ReviewView({
         onClick={onContinue}
         className="w-full mt-6 bg-primary hover:bg-primary-hover"
       >
-        Tiếp tục học
+        {tUi('Tiếp tục học')}
         <Icon name="arrow-right" size={16} />
       </Button>
     </main>

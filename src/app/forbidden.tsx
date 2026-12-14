@@ -4,8 +4,10 @@
 import { useTranslation } from 'react-i18next'
 import { AppResult } from '@/components/status/app.result'
 import { useMounted } from '@/hooks/use.mounted'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export default function Forbidden() {
+  useUiLanguage()
   const { t } = useTranslation()
   const mounted = useMounted()
 
@@ -13,14 +15,14 @@ export default function Forbidden() {
     <main className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-4 py-16">
       <AppResult
         status="403"
-        title={mounted ? t('errors.forbiddenTitle') : '403 - Không Có Quyền Truy Cập'}
+        title={mounted ? t('errors.forbiddenTitle') : tUi('403 - Không Có Quyền Truy Cập')}
         subTitle={
           mounted
             ? t('errors.forbiddenDesc')
-            : 'Bạn không có quyền truy cập vào trang này.'
+            : tUi('Bạn không có quyền truy cập vào trang này.')
         }
         backUrl="/home"
-        backText={mounted ? t('common.backHome') : 'Về Trang Chủ'}
+        backText={mounted ? t('common.backHome') : tUi('Về Trang Chủ')}
       />
     </main>
   )

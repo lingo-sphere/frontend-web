@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import type { AnswerFilterStatus } from '@/features/toeic/hooks/use.exam.attempt.detail'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface QuestionNavItem {
   questionNumber: number
@@ -41,6 +42,7 @@ export function AttemptAnswerFilterBar({
   sectionTitle,
   onChangeFilter,
 }: AttemptAnswerFilterBarProps) {
+  useUiLanguage()
   return (
     <div className="space-y-3 rounded-2xl border border-border/85 bg-card p-4 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -53,7 +55,7 @@ export function AttemptAnswerFilterBar({
               {sectionTitle}
             </h2>
             <p className="text-[11px] font-semibold text-text-tertiary">
-              Hiển thị {shownCount} / {counts.all} câu hỏi
+              {tUi('Hiển thị')} {shownCount} / {counts.all} {tUi('câu hỏi')}
             </p>
           </div>
         </div>
@@ -69,7 +71,7 @@ export function AttemptAnswerFilterBar({
               : 'border-border/85 bg-surface-subtle/60 text-text-secondary hover:border-indigo-300 hover:text-text-primary'
           }`}
         >
-          <span>Tất cả</span>
+          <span>{tUi('Tất cả')}</span>
           <span
             className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
               activeFilter === 'ALL'
@@ -91,7 +93,7 @@ export function AttemptAnswerFilterBar({
           }`}
         >
           <CheckCircle2 size={13} />
-          <span>Làm đúng</span>
+          <span>{tUi('Làm đúng')}</span>
           <span
             className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
               activeFilter === 'CORRECT'
@@ -113,7 +115,7 @@ export function AttemptAnswerFilterBar({
           }`}
         >
           <XCircle size={13} />
-          <span>Làm sai</span>
+          <span>{tUi('Làm sai')}</span>
           <span
             className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
               activeFilter === 'INCORRECT'
@@ -135,7 +137,7 @@ export function AttemptAnswerFilterBar({
           }`}
         >
           <AlertCircle size={13} />
-          <span>Chưa làm</span>
+          <span>{tUi('Chưa làm')}</span>
           <span
             className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
               activeFilter === 'SKIPPED'
@@ -166,6 +168,7 @@ export function AttemptQuestionNavigator({
   className = '',
   onJumpToQuestion,
 }: AttemptQuestionNavigatorProps) {
+  useUiLanguage()
   const total = Math.max(1, counts.all)
   const correctWidth = (counts.correct / total) * 100
   const incorrectWidth = (counts.incorrect / total) * 100
@@ -207,7 +210,7 @@ export function AttemptQuestionNavigator({
 
   return (
     <aside
-      aria-label="Bản đồ câu hỏi"
+      aria-label={tUi('Bản đồ câu hỏi')}
       className={`flex flex-col gap-4 rounded-[24px] border border-border/85 bg-card p-4 shadow-sm lg:sticky lg:top-[88px] lg:self-start lg:max-h-[calc(100vh-108px)] ${className}`}
     >
       <div className="flex shrink-0 items-center justify-between gap-2">
@@ -217,17 +220,17 @@ export function AttemptQuestionNavigator({
           </span>
           <div>
             <h3 className="text-xs font-black uppercase tracking-wider text-text-primary">
-              Bản đồ câu hỏi
+              {tUi('Bản đồ câu hỏi')}
             </h3>
             <p className="text-[11px] font-medium text-text-tertiary">
               {activeQuestionNumber !== null
-                ? `Đang xem Câu ${activeQuestionNumber}`
-                : 'Bấm số câu để nhảy nhanh'}
+                ? tUi('Đang xem Câu {{v0}}', { v0: activeQuestionNumber })
+                : tUi('Bấm số câu để nhảy nhanh')}
             </p>
           </div>
         </div>
         <span className="rounded-full border border-border/80 bg-surface-subtle px-2.5 py-0.5 text-[11px] font-extrabold text-text-secondary tabular-nums">
-          {counts.all} câu
+          {counts.all} {tUi('câu')}
         </span>
       </div>
 
@@ -256,7 +259,7 @@ export function AttemptQuestionNavigator({
         <div className="grid grid-cols-3 gap-1.5 text-[10.5px] font-bold">
           <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50/70 px-2 py-1 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
             <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-            <span className="tabular-nums">Đúng {counts.correct}</span>
+            <span className="tabular-nums">{tUi('Đúng')} {counts.correct}</span>
           </div>
           <div className="flex items-center gap-1.5 rounded-lg bg-rose-50/70 px-2 py-1 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
             <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500" />
@@ -264,7 +267,7 @@ export function AttemptQuestionNavigator({
           </div>
           <div className="flex items-center gap-1.5 rounded-lg bg-amber-50/70 px-2 py-1 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
             <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-            <span className="tabular-nums">Bỏ {counts.skipped}</span>
+            <span className="tabular-nums">{tUi('Bỏ')} {counts.skipped}</span>
           </div>
         </div>
       </div>
@@ -294,7 +297,7 @@ export function AttemptQuestionNavigator({
                   ? 'ring-2 ring-indigo-500 ring-offset-1 ring-offset-card border-indigo-500 scale-[1.04]'
                   : ''
               }`}
-              title={`Đi tới câu ${item.questionNumber}`}
+              title={tUi('Đi tới câu {{v0}}', { v0: item.questionNumber })}
             >
               {item.questionNumber}
             </button>
@@ -311,7 +314,7 @@ export function AttemptQuestionNavigator({
             className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-border/80 bg-surface-subtle/60 px-2.5 py-1.5 text-[11px] font-bold text-text-secondary transition hover:border-indigo-300 hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ChevronUp size={13} />
-            <span>Câu trước</span>
+            <span>{tUi('Câu trước')}</span>
           </button>
           <button
             type="button"
@@ -319,14 +322,14 @@ export function AttemptQuestionNavigator({
             onClick={() => nextItem && onJumpToQuestion(nextItem.questionNumber)}
             className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-border/80 bg-surface-subtle/60 px-2.5 py-1.5 text-[11px] font-bold text-text-secondary transition hover:border-indigo-300 hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <span>Câu sau</span>
+            <span>{tUi('Câu sau')}</span>
             <ChevronDown size={13} />
           </button>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            title="Cuộn lên đầu trang"
-            aria-label="Cuộn lên đầu trang"
+            title={tUi('Cuộn lên đầu trang')}
+            aria-label={tUi('Cuộn lên đầu trang')}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-surface-subtle/60 text-text-secondary transition hover:border-indigo-300 hover:text-indigo-600 cursor-pointer"
           >
             <ArrowUp size={13} />

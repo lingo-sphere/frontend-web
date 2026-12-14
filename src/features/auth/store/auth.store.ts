@@ -8,6 +8,7 @@ import { getQueryClient } from '@/config/query.config'
 import { settingsStore } from '@/features/settings/store/settings.store'
 import { API_CONFIG } from '@/config/api.config'
 import type { User, LoginPayload, RegisterPayload, SocialLoginPayload } from '@/types/api.types'
+import { tUi } from '@/i18n/ui.text'
 
 interface AuthState {
   user: User | null
@@ -150,7 +151,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           window.location.replace(adminUrl)
           return
         }
-        throw new Error('Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Vui lòng sử dụng hệ thống Admin Web.')
+        throw new Error(tUi('Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Vui lòng sử dụng hệ thống Admin Web.'))
       }
       let isPremium = Boolean(res.user?.is_premium)
       let profileUser: Partial<User> = {}
@@ -175,7 +176,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         window.dispatchEvent(new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } }))
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Đăng nhập không thành công'
+      const msg = err instanceof Error ? err.message : tUi('Đăng nhập không thành công')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -198,7 +199,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           window.location.replace(adminUrl)
           return
         }
-        throw new Error('Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Vui lòng sử dụng hệ thống Admin Web.')
+        throw new Error(tUi('Tài khoản Quản trị viên (ADMIN) không được phép truy cập Client Web. Vui lòng sử dụng hệ thống Admin Web.'))
       }
       let isPremium = Boolean(res.user?.is_premium)
       let profileUser: Partial<User> = {}
@@ -223,7 +224,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         window.dispatchEvent(new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } }))
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Đăng nhập qua mạng xã hội không thành công'
+      const msg = err instanceof Error ? err.message : tUi('Đăng nhập qua mạng xã hội không thành công')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -236,7 +237,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       await authService.register(payload)
       set({ isLoading: false })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Đăng ký không thành công'
+      const msg = err instanceof Error ? err.message : tUi('Đăng ký không thành công')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -256,7 +257,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         window.dispatchEvent(new CustomEvent('lingosphere:login_success', { detail: { timestamp: Date.now() } }))
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Mã xác thực OTP không chính xác hoặc đã hết hạn'
+      const msg = err instanceof Error ? err.message : tUi('Mã xác thực OTP không chính xác hoặc đã hết hạn')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -268,7 +269,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       await authService.resendVerificationOtp(payload)
       set({ isLoading: false })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể gửi lại mã xác thực'
+      const msg = err instanceof Error ? err.message : tUi('Không thể gửi lại mã xác thực')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -280,7 +281,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       await authService.forgotPassword(payload)
       set({ isLoading: false })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể gửi yêu cầu đặt lại mật khẩu'
+      const msg = err instanceof Error ? err.message : tUi('Không thể gửi yêu cầu đặt lại mật khẩu')
       set({ error: msg, isLoading: false })
       throw err
     }
@@ -292,7 +293,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       await authService.resetPassword(payload)
       set({ isLoading: false })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Đặt lại mật khẩu không thành công'
+      const msg = err instanceof Error ? err.message : tUi('Đặt lại mật khẩu không thành công')
       set({ error: msg, isLoading: false })
       throw err
     }

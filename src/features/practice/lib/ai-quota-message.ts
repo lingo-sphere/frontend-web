@@ -1,3 +1,4 @@
+import { tUi } from '@/i18n/ui.text'
 // Tiện ích định dạng thông báo hết lượt AI gói Miễn phí (kèm đợt reset tiếp theo và nâng cấp VIP).
 
 export function isFreeAiQuotaError(
@@ -45,13 +46,13 @@ export function formatMonthlyAiResetDate(
 
 export function buildFreeAiQuotaToastMessage(
   resetIso?: string | null,
-  itemLabelVi = 'Bài làm',
+  itemLabelVi = tUi('Bài làm'),
   itemLabelEn = 'Your submission',
   isVi = true,
 ): string {
   const resetText = formatMonthlyAiResetDate(resetIso, isVi)
   if (isVi) {
-    return `${itemLabelVi} đã được lưu, nhưng bạn đã hết lượt chấm AI gói Miễn phí tháng này. 1) Chờ đợt reset tiếp theo (${resetText}) hoặc 2) Đăng ký gói VIP để chấm AI không giới hạn.`
+    return tUi('{{v0}} đã được lưu, nhưng bạn đã hết lượt chấm AI gói Miễn phí tháng này. 1) Chờ đợt reset tiếp theo ({{v1}}) hoặc 2) Đăng ký gói VIP để chấm AI không giới hạn.', { v0: itemLabelVi, v1: resetText })
   }
   return `${itemLabelEn} was saved, but you reached your monthly Free AI quota. 1) Wait until next reset (${resetText}) or 2) Upgrade to VIP for unlimited AI grading.`
 }

@@ -4,6 +4,7 @@
 
 import { Flame, Crown } from 'lucide-react'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/tooltip'
+import { uiLocale } from '@/i18n/ui.text'
 
 interface HeaderStatsBadgesProps {
   mounted: boolean
@@ -78,7 +79,7 @@ export function HeaderStatsBadges({
                   : 'text-text-tertiary'
               }`}
             >
-              {currentStreak.toLocaleString('vi-VN')}
+              {currentStreak.toLocaleString(uiLocale())}
             </span>
           </button>
         </TooltipTrigger>

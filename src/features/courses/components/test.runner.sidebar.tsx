@@ -5,6 +5,7 @@
 import { Send, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/button'
 import { CourseTestQuestion, getCorrectOptionIndex } from '@/features/courses/types/test.runner.types'
+import { tUi } from '@/i18n/ui.text'
 
 interface TestRunnerSidebarProps {
   questions: CourseTestQuestion[]
@@ -40,10 +41,10 @@ export function TestRunnerSidebar({
       <div className="p-4 border-b border-border bg-surface-subtle/50 flex items-center justify-between">
         <div>
           <h3 className="text-xs font-extrabold text-text-primary uppercase tracking-wider">
-            Bảng câu hỏi
+            {tUi('Bảng câu hỏi')}
           </h3>
           <p className="text-[11px] text-text-secondary mt-0.5">
-            Đã làm: <strong className="text-primary">{answeredCount}</strong> / {questions.length} câu
+            {tUi('Đã làm:')} <strong className="text-primary">{answeredCount}</strong> / {questions.length} {tUi('câu')}
           </p>
         </div>
         <div className="text-right">
@@ -105,18 +106,18 @@ export function TestRunnerSidebar({
             <>
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-md bg-primary shrink-0" />
-                <span>Đã chọn đáp án ({answeredCount})</span>
+                <span>{tUi('Đã chọn đáp án (')}{answeredCount})</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-md bg-surface border border-border shrink-0" />
-                <span>Chưa chọn đáp án ({unansweredCount})</span>
+                <span>{tUi('Chưa chọn đáp án (')}{unansweredCount})</span>
               </div>
             </>
           ) : (
             <>
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-md bg-indigo-500 shrink-0" />
-                <span>Đúng ({correctCount})</span>
+                <span>{tUi('Đúng (')}{correctCount})</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-md bg-rose-500 shrink-0" />
@@ -137,7 +138,7 @@ export function TestRunnerSidebar({
             className="w-full rounded-xl bg-primary text-white hover:bg-primary-hover py-2.5 text-xs font-bold shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
           >
             <Send size={13} />
-            <span>{isWaiting ? 'Đang chờ kết quả chấm…' : 'Nộp bài ngay'}</span>
+            <span>{isWaiting ? tUi('Đang chờ kết quả chấm…') : tUi('Nộp bài ngay')}</span>
           </Button>
         ) : (
           <Button
@@ -147,7 +148,7 @@ export function TestRunnerSidebar({
             className="w-full rounded-xl border-border hover:bg-surface py-2.5 text-xs font-bold cursor-pointer flex items-center justify-center gap-2"
           >
             <RotateCcw size={13} />
-            <span>Làm lại bài thi</span>
+            <span>{tUi('Làm lại bài thi')}</span>
           </Button>
         )}
       </div>

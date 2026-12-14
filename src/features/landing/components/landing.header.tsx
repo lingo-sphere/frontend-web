@@ -9,6 +9,7 @@ import Link from "next/link"
 import { motion } from "motion/react"
 import { LanguageSkewSwitch } from "@/components/language.skew.switch"
 import type { LandingLocale } from "@/features/landing/components/landing.locales"
+import { tUi } from '@/i18n/ui.text'
 
 interface LandingHeaderProps {
   isHeaderHidden: boolean
@@ -54,7 +55,7 @@ export function LandingHeader({
         transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
         onClick={onScrollToTop}
         className="flex items-center gap-3 group cursor-pointer bg-transparent border-none p-0 outline-none"
-        aria-label="Cuộn lên đầu trang"
+        aria-label={tUi('Cuộn lên đầu trang')}
       >
         <div className="h-2.5 w-2.5 rounded-full bg-indigo-500 shadow-[0_0_12px_#818CF8] group-hover:scale-125 transition-transform" />
         <div className="text-xl font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">

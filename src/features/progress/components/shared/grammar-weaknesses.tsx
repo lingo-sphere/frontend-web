@@ -3,6 +3,7 @@ import { Card } from "@/components/card";
 import { Button } from "@/components/button";
 import type { WeaknessAnalysis } from "@/features/progress/services/progress.service";
 import { buildGrammarPracticeUrl } from "@/features/practice/lib/grammar.helpers";
+import { tUi } from '@/i18n/ui.text'
 
 export interface GrammarWeaknessesCardProps {
   weaknesses?: WeaknessAnalysis[];
@@ -29,10 +30,10 @@ export function GrammarWeaknessesCard({
           <AlertTriangle className="w-5 h-5 text-amber-500" />
           <div>
             <h4 className="text-xs font-bold text-text-primary">
-              Điểm yếu Ngữ pháp Trọng tâm (Core Weaknesses)
+              {tUi('Điểm yếu Ngữ pháp Trọng tâm (Core Weaknesses)')}
             </h4>
             <p className="text-[11px] text-text-tertiary">
-              Các chủ điểm ngữ pháp có tỷ lệ sai sót cao cần củng cố
+              {tUi('Các chủ điểm ngữ pháp có tỷ lệ sai sót cao cần củng cố')}
             </p>
           </div>
         </div>
@@ -45,7 +46,7 @@ export function GrammarWeaknessesCard({
             w.grammar_knowledge?.name_vi ||
             w.dimension_name ||
             w.dimension_id ||
-            "Chủ điểm ngữ pháp";
+            tUi('Chủ điểm ngữ pháp');
 
           return (
             <div
@@ -71,17 +72,17 @@ export function GrammarWeaknessesCard({
 
                 {w.grammar_knowledge?.structure_pattern && (
                   <p className="text-[11px] font-mono text-text-tertiary">
-                    Cấu trúc: {w.grammar_knowledge.structure_pattern}
+                    {tUi('Cấu trúc:')} {w.grammar_knowledge.structure_pattern}
                   </p>
                 )}
 
                 <div className="flex items-center gap-3 text-[11px] text-text-tertiary">
                   <span>
-                    Chính xác:{" "}
+                    {tUi('Chính xác:')}{" "}
                     <strong className="text-rose-500">{acc}%</strong>
                   </span>
                   <span>
-                    Tổng lượt:{" "}
+                    {tUi('Tổng lượt:')}{" "}
                     <strong className="text-text-primary">
                       {w.attempts || 0}
                     </strong>
@@ -102,7 +103,7 @@ export function GrammarWeaknessesCard({
                 }
                 className="text-xs bg-primary hover:bg-primary/90 text-white shrink-0 self-start sm:self-center"
               >
-                Khắc phục ngay <ArrowRight size={13} className="ml-1" />
+                {tUi('Khắc phục ngay')} <ArrowRight size={13} className="ml-1" />
               </Button>
             </div>
           );

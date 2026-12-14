@@ -8,6 +8,7 @@ import { Image as ImageIcon, Loader2, Send, X } from 'lucide-react'
 import { toast } from '@/store/toast.store'
 import type { EligibilityResponse, ChatMessage } from '@/features/community/types/community.types'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface CommunityChatInputBarProps {
   isAuthenticated: boolean
@@ -32,6 +33,7 @@ export function CommunityChatInputBar({
   onSendMessage,
   onUploadImage,
 }: CommunityChatInputBarProps) {
+  useUiLanguage()
   const [inputContent, setInputContent] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [attachedImage, setAttachedImage] = useState<string | null>(null)
@@ -59,12 +61,12 @@ export function CommunityChatInputBar({
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Vui lòng chỉ chọn tệp hình ảnh')
+      toast.error(tUi('Vui lòng chỉ chọn tệp hình ảnh'))
       return
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      toast.error('Kích thước ảnh không được vượt quá 10MB')
+      toast.error(tUi('Kích thước ảnh không được vượt quá 10MB'))
       return
     }
 
@@ -74,10 +76,10 @@ export function CommunityChatInputBar({
       if (url) {
         setAttachedImage(url)
       } else {
-        toast.error('Tải ảnh lên không thành công')
+        toast.error(tUi('Tải ảnh lên không thành công'))
       }
     } catch {
-      toast.error('Lỗi khi tải ảnh lên máy chủ')
+      toast.error(tUi('Lỗi khi tải ảnh lên máy chủ'))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -91,30 +93,30 @@ export function CommunityChatInputBar({
           href="/login"
           className="flex w-full items-center justify-center rounded-full border border-border dark:border-white/15 bg-surface dark:bg-[#171C3A] py-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary shadow-xs hover:bg-surface-hover dark:hover:bg-white/10 transition-colors"
         >
-          Vui lòng đăng nhập để tham gia chat
+          {tUi('Vui lòng đăng nhập để tham gia chat')}
         </Link>
       ) : eligibility?.status === 'BANNED' ? (
         <div className="rounded-full bg-rose-500/10 border border-rose-500/20 py-2 px-3 text-center text-xs font-medium text-rose-600 dark:text-rose-400">
-          ⛔ Bạn đã bị cấm tham gia phòng chat
+          {tUi('⛔ Bạn đã bị cấm tham gia phòng chat')}
         </div>
       ) : eligibility?.status === 'KICKED' ? (
         <div className="rounded-full bg-orange-500/10 border border-orange-500/20 py-2 px-3 text-center text-xs font-medium text-orange-600 dark:text-orange-400">
-          ⏱️ Bạn đang trong thời gian chờ sau khi bị kick
+          {tUi('⏱️ Bạn đang trong thời gian chờ sau khi bị kick')}
         </div>
       ) : eligibility?.muted_until && new Date(eligibility.muted_until) > new Date() ? (
         <div className="rounded-full bg-amber-500/10 border border-amber-500/20 py-2 px-3 text-center text-xs font-medium text-amber-600 dark:text-amber-400">
-          🔇 Bạn đang bị tắt tiếng trong phòng chat
+          {tUi('🔇 Bạn đang bị tắt tiếng trong phòng chat')}
         </div>
       ) : isRoomLocked && !isPrivileged ? (
         <div className="rounded-full bg-surface-subtle dark:bg-[#1a2727] border border-border dark:border-white/10 py-2 text-center text-xs font-medium text-text-tertiary">
-          🔒 Phòng chat đang ở chế độ chỉ đọc
+          {tUi('🔒 Phòng chat đang ở chế độ chỉ đọc')}
         </div>
       ) : (
         <div className="flex flex-col gap-1.5">
           {replyTo && (
             <div className="flex items-center justify-between rounded-lg bg-surface-subtle dark:bg-[#1a2727] border border-border dark:border-white/10 px-2.5 py-1 text-[11px] text-text-secondary">
               <span className="truncate">
-                Trả lời <b>{replyTo.sender_name}</b>: {replyTo.content}
+                {tUi('Trả lời')} <b>{replyTo.sender_name}</b>: {replyTo.content}
               </span>
               <button
                 type="button"
@@ -165,7 +167,7 @@ export function CommunityChatInputBar({
 
             <button
               type="button"
-              title="Gửi ảnh"
+              title={tUi('Gửi ảnh')}
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
               className="rounded-full p-2 text-text-tertiary transition-colors hover:bg-surface-hover dark:hover:bg-white/10 hover:text-text-primary cursor-pointer disabled:opacity-50"
@@ -185,13 +187,13 @@ export function CommunityChatInputBar({
                 onSendTyping(e.target.value.length > 0)
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Nhập tin nhắn..."
+              placeholder={tUi('Nhập tin nhắn...')}
               className="flex-1 rounded-full border border-border/80 dark:border-white/20 bg-surface dark:bg-[#1a2828] px-3.5 py-2 text-xs text-text-primary outline-none transition-all placeholder:text-text-tertiary focus:border-primary dark:focus:border-blue-400 focus:ring-1 focus:ring-primary/30 dark:focus:ring-blue-400/30 shadow-inner"
             />
 
             <button
               type="button"
-              title="Gửi"
+              title={tUi('Gửi')}
               onClick={handleSend}
               disabled={!inputContent.trim() && !attachedImage}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary hover:bg-primary-hover dark:bg-blue-500 dark:hover:bg-blue-400 text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer shadow-md shadow-primary/20 dark:shadow-blue-500/20"

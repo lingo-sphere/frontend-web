@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { formatTime } from '@/features/courses/types/player.types'
 import { PlayerSettingsMenu } from '@/features/courses/components/player.settings.menu'
+import { tUi } from '@/i18n/ui.text'
 
 interface PlayerControlsBarProps {
   showControls: boolean
@@ -153,7 +154,7 @@ export function PlayerControlsBar({
             <button
               onClick={onPrevLesson}
               className="p-1.5 text-white/90 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-              title="Bài học trước"
+              title={tUi('Bài học trước')}
             >
               <SkipBack size={18} />
             </button>
@@ -162,7 +163,7 @@ export function PlayerControlsBar({
           <button
             onClick={onTogglePlay}
             className="p-1.5 text-white hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-            title={isPlaying ? 'Tạm dừng (k)' : 'Phát (k)'}
+            title={isPlaying ? tUi('Tạm dừng (k)') : tUi('Phát (k)')}
           >
             {isPlaying ? (
               <Pause size={22} className="fill-white" />
@@ -175,7 +176,7 @@ export function PlayerControlsBar({
             <button
               onClick={onNextLesson}
               className="p-1.5 text-white/90 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-              title="Bài học tiếp theo"
+              title={tUi('Bài học tiếp theo')}
             >
               <SkipForward size={18} />
             </button>
@@ -186,7 +187,7 @@ export function PlayerControlsBar({
             <button
               onClick={onToggleMute}
               className="p-1.5 text-white/90 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-              title={isMuted ? 'Bật âm thanh (m)' : 'Tắt tiếng (m)'}
+              title={isMuted ? tUi('Bật âm thanh (m)') : tUi('Tắt tiếng (m)')}
             >
               {isMuted || volume === 0 ? (
                 <VolumeX size={20} />
@@ -224,10 +225,10 @@ export function PlayerControlsBar({
           <button
             onClick={onToggleAutoPlay}
             className="flex items-center gap-1.5 px-2 py-1 rounded-full hover:bg-white/10 transition-colors cursor-pointer text-xs"
-            title={`Tự động chuyển bài: ${autoPlayNext ? 'Đang bật' : 'Đang tắt'}`}
+            title={tUi('Tự động chuyển bài: {{v0}}', { v0: autoPlayNext ? 'Đang bật' : 'Đang tắt' })}
           >
             <span className="text-[11px] font-medium text-white/80 hidden md:inline">
-              Tự động phát
+              {tUi('Tự động phát')}
             </span>
             <div
               className={`w-7 h-3.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out ${
@@ -255,7 +256,7 @@ export function PlayerControlsBar({
             type="button"
             onClick={onToggleMiniPlayer || onTogglePip}
             className="p-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            title="Thu nhỏ trình phát (Mini player)"
+            title={tUi('Thu nhỏ trình phát (Mini player)')}
           >
             <PictureInPicture2 size={18} />
           </button>
@@ -264,7 +265,7 @@ export function PlayerControlsBar({
           <button
             onClick={onToggleTheater}
             className="p-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer hidden sm:block"
-            title="Chế độ rạp chiếu (t)"
+            title={tUi('Chế độ rạp chiếu (t)')}
           >
             <Tv size={18} />
           </button>
@@ -273,7 +274,7 @@ export function PlayerControlsBar({
           <button
             onClick={onToggleFullscreen}
             className="p-1.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            title={isFullscreen ? 'Thoát toàn màn hình (f)' : 'Toàn màn hình (f)'}
+            title={isFullscreen ? tUi('Thoát toàn màn hình (f)') : tUi('Toàn màn hình (f)')}
           >
             {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
           </button>

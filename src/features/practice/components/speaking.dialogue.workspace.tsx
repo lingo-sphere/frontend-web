@@ -29,6 +29,7 @@ import { SpeakingDialogueBriefSidebar } from "@/features/practice/components/spe
 import { SpeakingDialogueChatStream } from "@/features/practice/components/speaking.dialogue.chat.stream";
 import { SpeakingDialogueControlDock } from "@/features/practice/components/speaking.dialogue.control.dock";
 import { SpeakingDialogueReviewModal } from "@/features/practice/components/speaking.dialogue.review.modal";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface SpeakingDialogueWorkspaceProps {
   exercise: SpeakingExercise;
@@ -89,6 +90,7 @@ export function SpeakingDialogueWorkspace({
   isSubmitting = false,
   gradingProgress,
 }: SpeakingDialogueWorkspaceProps) {
+  useUiLanguage()
   const scenario = exercise.dialogue_scenario;
   const turns = useMemo(() => scenario?.turns || [], [scenario]);
 
@@ -578,7 +580,7 @@ export function SpeakingDialogueWorkspace({
     setTurnError("");
     try {
       stopAnyPlayback();
-      if (typeof MediaRecorder === "undefined") throw new Error("Trình duyệt chưa hỗ trợ ghi âm");
+      if (typeof MediaRecorder === "undefined") throw new Error(tUi('Trình duyệt chưa hỗ trợ ghi âm'));
       recordedChunksRef.current = [];
       turnSpeechDurationRef.current = 0;
       turnSpeechStartedTimeRef.current = 0;
@@ -603,7 +605,7 @@ export function SpeakingDialogueWorkspace({
       if (!audioContextRef.current || audioContextRef.current.state === "closed") {
         const AudioCtx =
           window.AudioContext || (window as SpeechWindow).webkitAudioContext;
-        if (!AudioCtx) throw new Error("Trình duyệt chưa hỗ trợ ghi âm");
+        if (!AudioCtx) throw new Error(tUi('Trình duyệt chưa hỗ trợ ghi âm'));
         audioContextRef.current = new AudioCtx();
       }
       if (audioContextRef.current.state === "suspended") {
@@ -669,7 +671,7 @@ export function SpeakingDialogueWorkspace({
     } catch (err) {
       setPrepLeft(null);
       setTurnError(
-        err instanceof Error ? err.message : "Không thể bắt đầu thu âm"
+        err instanceof Error ? err.message : tUi('Không thể bắt đầu thu âm')
       );
       mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
       mediaStreamRef.current = null;
@@ -945,18 +947,18 @@ export function SpeakingDialogueWorkspace({
     setPreparingSubmission(true);
     try {
       const userTurns = turns.filter(t => t.speaker === 'USER');
-      if (!userTurns.length) throw new Error('Hội thoại không có lượt của người học');
+      if (!userTurns.length) throw new Error(tUi('Hội thoại không có lượt của người học'));
       const packed = await Promise.all(userTurns.map(async turn => {
         const index = turns.indexOf(turn), blob = turnAudioBlobs[index];
         const result = turnsResults.find(r => r.turn_number === turn.turn_number);
-        if (!blob || blob.size < 100 || !result?.recording_take_id) throw new Error('Hãy thu âm đủ từng lượt trước khi nộp bài');
+        if (!blob || blob.size < 100 || !result?.recording_take_id) throw new Error(tUi('Hãy thu âm đủ từng lượt trước khi nộp bài'));
         return { ...result, audio_url: undefined, audio_data: await blobToBase64(blob), mime_type: blob.type || 'audio/webm' };
       }));
       const duration = packed.reduce((sum, r) => sum + (r.speaking_duration_seconds ?? 0), 0);
       const transcript = userTurns.map(turn => transcriptsRef.current[turns.indexOf(turn)] || '').filter(Boolean).join('. ');
       if (mountedRef.current) await onSubmit(transcript, duration, undefined, selectedDifficulty, packed, recordingSubmissionRef.current);
     } catch (error) {
-      if (mountedRef.current) toast.error(error instanceof Error ? error.message : 'Không thể chuẩn bị bản thu để nộp');
+      if (mountedRef.current) toast.error(error instanceof Error ? error.message : tUi('Không thể chuẩn bị bản thu để nộp'));
     } finally {
       submitLockRef.current = false;
       if (mountedRef.current) setPreparingSubmission(false);

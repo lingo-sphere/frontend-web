@@ -21,6 +21,7 @@ import {
 import { userService } from '@/features/user/services/user.service'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { toast } from '@/store/toast.store'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CoursePlacementPromptModalProps {
   open: boolean
@@ -41,6 +42,7 @@ export function CoursePlacementPromptModal({
   courseSkills,
   courseTargetScore,
 }: CoursePlacementPromptModalProps) {
+  useUiLanguage()
   const router = useRouter()
   const { i18n } = useTranslation()
   const isVietnamese = i18n.language === 'vi'
@@ -267,7 +269,7 @@ export function CoursePlacementPromptModal({
                       &ldquo;{courseTitle}&rdquo;
                     </strong>
                   ) : (
-                    'này'
+                    tUi('này')
                   )}{' '}
                   được cá nhân hóa chính xác và phát huy tối đa hiệu quả, bạn nên{' '}
                   <strong>thi bài test đầu vào</strong> hoặc <strong>nhập điểm thi hiện tại</strong> trước khi mua.

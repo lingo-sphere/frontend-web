@@ -3,6 +3,7 @@
 import { forwardRef } from 'react'
 import { BookOpen, EyeOff, MessageSquare, User, X } from 'lucide-react'
 import { Button } from '@/components/button'
+import { tUi } from '@/i18n/ui.text'
 
 interface CourseQnAAskFormProps {
   showAskForm: boolean
@@ -57,13 +58,13 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
                   <MessageSquare size={16} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-text-primary">Đặt câu hỏi mới</h4>
+                  <h4 className="text-sm font-bold text-text-primary">{tUi('Đặt câu hỏi mới')}</h4>
                   <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary">
                     <BookOpen size={12} />
                     <span>
-                      Bài học:{' '}
+                      {tUi('Bài học:')}{' '}
                       <strong className="text-text-secondary font-semibold">
-                        {currentLessonTitle || 'Tổng quan'}
+                        {currentLessonTitle || tUi('Tổng quan')}
                       </strong>
                     </span>
                   </div>
@@ -83,7 +84,7 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
               <input
                 ref={titleInputRef}
                 type="text"
-                placeholder="Bạn đang có thắc mắc gì về bài học này?"
+                placeholder={tUi('Bạn đang có thắc mắc gì về bài học này?')}
                 value={questionTitle}
                 onChange={(e) => onTitleChange(e.target.value)}
                 className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm sm:text-base font-bold text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-hidden transition-colors"
@@ -91,7 +92,7 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
               />
               <textarea
                 rows={3}
-                placeholder="Mô tả chi tiết ngữ cảnh bài học, câu thoại hoặc ngữ pháp cần giảng viên giải thích thêm..."
+                placeholder={tUi('Mô tả chi tiết ngữ cảnh bài học, câu thoại hoặc ngữ pháp cần giảng viên giải thích thêm...')}
                 value={questionBody}
                 onChange={(e) => onBodyChange(e.target.value)}
                 className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-hidden resize-none transition-colors"
@@ -111,15 +112,15 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
                 {isAnonymous ? (
                   <>
                     <EyeOff size={15} className="text-purple-600 dark:text-purple-400" />
-                    <span>Đang đăng ẩn danh</span>
+                    <span>{tUi('Đang đăng ẩn danh')}</span>
                     <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-purple-500/20 font-bold">
-                      Bật
+                      {tUi('Bật')}
                     </span>
                   </>
                 ) : (
                   <>
                     <User size={15} className="text-text-tertiary" />
-                    <span>Đăng công khai (Bấm để ẩn danh)</span>
+                    <span>{tUi('Đăng công khai (Bấm để ẩn danh)')}</span>
                   </>
                 )}
               </button>
@@ -131,14 +132,14 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
                   onClick={onClose}
                   className="text-xs font-bold text-text-secondary hover:text-text-primary cursor-pointer rounded-xl px-4"
                 >
-                  Hủy
+                  {tUi('Hủy')}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmitting || !questionTitle.trim()}
                   className="bg-primary text-white hover:bg-primary-hover text-xs font-bold rounded-xl px-6 py-2.5 cursor-pointer shadow-sm shadow-primary/25 disabled:opacity-50"
                 >
-                  {isSubmitting ? 'Đang đăng...' : 'Đăng câu hỏi'}
+                  {isSubmitting ? tUi('Đang đăng...') : tUi('Đăng câu hỏi')}
                 </Button>
               </div>
             </div>

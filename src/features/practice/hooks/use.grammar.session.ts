@@ -6,9 +6,10 @@ import { grammarPracticeService } from '@/features/practice/services/grammar-pra
 import { readSkillDraft, writeSkillDraft } from '@/features/practice/lib/skill-draft'
 import type { GrammarFeedback, GrammarSession, SubmitGrammarSessionParams } from '@/features/practice/types/grammar-practice'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
+import { tUi } from '@/i18n/ui.text'
 
 interface LocalDraft { answers: Record<string, string>; index: number; seconds: number; revision: number; pending?: SubmitGrammarSessionParams }
-const errorText = (e: unknown) => e instanceof Error ? e.message : 'Không kết nối được máy chủ'
+const errorText = (e: unknown) => e instanceof Error ? e.message : tUi('Không kết nối được máy chủ')
 
 export function useGrammarSession(session: GrammarSession, userId?: string) {
   const queryClient = useQueryClient()
@@ -28,7 +29,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
   const key = `grammar:${userId}:${session.session_id}`
   const persist = useCallback(() => {
     const value = structuredClone(data.current)
-    localQueue.current = localQueue.current.catch(() => {}).then(() => writeSkillDraft(key, value)).catch(() => { setSaveError('Chưa lưu được trên thiết bị. Hãy giữ trang mở đến khi đồng bộ xong.') })
+    localQueue.current = localQueue.current.catch(() => {}).then(() => writeSkillDraft(key, value)).catch(() => { setSaveError(tUi('Chưa lưu được trên thiết bị. Hãy giữ trang mở đến khi đồng bộ xong.')) })
     return localQueue.current
   }, [key])
   const save = useCallback(() => {
@@ -45,7 +46,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
   const scheduleSave = useCallback(() => {
     void persist()
     if (debounce.current) clearTimeout(debounce.current)
-    debounce.current = setTimeout(() => { void save().catch(e => setSaveError(`Chưa đồng bộ bản nháp: ${errorText(e)}. Bản sao vẫn giữ trên thiết bị.`)) }, 350)
+    debounce.current = setTimeout(() => { void save().catch(e => setSaveError(tUi('Chưa đồng bộ bản nháp: {{v0}}. Bản sao vẫn giữ trên thiết bị.', { v0: errorText(e) }))) }, 350)
   }, [save, persist])
   useEffect(() => {
     if (session.result) return
@@ -56,7 +57,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
       for (const [k, value] of Object.entries(session.checked || {})) valid[k] = value.user_answer
       data.current = { ...local, answers: valid, index: Math.min(session.total_questions - 1, Math.max(0, local.index)) }
       setAnswers(valid); setIndex(data.current.index); setSeconds(local.seconds); setPending(Boolean(local.pending)); dirty.current = !local.pending
-      if (local.pending) setError('Bản nộp trước chưa nhận được kết quả. Hãy thử nộp lại.')
+      if (local.pending) setError(tUi('Bản nộp trước chưa nhận được kết quả. Hãy thử nộp lại.'))
     }).catch(() => {}).finally(() => { if (active) { setReady(true); if (dirty.current) void save().catch(e => setSaveError(errorText(e))) } })
     return () => { active = false }
   }, [key, session, save])
@@ -86,7 +87,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
       playLearningSoundEffect(feedback.is_correct ? 'correct' : 'incorrect')
       data.current.revision = feedback.revision; data.current.answers[String(index)] = feedback.user_answer
       checkedRef.current = { ...checkedRef.current, [String(index)]: feedback }; setChecked(checkedRef.current); setAnswers({ ...data.current.answers }); await persist()
-    } catch (e) { setError(`Chưa kiểm tra được đáp án: ${errorText(e)}. Hãy thử lại.`) }
+    } catch (e) { setError(tUi('Chưa kiểm tra được đáp án: {{v0}}. Hãy thử lại.', { v0: errorText(e) })) }
     finally { busy.current = false; setChecking(false) }
   }
   const next = () => {
@@ -112,7 +113,7 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
       void queryClient.invalidateQueries({ queryKey: [...practiceKeys.all, 'mistakes'] })
       refreshGamificationAfterActivity(queryClient)
       await localQueue.current; await writeSkillDraft(key, undefined).catch(() => {})
-    } catch (e) { setPending(true); setError(`Chưa nhận được kết quả: ${errorText(e)}. Thử nộp lại sẽ dùng cùng lượt.`); void persist() }
+    } catch (e) { setPending(true); setError(tUi('Chưa nhận được kết quả: {{v0}}. Thử nộp lại sẽ dùng cùng lượt.', { v0: errorText(e) })); void persist() }
     finally { busy.current = false; setSubmitting(false) }
   }
   const exit = async () => { await persist(); await save() }

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { toast } from '@/store/toast.store'
+import { tUi } from '@/i18n/ui.text'
 
 export function useSpeakingRecorder() {
   const [isRecording, setIsRecording] = useState(false)
@@ -105,7 +106,7 @@ export function useSpeakingRecorder() {
           setRecordedBlob(blob)
           replacePreview(blob)
         } else if (mountedRef.current && generation === generationRef.current) {
-          toast.warning('Bản thu âm bị rỗng hoặc chưa nhận tín hiệu âm thanh từ micro.')
+          toast.warning(tUi('Bản thu âm bị rỗng hoặc chưa nhận tín hiệu âm thanh từ micro.'))
         }
         stream.getTracks().forEach((t) => t.stop())
       }
@@ -148,7 +149,7 @@ export function useSpeakingRecorder() {
       }, 1000)
     } catch {
       streamRef.current?.getTracks().forEach(track => track.stop())
-      if (mountedRef.current && generation === generationRef.current) toast.error('Không thể mở micro. Vui lòng cho phép quyền truy cập micro trong trình duyệt.')
+      if (mountedRef.current && generation === generationRef.current) toast.error(tUi('Không thể mở micro. Vui lòng cho phép quyền truy cập micro trong trình duyệt.'))
     } finally { startingRef.current = false }
   }
 

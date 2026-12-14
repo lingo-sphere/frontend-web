@@ -18,6 +18,7 @@ import { getCourseEffectivePrice } from '@/features/courses/helpers/course.works
 import { CoursePreviewVideoPlayer } from '@/features/courses/components/course.preview.video.player'
 import { resolveMediaUrl, IMAGE_FALLBACK_PLACEHOLDER } from '@/utils/media.utils'
 import { triggerFlyToCart } from '@/store/fly.animation.store'
+import { tUi, useUiLanguage, uiLocale } from '@/i18n/ui.text'
 
 interface CourseLandingPreviewModalProps {
   open: boolean
@@ -53,6 +54,7 @@ export function CourseLandingPreviewModal({
   isAddingToCart = false,
   isAuthenticated = false,
 }: CourseLandingPreviewModalProps) {
+  useUiLanguage()
   const [selectedPreview, setSelectedPreview] = useState<{
     baseLessonId: string | null
     lesson: Lesson
@@ -128,7 +130,7 @@ export function CourseLandingPreviewModal({
   const originalPrice = (course?.price || 0) > effectivePrice ? (course?.price || 0) : 0
   const discountPercent =
     originalPrice > 0 ? Math.max(0, Math.round(((originalPrice - effectivePrice) / originalPrice) * 100)) : 0
-  const displayTitle = course?.title || courseTitle || 'Khóa học LingoSphere'
+  const displayTitle = course?.title || courseTitle || tUi('Khóa học LingoSphere')
 
   return (
     <AnimatePresence>
@@ -160,7 +162,7 @@ export function CourseLandingPreviewModal({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[10px] sm:text-[11px] font-extrabold tracking-wide uppercase">
                 <Sparkles className="w-3 h-3 text-indigo-400 shrink-0" />
-                Xem trước bài học miễn phí
+                {tUi('Xem trước bài học miễn phí')}
               </span>
               <span className="text-xs text-slate-400 truncate max-w-[240px] sm:max-w-md hidden sm:inline">
                 • {displayTitle}
@@ -175,7 +177,7 @@ export function CourseLandingPreviewModal({
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer border border-slate-700/50 shrink-0 shadow-xs"
-            title="Đóng cửa sổ xem trước (Esc)"
+            title={tUi('Đóng cửa sổ xem trước (Esc)')}
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
@@ -195,14 +197,14 @@ export function CourseLandingPreviewModal({
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap text-xs text-slate-400">
                     <span className="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 text-[11px] font-bold">
-                      Bài học mẫu miễn phí
+                      {tUi('Bài học mẫu miễn phí')}
                     </span>
                     <span className="flex items-center gap-1 font-mono">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
                       {formatDurationSeconds(activeLesson.duration)}
                     </span>
                     <span>•</span>
-                    <span className="text-slate-300 font-medium">Âm thanh & hình ảnh chuẩn HD</span>
+                    <span className="text-slate-300 font-medium">{tUi('Âm thanh & hình ảnh chuẩn HD')}</span>
                   </div>
                   <p className="text-xs text-slate-300 font-medium line-clamp-2">
                     {activeLesson.title}
@@ -215,10 +217,10 @@ export function CourseLandingPreviewModal({
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
                   <PlayCircle className="w-4 h-4 text-indigo-400" />
-                  <span>Bài học xem trước ({previewItems.length})</span>
+                  <span>{tUi('Bài học xem trước (')}{previewItems.length})</span>
                 </h4>
                 <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">
-                  Miễn phí
+                  {tUi('Miễn phí')}
                 </span>
               </div>
 
@@ -248,7 +250,7 @@ export function CourseLandingPreviewModal({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
-                            Phần {item.chapterNumber}
+                            {tUi('Phần')} {item.chapterNumber}
                           </span>
                           <span className="text-[10px] font-mono text-slate-400 shrink-0">
                             {formatDurationSeconds(item.lesson.duration)}
@@ -264,7 +266,7 @@ export function CourseLandingPreviewModal({
                         {isActive && (
                           <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-indigo-400 mt-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
-                            Đang phát
+                            {tUi('Đang phát')}
                           </div>
                         )}
                       </div>
@@ -276,20 +278,20 @@ export function CourseLandingPreviewModal({
               <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-2.5">
                 <div className="font-bold text-white text-[11px] uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Quyền lợi khi đăng ký</span>
+                  <span>{tUi('Quyền lợi khi đăng ký')}</span>
                 </div>
                 <div className="space-y-1.5 text-[11px] text-slate-300">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                    <span>Toàn bộ bài giảng & tài liệu độc quyền</span>
+                    <span>{tUi('Toàn bộ bài giảng & tài liệu độc quyền')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                    <span>Bài tập trắc nghiệm & ngân hàng đề thi</span>
+                    <span>{tUi('Bài tập trắc nghiệm & ngân hàng đề thi')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                    <span>Cấp chứng nhận hoàn thành khóa học</span>
+                    <span>{tUi('Cấp chứng nhận hoàn thành khóa học')}</span>
                   </div>
                 </div>
               </div>
@@ -301,21 +303,21 @@ export function CourseLandingPreviewModal({
           <div className="space-y-0.5 text-center sm:text-left">
             <div className="flex items-baseline justify-center sm:justify-start gap-2.5 flex-wrap">
               <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {effectivePrice > 0 ? `₫${effectivePrice.toLocaleString('vi-VN')}` : 'Miễn phí'}
+                {effectivePrice > 0 ? `₫${effectivePrice.toLocaleString(uiLocale())}` : tUi('Miễn phí')}
               </span>
               {originalPrice > effectivePrice && (
                 <span className="text-xs sm:text-sm text-slate-400 line-through font-semibold">
-                  ₫{originalPrice.toLocaleString('vi-VN')}
+                  ₫{originalPrice.toLocaleString(uiLocale())}
                 </span>
               )}
               {discountPercent > 0 && (
                 <span className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-rose-500/20 text-rose-400 border border-rose-500/30">
-                  Giảm {discountPercent}%
+                  {tUi('Giảm')} {discountPercent}%
                 </span>
               )}
             </div>
             <p className="text-[11px] text-slate-400 font-medium">
-              Đảm bảo hoàn tiền trong 30 ngày • Quyền truy cập trọn đời
+              {tUi('Đảm bảo hoàn tiền trong 30 ngày • Quyền truy cập trọn đời')}
             </p>
           </div>
 
@@ -345,7 +347,7 @@ export function CourseLandingPreviewModal({
                 }`}
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>{isInCart ? 'Đã có trong giỏ' : 'Thêm vào giỏ'}</span>
+                <span>{isInCart ? tUi('Đã có trong giỏ') : tUi('Thêm vào giỏ')}</span>
               </button>
             )}
 
@@ -355,7 +357,7 @@ export function CourseLandingPreviewModal({
               className="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Mua ngay / Đăng ký học</span>
+              <span>{tUi('Mua ngay / Đăng ký học')}</span>
             </button>
           </div>
         </div>

@@ -13,6 +13,7 @@ import type {
   ListeningPracticeSession,
   ListeningResult,
 } from '@/features/practice/types/listening-lifecycle'
+import { tUi } from '@/i18n/ui.text'
 
 const emptyDraft = (): ListeningDraft => ({
   revision: 0,
@@ -126,7 +127,7 @@ export function useListeningLifecycle(
           } catch (failure) {
             if (mounted.current) {
               setSaveStatus('error')
-              setError(failure instanceof Error ? failure.message : 'Không lưu được tiến độ')
+              setError(failure instanceof Error ? failure.message : tUi('Không lưu được tiến độ'))
             }
             backup()
             throw failure
@@ -234,7 +235,7 @@ export function useListeningLifecycle(
       })
       .catch((failure) => {
         if (!cancelled)
-          setError(failure instanceof Error ? failure.message : 'Không tải được phiên')
+          setError(failure instanceof Error ? failure.message : tUi('Không tải được phiên'))
       })
       .finally(() => {
         if (!cancelled) setBusy(false)
@@ -314,7 +315,7 @@ export function useListeningLifecycle(
       backup()
       onStarted?.(next.id)
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Không tạo được phiên')
+      setError(failure instanceof Error ? failure.message : tUi('Không tạo được phiên'))
     } finally {
       mutationLock.current = false
       setBusy(false)
@@ -360,7 +361,7 @@ export function useListeningLifecycle(
         /* No backup remains necessary. */
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Không nộp được bài')
+      setError(failure instanceof Error ? failure.message : tUi('Không nộp được bài'))
     } finally {
       finalizing.current = !finished.current
       mutationLock.current = false
@@ -383,7 +384,7 @@ export function useListeningLifecycle(
       install(next, progress)
       setError('')
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Không tải lại được phiên')
+      setError(failure instanceof Error ? failure.message : tUi('Không tải lại được phiên'))
     } finally {
       finalizing.current = Boolean(draftRef.current.submission_pending && !finished.current)
       started.current = Date.now()
@@ -415,7 +416,7 @@ export function useListeningLifecycle(
       )
       await refreshSession()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Không kiểm tra được đoạn')
+      setError(failure instanceof Error ? failure.message : tUi('Không kiểm tra được đoạn'))
     } finally {
       finalizing.current = Boolean(draftRef.current.submission_pending && !finished.current)
       started.current = Date.now()

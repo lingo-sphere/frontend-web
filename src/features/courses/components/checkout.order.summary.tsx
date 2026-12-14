@@ -2,6 +2,7 @@
 import { BookOpen, CheckCircle2 } from 'lucide-react'
 import type { CheckoutCourseItem } from '@/features/courses/components/course.checkout.modal'
 import { resolveMediaUrl } from '@/utils/media.utils'
+import { uiLocale } from '@/i18n/ui.text'
 
 interface CheckoutOrderSummaryProps {
   courses: CheckoutCourseItem[]
@@ -53,7 +54,7 @@ export function CheckoutOrderSummary({
               </span>
             </div>
             <span className="font-bold text-text-primary shrink-0 whitespace-nowrap">
-              ₫{c.price.toLocaleString('vi-VN')}
+              ₫{c.price.toLocaleString(uiLocale())}
             </span>
           </div>
         ))}

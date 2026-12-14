@@ -10,6 +10,7 @@ import {
   landingLocales,
   type LandingLang,
 } from "@/features/landing/components/landing.locales";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface LanyardProps {
   destinationUrl?: string;
@@ -152,6 +153,7 @@ export function Lanyard({
   onUnlock,
   className = "",
 }: LanyardProps) {
+  useUiLanguage()
   const router = useRouter();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -683,7 +685,7 @@ export function Lanyard({
               className="inline-flex items-center gap-2 rounded-full bg-indigo-500 hover:bg-indigo-400 active:scale-95 transition-all text-zinc-950 font-black px-6 py-2.5 text-xs uppercase tracking-wider shadow-lg shadow-indigo-500/25"
             >
               <ArrowDown className="w-4 h-4 animate-bounce" />
-              {texts.promptPull || "Nhấn để truy cập ngay"}
+              {texts.promptPull || tUi('Nhấn để truy cập ngay')}
             </button>
           )}
         </div>

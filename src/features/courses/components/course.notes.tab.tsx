@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Play, Trash2, Clock, FileText } from 'lucide-react'
 import { Button } from '@/components/button'
 import type { NoteItem } from '@/features/courses/types/course'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseNotesTabProps {
   notesList: NoteItem[]
@@ -22,7 +23,7 @@ interface CourseNotesTabProps {
 export function CourseNotesTab({
   notesList,
   currentLessonId = 'l-01-01',
-  currentLessonTitle = 'Bài học hiện tại',
+  currentLessonTitle = tUi('Bài học hiện tại'),
   currentTime = 0,
   isEnrolled = true,
   isAuthenticated = true,
@@ -30,6 +31,7 @@ export function CourseNotesTab({
   onAddNote,
   onDeleteNote,
 }: CourseNotesTabProps) {
+  useUiLanguage()
   const [notes, setNotes] = useState<NoteItem[]>(notesList)
   const [newNoteContent, setNewNoteContent] = useState('')
   const [isAdding, setIsAdding] = useState(false)
@@ -65,7 +67,7 @@ export function CourseNotesTab({
           timestamp: time,
           formattedTime: formatted,
           content,
-          createdAt: 'Vừa xong',
+          createdAt: tUi('Vừa xong'),
         }
         setNotes((prev) => [newNote, ...prev])
       }
@@ -105,7 +107,7 @@ export function CourseNotesTab({
             <textarea
               autoFocus
               rows={3}
-              placeholder="Nhập nội dung ghi chú bài học (sẽ được lưu tự động vào tài khoản của bạn)..."
+              placeholder={tUi('Nhập nội dung ghi chú bài học (sẽ được lưu tự động vào tài khoản của bạn)...')}
               value={newNoteContent}
               onChange={(e) => setNewNoteContent(e.target.value)}
               className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
@@ -124,7 +126,7 @@ export function CourseNotesTab({
                 disabled={isSubmitting || !newNoteContent.trim()}
                 className="bg-primary text-white hover:bg-primary-hover text-xs rounded-xl px-5 cursor-pointer font-bold"
               >
-                {isSubmitting ? 'Đang lưu...' : 'Lưu ghi chú vào Database'}
+                {isSubmitting ? tUi('Đang lưu...') : tUi('Lưu ghi chú vào Database')}
               </Button>
             </div>
           </form>
@@ -147,8 +149,8 @@ export function CourseNotesTab({
       
       <div className="space-y-3">
         <div className="flex items-center justify-between text-xs font-bold text-text-primary">
-          <span>Danh sách ghi chú của bạn ({notes.length})</span>
-          <span className="text-[11px] text-text-tertiary font-normal">Sắp xếp theo dòng thời gian</span>
+          <span>{tUi('Danh sách ghi chú của bạn (')}{notes.length})</span>
+          <span className="text-[11px] text-text-tertiary font-normal">{tUi('Sắp xếp theo dòng thời gian')}</span>
         </div>
 
         {notes.length === 0 ? (
@@ -156,9 +158,9 @@ export function CourseNotesTab({
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-subtle text-text-tertiary">
               <FileText size={24} />
             </div>
-            <div className="text-xs font-bold text-text-primary">Chưa có ghi chú nào</div>
+            <div className="text-xs font-bold text-text-primary">{tUi('Chưa có ghi chú nào')}</div>
             <p className="text-[11px] text-text-secondary max-w-xs leading-relaxed">
-              Bạn có thể ghi lại các điểm kiến thức trọng tâm hoặc từ vựng cần nhớ tại bất kỳ mốc thời gian nào trong video.
+              {tUi('Bạn có thể ghi lại các điểm kiến thức trọng tâm hoặc từ vựng cần nhớ tại bất kỳ mốc thời gian nào trong video.')}
             </p>
           </div>
         ) : (
@@ -173,7 +175,7 @@ export function CourseNotesTab({
                     <button
                       onClick={() => onSeekTo?.(note.timestamp)}
                       className="inline-flex items-center gap-1 rounded-md bg-primary-soft/80 hover:bg-primary hover:text-white transition-colors px-2 py-0.5 text-[11px] font-bold text-primary cursor-pointer shrink-0"
-                      title="Nhảy tới mốc thời gian này trong video"
+                      title={tUi('Nhảy tới mốc thời gian này trong video')}
                     >
                       <Play size={10} fill="currentColor" />
                       <span>{note.formattedTime}</span>
@@ -193,7 +195,7 @@ export function CourseNotesTab({
                 <button
                   onClick={() => handleDeleteNoteClick(note.id)}
                   className="p-1.5 rounded-lg text-text-tertiary hover:text-rose-500 hover:bg-rose-500/10 transition-colors opacity-80 group-hover:opacity-100 cursor-pointer shrink-0"
-                  title="Xóa ghi chú này"
+                  title={tUi('Xóa ghi chú này')}
                 >
                   <Trash2 size={14} />
                 </button>

@@ -17,6 +17,7 @@ import {
 import type { Course } from '@/features/courses/types/course'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { RichTextContent } from '@/components/rich.text.content'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface CourseOverviewTabProps {
   course: Course
@@ -60,10 +61,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <div className="text-sm font-black text-amber-700 tabular-nums dark:text-amber-300">
-                {hasRating ? `${ratingValue.toFixed(1)} / 5.0` : 'Chưa có đánh giá'}
+                {hasRating ? `${ratingValue.toFixed(1)} / 5.0` : tUi('Chưa có đánh giá')}
               </div>
               <div className="text-[11px] font-semibold text-text-secondary">
-                {ratingCount.toLocaleString('vi-VN')} đánh giá
+                {ratingCount.toLocaleString(uiLocale())} {tUi('đánh giá')}
               </div>
             </div>
           </div>
@@ -74,10 +75,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <div className="text-sm font-black text-indigo-700 tabular-nums dark:text-indigo-300">
-                {studentsCount.toLocaleString('vi-VN')}
+                {studentsCount.toLocaleString(uiLocale())}
               </div>
               <div className="text-[11px] font-semibold text-text-secondary">
-                Học viên đã đăng ký
+                {tUi('Học viên đã đăng ký')}
               </div>
             </div>
           </div>
@@ -88,10 +89,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <div className="text-sm font-black text-sky-700 tabular-nums dark:text-sky-300">
-                {duration || `${course.totalLessons} bài giảng`}
+                {duration || tUi('{{v0}} bài giảng', { v0: course.totalLessons })}
               </div>
               <div className="text-[11px] font-semibold text-text-secondary">
-                {duration ? 'Tổng thời lượng bài giảng' : `${course.totalChapters} chương học`}
+                {duration ? tUi('Tổng thời lượng bài giảng') : tUi('{{v0}} chương học', { v0: course.totalChapters })}
               </div>
             </div>
           </div>
@@ -107,15 +108,14 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
               </div>
               <div className="space-y-0.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-                  Giáo trình & Cẩm nang học tập
+                  {tUi('Giáo trình & Cẩm nang học tập')}
                 </span>
                 <h4 className="text-sm font-black text-text-primary sm:text-base">
                   {course.document_name ||
-                    'Cẩm nang & Tài liệu tổng quan toàn khóa học (PDF)'}
+                    tUi('Cẩm nang & Tài liệu tổng quan toàn khóa học (PDF)')}
                 </h4>
                 <p className="text-xs text-text-secondary">
-                  Tài liệu học tập chính thức do đội ngũ giảng viên biên soạn kèm
-                  khóa học.
+                  {tUi('Tài liệu học tập chính thức do đội ngũ giảng viên biên soạn kèm khóa học.')}
                 </p>
               </div>
             </div>
@@ -128,7 +128,7 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-extrabold text-white shadow-sm transition hover:brightness-105 cursor-pointer"
               >
                 <FileText size={14} />
-                <span>Xem tài liệu</span>
+                <span>{tUi('Xem tài liệu')}</span>
                 <ExternalLink size={12} className="opacity-80" />
               </a>
               <a
@@ -139,7 +139,7 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-violet-200 bg-card px-4 text-xs font-extrabold text-violet-700 transition hover:bg-violet-50 dark:border-violet-800/60 dark:text-violet-300 dark:hover:bg-violet-950/50 cursor-pointer"
               >
                 <Download size={14} />
-                <span>Tải về</span>
+                <span>{tUi('Tải về')}</span>
               </a>
             </div>
           </div>
@@ -154,10 +154,10 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
             </span>
             <div>
               <h3 className="text-sm font-black text-text-primary sm:text-base">
-                Mục tiêu kiến thức đạt được trong khóa học
+                {tUi('Mục tiêu kiến thức đạt được trong khóa học')}
               </h3>
               <p className="text-xs text-text-tertiary">
-                Các kỹ năng và chuẩn đầu ra bạn sẽ làm chủ sau khi hoàn thành
+                {tUi('Các kỹ năng và chuẩn đầu ra bạn sẽ làm chủ sau khi hoàn thành')}
               </p>
             </div>
           </div>
@@ -186,7 +186,7 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
               <GraduationCap size={16} />
             </span>
             <h3 className="text-sm font-black text-text-primary sm:text-base">
-              Giảng viên hướng dẫn
+              {tUi('Giảng viên hướng dẫn')}
             </h3>
           </div>
 
@@ -230,15 +230,15 @@ export function CourseOverviewTab({ course }: CourseOverviewTabProps) {
                     </span>
                   </span>
                 ) : (
-                  <span className="text-text-tertiary">Chưa có đánh giá</span>
+                  <span className="text-text-tertiary">{tUi('Chưa có đánh giá')}</span>
                 )}
                 <span className="text-text-tertiary">•</span>
                 <span className="tabular-nums">
-                  {course.instructor.coursesCount.toLocaleString('vi-VN')} khóa học
+                  {course.instructor.coursesCount.toLocaleString(uiLocale())} {tUi('khóa học')}
                 </span>
                 <span className="text-text-tertiary">•</span>
                 <span className="tabular-nums">
-                  {course.instructor.studentsCount.toLocaleString('vi-VN')} học viên
+                  {course.instructor.studentsCount.toLocaleString(uiLocale())} {tUi('học viên')}
                 </span>
               </div>
 

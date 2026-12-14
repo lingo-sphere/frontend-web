@@ -5,9 +5,10 @@ import { refreshGamificationAfterActivity } from '@/features/progress/utils/gami
 import { readSkillDraft, writeSkillDraft } from '@/features/practice/lib/skill-draft'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import type { AIReadingExplanation, ReadingAttemptResultEnhanced, ReadingPassage, ReadingSession, SubmitReadingAttemptPayload } from '@/features/practice/types/reading'
+import { tUi } from '@/i18n/ui.text'
 
 interface Draft { answers: Record<string, string>; revision: number; pending?: SubmitReadingAttemptPayload; submitted_elapsed_seconds?: number; submitted_remaining_seconds?: number }
-const message = (error: unknown) => error instanceof Error ? error.message : 'Không kết nối được máy chủ'
+const message = (error: unknown) => error instanceof Error ? error.message : tUi('Không kết nối được máy chủ')
 
 export function useReadingSession(passage: ReadingPassage, session?: ReadingSession, initialResult?: ReadingAttemptResultEnhanced) {
   const queryClient = useQueryClient()
@@ -43,7 +44,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
   const persist = useCallback(() => {
     const value: Draft = { answers: answersRef.current, revision: revisionRef.current, pending: pendingRef.current,
       submitted_elapsed_seconds: submittedClockRef.current?.elapsed, submitted_remaining_seconds: submittedClockRef.current?.remaining }
-    localQueueRef.current = localQueueRef.current.catch(() => {}).then(() => writeSkillDraft(key, value)).catch(() => { setSaveError('Chưa lưu được trên thiết bị. Hãy giữ trang mở đến khi đồng bộ xong.') })
+    localQueueRef.current = localQueueRef.current.catch(() => {}).then(() => writeSkillDraft(key, value)).catch(() => { setSaveError(tUi('Chưa lưu được trên thiết bị. Hãy giữ trang mở đến khi đồng bộ xong.')) })
     return localQueueRef.current
   }, [key])
   const save = useCallback(() => {
@@ -55,7 +56,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
       if (answers === answersRef.current) dirtyRef.current = false
       setSaveError('')
       await persist()
-    }).catch(error => { setSaveError(`Chưa đồng bộ bản nháp: ${message(error)}. Đáp án vẫn được giữ trên thiết bị.`) })
+    }).catch(error => { setSaveError(tUi('Chưa đồng bộ bản nháp: {{v0}}. Đáp án vẫn được giữ trên thiết bị.', { v0: message(error) })) })
     return queueRef.current
   }, [session, deadline, persist])
 
@@ -74,7 +75,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
           submittedClockRef.current = { elapsed, remaining }
           setElapsedSeconds(elapsed); setRemaining(remaining)
         }
-        if (local.pending) setError('Bản nộp trước chưa nhận được kết quả. Hãy thử gửi lại cùng lượt.')
+        if (local.pending) setError(tUi('Bản nộp trước chưa nhận được kết quả. Hãy thử gửi lại cùng lượt.'))
       }
     }).catch(() => {}).finally(() => { if (active) { setReady(true); if (dirtyRef.current) void save() } })
     return () => { active = false }
@@ -131,7 +132,7 @@ export function useReadingSession(passage: ReadingPassage, session?: ReadingSess
       if (result.answers) { answersRef.current = Object.fromEntries(result.answers.map(a => [a.question_id, a.user_answer])); setUserAnswers(answersRef.current) }
       await localQueueRef.current; await writeSkillDraft(key, undefined).catch(() => {})
       refreshGamificationAfterActivity(queryClient)
-    } catch (error) { setPending(true); setError(`Chưa nhận được kết quả: ${message(error)}. Thử nộp lại sẽ không tạo thêm lượt.`); void persist() }
+    } catch (error) { setPending(true); setError(tUi('Chưa nhận được kết quả: {{v0}}. Thử nộp lại sẽ không tạo thêm lượt.', { v0: message(error) })); void persist() }
     finally { submittingRef.current = false; setIsSubmitting(false) }
   }, [session, ready, isSubmitted, passage, persist, key, queryClient, startedAt, deadline])
 

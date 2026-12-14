@@ -6,6 +6,7 @@
 'use client'
 
 import { Sparkles, ChevronRight, RotateCcw as ReplayIcon, X } from 'lucide-react'
+import { tUi } from '@/i18n/ui.text'
 
 interface PlayerEndscreenProps {
   showEndedScreen?: boolean
@@ -46,12 +47,12 @@ export function PlayerEndscreen({
         {isTrial ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300 border border-amber-500/30">
             <Sparkles size={14} />
-            Kết thúc bài học thử
+            {tUi('Kết thúc bài học thử')}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-bold text-indigo-400 border border-indigo-500/30">
             <Sparkles size={14} />
-            Đã hoàn thành bài học!
+            {tUi('Đã hoàn thành bài học!')}
           </span>
         )}
         <h3 className="text-base font-bold text-white truncate">{lessonTitle}</h3>
@@ -59,7 +60,7 @@ export function PlayerEndscreen({
         {isTrial ? (
           <div className="space-y-3 pt-1">
             <p className="text-xs text-zinc-300">
-              Bạn vừa hoàn thành xem thử bài giảng. Hãy đăng ký khóa học để mở khóa toàn bộ bài học và bài thi nhé!
+              {tUi('Bạn vừa hoàn thành xem thử bài giảng. Hãy đăng ký khóa học để mở khóa toàn bộ bài học và bài thi nhé!')}
             </p>
             <div className="flex items-center justify-center gap-2.5">
               {onOpenCheckout && (
@@ -68,7 +69,7 @@ export function PlayerEndscreen({
                   onClick={onOpenCheckout}
                   className="flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg transition-colors cursor-pointer"
                 >
-                  <span>Đăng ký khóa học</span>
+                  <span>{tUi('Đăng ký khóa học')}</span>
                   <ChevronRight size={15} />
                 </button>
               )}
@@ -78,7 +79,7 @@ export function PlayerEndscreen({
                 className="flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 <ReplayIcon size={14} />
-                <span>Xem lại</span>
+                <span>{tUi('Xem lại')}</span>
               </button>
             </div>
           </div>
@@ -111,11 +112,11 @@ export function PlayerEndscreen({
 
             <div className="space-y-1 text-center">
               <p className="text-xs font-semibold text-white/90">
-                Tự động chuyển bài tiếp theo sau{' '}
-                <span className="font-mono font-bold text-[#ff3333]">{countdownSeconds} giây</span>
+                {tUi('Tự động chuyển bài tiếp theo sau')}{' '}
+                <span className="font-mono font-bold text-[#ff3333]">{countdownSeconds} {tUi('giây')}</span>
               </p>
               <p className="text-[11px] text-zinc-400">
-                Sẵn sàng tiếp thu kiến thức mới một cách liền mạch!
+                {tUi('Sẵn sàng tiếp thu kiến thức mới một cách liền mạch!')}
               </p>
             </div>
 
@@ -128,7 +129,7 @@ export function PlayerEndscreen({
                 }}
                 className="flex items-center gap-1.5 rounded-xl bg-[#ff0000] hover:bg-[#cc0000] px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-red-600/30 transition-all transform hover:scale-105 cursor-pointer"
               >
-                <span>Chuyển bài ngay</span>
+                <span>{tUi('Chuyển bài ngay')}</span>
                 <ChevronRight size={15} />
               </button>
 
@@ -138,7 +139,7 @@ export function PlayerEndscreen({
                 className="flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 px-3 py-2 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer border border-white/10"
               >
                 <X size={13} />
-                <span>Dừng chuyển</span>
+                <span>{tUi('Dừng chuyển')}</span>
               </button>
 
               <button
@@ -147,7 +148,7 @@ export function PlayerEndscreen({
                 className="flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 <ReplayIcon size={13} />
-                <span>Xem lại</span>
+                <span>{tUi('Xem lại')}</span>
               </button>
             </div>
           </div>
@@ -155,8 +156,8 @@ export function PlayerEndscreen({
           <div className="space-y-3 pt-2">
             <p className="text-xs text-zinc-300">
               {hasNextLesson
-                ? 'Bạn đã hoàn thành bài học này. Nhấn nút bên dưới để chuyển bài hoặc xem lại.'
-                : '🎉 Chúc mừng bạn đã hoàn thành bài học cuối cùng trong danh sách!'}
+                ? tUi('Bạn đã hoàn thành bài học này. Nhấn nút bên dưới để chuyển bài hoặc xem lại.')
+                : tUi('🎉 Chúc mừng bạn đã hoàn thành bài học cuối cùng trong danh sách!')}
             </p>
             <div className="flex items-center justify-center gap-2.5">
               {hasNextLesson && onNextLesson && (
@@ -168,7 +169,7 @@ export function PlayerEndscreen({
                   }}
                   className="flex items-center gap-1.5 rounded-xl bg-[#ff0000] hover:bg-[#cc0000] px-4 py-2 text-xs font-bold text-white shadow-lg transition-colors cursor-pointer"
                 >
-                  <span>Bài tiếp theo</span>
+                  <span>{tUi('Bài tiếp theo')}</span>
                   <ChevronRight size={15} />
                 </button>
               )}
@@ -178,7 +179,7 @@ export function PlayerEndscreen({
                 className="flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 px-4 py-2 text-xs font-bold text-white shadow-lg transition-colors cursor-pointer"
               >
                 <ReplayIcon size={14} />
-                <span>Xem lại bài học</span>
+                <span>{tUi('Xem lại bài học')}</span>
               </button>
             </div>
           </div>

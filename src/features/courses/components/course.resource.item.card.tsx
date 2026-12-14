@@ -5,6 +5,7 @@
 
 import { Check, Copy, Download, FileArchive, FileCode, FileText, Lock, Music, SlidersHorizontal } from 'lucide-react'
 import type { LessonResource } from '@/features/courses/types/course'
+import { tUi } from '@/i18n/ui.text'
 
 export interface EnrichedResource extends LessonResource {
   category: 'lesson' | 'chapter' | 'course'
@@ -65,7 +66,7 @@ export function CourseResourceItemCard({
       default:
         return {
           icon: <FileText className="w-5 h-5 text-text-tertiary" />,
-          badge: 'Tài liệu',
+          badge: tUi('Tài liệu'),
           bgColor: 'bg-surface text-text-secondary border-border',
         }
     }
@@ -114,15 +115,15 @@ export function CourseResourceItemCard({
           )}
           {resource.category === 'lesson' ? (
             <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold text-[10px]">
-              Theo bài học
+              {tUi('Theo bài học')}
             </span>
           ) : resource.category === 'chapter' ? (
             <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-[10px]">
-              Theo chương
+              {tUi('Theo chương')}
             </span>
           ) : (
             <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
-              Toàn khóa
+              {tUi('Toàn khóa')}
             </span>
           )}
         </div>
@@ -131,7 +132,7 @@ export function CourseResourceItemCard({
           <button
             type="button"
             onClick={() => onCopyLink(resource)}
-            title="Sao chép link tải"
+            title={tUi('Sao chép link tải')}
             className="p-2 rounded-xl bg-background hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border/60 transition-colors cursor-pointer"
           >
             {isCopied ? (

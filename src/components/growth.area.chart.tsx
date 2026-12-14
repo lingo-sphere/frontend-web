@@ -4,6 +4,7 @@
 
 import { useState, useMemo, useCallback, useId, useLayoutEffect, useRef } from 'react'
 import { useLanguage } from '@/hooks/use.language'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 export interface GrowthChartDataPoint {
   id?: string
@@ -133,9 +134,10 @@ export function GrowthAreaChart({
   colorTheme = 'indigo',
   valueSuffix = '',
   yAxisTicks,
-  emptyMessage = 'Chưa có đủ dữ liệu để vẽ biểu đồ miền',
+  emptyMessage = tUi('Chưa có đủ dữ liệu để vẽ biểu đồ miền'),
   strokeWidth = 2.5,
 }: GrowthAreaChartProps) {
+  useUiLanguage()
   const { isVietnamese: isVi } = useLanguage()
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -534,7 +536,7 @@ export function GrowthAreaChart({
         >
           <span className="size-1.5 rounded-full bg-amber-500" />
           {targetValue}
-          {valueSuffix} · {targetLabel || 'Mục tiêu'}
+          {valueSuffix} · {targetLabel || tUi('Mục tiêu')}
         </div>
       )}
       {width > 0 && baselineY !== null && (

@@ -5,6 +5,7 @@ import { Check, Globe, Info, Moon, Palette, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ThemeMode } from '@/contexts/app.context'
 import { SettingsSectionCard } from '@/features/settings/components/settings.ui'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface SettingsAppearanceTabProps {
   theme: ThemeMode
@@ -75,6 +76,7 @@ export function SettingsAppearanceTab({
   currentLanguage,
   isVi,
 }: SettingsAppearanceTabProps) {
+  useUiLanguage()
   const { t } = useTranslation()
 
   const themeOptions: Array<{
@@ -101,8 +103,8 @@ export function SettingsAppearanceTab({
     {
       code: 'vi' as const,
       shortCode: 'VI',
-      name: 'Tiếng Việt',
-      native: 'Tiếng Việt (Việt Nam)',
+      name: tUi('Tiếng Việt'),
+      native: tUi('Tiếng Việt (Việt Nam)'),
       badgeClass: 'from-rose-500 to-amber-500',
     },
     {

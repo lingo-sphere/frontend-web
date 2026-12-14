@@ -8,6 +8,7 @@ import { useExamAttemptResultQuery } from '@/features/toeic/hooks/use.toeic.quer
 import { useCourseDetailQuery } from '@/features/courses/hooks/use.courses.query'
 import { courseService } from '@/features/courses/services/course.service'
 import type { AttemptAnswerDetail, CourseQuestionDetail } from '@/features/toeic/components/attempt.question.item'
+import { tUi, uiLocale } from '@/i18n/ui.text'
 
 export interface AttemptResultDetail {
   attempt?: {
@@ -51,7 +52,7 @@ export function useExamAttemptDetail() {
   const queryTestType = searchParams.get('testType') || ''
   const queryCourseId = searchParams.get('courseId') || ''
   const queryModuleId = searchParams.get('moduleId') || ''
-  const initialTitle = searchParams.get('title') || 'Chi tiết bài làm'
+  const initialTitle = searchParams.get('title') || tUi('Chi tiết bài làm')
   const initialScore = searchParams.get('score') || ''
   const initialCorrect = searchParams.get('correct') ? Number(searchParams.get('correct')) : undefined
   const initialTotal = searchParams.get('total') ? Number(searchParams.get('total')) : undefined
@@ -117,7 +118,7 @@ export function useExamAttemptDetail() {
 
         return {
           question_number: typeof qObj.question_number === 'number' ? qObj.question_number : idx + 1,
-          question_text: String(qObj.question_text || `Câu hỏi số ${idx + 1}`),
+          question_text: String(qObj.question_text || tUi('Câu hỏi số {{v0}}', { v0: idx + 1 })),
           options: cleanOptions,
           correct_answer: String(qObj.correct_answer || ''),
           correct_index: correctIdx,
@@ -132,11 +133,11 @@ export function useExamAttemptDetail() {
 
       const testName =
         cAttempt.test_type === 'challenge'
-          ? 'Kiểm tra chương'
+          ? tUi('Kiểm tra chương')
           : cAttempt.test_type === 'post-mini-test' || cAttempt.test_type === 'post-mini'
-          ? 'Kiểm tra chương'
+          ? tUi('Kiểm tra chương')
           : cAttempt.test_type === 'final-test'
-          ? 'Bài thi tốt nghiệp Exit Test'
+          ? tUi('Bài thi tốt nghiệp Exit Test')
           : ''
 
       return {
@@ -196,7 +197,7 @@ export function useExamAttemptDetail() {
 
       return {
         question_number: idx + 1,
-        question_text: String(qObj.question_text || qObj.question || `Câu hỏi số ${idx + 1}`),
+        question_text: String(qObj.question_text || qObj.question || tUi('Câu hỏi số {{v0}}', { v0: idx + 1 })),
         options: cleanOptions,
         correct_answer: String(qObj.correct_answer || qObj.correct_option || 'A'),
         explanation: String(qObj.explanation_vi || qObj.explanation || qObj.explanation_en || ''),
@@ -237,10 +238,10 @@ export function useExamAttemptDetail() {
   const scoreDisplay = attempt
     ? is4SkillsAttempt
       ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore}/400`
-      : `${lrTotalScore} / 990 điểm`
+      : tUi('{{v0}} / 990 điểm', { v0: lrTotalScore })
     : cAttempt?.score !== undefined
-    ? `${cAttempt.score} / 100 điểm`
-    : initialScore || 'Hoàn thành'
+    ? tUi('{{v0}} / 100 điểm', { v0: cAttempt.score })
+    : initialScore || tUi('Hoàn thành')
   const totalQ = detailData?.attempt?.total_questions ?? cAttempt?.total_questions ?? initialTotal ?? 0
   const correctQ = detailData?.attempt?.correct_questions ?? cAttempt?.correct_count ?? initialCorrect ?? 0
   const isPassed = detailData?.attempt
@@ -252,17 +253,17 @@ export function useExamAttemptDetail() {
   const durationSeconds = detailData?.attempt?.total_time_seconds ?? initialDuration
 
   const formatDuration = (seconds?: number) => {
-    if (!seconds) return '30 phút'
+    if (!seconds) return tUi('30 phút')
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
-    return `${mins} phút ${secs > 0 ? `${secs} giây` : ''}`
+    return tUi('{{v0}} phút {{v1}}', { v0: mins, v1: secs > 0 ? `${secs} giây` : '' })
   }
 
   const formatDateTime = (dateStr?: string) => {
-    if (!dateStr) return 'Đang cập nhật'
+    if (!dateStr) return tUi('Đang cập nhật')
     try {
       const d = new Date(dateStr)
-      return d.toLocaleString('vi-VN', {
+      return d.toLocaleString(uiLocale(), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',

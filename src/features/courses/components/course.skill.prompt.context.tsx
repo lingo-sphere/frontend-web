@@ -1,4 +1,5 @@
 import type { CourseSkillProfile } from "../services/course.service";
+import { tUi } from '@/i18n/ui.text'
 
 export function CourseSkillPromptContext({
   profile,
@@ -24,12 +25,12 @@ export function CourseSkillPromptContext({
         </ul>
       )}
       {!!profile.keywords?.length && (
-        <p>Từ khóa: {profile.keywords.join(", ")}</p>
+        <p>{tUi('Từ khóa:')} {profile.keywords.join(", ")}</p>
       )}
       {(!!profile.min_words || !!profile.max_words) && (
         <p className="text-text-secondary">
-          Độ dài theo đề: {profile.min_words || 0}
-          {profile.max_words ? `–${profile.max_words}` : " trở lên"} từ.
+          {tUi('Độ dài theo đề:')} {profile.min_words || 0}
+          {profile.max_words ? `–${profile.max_words}` : tUi(' trở lên')} {tUi('từ.')}
         </p>
       )}
     </div>

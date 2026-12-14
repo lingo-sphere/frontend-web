@@ -7,6 +7,7 @@ import type { PaymentOrderResponse } from '@/features/upgrade/services/subscript
 import type { CheckoutCourseItem } from '@/features/courses/components/course.checkout.modal'
 import { CheckoutOrderSummary } from '@/features/courses/components/checkout.order.summary'
 import { Button } from '@/components/button'
+import { uiLocale } from '@/i18n/ui.text'
 
 interface CheckoutQrCardProps {
   order: PaymentOrderResponse
@@ -59,11 +60,11 @@ export function CheckoutQrCard({
           <p className="text-xs font-semibold leading-relaxed">
             {isVi ? (
               <>
-                Hệ thống đã nhận được <span className="font-extrabold text-indigo-600 dark:text-indigo-400">₫{receivedAmount.toLocaleString('vi-VN')}</span> (còn thiếu <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Vui lòng quét mã QR mới bên dưới để chuyển nốt <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString('vi-VN')}</span> để kích hoạt ngay!
+                Hệ thống đã nhận được <span className="font-extrabold text-indigo-600 dark:text-indigo-400">₫{receivedAmount.toLocaleString(uiLocale())}</span> (còn thiếu <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString(uiLocale())}</span>). Vui lòng quét mã QR mới bên dưới để chuyển nốt <span className="font-extrabold text-rose-600 dark:text-rose-400">₫{remainingAmount.toLocaleString(uiLocale())}</span> để kích hoạt ngay!
               </>
             ) : (
               <>
-                Received <span className="font-bold text-indigo-600">₫{receivedAmount.toLocaleString('vi-VN')}</span> (missing <span className="font-bold text-rose-600">₫{remainingAmount.toLocaleString('vi-VN')}</span>). Please scan the updated QR below to pay the remaining balance!
+                Received <span className="font-bold text-indigo-600">₫{receivedAmount.toLocaleString(uiLocale())}</span> (missing <span className="font-bold text-rose-600">₫{remainingAmount.toLocaleString(uiLocale())}</span>). Please scan the updated QR below to pay the remaining balance!
               </>
             )}
           </p>
@@ -92,8 +93,8 @@ export function CheckoutQrCard({
             {isUnderpaid && (
               <div className="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20 text-center">
                 {isVi
-                  ? `Mã QR chuyển nốt số tiền còn thiếu (₫${remainingAmount.toLocaleString('vi-VN')})`
-                  : `Updated QR for remaining balance (₫${remainingAmount.toLocaleString('vi-VN')})`}
+                  ? `Mã QR chuyển nốt số tiền còn thiếu (₫${remainingAmount.toLocaleString(uiLocale())})`
+                  : `Updated QR for remaining balance (₫${remainingAmount.toLocaleString(uiLocale())})`}
               </div>
             )}
 
@@ -223,7 +224,7 @@ export function CheckoutQrCard({
                       {isVi ? 'Số tiền đã nhận' : 'Amount Received'}
                     </span>
                     <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-sm whitespace-nowrap">
-                      ₫{receivedAmount.toLocaleString('vi-VN')}
+                      ₫{receivedAmount.toLocaleString(uiLocale())}
                     </span>
                   </div>
 
@@ -238,7 +239,7 @@ export function CheckoutQrCard({
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-black text-rose-600 dark:text-rose-400 text-base sm:text-lg whitespace-nowrap">
-                        ₫{remainingAmount.toLocaleString('vi-VN')}
+                        ₫{remainingAmount.toLocaleString(uiLocale())}
                       </span>
                       <button
                         type="button"

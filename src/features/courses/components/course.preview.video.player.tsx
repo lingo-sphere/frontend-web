@@ -16,6 +16,7 @@ import {
   Gauge,
   Check,
 } from 'lucide-react'
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CoursePreviewVideoPlayerProps {
   videoSrc: string
@@ -48,6 +49,7 @@ export function CoursePreviewVideoPlayer({
   poster,
   autoPlay = true,
 }: CoursePreviewVideoPlayerProps) {
+  useUiLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
@@ -337,10 +339,10 @@ export function CoursePreviewVideoPlayer({
           <Play className="w-6 h-6 ml-0.5 text-indigo-400 opacity-60" />
         </div>
         <p className="text-sm font-bold text-slate-200 mb-1">
-          Video bài giảng chưa sẵn sàng
+          {tUi('Video bài giảng chưa sẵn sàng')}
         </p>
         <p className="text-xs text-slate-400 max-w-sm">
-          Bài giảng này hiện chưa có video phát trực tuyến hoặc đang được cập nhật.
+          {tUi('Bài giảng này hiện chưa có video phát trực tuyến hoặc đang được cập nhật.')}
         </p>
       </div>
     )
@@ -425,7 +427,7 @@ export function CoursePreviewVideoPlayer({
               type="button"
               onClick={togglePlay}
               className="p-2 rounded-xl text-white hover:bg-white/15 transition-colors cursor-pointer"
-              title={isPlaying ? 'Tạm dừng (k hoặc Space)' : 'Phát (k hoặc Space)'}
+              title={isPlaying ? tUi('Tạm dừng (k hoặc Space)') : tUi('Phát (k hoặc Space)')}
             >
               {isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
@@ -438,7 +440,7 @@ export function CoursePreviewVideoPlayer({
               type="button"
               onClick={() => seekBy(-10)}
               className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer hidden sm:flex items-center gap-0.5"
-              title="Lùi 10 giây (←)"
+              title={tUi('Lùi 10 giây (←)')}
             >
               <RotateCcw className="w-4 h-4" />
               <span className="text-[10px] font-bold">10</span>
@@ -448,7 +450,7 @@ export function CoursePreviewVideoPlayer({
               type="button"
               onClick={() => seekBy(10)}
               className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer hidden sm:flex items-center gap-0.5"
-              title="Tiến 10 giây (→)"
+              title={tUi('Tiến 10 giây (→)')}
             >
               <RotateCw className="w-4 h-4" />
               <span className="text-[10px] font-bold">10</span>
@@ -459,7 +461,7 @@ export function CoursePreviewVideoPlayer({
                 type="button"
                 onClick={toggleMute}
                 className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-                title={isMuted ? 'Bật âm thanh (m)' : 'Tắt tiếng (m)'}
+                title={isMuted ? tUi('Bật âm thanh (m)') : tUi('Tắt tiếng (m)')}
               >
                 {isMuted || volume === 0 ? (
                   <VolumeX className="w-5 h-5" />
@@ -496,7 +498,7 @@ export function CoursePreviewVideoPlayer({
                 type="button"
                 onClick={() => setShowSpeedMenu(!showSpeedMenu)}
                 className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer flex items-center gap-1"
-                title="Tốc độ phát video"
+                title={tUi('Tốc độ phát video')}
               >
                 <Gauge className="w-3.5 h-3.5 text-indigo-400" />
                 <span>{playbackSpeed}x</span>
@@ -505,7 +507,7 @@ export function CoursePreviewVideoPlayer({
               {showSpeedMenu && (
                 <div className="absolute bottom-full right-0 mb-2 w-36 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 z-40 space-y-0.5 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                    Tốc độ phát
+                    {tUi('Tốc độ phát')}
                   </div>
                   {PLAYBACK_SPEEDS.map((speed) => (
                     <button
@@ -518,7 +520,7 @@ export function CoursePreviewVideoPlayer({
                           : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                       }`}
                     >
-                      <span>{speed === 1 ? '1.0x (Chuẩn)' : `${speed}x`}</span>
+                      <span>{speed === 1 ? tUi('1.0x (Chuẩn)') : `${speed}x`}</span>
                       {playbackSpeed === speed && <Check className="w-3.5 h-3.5" />}
                     </button>
                   ))}
@@ -530,7 +532,7 @@ export function CoursePreviewVideoPlayer({
               type="button"
               onClick={togglePip}
               className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer hidden sm:block"
-              title="Hình trong hình (Picture-in-Picture)"
+              title={tUi('Hình trong hình (Picture-in-Picture)')}
             >
               <PictureInPicture2 className="w-4 h-4" />
             </button>
@@ -539,7 +541,7 @@ export function CoursePreviewVideoPlayer({
               type="button"
               onClick={toggleFullscreen}
               className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-              title={isFullscreen ? 'Thu nhỏ màn hình (f)' : 'Toàn màn hình (f)'}
+              title={isFullscreen ? tUi('Thu nhỏ màn hình (f)') : tUi('Toàn màn hình (f)')}
             >
               {isFullscreen ? (
                 <Minimize className="w-4 h-4" />

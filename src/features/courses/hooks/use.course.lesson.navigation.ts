@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback } from 'react'
 import type { Course, Chapter, Lesson, CourseProgressDetailInfo } from '@/features/courses/types/course'
 import { storage, STORAGE_KEYS } from '@/lib/storage'
 import { toast } from '@/store/toast.store'
+import { tUi } from '@/i18n/ui.text'
 
 interface UseCourseLessonNavigationProps {
   course: Course | null
@@ -52,15 +53,15 @@ export function useCourseLessonNavigation({
     if (isLockedByReminder) {
       const retestOrder = lockState?.retest_chapter_order || (currentOrder - 1)
       toast.error(
-        `Chương này đang bị khóa do vắng học 5 lần nhắc nhở liên tiếp. Vui lòng thi lại bài kiểm tra Chương ${retestOrder} để mở khóa!`,
-        'Chương bị khóa'
+        tUi('Chương này đang bị khóa do vắng học 5 lần nhắc nhở liên tiếp. Vui lòng thi lại bài kiểm tra Chương {{v0}} để mở khóa!', { v0: retestOrder }),
+        tUi('Chương bị khóa')
       )
       return
     }
     if (lockedChapterIdSet.has(chapter.id)) {
       toast.warning(
-        'Chương này đang bị khóa! Bạn cần hoàn thành và vượt qua bài test thử thách của chương trước để mở khóa nhé.',
-        'Chương đang khóa'
+        tUi('Chương này đang bị khóa! Bạn cần hoàn thành và vượt qua bài test thử thách của chương trước để mở khóa nhé.'),
+        tUi('Chương đang khóa')
       )
       return
     }
@@ -97,8 +98,8 @@ export function useCourseLessonNavigation({
       const nextItem = allFlatLessons[currentLessonIndex + 1]
       if (lockedChapterIdSet.has(nextItem.chapter.id)) {
         toast.warning(
-          'Chương tiếp theo đang bị khóa! Bạn cần hoàn thành và vượt qua bài test thử thách của chương trước để mở khóa.',
-          'Chương đang khóa'
+          tUi('Chương tiếp theo đang bị khóa! Bạn cần hoàn thành và vượt qua bài test thử thách của chương trước để mở khóa.'),
+          tUi('Chương đang khóa')
         )
         return
       }

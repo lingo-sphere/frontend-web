@@ -1,3 +1,4 @@
+import { tUi } from '@/i18n/ui.text'
 // Hàm tiện ích định dạng tên kỹ năng, xu hướng và chiều năng lực hỗ trợ đa ngôn ngữ.
 
 export const SKILL_VN_MAP: Record<string, string> = {
@@ -283,7 +284,7 @@ export function formatTrendName(trend?: string, isVi: boolean = true): string {
   if (!isVi) {
     return TREND_EN_MAP[clean] || "Insufficient Data";
   }
-  return TREND_VN_MAP[clean] || "Chưa đủ dữ liệu";
+  return TREND_VN_MAP[clean] || tUi('Chưa đủ dữ liệu');
 }
 
 export function isInternalDimensionCode(raw?: string | null): boolean {

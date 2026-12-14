@@ -4,16 +4,17 @@ import type { SkillEvaluation } from "@/features/courses/services/course.service
 import { WritingTaskAssessmentView } from "@/features/practice/components/writing.task.assessment";
 import { SpeakingLearningFeedback } from "@/features/practice/components/speaking.learning.feedback";
 import type { SpeakingLearningIssue } from "@/features/practice/types/speaking";
+import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const labels: Record<string, string> = {
-  pronunciation: "Phát âm",
-  fluency: "Lưu loát",
-  grammatical_accuracy: "Ngữ pháp",
-  lexical_resource: "Từ vựng",
-  task_achievement: "Đáp ứng yêu cầu",
-  coherence: "Mạch lạc và liên kết",
-  naturalness: "Diễn đạt tự nhiên",
-  register: "Văn phong phù hợp",
+  get pronunciation() { return tUi('Phát âm') },
+  get fluency() { return tUi('Lưu loát') },
+  get grammatical_accuracy() { return tUi('Ngữ pháp') },
+  get lexical_resource() { return tUi('Từ vựng') },
+  get task_achievement() { return tUi('Đáp ứng yêu cầu') },
+  get coherence() { return tUi('Mạch lạc và liên kết') },
+  get naturalness() { return tUi('Diễn đạt tự nhiên') },
+  get register() { return tUi('Văn phong phù hợp') },
 };
 
 export function SkillEvaluationFeedback({
@@ -25,6 +26,7 @@ export function SkillEvaluationFeedback({
   skill?: "SPEAKING" | "WRITING";
   onPlayIssue?: (issue: SpeakingLearningIssue) => void;
 }) {
+  useUiLanguage()
   if (!evaluation) return null;
   return (
     <div className="space-y-4">
@@ -53,9 +55,7 @@ export function SkillEvaluationFeedback({
       </p>
       {evaluation.grading_standard === "TOEIC" && (
         <p className="text-sm">
-          Điểm nhiệm vụ: {evaluation.raw_score}/{evaluation.max_score}. Các chỉ
-          số dưới đây dùng để giải thích bài làm, không phải điểm TOEIC trên
-          thang 200.
+          {tUi('Điểm nhiệm vụ:')} {evaluation.raw_score}/{evaluation.max_score}{tUi('. Các chỉ số dưới đây dùng để giải thích bài làm, không phải điểm TOEIC trên thang 200.')}
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -69,7 +69,7 @@ export function SkillEvaluationFeedback({
               <div className="flex justify-between gap-2">
                 <span>{labels[key]}</span>
                 <strong>
-                  {score === null ? "Không áp dụng" : `${score}/100`}
+                  {score === null ? tUi('Không áp dụng') : `${score}/100`}
                 </strong>
               </div>
               {evaluation.criteria_feedback?.[key]?.comment && (
@@ -87,9 +87,9 @@ export function SkillEvaluationFeedback({
       </div>
       {(
         [
-          ["Điểm mạnh", evaluation.strengths],
-          ["Cần cải thiện", evaluation.weaknesses],
-          ["Gợi ý luyện tập", evaluation.actionable_tips],
+          [tUi('Điểm mạnh'), evaluation.strengths],
+          [tUi('Cần cải thiện'), evaluation.weaknesses],
+          [tUi('Gợi ý luyện tập'), evaluation.actionable_tips],
         ] as const
       ).map(([title, items]) =>
         items?.length ? (
@@ -105,7 +105,7 @@ export function SkillEvaluationFeedback({
       )}
       {!!evaluation.grammar_errors?.length && (
         <div className="space-y-2 text-sm">
-          <p className="font-semibold">Sửa lỗi ngữ pháp</p>
+          <p className="font-semibold">{tUi('Sửa lỗi ngữ pháp')}</p>
           {evaluation.grammar_errors.map((error, i) => (
             <div key={i}>
               <p>
@@ -118,7 +118,7 @@ export function SkillEvaluationFeedback({
       )}
       {evaluation.improved_version && (
         <div className="rounded-xl bg-surface-subtle p-3 text-sm">
-          <p className="font-semibold">Gợi ý diễn đạt</p>
+          <p className="font-semibold">{tUi('Gợi ý diễn đạt')}</p>
           <p className="whitespace-pre-wrap">{evaluation.improved_version}</p>
         </div>
       )}
