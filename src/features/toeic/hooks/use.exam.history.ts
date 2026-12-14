@@ -7,7 +7,7 @@ import { useToeicHistoryQuery, useCourseTestAttemptsQuery } from '@/features/toe
 import { useAllCoursesQuery } from '@/features/courses/hooks/use.courses.query'
 import { toeicKeys } from '@/features/toeic/keys/toeic.keys'
 import { authService } from '@/features/auth/services/auth.service'
-import { tUi, uiLocale } from '@/i18n/ui.text'
+import { tUi, uiLocale, useUiLanguage } from '@/i18n/ui.text'
 
 export interface ToeicHistoryItem {
   _id: string
@@ -84,6 +84,14 @@ export interface UnifiedTestAttempt {
 export type ExamHistoryTab = 'ALL' | 'PLACEMENT' | 'CHAPTER_TEST' | 'FINAL_TEST'
 
 export function useExamHistory() {
+  const { i18n } = useUiLanguage()
+  const translateUi = useCallback(
+    (source: string, values?: Record<string, unknown>) => {
+      void i18n.language
+      return tUi(source, values)
+    },
+    [i18n.language]
+  )
   const queryClient = useQueryClient()
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -161,11 +169,11 @@ export function useExamHistory() {
         sourceType: 'TOEIC',
         testType: isPlacement ? 'PLACEMENT' : t.exam_type,
         title: isPlacement
-          ? (t.exam_title || 'Bài thi đánh giá năng lực đầu vào (Placement Test)')
+          ? (t.exam_title || translateUi('Bài thi đánh giá năng lực đầu vào (Placement Test)'))
           : t.exam_title,
         subtitle: isPlacement
-          ? (t.exam_code ? `Mã bài test: ${t.exam_code}` : 'Đánh giá năng lực TOEIC')
-          : (t.exam_code ? `Mã đề: ${t.exam_code}` : undefined),
+          ? (is4Skills ? translateUi('Đánh giá năng lực TOEIC 4 kỹ năng') : translateUi('Đánh giá năng lực TOEIC 2 kỹ năng'))
+          : undefined,
         examId: t.exam_id,
         totalQuestions: t.total_questions || 200,
         correctCount: t.correct_questions || 0,
@@ -192,15 +200,15 @@ export function useExamHistory() {
     courseAttempts.forEach((c) => {
       const pending = c.score === null
       const testType = c.test_type
-      let testName = tUi('Kiểm tra')
+      let testName = translateUi('Kiểm tra')
 
       if (c.test_type === 'final-test') {
-        testName = 'Bài thi tốt nghiệp Exit Test'
+        testName = translateUi('Bài thi tốt nghiệp Exit Test')
       } else {
-        testName = `Kiểm tra chương ${c.order_index ?? ''}`
+        testName = c.order_index != null ? translateUi('Kiểm tra chương {{v0}}', { v0: c.order_index }) : translateUi('Kiểm tra chương')
       }
 
-      const courseTitle = courseTitleMap[c.course_id] || tUi('Khóa học')
+      const courseTitle = courseTitleMap[c.course_id] || translateUi('Khóa học')
 
       list.push({
         id: c.attempt_id,
@@ -214,7 +222,7 @@ export function useExamHistory() {
         totalQuestions: c.total_questions ?? 0,
         correctCount: pending ? null : c.correct_count ?? 0,
         incorrectCount: pending ? null : Math.max(0, (c.total_questions ?? 0) - (c.correct_count ?? 0)),
-        scoreDisplay: c.score === null ? tUi('Đang chờ chấm') : `${c.score}%`,
+        scoreDisplay: c.score === null ? translateUi('Đang chờ chấm') : `${c.score}%`,
         scoreValue: c.score,
         isPassed: c.is_passed,
         submittedAt: c.submitted_at,
@@ -225,7 +233,7 @@ export function useExamHistory() {
 
     list.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
     return list
-  }, [toeicAttempts, courseAttempts, courseTitleMap])
+  }, [toeicAttempts, courseAttempts, courseTitleMap, translateUi])
 
   const filteredList = useMemo(() => {
     let result = [...unifiedList]

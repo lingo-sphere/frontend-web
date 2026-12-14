@@ -564,7 +564,8 @@ export function AppSelect({
       }
 
       const firstMatch = options.find((opt) => opt.value === selectedValues[0])
-      const singleLabel = firstMatch?.label || selectedValues[0]
+      const singleLabel =
+        firstMatch?.label || placeholder || (isVi ? 'Mục đã chọn' : 'Selected')
       const summaryLabel =
         selectedValues.length === 1
           ? singleLabel

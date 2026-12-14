@@ -13,6 +13,7 @@ import {
   Send,
 } from 'lucide-react'
 import type { usePracticeReview } from '@/features/practice/hooks/use.practice.review'
+import { formatDimensionName } from '@/features/progress/components/progress.helpers'
 
 export function PracticeReviewPanel({
   state,
@@ -185,7 +186,7 @@ export function PracticeReviewPanel({
                     const criterionLabel =
                       review.teacher_grading!.rubric_snapshot.criteria.find(
                         (c) => c.key === key
-                      )?.label || key
+                      )?.label || formatDimensionName(key, vi)
                     return (
                       <li
                         key={key}

@@ -1117,5 +1117,8 @@
   "Dữ liệu từ máy chủ không đúng định dạng. Vui lòng thử lại sau.": "The server returned invalid data. Please try again later.",
   "Kiểm tra năng lực": "Placement Test",
   "Đang chờ chấm": "Awaiting grading",
-  "Chưa có dữ liệu thời gian": "Duration unavailable"
+  "Chưa có dữ liệu thời gian": "Duration unavailable",
+  "Bài thi đánh giá năng lực đầu vào (Placement Test)": "Placement Test",
+  "Đánh giá năng lực TOEIC 4 kỹ năng": "TOEIC 4-Skill Placement Assessment",
+  "Đánh giá năng lực TOEIC 2 kỹ năng": "TOEIC 2-Skill Placement Assessment"
 }

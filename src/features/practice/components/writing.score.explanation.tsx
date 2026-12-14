@@ -1,6 +1,8 @@
+// Giải thích cách tính trọng số và điểm bài luyện viết cho học viên.
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { formatDimensionName } from "@/features/progress/components/progress.helpers";
 import type { WritingSubmission } from "@/features/practice/types/writing";
 
 const labels = {
@@ -43,7 +45,7 @@ export function WritingScoreExplanation({
               {weights.map(([key, weight]) => (
                 <li key={key} className="flex flex-wrap justify-between gap-2">
                   <span>
-                    {labels[key as keyof typeof labels]?.[vi ? 0 : 1] || key}
+                    {labels[key as keyof typeof labels]?.[vi ? 0 : 1] || formatDimensionName(key, vi)}
                   </span>
                   <span className="font-semibold text-text-primary">
                     {Number(((weight / sum) * 100).toFixed(2))}%

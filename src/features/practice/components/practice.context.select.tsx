@@ -295,8 +295,7 @@ export function PracticeContextSelect({
       .map((row) => {
         const label =
           (vi ? row.name_vi || row.name_en : row.name_en || row.name_vi) ||
-          row.code ||
-          ''
+          (vi ? 'Chủ đề khác' : 'Other topic')
         const recentLearners = Number(row.recent_learners_7d ?? 0)
         const exerciseCount = Number(row.total_exercises ?? 0)
         const usageCount = Number(row.usage_count ?? 0)

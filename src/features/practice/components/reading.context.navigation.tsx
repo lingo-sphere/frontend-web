@@ -1,3 +1,4 @@
+// Thanh điều hướng chọn chủ đề ngữ cảnh cho phần luyện đọc hiểu.
 'use client'
 
 import { useMemo } from 'react'
@@ -45,7 +46,9 @@ export function ReadingContextNavigation({
         .filter((ctx) => ctx.is_selectable && ctx.level === 0)
         .map((ctx) => ({
           value: ctx._id,
-          label: (isVietnamese ? ctx.name_vi || ctx.name_en : ctx.name_en) || ctx.code,
+          label:
+            (isVietnamese ? ctx.name_vi || ctx.name_en : ctx.name_en || ctx.name_vi) ||
+            (isVietnamese ? 'Chủ đề khác' : 'Other topic'),
           count: ctx.total_exercises,
         })),
     [allContexts, isVietnamese],

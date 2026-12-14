@@ -40,12 +40,6 @@ export default function GlobalError({
           {t('errors.serverErrorDesc')}
         </p>
 
-        {error.digest && (
-          <p className="mt-2 font-mono text-xs text-text-tertiary">
-            {t('common.error')}: {error.digest}
-          </p>
-        )}
-
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button
             onClick={() => reset()}

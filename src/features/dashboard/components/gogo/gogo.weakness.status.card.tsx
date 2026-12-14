@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
-import { formatSkillName, formatDimensionName } from '@/features/progress/components/progress.helpers'
+import { formatSkillName, formatDimensionName, resolveDimensionLabel } from '@/features/progress/components/progress.helpers'
 import type { ContextPerformanceItem } from '@/features/progress/services/progress.service'
 
 export interface HomeWeaknessItem {
@@ -316,8 +316,8 @@ export function GogoWeaknessStatusCard({
                 const skillLabel = formatSkillName(rawSkill, isVi)
                 const rawTitle = w.grammar_knowledge
                   ? (isVi
-                      ? w.grammar_knowledge.name_vi || w.topic_name || w.dimension_name
-                      : w.grammar_knowledge.name_en || w.topic_name || w.dimension_name) ||
+                      ? w.grammar_knowledge.name_vi || w.grammar_knowledge.name_en || w.topic_name || w.dimension_name
+                      : w.grammar_knowledge.name_en || w.grammar_knowledge.name_vi || w.topic_name || w.dimension_name) ||
                     skillLabel
                   : w.topic_name || w.dimension_name || skillLabel
                 const title = formatDimensionName(rawTitle, isVi)
@@ -391,12 +391,13 @@ export function GogoWeaknessStatusCard({
             {weakTopics.map((topic) => {
               const errorRate = Math.max(0, 100 - Math.round(topic.accuracy))
               const wrongCount = Math.max(0, topic.total_questions - topic.correct_count)
+              const topicLabel = resolveDimensionLabel(topic.context_name, topic.context_id, isVi)
 
               return (
                 <div key={topic.context_id} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-text-primary truncate" title={topic.context_name}>
-                      {topic.context_name}
+                    <span className="font-semibold text-text-primary truncate" title={topicLabel}>
+                      {topicLabel}
                     </span>
                     <div className="flex items-center gap-2.5 shrink-0">
                       <span className="text-rose-600 font-bold text-[11px] tabular-nums">
@@ -407,7 +408,7 @@ export function GogoWeaknessStatusCard({
                           type="button"
                           onClick={() =>
                             onPractice(
-                              `/practice/mistakes?topic=${encodeURIComponent(topic.context_name)}`,
+                              `/practice/mistakes?topic=${encodeURIComponent(topicLabel)}`,
                             )
                           }
                           className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"

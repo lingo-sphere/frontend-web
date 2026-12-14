@@ -1,10 +1,12 @@
+// Thẻ hiển thị các điểm yếu ngữ pháp trọng tâm của học viên.
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Card } from "@/components/card";
 import { Button } from "@/components/button";
 import type { WeaknessAnalysis } from "@/features/progress/services/progress.service";
+import { resolveDimensionLabel } from "@/features/progress/components/progress.helpers";
 import { buildGrammarPracticeUrl } from "@/features/practice/lib/grammar.helpers";
-import { tUi } from '@/i18n/ui.text'
-import { useLanguage } from '@/hooks/use.language'
+import { tUi } from "@/i18n/ui.text";
+import { useLanguage } from "@/hooks/use.language";
 
 export interface GrammarWeaknessesCardProps {
   weaknesses?: WeaknessAnalysis[];
@@ -44,9 +46,12 @@ export function GrammarWeaknessesCard({
       <div className="space-y-2.5">
         {grammarWeaknesses.slice(0, 4).map((w, idx) => {
           const acc = Math.round(w.accuracy ?? 0);
+          const preferredGrammarName = isVietnamese
+            ? w.grammar_knowledge?.name_vi || w.grammar_knowledge?.name_en
+            : w.grammar_knowledge?.name_en || w.grammar_knowledge?.name_vi;
           const topicName =
-            (isVietnamese ? w.grammar_knowledge?.name_vi : w.grammar_knowledge?.name_en) ||
-            w.dimension_name ||
+            preferredGrammarName ||
+            resolveDimensionLabel(w.dimension_name, w.dimension_id, isVietnamese) ||
             tUi('Chủ điểm ngữ pháp');
 
           return (

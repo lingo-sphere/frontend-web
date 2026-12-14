@@ -38,6 +38,7 @@ import type {
 import {
   formatDimensionName,
   formatSkillName,
+  resolveDimensionLabel,
 } from "@/features/progress/components/progress.helpers";
 
 export type SkillTabType =
@@ -1310,12 +1311,13 @@ export function OverviewTab({
                               : primaryDomain === "pronunciation"
                                 ? "/ipa"
                                 : "/practice/mistakes";
+                  const contextLabel = resolveDimensionLabel(ctx.context_name, ctx.context_id, isVi);
                   const practiceRoute =
                     baseRoute === "/practice/mistakes"
-                      ? `/practice/mistakes?topic=${encodeURIComponent(ctx.context_name)}`
+                      ? `/practice/mistakes?topic=${encodeURIComponent(contextLabel)}`
                       : baseRoute === "/ipa"
                         ? "/ipa"
-                        : `${baseRoute}?context_id=${encodeURIComponent(ctx.context_id)}&topic_name=${encodeURIComponent(ctx.context_name)}`;
+                        : `${baseRoute}?context_id=${encodeURIComponent(ctx.context_id)}&topic_name=${encodeURIComponent(contextLabel)}`;
 
                   return (
                     <button
@@ -1333,9 +1335,9 @@ export function OverviewTab({
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors truncate"
-                                title={ctx.context_name}
+                                title={contextLabel}
                               >
-                                {ctx.context_name}
+                                {contextLabel}
                               </span>
                               {domains.slice(0, 2).map((d) => (
                                 <span

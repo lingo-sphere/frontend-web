@@ -1,5 +1,8 @@
+// Thẻ hiển thị hiệu quả ngữ pháp theo ngữ cảnh thực tế của học viên.
 import { Card } from "@/components/card";
-import { tUi } from '@/i18n/ui.text'
+import { useLanguage } from "@/hooks/use.language";
+import { resolveDimensionLabel } from "@/features/progress/components/progress.helpers";
+import { tUi } from "@/i18n/ui.text";
 
 export interface ContextBreakdownItem {
   context_name?: string;
@@ -20,6 +23,8 @@ export function ContextBreakdown({
   title = tUi('Hiệu quả Ngữ pháp theo Ngữ cảnh Thực tế (Contextual Fluency)'),
   onSelectContext,
 }: ContextBreakdownProps) {
+  const { isVietnamese } = useLanguage();
+
   if (!byContext || Object.keys(byContext).length === 0) {
     return null;
   }
@@ -45,6 +50,7 @@ export function ContextBreakdown({
         {Object.entries(byContext).map(([ctxKey, ctxVal]) => {
           const acc = Math.round(ctxVal.accuracy || 0);
           const color = getAccuracyColor(acc);
+          const contextLabel = resolveDimensionLabel(ctxVal.context_name, ctxKey, isVietnamese);
 
           return (
             <div
@@ -56,7 +62,7 @@ export function ContextBreakdown({
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-text-primary">
-                  {ctxVal.context_name || ctxKey}
+                  {contextLabel}
                 </span>
                 {ctxVal.cefr_level && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-primary/10 text-primary border border-primary/20">
