@@ -87,6 +87,7 @@ export interface SpeakingExercise {
   toeic_part?: number
 
   exercise_type: SpeakingExerciseType
+  context_id?: string
   context_path?: string[]
 
   prompt_text_en?: string
@@ -106,6 +107,7 @@ export interface SpeakingExercise {
   target_ipa_symbol_ids?: string[]
   target_grammar_point_ids?: string[]
   target_phonetics_knowledge_ids?: string[]
+  grammar_knowledge_id?: string
   target_grammar_knowledge_ids?: string[]
   target_phonetics_labels?: string[]
 
@@ -250,6 +252,8 @@ export interface SpeakingLearningIssue {
   accuracy?: number
   exercise_id?: string
   exercise_title?: string
+  context_id?: string
+  grammar_knowledge_id?: string
   occurred_at?: string
   review_due_at?: string
   occurrences?: number

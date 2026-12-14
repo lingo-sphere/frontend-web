@@ -37,10 +37,18 @@ export const LISTENING_SUBTYPES: Record<
 }
 
 const exerciseTabs: Record<string, ListeningTabType> = {
+  PART_1: 'PART_1',
+  LISTENING_PART_1: 'PART_1',
   PICTURE_DESCRIPTION: 'PART_1',
+  PART_2: 'PART_2',
+  LISTENING_PART_2: 'PART_2',
   QUESTION_RESPONSE: 'PART_2',
+  PART_3: 'PART_3',
+  LISTENING_PART_3: 'PART_3',
   CONVERSATION: 'PART_3',
   SHORT_CONVERSATION: 'PART_3',
+  PART_4: 'PART_4',
+  LISTENING_PART_4: 'PART_4',
   SHORT_TALK: 'PART_4',
   DICTATION: 'DICTATION',
 }
@@ -63,6 +71,7 @@ function splitParam(raw: string | null): string[] {
 export interface ListeningCatalogState {
   tab: ListeningTabType
   contexts: string[]
+  grammarIds: string[]
   difficulties: string[]
   cefrs: string[]
   subtypes: string[]
@@ -87,6 +96,7 @@ export function readListeningCatalog(
   return {
     tab,
     contexts: splitParam(params.get('context_id')),
+    grammarIds: splitParam(params.get('grammar_knowledge_id')),
     difficulties: splitParam(params.get('difficulty')).filter((item) =>
       VALID_DIFFICULTIES.has(item),
     ),
@@ -112,6 +122,7 @@ export function listeningCatalogParams(
     'exercise_type',
     'topic_name',
     'context_id',
+    'grammar_knowledge_id',
     'difficulty',
     'cefr_level',
     'subtype',
@@ -120,6 +131,7 @@ export function listeningCatalogParams(
     params.delete(key)
   params.set('tab', next.tab)
   if (next.contexts.length > 0) params.set('context_id', next.contexts.join(','))
+  if (next.grammarIds.length > 0) params.set('grammar_knowledge_id', next.grammarIds.join(','))
   if (next.difficulties.length > 0) params.set('difficulty', next.difficulties.join(','))
   if (next.cefrs.length > 0) params.set('cefr_level', next.cefrs.join(','))
   const validSubtypes = new Set(LISTENING_SUBTYPES[next.tab].map((item) => item.value))

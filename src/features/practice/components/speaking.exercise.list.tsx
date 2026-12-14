@@ -11,6 +11,7 @@ import {
   matchesPracticeContext,
   usePracticeContextsQuery,
 } from '@/features/practice/components/practice.context.select'
+import { matchesPracticeGrammar } from '@/features/practice/components/practice.grammar.select'
 import { practiceDifficultyLabel } from '@/features/practice/lib/practice-difficulty'
 import type { SpeakingExercise } from '@/features/practice/types/speaking'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
@@ -18,12 +19,25 @@ import { tUi, useUiLanguage } from '@/i18n/ui.text'
 interface SpeakingExerciseListProps {
   embedded?: boolean
   exercises: SpeakingExercise[]
+  initialContextId?: string
+  initialGrammarId?: string
+  initialTypeFilter?: string
+  onUrlFiltersChange?: (patch: {
+    context_id?: string | null
+    grammar_knowledge_id?: string | null
+    exercise_type?: string | null
+    topic_name?: string | null
+  }) => void
   onSelectExercise: (exercise: SpeakingExercise) => void
   onBack: () => void
 }
 
 export function SpeakingExerciseList({
   exercises,
+  initialContextId = '',
+  initialGrammarId = '',
+  initialTypeFilter = '',
+  onUrlFiltersChange,
   onSelectExercise,
   onBack,
   embedded = false,
@@ -32,14 +46,26 @@ export function SpeakingExerciseList({
   const isVietnamese = i18n.language.toLowerCase().startsWith('vi')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [contextFilter, setContextFilter] = useState('')
-  const [typeFilter, setTypeFilter] = useState<string>('')
+  const [localContextFilter, setLocalContextFilter] = useState(initialContextId)
+  const [localGrammarFilter, setLocalGrammarFilter] = useState(initialGrammarId)
+  const [localTypeFilter, setLocalTypeFilter] = useState<string>(initialTypeFilter)
+  const [prevInitialType, setPrevInitialType] = useState(initialTypeFilter)
   const [levelFilters, setLevelFilters] = useState<string[]>([])
   const [cefrFilters, setCefrFilters] = useState<string[]>([])
   const { data: allContexts = [] } = usePracticeContextsQuery({ domain: 'SPEAKING' })
 
   const PAGE_SIZE = 9
   const [currentPage, setCurrentPage] = useState(1)
+
+  if (prevInitialType !== initialTypeFilter) {
+    setPrevInitialType(initialTypeFilter)
+    setLocalTypeFilter(initialTypeFilter)
+    setCurrentPage(1)
+  }
+
+  const contextFilter = onUrlFiltersChange ? initialContextId : localContextFilter
+  const grammarFilter = onUrlFiltersChange ? initialGrammarId : localGrammarFilter
+  const typeFilter = localTypeFilter
 
   const typeLabels: Record<string, string> = useMemo(
     () => ({
@@ -58,6 +84,26 @@ export function SpeakingExerciseList({
     [isVietnamese],
   )
 
+  const contextGrammarExercises = useMemo(() => {
+    return exercises.filter((ex) => {
+      if (
+        contextFilter &&
+        (allContexts.length > 0 || contextFilter !== initialContextId) &&
+        !matchesPracticeContext(
+          ex as Parameters<typeof matchesPracticeContext>[0],
+          contextFilter,
+          allContexts,
+        )
+      ) {
+        return false
+      }
+      if (grammarFilter && !matchesPracticeGrammar(ex, grammarFilter)) {
+        return false
+      }
+      return true
+    })
+  }, [exercises, contextFilter, initialContextId, allContexts, grammarFilter])
+
   const speakingModeItems = useMemo<PracticeModeItem<string>[]>(() => {
     const descMap: Record<string, { vi: string; en: string; icon: typeof Mic; tone: PracticeModeTone }> = {
       READ_ALOUD: { vi: 'Đọc to đoạn văn chuẩn phát âm, trọng âm và ngữ điệu tự nhiên.', en: 'Read passages aloud with clear pronunciation and intonation.', icon: Volume2, tone: 'indigo' },
@@ -74,7 +120,7 @@ export function SpeakingExerciseList({
     }
     const orderedTypes = [
       ...Object.keys(typeLabels),
-      ...Array.from(new Set(exercises.map((ex) => ex.exercise_type).filter(Boolean))).filter(
+      ...Array.from(new Set(contextGrammarExercises.map((ex) => ex.exercise_type).filter(Boolean))).filter(
         (type) => !(type in typeLabels),
       ),
     ]
@@ -82,7 +128,7 @@ export function SpeakingExerciseList({
     const tones: PracticeModeTone[] = ['indigo', 'emerald', 'teal', 'amber', 'violet', 'rose']
     let idx = 0
     for (const type of orderedTypes) {
-      const count = exercises.filter((ex) => ex.exercise_type === type).length
+      const count = contextGrammarExercises.filter((ex) => ex.exercise_type === type).length
       if (count === 0) continue
       const label = typeLabels[type] || type
       const meta = descMap[type]
@@ -105,7 +151,7 @@ export function SpeakingExerciseList({
       idx += 1
     }
     return items
-  }, [exercises, isVietnamese, typeLabels])
+  }, [contextGrammarExercises, isVietnamese, typeLabels])
 
   const activeType = useMemo(() => {
     if (typeFilter && speakingModeItems.some((item) => item.id === typeFilter)) {
@@ -115,7 +161,7 @@ export function SpeakingExerciseList({
   }, [typeFilter, speakingModeItems])
 
   const filteredExercises = useMemo(() => {
-    return exercises.filter((ex) => {
+    return contextGrammarExercises.filter((ex) => {
       if (searchQuery.trim()) {
         const query = searchQuery.trim().toLowerCase()
         const matchesSearch =
@@ -124,22 +170,12 @@ export function SpeakingExerciseList({
           ex.topic_name?.toLowerCase().includes(query)
         if (!matchesSearch) return false
       }
-      if (
-        contextFilter &&
-        !matchesPracticeContext(
-          ex as Parameters<typeof matchesPracticeContext>[0],
-          contextFilter,
-          allContexts,
-        )
-      ) {
-        return false
-      }
       if (activeType && ex.exercise_type !== activeType) return false
       if (levelFilters.length > 0 && !levelFilters.includes(ex.difficulty_level || 'MEDIUM')) return false
       if (cefrFilters.length > 0 && !cefrFilters.includes(ex.cefr_level || '')) return false
       return true
     })
-  }, [exercises, searchQuery, contextFilter, allContexts, activeType, levelFilters, cefrFilters])
+  }, [contextGrammarExercises, searchQuery, activeType, levelFilters, cefrFilters])
 
   const totalPages = Math.max(1, Math.ceil(filteredExercises.length / PAGE_SIZE))
   const page = Math.min(currentPage, totalPages)
@@ -150,7 +186,7 @@ export function SpeakingExerciseList({
   }, [filteredExercises, page])
 
   const hasActiveFilters = Boolean(
-    searchQuery.trim() || contextFilter || levelFilters.length > 0 || cefrFilters.length > 0,
+    searchQuery.trim() || contextFilter || grammarFilter || levelFilters.length > 0 || cefrFilters.length > 0,
   )
 
   return (
@@ -183,7 +219,7 @@ export function SpeakingExerciseList({
             activeId={activeType}
             isVi={isVietnamese}
             ariaLabel={isVietnamese ? 'Chế độ luyện nói Speaking' : 'Speaking practice modes'}
-            onSelect={(val) => { setTypeFilter(val); setCurrentPage(1) }}
+            onSelect={(val) => { setLocalTypeFilter(val); setCurrentPage(1) }}
           />
         )}
 
@@ -193,8 +229,18 @@ export function SpeakingExerciseList({
           onSearchChange={(val) => { setSearchQuery(val); setCurrentPage(1) }}
           searchPlaceholder={isVietnamese ? 'Tìm kiếm bài nói...' : 'Search speaking exercises...'}
           contextId={contextFilter}
-          onContextChange={(val) => { setContextFilter(val); setCurrentPage(1) }}
+          onContextChange={(val) => {
+            setLocalContextFilter(val)
+            setCurrentPage(1)
+            onUrlFiltersChange?.({ context_id: val || null, topic_name: null })
+          }}
           contextDomain="SPEAKING"
+          grammarId={grammarFilter}
+          onGrammarChange={(val) => {
+            setLocalGrammarFilter(val)
+            setCurrentPage(1)
+            onUrlFiltersChange?.({ grammar_knowledge_id: val || null })
+          }}
           difficulty={{
             values: levelFilters,
             onValuesChange: (vals) => { setLevelFilters(vals); setCurrentPage(1) },
@@ -206,10 +252,13 @@ export function SpeakingExerciseList({
           hasActiveFilters={hasActiveFilters}
           onClearFilters={() => {
             setSearchQuery('')
-            setContextFilter('')
+            setLocalContextFilter('')
+            setLocalGrammarFilter('')
+            setLocalTypeFilter('')
             setLevelFilters([])
             setCefrFilters([])
             setCurrentPage(1)
+            onUrlFiltersChange?.({ context_id: null, grammar_knowledge_id: null, exercise_type: null, topic_name: null })
           }}
         />
       </div>

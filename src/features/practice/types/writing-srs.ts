@@ -18,8 +18,10 @@ export type WritingSrsFilter = {
   limit?: number;
 };
 export interface WritingSrsItem {
-  _id: string;
-  content_id: string;
+  _id: string
+  content_id: string
+  context_id?: string
+  grammar_knowledge_id?: string
   status: "PENDING" | "PAUSED";
   due_at: string;
   interval_days: number;

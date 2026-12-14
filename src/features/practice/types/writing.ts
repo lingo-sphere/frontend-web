@@ -100,6 +100,8 @@ export interface WritingExercise {
 
   target_lexical_item_ids?: string[]
   target_grammar_point_ids?: string[]
+  grammar_knowledge_id?: string
+  target_grammar_knowledge_ids?: string[]
 
   expected_answer?: string
   alternative_answers?: string[]

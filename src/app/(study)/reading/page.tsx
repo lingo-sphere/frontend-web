@@ -59,6 +59,7 @@ function ReadingPractice() {
   const userId = useAuthStore((state) => state.user?.user_id)
   const activeTab: ReadingType = resolveReadingTabFromSearch(params)
   const selectedContextId = params.get('context_id') || null
+  const selectedGrammarId = params.get('grammar_knowledge_id') || null
   const cefrFilterParam = params.get('cefr_level') || 'all'
   const cefrFilter = CEFR_OPTIONS.includes(cefrFilterParam as (typeof CEFR_OPTIONS)[number])
     ? cefrFilterParam
@@ -113,11 +114,12 @@ function ReadingPractice() {
     window.dispatchEvent(new CustomEvent('lingosphere:open-auth-modal'))
 
   const catalog = useQuery({
-    queryKey: ['reading-passages', activeTab, selectedContextId, cefrFilter, difficultyFilter, currentPage, ITEMS_PER_PAGE],
+    queryKey: ['reading-passages', activeTab, selectedContextId, selectedGrammarId, cefrFilter, difficultyFilter, currentPage, ITEMS_PER_PAGE],
     queryFn: () =>
       readingPracticeService.getPassages({
         reading_type: activeTab,
         context_id: selectedContextId || undefined,
+        grammar_knowledge_id: selectedGrammarId || undefined,
         cefr_level: cefrFilter === 'all' ? undefined : cefrFilter,
         difficulty_level: difficultyFilter === 'all' ? undefined : difficultyFilter,
         page: currentPage,
@@ -414,7 +416,7 @@ function ReadingPractice() {
               <button
                 type="button"
                 aria-label={isVi ? 'Xóa gợi ý lọc' : 'Dismiss filter notice'}
-                onClick={() => navigate({ topic_name: null, exercise_type: null, context_id: null, page: null })}
+                onClick={() => navigate({ topic_name: null, exercise_type: null, context_id: null, grammar_knowledge_id: null, page: null })}
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -426,7 +428,7 @@ function ReadingPractice() {
             activeTab={activeTab}
             isVi={isVi}
             activeTotalCount={catalog.data?.pagination.total}
-            onSelectTab={(tabId) => navigate({ tab: tabId, context_id: null, page: null })}
+            onSelectTab={(tabId) => navigate({ tab: tabId, page: null })}
           />
           <PracticeFilterBar
             isVietnamese={isVi}
@@ -437,6 +439,8 @@ function ReadingPractice() {
             onContextChange={(id) => navigate({ context_id: id || null, page: null })}
             contextDomain="READING"
             readingType={activeTab}
+            grammarId={selectedGrammarId || ''}
+            onGrammarChange={(id) => navigate({ grammar_knowledge_id: id || null, page: null })}
             difficulty={{
               value: difficultyFilter,
               allValue: 'all',
@@ -448,11 +452,11 @@ function ReadingPractice() {
               onChange: (val) => navigate({ cefr_level: val === 'all' ? null : val, page: null }),
             }}
             hasActiveFilters={Boolean(
-              selectedContextId || difficultyFilter !== 'all' || cefrFilter !== 'all' || searchQuery.trim(),
+              selectedContextId || selectedGrammarId || difficultyFilter !== 'all' || cefrFilter !== 'all' || searchQuery.trim(),
             )}
             onClearFilters={() => {
               setSearchQuery('')
-              navigate({ context_id: null, difficulty_level: null, cefr_level: null, page: null })
+              navigate({ context_id: null, grammar_knowledge_id: null, topic_name: null, exercise_type: null, difficulty_level: null, cefr_level: null, page: null })
             }}
           />
           {(() => {

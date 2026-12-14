@@ -27,6 +27,7 @@ interface WritingMistakeCardProps {
   stateLabel: string
   formattedDueDate: string
   onOpenDetail: (id: string) => void
+  onPracticeTopic?: (item: WritingSrsItem) => void
   onTogglePause: (id: string, paused: boolean) => void
 }
 
@@ -88,6 +89,7 @@ export function WritingMistakeCard({
   stateLabel,
   formattedDueDate,
   onOpenDetail,
+  onPracticeTopic,
   onTogglePause,
 }: WritingMistakeCardProps) {
   const isPaused = item.status === 'PAUSED'
@@ -281,40 +283,53 @@ export function WritingMistakeCard({
           <div className="h-[1px] flex-1 bg-border/40" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 w-full">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => onTogglePause(item._id, !isPaused)}
-            className="w-full text-[11px] font-bold border-border/80 hover:border-amber-500/50 hover:bg-amber-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
-          >
-            {isPaused ? (
-              <Play size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            ) : (
-              <Pause size={12} className="text-text-secondary shrink-0" />
-            )}
-            <span className="truncate">
-              {isPaused
-                ? vi
-                  ? 'Tiếp tục'
-                  : 'Resume'
-                : vi
-                  ? 'Tạm dừng'
-                  : 'Pause'}
-            </span>
-          </Button>
+        <div className="flex flex-col gap-2 w-full">
+          {onPracticeTopic && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPracticeTopic(item)}
+              className="w-full text-[11px] font-bold border-amber-500/40 hover:border-amber-500 hover:bg-amber-500/10 text-amber-800 dark:text-amber-300 h-8.5 rounded-xl truncate cursor-pointer transition-all"
+            >
+              <Target size={12} className="shrink-0" />
+              <span className="truncate">{vi ? 'Luyện đề cùng ngữ cảnh' : 'Practice matching tasks'}</span>
+            </Button>
+          )}
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => onTogglePause(item._id, !isPaused)}
+              className="w-full text-[11px] font-bold border-border/80 hover:border-amber-500/50 hover:bg-amber-500/5 text-text-primary h-8.5 rounded-xl truncate cursor-pointer transition-all"
+            >
+              {isPaused ? (
+                <Play size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <Pause size={12} className="text-text-secondary shrink-0" />
+              )}
+              <span className="truncate">
+                {isPaused
+                  ? vi
+                    ? 'Tiếp tục'
+                    : 'Resume'
+                  : vi
+                    ? 'Tạm dừng'
+                    : 'Pause'}
+              </span>
+            </Button>
 
-          <Button
-            size="sm"
-            onClick={() => onOpenDetail(item._id)}
-            className="w-full text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-8.5 rounded-xl shadow-md shadow-amber-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
-          >
-            <span className="truncate">
-              {vi ? 'Chi tiết & luyện' : 'Practice'}
-            </span>
-            <ArrowRight size={12} className="shrink-0" />
-          </Button>
+            <Button
+              size="sm"
+              onClick={() => onOpenDetail(item._id)}
+              className="w-full text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white h-8.5 rounded-xl shadow-md shadow-amber-900/20 truncate cursor-pointer transition-all hover:scale-102 active:scale-98"
+            >
+              <span className="truncate">
+                {vi ? 'Chi tiết & luyện' : 'Practice'}
+              </span>
+              <ArrowRight size={12} className="shrink-0" />
+            </Button>
+          </div>
         </div>
       </div>
     </article>

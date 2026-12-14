@@ -1,7 +1,7 @@
 // Trang luyện viết tiếng Anh với chủ đề đa dạng, lưu bản nháp và chấm điểm bài luận AI.
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { WritingExerciseList } from '@/features/practice/components/writing.exercise.list'
 import { WritingExerciseDetail } from '@/features/practice/components/writing.exercise.detail'
@@ -97,18 +97,23 @@ export default function WritingAppPage() {
   const searchParams = useSearchParams()
   const navigate = useNavigate()
   const requestedContextId = searchParams?.get('context_id') || ''
+  const requestedGrammarId = searchParams?.get('grammar_knowledge_id') || ''
+  const requestedExerciseType = searchParams?.get('exercise_type') || ''
   const requestedTopicName = searchParams?.get('topic_name') || ''
-  const contextMatchedExercises = requestedContextId
-    ? exerciseList.filter((item) => {
-        const meta = item as typeof item & { context_id?: string; topic_id?: string }
-        const ctxId = meta.context_id || meta.topic_id
-        return Boolean(ctxId) && ctxId === requestedContextId
-      })
-    : []
-  const displayedExercises =
-    requestedContextId && contextMatchedExercises.length > 0
-      ? contextMatchedExercises
-      : exerciseList
+  const syncUrlFilters = useCallback((patch: {
+    context_id?: string | null
+    grammar_knowledge_id?: string | null
+    exercise_type?: string | null
+    topic_name?: string | null
+  }) => {
+    const next = new URLSearchParams(searchParams?.toString() || '')
+    for (const [key, value] of Object.entries(patch)) {
+      if (!value) next.delete(key)
+      else next.set(key, value)
+    }
+    const qs = next.toString()
+    navigate(qs ? `/writing?${qs}` : '/writing', { replace: true })
+  }, [searchParams, navigate])
   const [drafts, setDrafts] = useState<WritingDraftSummary[]>([])
   const draftScrollRef = useRef<HTMLDivElement | null>(null)
   const exerciseListRef = useRef(exerciseList)
@@ -232,14 +237,20 @@ export default function WritingAppPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {requestedContextId && (
+            {(requestedContextId || requestedGrammarId) && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
                 <span>
-                  {displayedExercises.length > 0
-                    ? (vi ? `Đang lọc ${displayedExercises.length} bài viết theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${displayedExercises.length} writing exercises for this context.`)
-                    : (vi ? `Chưa có bài viết nào cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : 'No writing exercises found for this context yet.')}
+                  {exerciseList.length > 0
+                    ? (vi ? `Đang lọc ${exerciseList.length} bài viết phù hợp${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${exerciseList.length} matching writing exercises${requestedTopicName ? ` (${requestedTopicName})` : ''}.`)
+                    : (vi ? `Chưa có bài viết nào khớp bộ lọc${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `No writing exercises match the selected filters${requestedTopicName ? ` (${requestedTopicName})` : ''}.`)}
                 </span>
-                <Button size="sm" variant="outline" onClick={() => navigate('/writing')}>{vi ? 'Xem tất cả' : 'Show all'}</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => syncUrlFilters({ context_id: null, grammar_knowledge_id: null, exercise_type: null, topic_name: null })}
+                >
+                  {vi ? 'Xem tất cả' : 'Show all'}
+                </Button>
               </div>
             )}
             {drafts.length > 0 && (
@@ -322,7 +333,16 @@ export default function WritingAppPage() {
                 </div>
               </section>
             )}
-            <WritingExerciseList embedded exercises={displayedExercises} onSelectExercise={handleSelectExercise} onBack={handleGoHome} />
+            <WritingExerciseList
+              embedded
+              exercises={exerciseList}
+              initialContextId={requestedContextId}
+              initialGrammarId={requestedGrammarId}
+              initialTypeFilter={requestedExerciseType}
+              onUrlFiltersChange={syncUrlFilters}
+              onSelectExercise={handleSelectExercise}
+              onBack={handleGoHome}
+            />
           </div>
         )}
         </TabPanelContent>

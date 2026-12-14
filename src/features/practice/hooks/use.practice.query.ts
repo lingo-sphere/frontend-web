@@ -19,7 +19,7 @@ export function useListeningPracticeItemsQuery(params?: { difficulty?: string; c
   })
 }
 
-export function useSpeakingExercisesQuery(params?: { part?: number; exercise_type?: string; context_id?: string; cefr_level?: string; difficulty_level?: string }, enabled = true) {
+export function useSpeakingExercisesQuery(params?: { part?: number; exercise_type?: string; context_id?: string; grammar_knowledge_id?: string; cefr_level?: string; difficulty_level?: string }, enabled = true) {
   return useQuery<BackendSpeakingExercise[]>({
     queryKey: practiceKeys.speaking(params),
     queryFn: () => practiceService.getSpeakingExercises(params),
@@ -29,7 +29,7 @@ export function useSpeakingExercisesQuery(params?: { part?: number; exercise_typ
 }
 
 export function useWritingExercisesQuery(
-  params?: { writing_level?: string; exercise_type?: string; context_id?: string },
+  params?: { writing_level?: string; exercise_type?: string; context_id?: string; grammar_knowledge_id?: string },
   enabled = true,
 ) {
   return useQuery<BackendWritingExercise[]>({

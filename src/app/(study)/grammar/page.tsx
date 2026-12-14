@@ -89,16 +89,16 @@ export default function GrammarAppPage() {
     enabled: activeTab === "practice" && !sessionId,
   });
   const topicsQuery = useQuery({
-    queryKey: ["grammar-topics", userId, selectedLevel, "authenticated-progress"],
-    queryFn: () => grammarPracticeService.getTopics(selectedLevel, userId),
+    queryKey: ["grammar-topics", userId, selectedLevel, targetContextId || "", "authenticated-progress"],
+    queryFn: () => grammarPracticeService.getTopics(selectedLevel, userId, targetContextId || undefined),
     enabled: activeTab === "practice" && !sessionId,
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
   const targetedTopicsQuery = useQuery({
-    queryKey: ["grammar-topics-all", userId, "authenticated-progress"],
-    queryFn: () => grammarPracticeService.getTopics(undefined, userId),
-    enabled: activeTab === "practice" && !sessionId && (hasTargetedLookup || Boolean(searchQuery.trim())),
+    queryKey: ["grammar-topics-all", userId, targetContextId || "", "authenticated-progress"],
+    queryFn: () => grammarPracticeService.getTopics(undefined, userId, targetContextId || undefined),
+    enabled: activeTab === "practice" && !sessionId && (hasTargetedLookup || Boolean(targetContextId) || Boolean(searchQuery.trim())),
     staleTime: 60_000,
   });
   const sessionQuery = useQuery({
@@ -204,6 +204,7 @@ export default function GrammarAppPage() {
         ? await speakingGrammarService.start(source.attempt_id, source.issue_id, startKey.current.value, source.source_kind)
         : await grammarPracticeService.createSession({
         grammar_knowledge_id: topic._id,
+        context_id: targetContextId || undefined,
         cefr_level: topic.cefr_level,
         question_count: 10,
         session_key: startKey.current.value,
@@ -461,6 +462,30 @@ export default function GrammarAppPage() {
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={isVietnamese ? "Tìm kiếm chủ điểm ngữ pháp..." : "Search grammar topics..."}
+            contextId={targetContextId || ""}
+            onContextChange={(id) => navigateView({ context_id: id || null })}
+            contextDomain="GRAMMAR"
+            grammarId={targetGrammarId || recommendedGrammarTopic?._id || ""}
+            onGrammarChange={(id) =>
+              navigateView({
+                grammar_knowledge_id: id || null,
+                topic: null,
+                topic_code: null,
+                topic_name: null,
+              })
+            }
+            hasActiveFilters={Boolean(targetContextId || hasTargetedLookup || searchQuery.trim())}
+            onClearFilters={() => {
+              setSearchQuery("");
+              navigateView({
+                grammar_knowledge_id: null,
+                topic: null,
+                topic_code: null,
+                context_id: null,
+                topic_name: null,
+                exercise_type: null,
+              });
+            }}
           />
 
           {(() => {
@@ -472,12 +497,25 @@ export default function GrammarAppPage() {
                 .replace(/đ/g, "d");
             const q = normalize(searchQuery.trim());
             const isSearching = Boolean(q);
+            const isFilteringAcrossLevels = isSearching || hasTargetedLookup || Boolean(targetContextId);
             const sourceTopics =
-              isSearching && targetedTopicsQuery.data?.length
+              isFilteringAcrossLevels && targetedTopicsQuery.data
                 ? targetedTopicsQuery.data
                 : topics;
 
             const matchedTopics = sourceTopics.filter((topic) => {
+              if (hasTargetedLookup) {
+                if (recommendedGrammarTopic) {
+                  if (topic._id !== recommendedGrammarTopic._id) return false;
+                } else if (targetGrammarId) {
+                  if (topic._id !== targetGrammarId) return false;
+                } else if (targetTopicCode) {
+                  if (normalize(topic.code || "") !== normalize(targetTopicCode)) return false;
+                } else if (targetTopicName) {
+                  const hayName = normalize(`${topic.name_vi || ""} ${topic.name_en || ""} ${topic.code || ""}`);
+                  if (!hayName.includes(normalize(targetTopicName))) return false;
+                }
+              }
               if (q) {
                 const hay = normalize(
                   `${topic.name_vi || ""} ${topic.name_en || ""} ${topic.code || ""} ${topic.description_vi || ""}`,
@@ -501,7 +539,7 @@ export default function GrammarAppPage() {
                   {isVietnamese ? "Thử lại" : "Retry"}
                 </Button>
               </div>
-            ) : isLoadingTopics || (isSearching && targetedTopicsQuery.isPending) ? (
+            ) : (isFilteringAcrossLevels ? targetedTopicsQuery.isPending : isLoadingTopics) ? (
               <CardsGridSkeleton count={6} />
             ) : (
               <>
@@ -547,10 +585,10 @@ export default function GrammarAppPage() {
                         className="mx-auto mb-2 text-text-tertiary opacity-40"
                       />
                       <p className="text-sm text-text-secondary">
-                        {isSearching
+                        {isFilteringAcrossLevels
                           ? isVietnamese
-                            ? "Không tìm thấy chủ điểm ngữ pháp phù hợp."
-                            : "No matching grammar topics found."
+                            ? "Không tìm thấy chủ điểm ngữ pháp phù hợp với bộ lọc."
+                            : "No matching grammar topics found for the selected filters."
                           : isVietnamese
                             ? "Chưa có bài tập cho cấp độ này."
                             : "No exercises available for this level."}

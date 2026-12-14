@@ -9,6 +9,7 @@ import {
   PracticeContextSelect,
   type PracticeContextDomain,
 } from '@/features/practice/components/practice.context.select'
+import { PracticeGrammarSelect } from '@/features/practice/components/practice.grammar.select'
 
 const CEFR_OPTIONS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
 
@@ -23,6 +24,10 @@ export interface PracticeFilterBarProps {
   onContextIdsChange?: (contextIds: string[]) => void
   contextDomain?: PracticeContextDomain
   readingType?: string
+  grammarId?: string
+  onGrammarChange?: (grammarId: string) => void
+  grammarIds?: string[]
+  onGrammarIdsChange?: (grammarIds: string[]) => void
   difficulty?: {
     values?: string[]
     onValuesChange?: (values: string[]) => void
@@ -54,6 +59,10 @@ export function PracticeFilterBar({
   onContextIdsChange,
   contextDomain,
   readingType,
+  grammarId,
+  onGrammarChange,
+  grammarIds,
+  onGrammarIdsChange,
   difficulty,
   cefr,
   extraFilters,
@@ -64,7 +73,15 @@ export function PracticeFilterBar({
   const diffAll = difficulty?.allValue ?? 'ALL'
   const cefrAll = cefr?.allValue ?? 'ALL'
   const showFilterRow = Boolean(
-    onContextChange || onContextIdsChange || difficulty || cefr || extraFilters || rightAction || (hasActiveFilters && onClearFilters),
+    onContextChange ||
+      onContextIdsChange ||
+      onGrammarChange ||
+      onGrammarIdsChange ||
+      difficulty ||
+      cefr ||
+      extraFilters ||
+      rightAction ||
+      (hasActiveFilters && onClearFilters),
   )
 
   return (
@@ -106,6 +123,17 @@ export function PracticeFilterBar({
               isVietnamese={vi}
               domain={contextDomain}
               readingType={readingType}
+            />
+          )}
+
+          {(onGrammarIdsChange || onGrammarChange) && (
+            <PracticeGrammarSelect
+              multiple={Boolean(onGrammarIdsChange)}
+              values={grammarIds}
+              onValuesChange={onGrammarIdsChange}
+              value={grammarId || ''}
+              onChange={onGrammarChange}
+              isVietnamese={vi}
             />
           )}
 

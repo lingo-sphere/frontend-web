@@ -586,12 +586,18 @@ export default function MistakeVaultPage() {
                       onDrillTopic={(topic) => setActiveDrillTopic(topic)}
                       onPracticeTopic={(m) => {
                         const snapshot = m.classification_snapshot
-                        const domain = (
-                          snapshot?.domain || 'LISTENING'
-                        ).toUpperCase()
                         const contextId = snapshot?.context_id || ''
                         const grammarKnowledgeId = snapshot?.grammar_knowledge_id || ''
                         const exerciseType = snapshot?.exercise_type || ''
+                        const rawDomain = (snapshot?.domain || '').toUpperCase()
+                        const domain =
+                          rawDomain && rawDomain !== 'GENERAL'
+                            ? rawDomain
+                            : m.question_data?.listening_review
+                              ? 'LISTENING'
+                              : grammarKnowledgeId
+                                ? 'GRAMMAR'
+                                : 'LISTENING'
                         const rawTopic = m.topic_name_vi || m.topic_tags?.[0] || ''
                         const topicName =
                           rawTopic &&
@@ -600,9 +606,9 @@ export default function MistakeVaultPage() {
                             ? rawTopic
                             : ''
 
-                        if (!contextId && !(domain === 'GRAMMAR' && grammarKnowledgeId)) {
+                        if (!contextId && !grammarKnowledgeId && !(domain === 'GRAMMAR' && topicName)) {
                           toast.warning(
-                            isVi ? 'Câu hỏi này chưa được gắn chủ đề luyện tập cụ thể.' : 'This question is not linked to a specific practice topic.'
+                            isVi ? 'Câu hỏi này chưa được gắn ngữ cảnh hoặc chủ điểm ngữ pháp cụ thể.' : 'This question is not linked to a specific practice context or grammar point.'
                           )
                           return
                         }

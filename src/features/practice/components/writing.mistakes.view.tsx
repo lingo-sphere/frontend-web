@@ -633,6 +633,26 @@ export function WritingMistakesView() {
                     setActionError("");
                     setDetailId(id);
                   }}
+                  onPracticeTopic={(writingItem) => {
+                    const primaryCtx = (writingItem.writing.context_stats || []).find(
+                      (c) => c.context_id && c.context_id !== "GENERAL"
+                    );
+                    const contextId =
+                      (writingItem.context_id && writingItem.context_id !== "GENERAL"
+                        ? writingItem.context_id
+                        : primaryCtx?.context_id) || "";
+                    const grammarKnowledgeId = writingItem.grammar_knowledge_id || "";
+                    const topicName =
+                      (vi ? primaryCtx?.name : primaryCtx?.name_en) ||
+                      primaryCtx?.name ||
+                      label(writingItem);
+                    const query = new URLSearchParams();
+                    if (contextId) query.set("context_id", contextId);
+                    if (grammarKnowledgeId) query.set("grammar_knowledge_id", grammarKnowledgeId);
+                    if (topicName) query.set("topic_name", topicName);
+                    const qs = query.toString();
+                    navigate(qs ? `/writing?${qs}` : "/writing");
+                  }}
                   onTogglePause={(id, paused) => pause.mutate({ id, paused })}
                 />
               ))}
@@ -669,6 +689,7 @@ export function WritingMistakesView() {
                     vi ? "Lỗi" : "Errors",
                     vi ? "Dùng đúng được quan sát" : "Observed correct use",
                     vi ? "Độc lập đủ điều kiện" : "Eligible independent use",
+                    vi ? "Thao tác" : "Action",
                   ].map((text) => (
                     <th key={text} className="p-2.5 font-semibold">
                       {text}
@@ -677,23 +698,42 @@ export function WritingMistakesView() {
                 </tr>
               </thead>
               <tbody>
-                {classifiedContexts.map((ctx) => (
-                  <tr
-                    key={ctx._id}
-                    className="border-t border-border/70 text-text-primary"
-                  >
-                    <td className="p-2.5 font-medium">
-                      {(vi ? ctx.name : ctx.name_en) ||
-                        ctx.name ||
-                        (vi ? "Ngữ cảnh đã lưu" : "Saved context")}
-                    </td>
-                    <td className="p-2.5 tabular-nums">{ctx.errors}</td>
-                    <td className="p-2.5 tabular-nums">{ctx.applications}</td>
-                    <td className="p-2.5 tabular-nums">
-                      {ctx.independent_successes}
-                    </td>
-                  </tr>
-                ))}
+                {classifiedContexts.map((ctx) => {
+                  const ctxLabel =
+                    (vi ? ctx.name : ctx.name_en) ||
+                    ctx.name ||
+                    (vi ? "Ngữ cảnh đã lưu" : "Saved context");
+                  return (
+                    <tr
+                      key={ctx._id}
+                      className="border-t border-border/70 text-text-primary"
+                    >
+                      <td className="p-2.5 font-medium">{ctxLabel}</td>
+                      <td className="p-2.5 tabular-nums">{ctx.errors}</td>
+                      <td className="p-2.5 tabular-nums">{ctx.applications}</td>
+                      <td className="p-2.5 tabular-nums">
+                        {ctx.independent_successes}
+                      </td>
+                      <td className="p-2.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const query = new URLSearchParams({
+                              context_id: ctx._id,
+                              topic_name: ctxLabel,
+                            });
+                            navigate(`/writing?${query.toString()}`);
+                          }}
+                          className="h-7 rounded-lg px-2.5 text-xs font-bold gap-1 cursor-pointer"
+                        >
+                          <span>{vi ? "Luyện đề" : "Practice"}</span>
+                          <ArrowRight size={11} />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

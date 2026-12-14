@@ -111,7 +111,7 @@ export default function ListeningAppPage() {
   const isVietnamese = i18n.language === "vi";
 
   const catalog = readListeningCatalog(new URLSearchParams(searchParams.toString()));
-  const { tab: activeTab, contexts: selectedContextIds, page, difficulties: difficultyFilters, cefrs: cefrFilters, subtypes: subTypeFilters } = catalog;
+  const { tab: activeTab, contexts: selectedContextIds, grammarIds: selectedGrammarIds, page, difficulties: difficultyFilters, cefrs: cefrFilters, subtypes: subTypeFilters } = catalog;
   const [activeWorkspace, setActiveWorkspace] = useState<ActiveWorkspace>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const userId = useAuthStore(state => state.user?.user_id);
@@ -141,6 +141,7 @@ export default function ListeningAppPage() {
     window.history.pushState(null, "", `${window.location.pathname}?${next}${window.location.hash}`);
   };
   const setPage = (next: number) => updateCatalog({ page: next });
+  const setGrammarFilters = (grammarIds: string[]) => updateCatalog({ grammarIds, page: 1 });
   const setDifficultyFilters = (difficulties: string[]) => updateCatalog({ difficulties, page: 1 });
   const setCefrFilters = (cefrs: string[]) => updateCatalog({ cefrs, page: 1 });
   const setSubTypeFilters = (subtypes: string[]) => updateCatalog({ subtypes, page: 1 });
@@ -162,6 +163,7 @@ export default function ListeningAppPage() {
       page: 1,
       limit: ITEMS_PER_PAGE,
       ...(selectedContextIds.length > 0 ? { context_id: selectedContextIds.join(',') } : {}),
+      ...(selectedGrammarIds.length > 0 ? { grammar_knowledge_id: selectedGrammarIds.join(',') } : {}),
       ...(difficultyFilters.length > 0 ? { difficulty: difficultyFilters.join(',') } : {}),
       ...(cefrFilters.length > 0 ? { cefr_level: cefrFilters.join(',') } : {}),
     };
@@ -203,6 +205,7 @@ export default function ListeningAppPage() {
     page,
     limit: ITEMS_PER_PAGE,
     ...(selectedContextIds.length > 0 ? { context_id: selectedContextIds.join(',') } : {}),
+    ...(selectedGrammarIds.length > 0 ? { grammar_knowledge_id: selectedGrammarIds.join(',') } : {}),
     ...(difficultyFilters.length > 0 ? { difficulty: difficultyFilters.join(',') } : {}),
     ...(cefrFilters.length > 0 ? { cefr_level: cefrFilters.join(',') } : {}),
     ...(subTypeCsv
@@ -316,8 +319,8 @@ export default function ListeningAppPage() {
     const retry = { PART_1: refetchPart1, PART_2: refetchPart2, PART_3: refetchPart3, PART_4: refetchPart4, DICTATION: refetchDictation };
     void retry[activeTab]();
   };
-  const handleClearFilters = () => updateCatalog({ contexts: [], difficulties: [], cefrs: [], subtypes: [], page: 1 });
-  const hasActiveFilters = difficultyFilters.length > 0 || cefrFilters.length > 0 || subTypeFilters.length > 0 || selectedContextIds.length > 0;
+  const handleClearFilters = () => updateCatalog({ contexts: [], grammarIds: [], difficulties: [], cefrs: [], subtypes: [], page: 1 });
+  const hasActiveFilters = difficultyFilters.length > 0 || cefrFilters.length > 0 || subTypeFilters.length > 0 || selectedContextIds.length > 0 || selectedGrammarIds.length > 0;
 
   const categoryName = (tab: TabId, value?: string) => {
     const item = LISTENING_SUBTYPES[tab].find(option => option.value === value);
@@ -529,6 +532,8 @@ export default function ListeningAppPage() {
             contextIds={selectedContextIds}
             onContextIdsChange={(contexts) => updateCatalog({ contexts, page: 1 })}
             contextDomain="LISTENING"
+            grammarIds={selectedGrammarIds}
+            onGrammarIdsChange={setGrammarFilters}
             difficulty={{
               values: difficultyFilters,
               onValuesChange: setDifficultyFilters,

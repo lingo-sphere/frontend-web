@@ -83,7 +83,7 @@ export const practiceService = {
     return api.post(API_CONFIG.ENDPOINTS.PRACTICE.LISTENING_DICTATION_SUBMIT, payload)
   },
 
-  async getSpeakingExercises(params?: { part?: number; exercise_type?: string; context_id?: string; cefr_level?: string; difficulty_level?: string }): Promise<BackendSpeakingExercise[]> {
+  async getSpeakingExercises(params?: { part?: number; exercise_type?: string; context_id?: string; grammar_knowledge_id?: string; cefr_level?: string; difficulty_level?: string }): Promise<BackendSpeakingExercise[]> {
     return api.get<BackendSpeakingExercise[]>(
       API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING,
       params as Record<string, unknown>,
@@ -180,7 +180,7 @@ export const practiceService = {
     return api.get(API_CONFIG.ENDPOINTS.PRACTICE.SPEAKING_PROFILE(userId))
   },
 
-  async getWritingExercises(params?: { writing_level?: string; exercise_type?: string; context_id?: string }): Promise<BackendWritingExercise[]> {
+  async getWritingExercises(params?: { writing_level?: string; exercise_type?: string; context_id?: string; grammar_knowledge_id?: string }): Promise<BackendWritingExercise[]> {
     return api.get<BackendWritingExercise[]>(
       API_CONFIG.ENDPOINTS.PRACTICE.WRITING,
       params as Record<string, unknown>,

@@ -38,9 +38,10 @@ export const grammarPracticeService = {
   /**
    * Lấy danh sách chủ điểm ngữ pháp theo level
    */
-  async getTopics(level?: string, userId?: string): Promise<GrammarTopicItem[]> {
+  async getTopics(level?: string, userId?: string, contextId?: string): Promise<GrammarTopicItem[]> {
     const params = new URLSearchParams()
     if (level) params.append('level', level)
+    if (contextId) params.append('context_id', contextId)
     const queryString = params.toString() ? `?${params.toString()}` : ''
     const path = userId ? '/practice/grammar/progress/topics' : '/practice/grammar/topics'
     return api.get<GrammarTopicItem[]>(`${path}${queryString}`)
@@ -50,8 +51,14 @@ export const grammarPracticeService = {
    * Tạo phiên luyện tập ngữ pháp mới
    */
   async createSession(params: CreateGrammarSessionParams): Promise<GrammarSession> {
-    const { grammar_knowledge_id, cefr_level, question_count, session_key } = params
-    const payload = { grammar_knowledge_id, cefr_level, question_count, session_key }
+    const { grammar_knowledge_id, context_id, cefr_level, question_count, session_key } = params
+    const payload = {
+      grammar_knowledge_id,
+      ...(context_id ? { context_id } : {}),
+      cefr_level,
+      question_count,
+      session_key,
+    }
     return api.post<GrammarSession>('/practice/grammar/sessions', payload)
   },
 

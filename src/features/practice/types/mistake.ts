@@ -186,6 +186,8 @@ export interface SpeakingSrsDueExercise {
     test_type?: string
   } | null
   recommended_exercise_id?: string | null
+  context_id?: string
+  grammar_knowledge_id?: string
 }
 
 export interface SpeakingMispronouncedWord {
@@ -240,6 +242,8 @@ export interface SpeakingGrammarError {
     test_type?: string
   } | null
   recommended_exercise_id?: string | null
+  context_id?: string
+  grammar_knowledge_id?: string
 }
 
 export interface SpeakingContextImprovement {

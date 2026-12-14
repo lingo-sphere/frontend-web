@@ -76,6 +76,7 @@ export function useSpeakingWorkspace() {
   const searchParams = useSearchParams()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const requestedContextId = searchParams?.get('context_id') || ''
+  const requestedGrammarId = searchParams?.get('grammar_knowledge_id') || ''
   const pageParam = Number(searchParams?.get('page') || 1)
   const historyPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
   const [historySort, setHistorySort] = useState<'recent' | 'highest' | 'lowest'>('recent')
@@ -117,8 +118,15 @@ export function useSpeakingWorkspace() {
     playbackPosition: 0,
   })
 
+  const speakingExerciseQueryParams =
+    requestedContextId || requestedGrammarId
+      ? {
+          ...(requestedContextId ? { context_id: requestedContextId } : {}),
+          ...(requestedGrammarId ? { grammar_knowledge_id: requestedGrammarId } : {}),
+        }
+      : undefined
   const { data: rawSpeakingExercises = [], isLoading: isLoadingExercises, error: exercisesError, refetch: refetchExercises } = useSpeakingExercisesQuery(
-    requestedContextId ? { context_id: requestedContextId } : undefined
+    speakingExerciseQueryParams
   )
   const { data: userSpeakingProfile } = useSpeakingProfileQuery()
   const { data: remoteAttempts = [], isLoading: isLoadingStatsAttempts, error: statsAttemptsError, refetch: refetchStatsAttempts } = useSpeakingAttemptsQuery(50)
@@ -177,6 +185,9 @@ export function useSpeakingWorkspace() {
       expected_keywords: (item as any).expected_keywords || [],
       expected_structure: (item as any).expected_structure || [],
       target_lexical_item_ids: (item.target_lexical_item_ids as string[]) || [],
+      grammar_knowledge_id: typeof (item as Record<string, unknown>).grammar_knowledge_id === 'string'
+        ? String((item as Record<string, unknown>).grammar_knowledge_id)
+        : undefined,
       target_grammar_knowledge_ids: (item.target_grammar_knowledge_ids as string[]) || [],
       target_phonetics_labels: (item.target_phonetics_labels as string[]) || [],
       target_phonetics_knowledge_ids: (item as any).target_phonetics_knowledge_ids || [],

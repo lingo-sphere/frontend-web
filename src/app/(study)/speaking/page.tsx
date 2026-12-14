@@ -2,8 +2,8 @@
 'use client'
 
 import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
-import { useState } from 'react'
-import { useSearchParams } from '@/lib/navigation'
+import { useState, useCallback } from 'react'
+import { useNavigate, useSearchParams } from '@/lib/navigation'
 import { SpeakingExerciseList } from '@/features/practice/components/speaking.exercise.list'
 import { SpeakingWorkspace } from '@/features/practice/components/speaking.workspace'
 import { SpeakingResult } from '@/features/practice/components/speaking.result'
@@ -47,20 +47,27 @@ export default function SpeakingAppPage() {
   const vi = i18n.language.toLowerCase().startsWith('vi')
   const [practiceFocus, setPracticeFocus] = useState('')
   const searchParams = useSearchParams()
+  const navigate = useNavigate()
   const requestedExercise = searchParams?.get('exercise_id'), requestedFocus = searchParams?.get('focus')?.slice(0, 1500) || ''
   const requestedContextId = searchParams?.get('context_id') || ''
+  const requestedGrammarId = searchParams?.get('grammar_knowledge_id') || ''
+  const requestedExerciseType = searchParams?.get('exercise_type') || ''
   const requestedTopicName = searchParams?.get('topic_name') || ''
-  const contextMatchedExercises = requestedContextId
-    ? exerciseList.filter((item) => {
-        const meta = item as typeof item & { context_id?: string; topic_id?: string }
-        const ctxId = meta.context_id || meta.topic_id
-        return Boolean(ctxId) && ctxId === requestedContextId
-      })
-    : []
-  const displayedExercises =
-    requestedContextId && contextMatchedExercises.length > 0
-      ? contextMatchedExercises
-      : exerciseList
+
+  const syncUrlFilters = useCallback((patch: {
+    context_id?: string | null
+    grammar_knowledge_id?: string | null
+    exercise_type?: string | null
+    topic_name?: string | null
+  }) => {
+    const next = new URLSearchParams(searchParams?.toString() || '')
+    for (const [key, value] of Object.entries(patch)) {
+      if (!value) next.delete(key)
+      else next.set(key, value)
+    }
+    const qs = next.toString()
+    navigate(qs ? `/speaking?${qs}` : '/speaking', { replace: true })
+  }, [searchParams, navigate])
 
   if (view === 'home' || view === 'list' || view === 'history') {
     const history = view === 'history'
@@ -131,19 +138,29 @@ export default function SpeakingAppPage() {
             />
           ) : (
             <div className="space-y-4">
-              {requestedContextId && (
+              {(requestedContextId || requestedGrammarId) && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
                   <span>
-                    {displayedExercises.length > 0
-                      ? (vi ? `Đang lọc ${displayedExercises.length} bài nói theo ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${displayedExercises.length} speaking exercises for this context.`)
-                      : (vi ? `Chưa có bài nói nào cho ngữ cảnh${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : 'No speaking exercises found for this context yet.')}
+                    {exerciseList.length > 0
+                      ? (vi ? `Đang lọc ${exerciseList.length} bài nói phù hợp${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `Showing ${exerciseList.length} matching speaking exercises${requestedTopicName ? ` (${requestedTopicName})` : ''}.`)
+                      : (vi ? `Chưa có bài nói nào khớp bộ lọc${requestedTopicName ? ` (${requestedTopicName})` : ''}.` : `No speaking exercises match the selected filters${requestedTopicName ? ` (${requestedTopicName})` : ''}.`)}
                   </span>
-                  <Button size="sm" variant="outline" onClick={handleGoList}>{vi ? 'Xem tất cả' : 'Show all'}</Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => syncUrlFilters({ context_id: null, grammar_knowledge_id: null, exercise_type: null, topic_name: null })}
+                  >
+                    {vi ? 'Xem tất cả' : 'Show all'}
+                  </Button>
                 </div>
               )}
               <SpeakingExerciseList
                 embedded
-                exercises={displayedExercises}
+                exercises={exerciseList}
+                initialContextId={requestedContextId}
+                initialGrammarId={requestedGrammarId}
+                initialTypeFilter={requestedExerciseType}
+                onUrlFiltersChange={syncUrlFilters}
                 onSelectExercise={(exercise) => {
                   setPracticeFocus(requestedExercise === exercise.id ? requestedFocus : '')
                   handleSelectExercise(exercise)

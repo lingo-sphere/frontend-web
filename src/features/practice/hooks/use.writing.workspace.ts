@@ -94,6 +94,8 @@ function mapBackendToWritingExercise(item: any): WritingExercise {
     guiding_questions: item.guiding_questions || [],
     guiding_questions_vi: item.guiding_questions_vi || [],
     keywords: item.keywords || [],
+    grammar_knowledge_id: item.grammar_knowledge_id,
+    target_grammar_knowledge_ids: Array.isArray(item.target_grammar_knowledge_ids) ? item.target_grammar_knowledge_ids : [],
     min_words: item.min_words ?? 45,
     max_words: item.max_words ?? 85,
     difficulty_level: resolvePracticeDifficulty(item.difficulty_level, item.writing_level, item.cefr_level),
@@ -167,6 +169,7 @@ export function useWritingWorkspace() {
   const pageParam = Number(searchParams.get('page') || 1)
   const historyPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1
   const requestedContextId = searchParams.get('context_id') || ''
+  const requestedGrammarId = searchParams.get('grammar_knowledge_id') || ''
   const [historyStandard, setHistoryStandard] = useState<'all' | 'TOEIC' | 'PRACTICAL'>('all')
   const [historyLevel, setHistoryLevel] = useState<'all' | WritingLevel>('all')
   const [historySort, setHistorySort] = useState<'recent' | 'highest_score' | 'lowest_score'>('recent')
@@ -233,9 +236,15 @@ export function useWritingWorkspace() {
     return match?.[1] || null
   }, [path])
 
-  // Fetch exercise list
+  const writingExerciseQueryParams =
+    requestedContextId || requestedGrammarId
+      ? {
+          ...(requestedContextId ? { context_id: requestedContextId } : {}),
+          ...(requestedGrammarId ? { grammar_knowledge_id: requestedGrammarId } : {}),
+        }
+      : undefined
   const { data: rawWritingExercises = [], isLoading: isLoadingExercises } = useWritingExercisesQuery(
-    requestedContextId ? { context_id: requestedContextId } : undefined
+    writingExerciseQueryParams
   )
 
   // Exercise list mapped

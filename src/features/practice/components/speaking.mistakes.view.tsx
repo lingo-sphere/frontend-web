@@ -104,16 +104,27 @@ function speakingPracticeHref(
   exerciseId: string | undefined,
   sourceType: SpeakingSourceType | undefined,
   recommendedExerciseId: string | null | undefined,
-  focus?: string
+  focus?: string,
+  filters?: {
+    contextId?: string
+    grammarKnowledgeId?: string
+    exerciseType?: string
+    topicName?: string
+  }
 ) {
   const targetId =
     (sourceType || 'PRACTICE') === 'PRACTICE'
       ? exerciseId
       : recommendedExerciseId || undefined
-  if (!targetId) return '/speaking'
-  const query = new URLSearchParams({ exercise_id: targetId })
+  const query = new URLSearchParams()
+  if (targetId) query.set('exercise_id', targetId)
   if (focus) query.set('focus', focus)
-  return `/speaking?${query.toString()}`
+  if (filters?.contextId) query.set('context_id', filters.contextId)
+  if (filters?.grammarKnowledgeId) query.set('grammar_knowledge_id', filters.grammarKnowledgeId)
+  if (filters?.exerciseType) query.set('exercise_type', filters.exerciseType)
+  if (filters?.topicName) query.set('topic_name', filters.topicName)
+  const qs = query.toString()
+  return qs ? `/speaking?${qs}` : '/speaking'
 }
 
 function paginateItems<T>(items: T[], page: number, pageSize: number) {
@@ -554,7 +565,12 @@ export function SpeakingMistakesView() {
                           issue.exercise_id,
                           issue.source_type,
                           issue.recommended_exercise_id,
-                          issue.practice
+                          issue.practice,
+                          {
+                            contextId: issue.context_id,
+                            grammarKnowledgeId: issue.grammar_knowledge_id,
+                            topicName: issue.exercise_title,
+                          }
                         )
                       )
                     }
@@ -723,7 +739,14 @@ export function SpeakingMistakesView() {
                                         speakingPracticeHref(
                                           ex.exercise_id,
                                           ex.source_type,
-                                          ex.recommended_exercise_id
+                                          ex.recommended_exercise_id,
+                                          undefined,
+                                          {
+                                            contextId: ex.context_id,
+                                            grammarKnowledgeId: ex.grammar_knowledge_id,
+                                            exerciseType: ex.exercise_type,
+                                            topicName: ex.title,
+                                          }
                                         )
                                       )
                                     }
@@ -1262,17 +1285,38 @@ export function SpeakingMistakesView() {
                                       corrected: ge.corrected_phrase,
                                     }}
                                   />
-                                ) : sourceLink ? (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => navigate(sourceLink.href)}
-                                    className="w-full h-8 rounded-xl text-xs font-bold gap-1.5 cursor-pointer"
-                                  >
-                                    <span>{sourceLink.label}</span>
-                                    <ExternalLink size={12} />
-                                  </Button>
-                                ) : null}
+                                ) : (
+                                  <div className="flex flex-col gap-2">
+                                    {(ge.context_id || ge.grammar_knowledge_id || ge.error_category) && (
+                                      <Button
+                                        size="sm"
+                                        onClick={() => {
+                                          const query = new URLSearchParams()
+                                          if (ge.context_id) query.set('context_id', ge.context_id)
+                                          if (ge.grammar_knowledge_id) query.set('grammar_knowledge_id', ge.grammar_knowledge_id)
+                                          if (ge.error_category) query.set('topic_name', ge.error_category)
+                                          const qs = query.toString()
+                                          navigate(qs ? `/grammar?${qs}` : '/grammar')
+                                        }}
+                                        className="w-full h-8 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white text-xs font-bold gap-1.5 cursor-pointer"
+                                      >
+                                        <span>{vi ? 'Luyện đề ngữ pháp' : 'Practice grammar'}</span>
+                                        <ArrowRight size={12} />
+                                      </Button>
+                                    )}
+                                    {sourceLink && (
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => navigate(sourceLink.href)}
+                                        className="w-full h-8 rounded-xl text-xs font-bold gap-1.5 cursor-pointer"
+                                      >
+                                        <span>{sourceLink.label}</span>
+                                        <ExternalLink size={12} />
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           )})}
@@ -1334,7 +1378,13 @@ export function SpeakingMistakesView() {
                           </div>
 
                           <Button
-                            onClick={() => navigate('/speaking')}
+                            onClick={() => {
+                              const query = new URLSearchParams()
+                              if (ci.context_id) query.set('context_id', ci.context_id)
+                              if (ci.context_name) query.set('topic_name', ci.context_name)
+                              const qs = query.toString()
+                              navigate(qs ? `/speaking?${qs}` : '/speaking')
+                            }}
                             size="sm"
                             className="relative z-10 w-full h-9 bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white rounded-xl text-xs font-black gap-1 cursor-pointer shadow-md shadow-indigo-900/20"
                           >
