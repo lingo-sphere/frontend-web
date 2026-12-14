@@ -465,11 +465,6 @@ export function CourseTestRunnerWorkspace({
       handleBackgroundExitToCourse()
       return
     }
-    if (answeredCount === 0) {
-      setShowExitConfirm(false)
-      onClose()
-      return
-    }
     setIsExiting(true)
     try {
       await handleSubmitTest(false, true)

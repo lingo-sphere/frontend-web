@@ -117,8 +117,8 @@ export function TestRunnerStartConfirmModal({
             </li>
             <li>
               {isVi
-                ? 'Không tải lại trang hoặc tắt trình duyệt trong quá trình làm bài.'
-                : 'Do not refresh the page or close the browser while taking the exam.'}
+                ? 'Rời trang hoặc tải lại (F5) sẽ tự động nộp bài với các đáp án đã chọn; câu chưa làm được tính là bỏ trống.'
+                : 'Leaving or refreshing the page (F5) automatically submits your selected answers; unanswered questions remain blank.'}
             </li>
           </ul>
         </div>

@@ -4,6 +4,7 @@ import { api } from '@/services/api.client'
 import type { WritingTaskAssessment, WritingScorePolicy } from '@/features/practice/types/writing'
 import type { AIEvaluationResult, SpeakingLearningIssue } from '@/features/practice/types/speaking'
 import { API_CONFIG } from '@/config/api.config'
+import { storage, STORAGE_KEYS } from '@/lib/storage'
 import type { Course, CourseModule, Chapter, Lesson, CourseEnrollment, PaginatedResult, CourseCurriculumResponse } from '@/types/api.types'
 import { CourseSchema, LessonSchema, PaginatedCoursesSchema } from '@/features/courses/schemas/course.schema'
 import type {
@@ -266,6 +267,7 @@ export const courseService = {
   },
 
   async getCourseAttemptDetail(attemptId: string): Promise<{
+    total_time_seconds?: number
     skill_scores?: Record<string, number>
     skill_submissions?: SpeakingSubmissionResponse[]
     grading_version?: string
@@ -289,6 +291,7 @@ export const courseService = {
       is_correct?: boolean
       explanation?: string
       media_url?: string
+      audio_url?: string
       image_url?: string
     }>
   }> {
@@ -413,6 +416,7 @@ export const courseService = {
     courseId: string,
     moduleId: string,
     data: {
+      client_attempt_key?: string
       test_type: string
       duration_minutes?: number
       passing_score?: number
@@ -427,6 +431,7 @@ export const courseService = {
     questions?: CourseTestQuestion[]
     session_id: string
     started_at: string
+    server_now?: string
     submitted_at?: string
     expires_at: string
     duration_minutes: number
@@ -466,6 +471,26 @@ export const courseService = {
     })
   },
 
+  submitCourseTestOnLeave(sessionId: string, answers: Array<{ question_index: number; selected_index: number }>) {
+    const token = storage.get<string>(STORAGE_KEYS.ACCESS_TOKEN)
+      || storage.session.get<string>(STORAGE_KEYS.ACCESS_TOKEN)
+      || storage.cookie.get(STORAGE_KEYS.ACCESS_TOKEN)
+    if (!API_CONFIG.BASE_URL) return Promise.reject(new Error('Missing NEXT_PUBLIC_API_BASE_URL'))
+    return fetch(`${API_CONFIG.BASE_URL.replace(/\/$/, '')}/progress/session/${encodeURIComponent(sessionId)}/sync-answers`, {
+      method: 'PUT',
+      credentials: 'include',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-client-app': 'web',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ answers, submit_on_exit: true }),
+    }).then((response) => {
+      if (!response.ok) throw new Error('Unable to submit course test on exit')
+    })
+  },
+
   async getActiveCourseTestSession(
     courseId: string,
     moduleId: string,
@@ -473,6 +498,7 @@ export const courseService = {
   ): Promise<{
     session_id: string
     started_at: string
+    server_now?: string
     submitted_at?: string
     expires_at: string
     duration_minutes: number

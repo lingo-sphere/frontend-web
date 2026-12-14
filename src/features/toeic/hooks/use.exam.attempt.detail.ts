@@ -127,6 +127,7 @@ export function useExamAttemptDetail() {
           is_correct: isCorrect,
           explanation: String(qObj.explanation || ''),
           media_url: qObj.media_url ? String(qObj.media_url) : undefined,
+          audio_url: qObj.audio_url ? String(qObj.audio_url) : undefined,
           image_url: qObj.image_url ? String(qObj.image_url) : undefined,
         }
       })
@@ -207,6 +208,7 @@ export function useExamAttemptDetail() {
           ? String(qObj.audio_url)
           : undefined,
         image_url: qObj.image_url ? String(qObj.image_url) : undefined,
+        audio_url: qObj.audio_url ? String(qObj.audio_url) : undefined,
       }
     })
 
@@ -250,10 +252,10 @@ export function useExamAttemptDetail() {
     ? cAttempt.is_passed
     : initialIsPassed
   const submittedAt = detailData?.attempt?.submitted_at || cAttempt?.submitted_at || initialSubmittedAt
-  const durationSeconds = detailData?.attempt?.total_time_seconds ?? initialDuration
+  const durationSeconds = detailData?.attempt?.total_time_seconds ?? cAttempt?.total_time_seconds ?? initialDuration
 
   const formatDuration = (seconds?: number) => {
-    if (!seconds) return tUi('30 phút')
+    if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return tUi('Đang cập nhật')
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return tUi('{{v0}} phút {{v1}}', { v0: mins, v1: secs > 0 ? `${secs} giây` : '' })
