@@ -1,8 +1,8 @@
-// Trang hiển thị lịch sử làm bài kiểm tra và biểu đồ miền phát triển năng lực của học viên hỗ trợ đa ngôn ngữ.
+// Trang hiển thị lịch sử làm bài kiểm tra của học viên hỗ trợ đa ngôn ngữ.
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { BookOpen, ListFilter, TrendingUp } from 'lucide-react'
+import { useEffect } from 'react'
+import { BookOpen } from 'lucide-react'
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
 import { useExamHistory, UnifiedTestAttempt } from '@/features/toeic/hooks/use.exam.history'
@@ -10,21 +10,17 @@ import { ExamHistoryKpi } from '@/features/toeic/components/exam.history.kpi'
 import { ExamHistoryFilters } from '@/features/toeic/components/exam.history.filters'
 import { ExamHistoryTable } from '@/features/toeic/components/exam.history.table'
 import { Pagination } from '@/components/pagination'
-import { KeepAliveTabPanels, TabIndicator, TabPanelContent } from '@/components/motion/tab.transition'
+import { TabPanelContent } from '@/components/motion/tab.transition'
 import { TableListSkeleton } from '@/components/skeletons/page.skeleton'
-import { ProgressGrowthAnalyticsTab } from '@/features/progress/components/progress.growth.analytics.tab'
 import { useAuthStore } from '@/features/auth/store/auth.store'
-import { useCoursesProgressQuery } from '@/features/progress/hooks/use.progress.query'
 import { useLanguage } from '@/hooks/use.language'
-import type { ProgressRecentActivity, UnifiedCourseCardItem } from '@/features/progress/hooks/use.progress.data'
 import { toast } from '@/store/toast.store'
 
 export default function ExamHistoryPage() {
   const navigate = useNavigate()
   const { isVietnamese } = useLanguage()
   const isVi = isVietnamese
-  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuthStore()
-  const [viewMode, setViewMode] = useState<'LIST' | 'CHART'>('LIST')
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuthStore()
 
   useEffect(() => {
     if (!isAuthLoading && !isAuthenticated) {
@@ -49,68 +45,10 @@ export default function ExamHistoryPage() {
     totalPages,
     unifiedList,
     courseAttempts,
-    courseTitleMap,
-    allCourses,
     loadAllHistory,
     formatDate,
     formatDuration,
   } = useExamHistory()
-
-  const { data: coursesProgress = [] } = useCoursesProgressQuery(Boolean(user))
-
-  const baselineScore = Number(user?.placement_test_score) || 0
-  const targetScore = Number(user?.target_toeic_score) || 0
-  const listeningScore = Number(user?.placement_listening_score) || 0
-  const readingScore = Number(user?.placement_reading_score) || 0
-
-  const recentActivities = useMemo<ProgressRecentActivity[]>(() => {
-    return unifiedList.filter(item => item.scoreValue !== null).map((item) => ({
-      id: item.id,
-      courseId: item.courseId,
-      moduleId: item.moduleId,
-      type: item.sourceType,
-      examType: item.testType,
-      title: item.title,
-      subtitle: item.subtitle || '',
-      scoreText: item.scoreDisplay,
-      scoreValue: Number(item.scoreValue || 0),
-      maxScore: item.sourceType === 'TOEIC' ? 990 : 100,
-      scorePercentage: item.totalQuestions
-        ? Math.round(((item.correctCount || 0) / item.totalQuestions) * 100)
-        : 0,
-      correctCount: item.correctCount || 0,
-      totalQuestions: item.totalQuestions || 0,
-      listeningScore: item.listeningScore,
-      readingScore: item.readingScore,
-      durationSeconds: item.durationSeconds,
-      isPassed: Boolean(item.isPassed),
-      isBestAttempt: item.isBestAttempt,
-      submittedAt: item.submittedAt || new Date().toISOString(),
-    }))
-  }, [unifiedList])
-
-  const enrolledCourseCards = useMemo<UnifiedCourseCardItem[]>(() => {
-    return coursesProgress.map((cp) => {
-      const matched = allCourses.find(
-        (c) => String(c._id) === String(cp.course_id) || String(c.id) === String(cp.course_id)
-      )
-      const courseTitle = matched?.title || courseTitleMap[cp.course_id] || (isVi ? 'Khóa học' : 'Course')
-
-      return {
-        course_id: cp.course_id,
-        title: courseTitle,
-        target_score: matched?.target_score,
-        category: matched?.category || 'TOEIC',
-        progress_percentage: cp.progress_percentage || 0,
-        completed_lessons_count: cp.completed_lessons_count || 0,
-        total_lessons_count: cp.total_lessons_count || matched?.total_lessons || 1,
-        completed_modules_count: cp.completed_modules_count || 0,
-        total_modules_count: cp.total_modules_count || matched?.total_modules || 1,
-        status: (cp.progress_percentage || 0) >= 100 ? 'COMPLETED' : 'STUDYING',
-        enrolled_at: new Date().toISOString(),
-      }
-    })
-  }, [coursesProgress, allCourses, courseTitleMap, isVi])
 
   const handleNavigateDetail = (item: UnifiedTestAttempt) => {
     const query = new URLSearchParams()
@@ -202,110 +140,39 @@ export default function ExamHistoryPage() {
         </div>
       )}
 
-      <div role="tablist" aria-label={isVi ? 'Chế độ hiển thị lịch sử thi' : 'Exam history view'} className="flex items-center gap-2 border-b border-border pb-3">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === 'LIST'}
-          onClick={() => setViewMode('LIST')}
-          className={`relative flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 cursor-pointer ${
-            viewMode === 'LIST'
-              ? 'text-white'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          {viewMode === 'LIST' && (
-            <TabIndicator
-              layoutId="exam-history-view-tab"
-              className="bg-primary shadow-xs"
+      <div className="space-y-4">
+        <ExamHistoryFilters
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          counts={counts}
+        />
+
+        {isLoading ? (
+          <TableListSkeleton rows={5} />
+        ) : (
+          <TabPanelContent activeKey={activeTab} className="space-y-4">
+            <ExamHistoryTable
+              filteredList={paginatedList}
+              activeTab={activeTab}
+              onNavigateDetail={handleNavigateDetail}
+              onRetake={handleRetake}
+              onNavigatePlacement={() => navigate('/placement-test')}
+              formatDate={formatDate}
+              formatDuration={formatDuration}
             />
-          )}
-          <span className="relative z-10 inline-flex items-center gap-1.5">
-            <ListFilter size={14} />
-            <span>{isVi ? 'Danh sách bài thi' : 'Exam List'} ({counts.all})</span>
-          </span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === 'CHART'}
-          onClick={() => setViewMode('CHART')}
-          className={`relative flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors duration-150 cursor-pointer ${
-            viewMode === 'CHART'
-              ? 'text-white'
-              : 'bg-surface-subtle text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          {viewMode === 'CHART' && (
-            <TabIndicator
-              layoutId="exam-history-view-tab"
-              className="bg-gradient-to-r from-indigo-600 to-primary shadow-xs"
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={pageSize}
+              totalItems={filteredList.length}
+              itemLabel={isVi ? 'bài thi' : 'exams'}
             />
-          )}
-          <span className="relative z-10 inline-flex items-center gap-1.5">
-            <TrendingUp size={14} />
-            <span>{isVi ? 'Biểu đồ miền phát triển năng lực' : 'Growth Analytics Chart'}</span>
-          </span>
-        </button>
+          </TabPanelContent>
+        )}
       </div>
-
-      <KeepAliveTabPanels
-        activeKey={viewMode}
-        panels={[
-          {
-            key: 'LIST',
-            render: () => (
-              <div className="space-y-4">
-                <ExamHistoryFilters
-                  activeTab={activeTab}
-                  onSelectTab={setActiveTab}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  counts={counts}
-                />
-
-                {isLoading ? (
-                  <TableListSkeleton rows={5} />
-                ) : (
-                  <TabPanelContent activeKey={activeTab} className="space-y-4">
-                    <ExamHistoryTable
-                      filteredList={paginatedList}
-                      activeTab={activeTab}
-                      onNavigateDetail={handleNavigateDetail}
-                      onRetake={handleRetake}
-                      onNavigatePlacement={() => navigate('/placement-test')}
-                      formatDate={formatDate}
-                      formatDuration={formatDuration}
-                    />
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      onPageChange={setCurrentPage}
-                      itemsPerPage={pageSize}
-                      totalItems={filteredList.length}
-                      itemLabel={isVi ? 'bài thi' : 'exams'}
-                    />
-                  </TabPanelContent>
-                )}
-              </div>
-            ),
-          },
-          {
-            key: 'CHART',
-            render: () => (
-              <ProgressGrowthAnalyticsTab
-                recentActivities={recentActivities}
-                enrolledCourseCards={enrolledCourseCards}
-                targetScore={targetScore}
-                baselineScore={baselineScore}
-                listeningScore={listeningScore}
-                readingScore={readingScore}
-                onNavigate={navigate}
-              />
-            ),
-          },
-        ]}
-      />
     </main>
   )
 }
