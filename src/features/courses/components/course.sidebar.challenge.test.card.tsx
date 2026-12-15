@@ -23,6 +23,7 @@ interface CourseSidebarChallengeTestCardProps {
   isPassedChallenge: boolean
   hasTakenChallenge: boolean
   isChapterLocked: boolean
+  isBeingEdited?: boolean
   isEnrolled: boolean
   prevChapterOrder: number | string
   onTakeTest?: () => void
@@ -36,6 +37,7 @@ export function CourseSidebarChallengeTestCard({
   isPassedChallenge,
   hasTakenChallenge,
   isChapterLocked,
+  isBeingEdited = false,
   isEnrolled,
   prevChapterOrder,
   onTakeTest,
@@ -45,14 +47,16 @@ export function CourseSidebarChallengeTestCard({
   return (
     <div
       onClick={onTakeTest}
-      className={`group space-y-2.5 rounded-xl border p-3.5 transition-all cursor-pointer ${
-        isChapterLocked
-          ? 'border-amber-200/80 bg-amber-50/45 opacity-80 dark:border-amber-900/50 dark:bg-amber-950/20'
+      className={`group space-y-2.5 rounded-xl border p-3.5 transition-all ${
+        isBeingEdited
+          ? 'border-amber-300/90 bg-amber-50/75 opacity-90 cursor-not-allowed dark:border-amber-800/60 dark:bg-amber-950/30'
+          : isChapterLocked
+          ? 'border-amber-200/80 bg-amber-50/45 opacity-80 cursor-pointer dark:border-amber-900/50 dark:bg-amber-950/20'
           : isPassedChallenge
-            ? 'border-emerald-200/90 bg-gradient-to-br from-emerald-50/80 via-card to-card hover:border-emerald-300 shadow-2xs dark:border-emerald-800/50 dark:from-emerald-950/35'
+            ? 'border-emerald-200/90 bg-gradient-to-br from-emerald-50/80 via-card to-card hover:border-emerald-300 shadow-2xs cursor-pointer dark:border-emerald-800/50 dark:from-emerald-950/35'
             : hasTakenChallenge
-              ? 'border-amber-300/80 bg-gradient-to-br from-amber-50/80 via-card to-card hover:border-amber-400 shadow-2xs dark:border-amber-800/50 dark:from-amber-950/35'
-              : 'border-indigo-200/90 bg-gradient-to-br from-indigo-50/80 via-card to-sky-50/45 hover:border-indigo-300 hover:shadow-sm dark:border-indigo-800/50 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/20'
+              ? 'border-amber-300/80 bg-gradient-to-br from-amber-50/80 via-card to-card hover:border-amber-400 shadow-2xs cursor-pointer dark:border-amber-800/50 dark:from-amber-950/35'
+              : 'border-indigo-200/90 bg-gradient-to-br from-indigo-50/80 via-card to-sky-50/45 hover:border-indigo-300 hover:shadow-sm cursor-pointer dark:border-indigo-800/50 dark:from-indigo-950/35 dark:via-card dark:to-sky-950/20'
       }`}
     >
       <div className="flex items-start gap-2.5">
@@ -144,7 +148,9 @@ export function CourseSidebarChallengeTestCard({
 
       <div className="flex items-center justify-between gap-2.5 border-t border-border/60 pt-2.5">
         <p className="min-w-0 flex-1 text-[11px] leading-snug text-text-secondary">
-          {isChapterLocked
+          {isBeingEdited
+            ? 'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên'
+            : isChapterLocked
             ? `Vượt qua bài test Chương ${prevChapterOrder} để mở khóa`
             : isPassedChallenge
               ? `Kỷ lục ${challengeScore}% • Đã mở khóa chương tiếp theo`
@@ -153,7 +159,12 @@ export function CourseSidebarChallengeTestCard({
                 : `${questionsCount} câu • Đạt ${passingScore}% để mở khóa chương tiếp`}
         </p>
 
-        {isChapterLocked ? (
+        {isBeingEdited ? (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-800 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+            <Lock size={11} />
+            <span>Đang chỉnh sửa</span>
+          </span>
+        ) : isChapterLocked ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
             <Lock size={11} />
             <span>Khóa</span>

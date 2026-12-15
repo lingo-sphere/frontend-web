@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import type { FinalTestAttemptItem } from '@/features/courses/types/course'
+import { toast } from '@/store/toast.store'
 import { tUi } from '@/i18n/ui.text'
 
 interface CourseSidebarFinalExamCardProps {
@@ -25,6 +26,7 @@ interface CourseSidebarFinalExamCardProps {
   finalTestWritingFileUrl?: string
   allChaptersPassed: boolean
   isEnrolled: boolean
+  isBeingEdited?: boolean
   onTakeTest?: () => void
 }
 
@@ -39,6 +41,7 @@ export function CourseSidebarFinalExamCard({
   finalTestWritingFileUrl,
   allChaptersPassed,
   isEnrolled,
+  isBeingEdited = false,
   onTakeTest,
 }: CourseSidebarFinalExamCardProps) {
   if (finalTestQuestionsCount <= 0) return null
@@ -64,9 +67,19 @@ export function CourseSidebarFinalExamCard({
 
   return (
     <div
-      onClick={isEnrolled ? onTakeTest : undefined}
+      onClick={() => {
+        if (isBeingEdited) {
+          toast.warning(
+            tUi('Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.'),
+          )
+          return
+        }
+        if (isEnrolled) onTakeTest?.()
+      }}
       className={`group space-y-2.5 rounded-2xl border p-4 transition-all ${
-        !isEnrolled
+        isBeingEdited
+          ? 'border-amber-300/90 bg-amber-50/75 opacity-90 cursor-not-allowed dark:border-amber-800/60 dark:bg-amber-950/30'
+          : !isEnrolled
           ? 'border-border/80 bg-surface-subtle/60 opacity-75 cursor-not-allowed'
           : !isUnlocked
             ? 'border-amber-200/90 bg-gradient-to-br from-amber-50/75 via-card to-card hover:border-amber-300 cursor-pointer dark:border-amber-900/50 dark:from-amber-950/30'
@@ -140,7 +153,9 @@ export function CourseSidebarFinalExamCard({
 
       <div className="flex items-center justify-between gap-2.5 border-t border-border/60 pt-2.5">
         <p className="min-w-0 flex-1 text-[11px] leading-snug text-text-secondary">
-          {!isEnrolled
+          {isBeingEdited
+            ? 'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên'
+            : !isEnrolled
             ? 'Cần đăng ký khóa học để mở khóa bài thi tốt nghiệp'
             : !isUnlocked
               ? 'Vượt qua bài test thử thách của tất cả các chương để mở khóa'
@@ -149,7 +164,12 @@ export function CourseSidebarFinalExamCard({
                 : `${finalTestQuestionsCount} câu • Đánh giá năng lực toàn khóa để cấp chứng chỉ`}
         </p>
 
-        {isEnrolled ? (
+        {isBeingEdited ? (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-800 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+            <Lock size={11} />
+            <span>Đang chỉnh sửa</span>
+          </span>
+        ) : isEnrolled ? (
           !isUnlocked ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
               <Lock size={11} />

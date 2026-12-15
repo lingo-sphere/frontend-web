@@ -44,6 +44,9 @@ export const BackendToeicExamSchema = z.object({
   avg_score: z.number().nullish().transform((v) => v ?? undefined),
   parts: z.array(ExamPartSchema).nullish().transform((v) => v ?? undefined),
   questions: z.array(z.record(z.string(), z.unknown())).nullish().transform((v) => v ?? undefined),
+  is_being_edited: z.boolean().nullish().transform((v) => Boolean(v)),
+  active_learner_count: z.number().nullish().transform((v) => v ?? 0),
+  edit_lock: z.record(z.string(), z.unknown()).nullish().transform((v) => v ?? null),
 }).passthrough()
 
 export const BackendToeicExamListSchema = z.array(BackendToeicExamSchema)

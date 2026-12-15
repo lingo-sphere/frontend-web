@@ -30,6 +30,7 @@ interface CourseSidebarChapterItemProps {
   currentLesson: Lesson | null
   activeResourceDropdown: string | null
   prevChapter: Chapter | null
+  isTestBeingEdited?: boolean
   onToggleChapter: () => void
   onSelectLesson: (lesson: Lesson) => void
   onToggleLessonComplete: (lessonId: string, e: React.MouseEvent) => void
@@ -53,6 +54,7 @@ export function CourseSidebarChapterItem({
   currentLesson,
   activeResourceDropdown,
   prevChapter,
+  isTestBeingEdited = false,
   onToggleChapter,
   onSelectLesson,
   onToggleLessonComplete,
@@ -218,9 +220,16 @@ export function CourseSidebarChapterItem({
             isPassedChallenge={isPassedChallenge}
             hasTakenChallenge={hasTakenChallenge}
             isChapterLocked={isChapterLocked}
+            isBeingEdited={isTestBeingEdited}
             isEnrolled={isEnrolled}
             prevChapterOrder={prevChapter?.order || chIdx}
             onTakeTest={() => {
+              if (isTestBeingEdited) {
+                toast.warning(
+                  tUi('Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.'),
+                )
+                return
+              }
               if (isChapterLocked) {
                 toast.warning(
                   tUi('Chương này đang bị khóa! Bạn cần vượt qua bài test thử thách của Chương {{v0}} (đạt tối thiểu {{v1}}%) để mở khóa nhé.', { v0: prevChapter?.order || chIdx, v1: prevChapter?.challengeTest?.passingScore || 80 }),

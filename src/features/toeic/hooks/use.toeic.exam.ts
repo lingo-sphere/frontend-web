@@ -116,6 +116,7 @@ export function useToeicExam(examId?: string, autoStart = false) {
   } | null>(null)
   const [isSubmittingAttempt, setIsSubmittingAttempt] = useState<boolean>(false)
   const [resumedGradingAttemptId, setResumedGradingAttemptId] = useState<string | null>(null)
+  const [blockedByEditMessage, setBlockedByEditMessage] = useState<string | null>(null)
 
   const [recommendedCourses, setRecommendedCourses] = useState<
     (Course & { recommendation_reason?: string; match_score?: number })[]
@@ -270,7 +271,20 @@ export function useToeicExam(examId?: string, autoStart = false) {
               }
             }
           })
-          .catch(() => {})
+          .catch((error: unknown) => {
+            const msg = error instanceof Error ? error.message : ''
+            if (/chỉnh sửa|quản trị|being edited|409/i.test(msg)) {
+              setBlockedByEditMessage(
+                msg ||
+                  'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.'
+              )
+              setState((prev) => ({ ...prev, started: false }))
+              toast.warning(
+                msg ||
+                  'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.'
+              )
+            }
+          })
       }
     },
     [allQuestions, restoreAttemptClock, restoreInterimAnswers]
@@ -280,6 +294,13 @@ export function useToeicExam(examId?: string, autoStart = false) {
     if (!examData || initializedExamIdRef.current === examData._id) return
 
     initializedExamIdRef.current = examData._id
+    if (examData.is_being_edited) {
+      setBlockedByEditMessage(
+        'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.'
+      )
+    } else {
+      setBlockedByEditMessage(null)
+    }
     const allParts = [1, 2, 3, 4, 5, 6, 7]
     const questions = sortQuestionsByStageOrder(parseQuestionsFromExamData(examData, allParts))
     setAllQuestions(questions)
@@ -812,5 +833,6 @@ export function useToeicExam(examId?: string, autoStart = false) {
     calculateResults,
     evaluatedAnswers,
     isSubmittingAttempt,
+    blockedByEditMessage,
   }
 }

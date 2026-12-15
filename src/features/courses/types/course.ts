@@ -282,6 +282,11 @@ export interface Course {
     status: LessonStatus
     result?: TestResult
   }
+  test_edit_locks?: {
+    all?: boolean
+    final?: boolean
+    modules?: Record<string, boolean>
+  }
 }
 
 export type CourseTabType = 'all' | 'my-courses' | 'wishlist'

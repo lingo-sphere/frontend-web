@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
-import { Loader2, RotateCcw, Sparkles } from 'lucide-react'
+import { Loader2, Lock, RotateCcw, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
 import { ToeicExamEmptyState } from '@/features/toeic/components/toeic.exam.empty.state'
 import { useToeicExam } from '@/features/toeic/hooks/use.toeic.exam'
@@ -111,6 +111,7 @@ export default function ToeicExamAppPage() {
     calculateResults,
     evaluatedAnswers,
     isSubmittingAttempt,
+    blockedByEditMessage,
   } = useToeicExam(examId, shouldAutoStart)
 
   const [showExitConfirm, setShowExitConfirm] = useState(false)
@@ -443,6 +444,35 @@ export default function ToeicExamAppPage() {
                 ? 'Hệ thống đang tải câu hỏi và cấu trúc bài thi, vui lòng đợi trong giây lát.'
                 : 'Loading questions and exam structure, please wait a moment.'}
             </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (blockedByEditMessage) {
+    return (
+      <div className="min-h-[calc(100vh-140px)] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl border border-amber-300/80 dark:border-amber-800/70 bg-card p-7 text-center shadow-lg space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+            <Lock size={26} />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-black text-text-primary">
+              {isVietnamese ? 'Bài thi chưa sẵn sàng' : 'Exam is not ready'}
+            </h2>
+            <p className="text-sm leading-relaxed text-text-secondary">
+              {blockedByEditMessage}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <Button
+              type="button"
+              onClick={() => navigate(isSystemPlacementExam ? '/placement-test' : '/toeic')}
+              className="rounded-xl bg-primary px-5 text-xs font-bold text-white hover:bg-primary-hover cursor-pointer"
+            >
+              {isVietnamese ? 'Quay lại danh sách đề thi' : 'Back to exams'}
+            </Button>
           </div>
         </div>
       </div>

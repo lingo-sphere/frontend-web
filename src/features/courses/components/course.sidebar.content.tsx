@@ -24,6 +24,11 @@ interface CourseSidebarContentProps {
   finalTestSpeakingFileUrl?: string
   finalTestWritingPrompt?: string
   finalTestWritingFileUrl?: string
+  testEditLocks?: {
+    all?: boolean
+    final?: boolean
+    modules?: Record<string, boolean>
+  }
   onToggleChapter: (chapterId: string) => void
   onSelectLesson: (chapter: Chapter, lesson: Lesson) => void
   onToggleLessonComplete: (lessonId: string, e: React.MouseEvent) => void
@@ -50,6 +55,7 @@ export function CourseSidebarContent({
   finalTestSpeakingFileUrl,
   finalTestWritingPrompt,
   finalTestWritingFileUrl,
+  testEditLocks,
   onToggleChapter,
   onSelectLesson,
   onToggleLessonComplete,
@@ -196,6 +202,9 @@ export function CourseSidebarContent({
             currentLesson={currentLesson}
             activeResourceDropdown={activeResourceDropdown}
             prevChapter={prevChapter}
+            isTestBeingEdited={Boolean(
+              testEditLocks?.all || testEditLocks?.modules?.[chapter.id]
+            )}
             onToggleChapter={() => onToggleChapter(chapter.id)}
             onSelectLesson={(les) => onSelectLesson(chapter, les)}
             onToggleLessonComplete={onToggleLessonComplete}
@@ -218,6 +227,7 @@ export function CourseSidebarContent({
         finalTestWritingFileUrl={finalTestWritingFileUrl}
         allChaptersPassed={allChaptersPassed}
         isEnrolled={isEnrolled}
+        isBeingEdited={Boolean(testEditLocks?.all || testEditLocks?.final)}
         onTakeTest={() => {
           const hasFinalCompleted =
             Boolean(finalTestScore !== undefined && finalTestScore !== null && finalTestScore > 0) ||

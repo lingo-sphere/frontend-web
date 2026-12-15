@@ -152,6 +152,7 @@ export function CourseWorkspaceSidebar({
           finalTestSpeakingFileUrl={course.final_test_speaking_file_url}
           finalTestWritingPrompt={course.final_test_writing_prompt}
           finalTestWritingFileUrl={course.final_test_writing_file_url}
+          testEditLocks={course.test_edit_locks}
           onToggleChapter={onToggleChapter}
           onSelectLesson={onSelectLesson}
           onToggleLessonComplete={onToggleLessonComplete}

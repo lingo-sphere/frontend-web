@@ -537,6 +537,8 @@ export function mapCourseDataToWorkspace(
     discount_price: typeof courseObj.discount_price === 'number' ? courseObj.discount_price : undefined,
     thumbnail: resolveMediaUrl(courseObj.thumbnail_url || courseObj.thumbnail || ''),
     finalTest: { status: userIsEnrolled ? 'available' : 'locked' },
+    test_edit_locks: (courseObj as unknown as { test_edit_locks?: Course['test_edit_locks'] })
+      .test_edit_locks,
   }
 }
 

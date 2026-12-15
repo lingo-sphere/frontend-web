@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Award,
   Users,
+  Lock,
 } from 'lucide-react'
 import type { BackendToeicExam } from '@/features/toeic/services/exam.service'
 import { useLanguage } from '@/hooks/use.language'
@@ -68,18 +69,29 @@ export function PlacementExamCard({
         : `${totalParticipants.toLocaleString()} participants (${totalAttempts.toLocaleString()} attempts)`
       : participantsBadgeText
 
+  const isBeingEdited = Boolean(exam.is_being_edited)
+
   return (
     <div
       role="button"
-      tabIndex={0}
-      onClick={() => onStartExam(exam._id)}
+      tabIndex={isBeingEdited ? -1 : 0}
+      aria-disabled={isBeingEdited}
+      onClick={() => {
+        if (isBeingEdited) return
+        onStartExam(exam._id)
+      }}
       onKeyDown={(e) => {
+        if (isBeingEdited) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onStartExam(exam._id)
         }
       }}
-      className="@container group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[32px] border border-indigo-500/30 bg-surface dark:bg-card shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/60 hover:shadow-2xl hover:shadow-indigo-950/20 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer"
+      className={`@container group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[32px] border bg-surface dark:bg-card shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 ${
+        isBeingEdited
+          ? 'border-amber-400/70 opacity-90 cursor-not-allowed'
+          : 'border-indigo-500/30 hover:-translate-y-1.5 hover:border-indigo-500/60 hover:shadow-2xl hover:shadow-indigo-950/20 cursor-pointer'
+      }`}
     >
       <div className="relative min-h-[190px] sm:min-h-[210px] w-full overflow-hidden bg-[#151C6B]">
         <svg
@@ -246,18 +258,32 @@ export function PlacementExamCard({
             </div>
           </div>
 
-          <div className="flex w-full @2xl:w-auto justify-end shrink-0">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onStartExam(exam._id)
-              }}
-              className="w-full @2xl:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-indigo-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
-            >
-              <span>{isVietnamese ? 'Bắt đầu làm bài thi' : 'Start Placement Exam'}</span>
-              <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+          <div className="flex w-full @2xl:w-auto flex-col items-end gap-2 shrink-0">
+            {isBeingEdited ? (
+              <div className="w-full @2xl:max-w-[260px] rounded-2xl border border-amber-300/90 dark:border-amber-700/70 bg-amber-50/90 dark:bg-amber-950/40 px-4 py-3 text-left">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                  <Lock size={14} className="shrink-0" />
+                  <span>{isVietnamese ? 'Bài thi chưa sẵn sàng' : 'Exam not ready'}</span>
+                </div>
+                <p className="mt-1 text-[11px] font-medium leading-snug text-amber-700 dark:text-amber-300/90">
+                  {isVietnamese
+                    ? 'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên.'
+                    : 'This exam is not ready because it is currently being edited by an administrator.'}
+                </p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onStartExam(exam._id)
+                }}
+                className="w-full @2xl:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black text-xs sm:text-sm px-6 py-3.5 shadow-lg shadow-indigo-900/25 transition-all cursor-pointer group-hover:scale-105 active:scale-95"
+              >
+                <span>{isVietnamese ? 'Bắt đầu làm bài thi' : 'Start Placement Exam'}</span>
+                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </button>
+            )}
           </div>
         </div>
       </div>

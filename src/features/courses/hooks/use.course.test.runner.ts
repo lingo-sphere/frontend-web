@@ -108,6 +108,7 @@ export function useCourseTestRunner({
   const [resultAttemptId, setResultAttemptId] = useState<string | null>(null)
   const [isStartingSession, setIsStartingSession] = useState(false)
   const [sessionInitDone, setSessionInitDone] = useState(false)
+  const [sessionStartError, setSessionStartError] = useState<string | null>(null)
   const [skillSubmissions, setSkillSubmissions] = useState<SpeakingSubmissionResponse[]>([])
   const [awaitingGrading, setAwaitingGrading] = useState(false)
   const [skillScores, setSkillScores] = useState<Record<string, number>>({})
@@ -557,7 +558,11 @@ export function useCourseTestRunner({
           }
         }
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi'))
+      .catch((error) => {
+        const msg = error instanceof Error ? error.message : 'Chưa mở được phiên thi'
+        setSessionStartError(msg)
+        toast.error(msg)
+      })
       .finally(() => {
         setIsStartingSession(false)
         setSessionInitDone(true)
@@ -1051,8 +1056,13 @@ export function useCourseTestRunner({
             anchorExamDeadline(null, totalSecs)
           }
         })
-        .catch(() => {
-          anchorExamDeadline(null, totalSecs)
+        .catch((error) => {
+          const msg = error instanceof Error ? error.message : 'Chưa mở được phiên thi'
+          setSessionStartError(msg)
+          toast.error(msg)
+          if (testType === 'exercise') {
+            anchorExamDeadline(null, totalSecs)
+          }
         })
         .finally(() => {
           setIsStartingSession(false)
@@ -1140,7 +1150,9 @@ export function useCourseTestRunner({
         }
       })
       .catch((error) => {
-        toast.error(error instanceof Error ? error.message : 'Chưa mở được phiên thi')
+        const msg = error instanceof Error ? error.message : 'Chưa mở được phiên thi'
+        setSessionStartError(msg)
+        toast.error(msg)
         if (testType === 'exercise') {
           anchorExamDeadline(null, totalSecs)
         }
@@ -1233,6 +1245,7 @@ export function useCourseTestRunner({
     sessionId,
     isStartingSession,
     sessionInitDone,
+    sessionStartError,
     effectiveDurationMinutes,
     skillSubmissions, setSkillSubmissions, awaitingGrading, skillScores, missingSkills, skillProfiles, minimumScores,
     is4Skills,

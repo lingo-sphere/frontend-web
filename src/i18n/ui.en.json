@@ -1166,5 +1166,6 @@
   "Ước tính TOEIC": "Estimated TOEIC",
   "Cuối khóa": "Final exam",
   "Ngữ pháp {{v0}} chưa mở khóa — Cần học để mở khóa luyện tập.": "Grammar level {{v0}} is locked — Study the previous level to unlock practice.",
-  "Chủ điểm ngữ pháp chưa mở khóa — Cần học để mở khóa luyện tập.": "This grammar topic is locked — Study to unlock practice."
+  "Chủ điểm ngữ pháp chưa mở khóa — Cần học để mở khóa luyện tập.": "This grammar topic is locked — Study to unlock practice.",
+  "Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên. Vui lòng thử lại sau.": "This exam is not ready because it is currently being edited by an administrator. Please try again later."
 }
