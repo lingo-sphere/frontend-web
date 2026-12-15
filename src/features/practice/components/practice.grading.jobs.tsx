@@ -61,7 +61,7 @@ export function PracticeGradingJobs({
     }
   }, [query.data, client, skill, isVi])
   const rows = (query.data || []).filter((row) => row.status !== 'COMPLETED')
-  const act = async (id: string, action: 'retry' | 'support') => {
+  const act = async (id: string, action: 'retry') => {
     setBusy(id)
     setError('')
     try {
@@ -282,25 +282,25 @@ export function PracticeGradingJobs({
                 )}
               </div>
 
-              {isFailed && !supportActive && (
+              {isFailed && row.support_status !== 'CLAIMED' && (
                 <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 px-2.5 text-xs"
+                    className="h-7 gap-1 px-2.5 text-xs font-semibold cursor-pointer"
                     disabled={Boolean(busy)}
                     onClick={() => void act(row.id, 'retry')}
                   >
-                    {isVi ? 'Thử chấm lại' : 'Retry grading'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2.5 text-xs"
-                    disabled={Boolean(busy)}
-                    onClick={() => void act(row.id, 'support')}
-                  >
-                    {isVi ? 'Nhờ giáo viên' : 'Ask teacher'}
+                    <Sparkles className="h-3 w-3 text-primary" />
+                    <span>
+                      {busy === row.id
+                        ? isVi
+                          ? 'Đang gửi lại...'
+                          : 'Retrying...'
+                        : isVi
+                          ? 'AI chấm lại'
+                          : 'Retry AI grading'}
+                    </span>
                   </Button>
                 </div>
               )}
