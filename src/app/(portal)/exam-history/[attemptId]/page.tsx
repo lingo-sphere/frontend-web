@@ -9,6 +9,7 @@ import {
   ChevronDown,
   FilterX,
   Headphones,
+  Loader2,
   Mic,
   PenTool,
   RotateCcw,
@@ -369,9 +370,38 @@ export default function ExamAttemptDetailPage() {
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
 
+      {isCourseTest && isPending && (
+        <section
+          role="status"
+          className="flex flex-col gap-3 rounded-[24px] border border-amber-200/90 bg-amber-50/75 p-4 text-amber-900 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200"
+        >
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300/80 bg-amber-100/80 text-amber-700 dark:border-amber-700/60 dark:bg-amber-900/50 dark:text-amber-300">
+              <Loader2 size={17} className="animate-spin" />
+            </div>
+            <div className="space-y-0.5">
+              <h2 className="text-sm font-extrabold">
+                {isVi
+                  ? 'AI đang chấm điểm phần Nói & Viết'
+                  : 'AI is grading your Speaking & Writing'}
+              </h2>
+              <p className="text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/85">
+                {isVi
+                  ? 'Bài làm của bạn đã được lưu đầy đủ cả 4 kỹ năng. Điểm số và nhận xét chi tiết sẽ tự động cập nhật ngay tại trang này khi hoàn tất.'
+                  : 'All 4 skills of your test have been saved. Scores and detailed feedback will update automatically on this page as grading completes.'}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-amber-300/80 bg-white/80 px-3 py-1 text-[11px] font-extrabold text-amber-800 sm:self-center dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+            {isVi ? 'Tự động cập nhật' : 'Auto-updating'}
+          </span>
+        </section>
+      )}
+
       {isCourseTest && <ToeicEstimateCard estimate={courseToeicEstimate} />}
 
-      {isCourseTest && Object.keys(courseSkillScores).length > 0 && (() => {
+      {isCourseTest && (Object.keys(courseSkillScores).length > 0 || courseSkillSubmissions.length > 0) && (() => {
         const skillEntries = Object.entries(courseSkillScores)
         const skillGridClass =
           skillEntries.length === 1
@@ -381,6 +411,12 @@ export default function ExamAttemptDetailPage() {
               : skillEntries.length === 3
                 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
                 : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'
+        const skillCounts = courseSkillSubmissions.reduce<Record<string, number>>((acc, item) => {
+          const k = String(item.skill || '').toUpperCase()
+          acc[k] = (acc[k] || 0) + 1
+          return acc
+        }, {})
+        const skillRunningIdx: Record<string, number> = {}
 
         return (
           <section className="space-y-4 rounded-[24px] border border-border/85 bg-card p-5 shadow-2xs sm:p-6">
@@ -402,11 +438,14 @@ export default function ExamAttemptDetailPage() {
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
-                {skillEntries.length} {isVi ? 'kỹ năng' : 'skills'}
-              </span>
+              {skillEntries.length > 0 && (
+                <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-extrabold text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/70 dark:text-indigo-300">
+                  {skillEntries.length} {isVi ? 'kỹ năng' : 'skills'}
+                </span>
+              )}
             </div>
 
+            {skillEntries.length > 0 && (
             <div className={`grid gap-4 ${skillGridClass}`}>
               {skillEntries.map(([skill, rawScore]) => {
                 const visual = getCourseSkillVisual(skill)
@@ -477,12 +516,22 @@ export default function ExamAttemptDetailPage() {
                 )
               })}
             </div>
+            )}
 
             {courseSkillSubmissions.length > 0 && (
               <div className="space-y-2.5 pt-1">
                 {courseSkillSubmissions.map((submission) => {
                   const visual = getCourseSkillVisual(submission.skill)
                   const SkillIcon = visual.icon
+                  const skillKey = String(submission.skill || '').toUpperCase()
+                  skillRunningIdx[skillKey] = (skillRunningIdx[skillKey] || 0) + 1
+                  const taskNumber =
+                    typeof submission.task_index === 'number'
+                      ? submission.task_index + 1
+                      : skillRunningIdx[skillKey]
+                  const showTaskNumber = (skillCounts[skillKey] || 0) > 1
+                  const upperStatus = String(submission.status || '').toUpperCase()
+                  const isGraded = ['AI_GRADED', 'TEACHER_REVIEWED'].includes(upperStatus)
                   const displayScore = submission.final_score ?? submission.ai_score ?? 0
 
                   return (
@@ -498,12 +547,20 @@ export default function ExamAttemptDetailPage() {
                           <span className="truncate">
                             {isVi ? 'Nhận xét chi tiết' : 'Detailed Feedback'} —{' '}
                             {isVi ? visual.labelVi : visual.labelEn}
+                            {showTaskNumber ? ` · ${isVi ? `Câu ${taskNumber}` : `Task ${taskNumber}`}` : ''}
                           </span>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
-                          <span className={`rounded-lg border px-2.5 py-0.5 text-xs font-black tabular-nums ${visual.badgeClass}`}>
-                            {displayScore} / 100
-                          </span>
+                          {isGraded ? (
+                            <span className={`rounded-lg border px-2.5 py-0.5 text-xs font-black tabular-nums ${visual.badgeClass}`}>
+                              {displayScore} / 100
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-xs font-extrabold text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
+                              <Loader2 size={12} className="animate-spin" />
+                              {isVi ? 'AI đang chấm...' : 'AI grading...'}
+                            </span>
+                          )}
                           <ChevronDown size={16} className="text-text-tertiary transition-transform duration-200 group-open:rotate-180" />
                         </div>
                       </summary>
@@ -516,7 +573,7 @@ export default function ExamAttemptDetailPage() {
                                 title={isVi ? 'Bản ghi âm của bạn' : 'Your recording'}
                                 preload="none"
                               />
-                            ) : (
+                            ) : !isGraded ? null : (
                               <p className="text-sm text-text-secondary">
                                 {isVi
                                   ? 'Không có bản ghi âm cho câu trả lời này.'
@@ -525,14 +582,25 @@ export default function ExamAttemptDetailPage() {
                             )}
                           </div>
                         )}
-                        <SkillEvaluationFeedback
-                          skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
-                          evaluation={
-                            submission.teacher_grading
-                              ? { ...submission.ai_evaluation, ...submission.teacher_grading }
-                              : submission.ai_evaluation
-                          }
-                        />
+                        {isGraded ? (
+                          <SkillEvaluationFeedback
+                            skill={submission.skill === 'SPEAKING' ? 'SPEAKING' : 'WRITING'}
+                            evaluation={
+                              submission.teacher_grading
+                                ? { ...submission.ai_evaluation, ...submission.teacher_grading }
+                                : submission.ai_evaluation
+                            }
+                          />
+                        ) : (
+                          <div className="flex items-center gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-3 text-xs font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+                            <Loader2 size={15} className="shrink-0 animate-spin" />
+                            <span>
+                              {isVi
+                                ? 'Bài nộp đã được ghi nhận. AI đang đánh giá chi tiết và sẽ tự động hiển thị điểm cùng nhận xét tại đây.'
+                                : 'Your submission has been recorded. AI is evaluating it now and will automatically display your score and feedback here.'}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </details>
                   )

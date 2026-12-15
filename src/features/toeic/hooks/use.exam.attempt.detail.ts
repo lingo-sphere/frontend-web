@@ -71,7 +71,17 @@ export function useExamAttemptDetail() {
     queryFn: () => courseService.getCourseAttemptDetail(attemptId),
     enabled: Boolean(isCourseTest && attemptId && !isProfilePlacement),
     staleTime: 5 * 60 * 1000,
-    refetchInterval: query => ['AWAITING_GRADING', 'FINALIZING'].includes(query.state.data?.assessment_status || '') ? 15000 : false,
+    refetchInterval: (query) => {
+      const data = query.state.data
+      if (!data) return false
+      if (['AWAITING_GRADING', 'FINALIZING'].includes(data.assessment_status || '')) return 5000
+      const hasPendingSubmission =
+        Array.isArray(data.skill_submissions) &&
+        data.skill_submissions.some((item) =>
+          ['PENDING', 'PROCESSING'].includes(String(item.status || '').toUpperCase()),
+        )
+      return hasPendingSubmission ? 5000 : false
+    },
   })
 
   const effectiveCourseId = queryCourseId || courseAttemptDetailQuery.data?.course_id || ''
@@ -240,12 +250,16 @@ export function useExamAttemptDetail() {
   const title =
     attempt?.exam_title ||
     (isCourseTest && courseTitle ? courseTitle : initialTitle)
-  const isPending = Boolean(isCourseTest && ['AWAITING_GRADING', 'FINALIZING'].includes(cAttempt?.assessment_status || ''))
+  const isPending = Boolean(
+    isCourseTest &&
+      (['AWAITING_GRADING', 'FINALIZING'].includes(cAttempt?.assessment_status || '') ||
+        (!cAttempt && /chờ chấm|pending/i.test(initialScore))),
+  )
   const scoreDisplay = isPending ? tUi('Đang chờ chấm') : attempt
     ? is4SkillsAttempt
       ? `L&R ${lrTotalScore}/990 • S&W ${swTotalScore ?? '—'}/400`
       : tUi('{{v0}} / 990 điểm', { v0: lrTotalScore })
-    : cAttempt?.score !== undefined
+    : typeof cAttempt?.score === 'number'
     ? tUi('{{v0}} / 100 điểm', { v0: cAttempt.score })
     : initialScore || tUi('Hoàn thành')
   const totalQ = detailData?.attempt?.total_questions ?? cAttempt?.total_questions ?? initialTotal ?? 0

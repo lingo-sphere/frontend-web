@@ -478,24 +478,42 @@ export function CourseTestRunnerWorkspace({
     }
   }
 
-  // Nộp bài xong thì mở trang xem lại bài làm (giống Lịch sử bài kiểm tra), có nút Giải thích AI ở từng câu
+  // Nộp bài xong (kể cả khi Speaking/Writing đang chờ AI chấm) thì mở thẳng trang Lịch sử bài làm để xem đầy đủ 4 kỹ năng
   useEffect(() => {
-    if (!isSubmitted || !resultAttemptId || !scoreResult) return
+    if (!isSubmitted || !resultAttemptId || (!scoreResult && !awaitingGrading)) return
+    clearPersistedCourseStage(resultAttemptId)
     const query = new URLSearchParams({
       sourceType: 'COURSE',
       testType,
       courseId,
       title: testTitle,
-      score: `${scoreResult.score}%`,
-      scoreVal: String(scoreResult.score),
-      correct: String(scoreResult.correctCount),
-      total: String(scoreResult.totalQuestions),
-      isPassed: String(scoreResult.isPassed),
       submittedAt: new Date().toISOString(),
     })
+    if (scoreResult) {
+      query.set('score', `${scoreResult.score}%`)
+      query.set('scoreVal', String(scoreResult.score))
+      query.set('correct', String(scoreResult.correctCount))
+      query.set('total', String(scoreResult.totalQuestions))
+      query.set('isPassed', String(scoreResult.isPassed))
+    } else {
+      query.set('score', isVietnamese ? 'Đang chờ chấm' : 'Pending grading')
+      query.set('total', String(rawQuestions.length))
+    }
     if (testType !== 'final-test' && chapter?.id) query.set('moduleId', chapter.id)
     navigate(`/exam-history/${encodeURIComponent(resultAttemptId)}?${query.toString()}`, { replace: true })
-  }, [isSubmitted, resultAttemptId, scoreResult, testType, courseId, testTitle, chapter?.id, navigate])
+  }, [
+    isSubmitted,
+    resultAttemptId,
+    scoreResult,
+    awaitingGrading,
+    testType,
+    courseId,
+    testTitle,
+    rawQuestions.length,
+    isVietnamese,
+    chapter?.id,
+    navigate,
+  ])
 
   // Không có lượt thi để xem lại (bài luyện tập): nộp xong quay về khóa học. Thoát giữa chừng thì handleConfirmExit tự đóng.
   useEffect(() => {

@@ -540,7 +540,11 @@ export function useCourseTestRunner({
             rawQuestionsRef.current = sessionRes.questions
             setSessionQuestions(sessionRes.questions)
           }
-          if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
+          if (sessionRes.status !== 'IN_PROGRESS') {
+            setAwaitingGrading(true)
+            setResultAttemptId(sessionRes.session_id)
+            setIsSubmitted(true)
+          }
           const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60, sessionRes)
           if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
             hasAutoSubmittedRef.current = true
@@ -722,15 +726,22 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
+            clearTestDraftStorage(courseId, testType, chapter?.id)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            void queryClient.invalidateQueries({ queryKey: ['notifications'] })
             if (mountedRef.current) {
               stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
               setShowSubmitConfirm(false)
+              if (!isExit) {
+                const pendingAttemptId = (saveRes as { session_id?: string }).session_id || sessionIdRef.current
+                setResultAttemptId(pendingAttemptId)
+                setIsSubmitted(true)
+              }
             }
             toast.info(saveRes.message)
             return
@@ -756,15 +767,22 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
+            clearTestDraftStorage(courseId, testType, chapter?.id)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            void queryClient.invalidateQueries({ queryKey: ['notifications'] })
             if (mountedRef.current) {
               stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
               setShowSubmitConfirm(false)
+              if (!isExit) {
+                const pendingAttemptId = (saveRes as { session_id?: string }).session_id || sessionIdRef.current
+                setResultAttemptId(pendingAttemptId)
+                setIsSubmitted(true)
+              }
             }
             toast.info(saveRes.message)
             return
@@ -797,15 +815,22 @@ export function useCourseTestRunner({
             answers: answersPayload,
           })
           if (saveRes.assessment_status === 'AWAITING_GRADING') {
+            clearTestDraftStorage(courseId, testType, chapter?.id)
             void queryClient.invalidateQueries({ queryKey: toeicKeys.courseAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.testAttempts() })
             void queryClient.invalidateQueries({ queryKey: progressKeys.courses() })
+            void queryClient.invalidateQueries({ queryKey: ['notifications'] })
             if (mountedRef.current) {
               stopExamClock(saveRes.submitted_at)
               setAwaitingGrading(true)
               setSkillScores(saveRes.skill_scores || {})
               setMissingSkills(saveRes.missing_skills || [])
               setShowSubmitConfirm(false)
+              if (!isExit) {
+                const pendingAttemptId = (saveRes as { session_id?: string }).session_id || sessionIdRef.current
+                setResultAttemptId(pendingAttemptId)
+                setIsSubmitted(true)
+              }
             }
             toast.info(saveRes.message)
             return
@@ -1007,7 +1032,11 @@ export function useCourseTestRunner({
               rawQuestionsRef.current = sessionRes.questions
               setSessionQuestions(sessionRes.questions)
             }
-            if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
+            if (sessionRes.status !== 'IN_PROGRESS') {
+            setAwaitingGrading(true)
+            setResultAttemptId(sessionRes.session_id)
+            setIsSubmitted(true)
+          }
             const remaining = anchorExamDeadline(sessionRes.expires_at, resolvedDurationMins * 60, sessionRes)
             if (remaining <= 0 && sessionRes.status === 'IN_PROGRESS' && !hasAutoSubmittedRef.current) {
               hasAutoSubmittedRef.current = true
@@ -1070,7 +1099,11 @@ export function useCourseTestRunner({
             rawQuestionsRef.current = sessionRes.questions
             setSessionQuestions(sessionRes.questions)
           }
-          if (sessionRes.status !== 'IN_PROGRESS') setAwaitingGrading(true)
+          if (sessionRes.status !== 'IN_PROGRESS') {
+            setAwaitingGrading(true)
+            setResultAttemptId(sessionRes.session_id)
+            setIsSubmitted(true)
+          }
 
           let restoredMap: Record<number, number> | undefined
           if (
