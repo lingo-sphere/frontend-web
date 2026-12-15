@@ -173,6 +173,7 @@ export interface RawNoteInput {
 export interface RawQnAAnswerInput {
   _id?: string
   id?: string
+  author?: string
   author_name?: string
   author_role?: string
   is_tutor?: boolean
@@ -400,9 +401,9 @@ export function mapCourseDataToWorkspace(
     isAnswered: Array.isArray(q.answers) && q.answers.length > 0,
     answers: (q.answers || []).map((a: RawQnAAnswerInput) => ({
       id: String(a._id || a.id),
-      author: String(a.author_name || tUi('Học viên')),
-      authorRole: a.author_role || (a.is_tutor ? tUi('Gia sư AI') : tUi('Học viên')),
-      authorAvatar: a.author_avatar || undefined,
+      author: String(a.author || a.author_name || a.author_role || tUi('Giảng viên')),
+      authorRole: a.author_role || (a.is_tutor ? tUi('Gia sư AI') : tUi('Giảng viên')),
+      authorAvatar: a.author_avatar ? resolveMediaUrl(a.author_avatar) : undefined,
       body: String(a.body || ''),
       createdAt: a.created_at ? new Date(a.created_at).toLocaleDateString(uiLocale()) : tUi('Gần đây'),
       upvotes: Number(a.upvotes) || 0,

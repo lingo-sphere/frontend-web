@@ -133,23 +133,31 @@ export function CourseQnAThreadItem({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     {isAI ? (
                       <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-lg text-[10px]">
                         <Bot size={12} /> {tUi('Trợ lý AI')}
                       </span>
-                    ) : ans.authorAvatar ? (
-                      <img
-                        src={ans.authorAvatar}
-                        alt={ans.author}
-                        className="h-5 w-5 rounded-full object-cover border border-border/60"
-                      />
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-lg text-[10px]">
-                        <CheckCircle2 size={12} /> {ans.authorRole || tUi('Giảng viên')}
-                      </span>
+                      <>
+                        {ans.authorAvatar ? (
+                          <img
+                            src={ans.authorAvatar}
+                            alt={ans.author}
+                            className="h-6 w-6 rounded-full object-cover border border-border/60 shrink-0"
+                          />
+                        ) : (
+                          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
+                            {(ans.author || 'G').charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="font-bold text-text-primary text-xs">{ans.author}</span>
+                        <span className="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-lg text-[10px]">
+                          <CheckCircle2 size={11} /> {ans.authorRole || tUi('Giảng viên')}
+                        </span>
+                      </>
                     )}
-                    <span className="font-bold text-text-primary text-xs">{ans.author}</span>
+                    {isAI && <span className="font-bold text-text-primary text-xs">{ans.author}</span>}
                   </div>
                   <span className="text-[10px] text-text-tertiary">{ans.createdAt}</span>
                 </div>
