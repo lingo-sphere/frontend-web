@@ -5,6 +5,7 @@ import { courseTeacherGradingMessage, isCourseTeacherGrading } from "../lib/grad
 import type { CourseSkillProfile } from "../services/course.service";
 
 import { useEffect, useState, useRef } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/button";
 import { RichTextContent } from "@/components/rich.text.content";
 import {
@@ -21,6 +22,11 @@ import { resolveMediaUrl } from "@/utils/media.utils";
 import { toast } from "@/store/toast.store";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
+export interface CourseWritingSubmitHandle {
+  hasDraft: () => boolean
+  submit: (options?: { silent?: boolean }) => Promise<WritingSubmissionResponse | null>
+}
+
 interface Props {
   courseId: string;
   sessionId: string | null;
@@ -33,6 +39,10 @@ interface Props {
   taskIndex?: number;
   initialResult?: WritingSubmissionResponse;
   inputLocked?: boolean;
+  /** Khi bật, chỉ lưu bài viết nháp và nộp cùng lúc khi học viên ấn Nộp toàn bộ bài thi */
+  deferredSubmit?: boolean;
+  onRegisterSubmitHandle?: (handle: CourseWritingSubmitHandle | null) => void;
+  onDraftReadyChange?: (hasDraft: boolean) => void;
   onResult?: (result: WritingSubmissionResponse) => void;
 }
 
@@ -45,6 +55,9 @@ export function TestRunnerWritingSection({
   taskIndex = 0,
   initialResult,
   inputLocked,
+  deferredSubmit = false,
+  onRegisterSubmitHandle,
+  onDraftReadyChange,
   onResult,
 }: Props) {
   useUiLanguage()
@@ -60,6 +73,7 @@ export function TestRunnerWritingSection({
   const submitting = useRef(false);
   const mountedRef = useRef(true);
   const [busy, setBusy] = useState(false);
+  const [silentBusy, setSilentBusy] = useState(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -123,16 +137,17 @@ export function TestRunnerWritingSection({
   const isAboveRecommendedMaxWords = maxWords !== undefined && wordCount > maxWords;
   const isAboveGlobalMaxWords = wordCount > GLOBAL_MAX_WRITING_WORDS;
 
-  const submit = async () => {
-    if (!sessionId || busy || processing || submitting.current) return;
+  const submit = async (options?: { silent?: boolean }): Promise<WritingSubmissionResponse | null> => {
+    if (!sessionId || busy || processing || submitting.current) return result || null;
     if (isAboveGlobalMaxWords) {
       toast.error(
         tUi('Bài viết vượt quá giới hạn tối đa ({{v0}}/{{v1}} từ). Vui lòng rút gọn trước khi nộp.', { v0: wordCount, v1: GLOBAL_MAX_WRITING_WORDS }),
       );
-      return;
+      return null;
     }
     submitting.current = true;
     setBusy(true);
+    setSilentBusy(Boolean(options?.silent));
     try {
       const essayText = text || result?.essay_text || "";
       const response = await courseService.submitWritingSubmission(courseId, {
@@ -149,19 +164,22 @@ export function TestRunnerWritingSection({
         response.status === "TEACHER_REVIEWED"
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
-        toast.success(tUi('Đã chấm bài viết thành công.'));
+        if (!options?.silent) toast.success(tUi('Đã chấm bài viết thành công.'));
       } else {
         await writeSkillDraft(key, {
           text: response.essay_text || essayText,
           sent: true,
         }).catch(() => {});
-        toast.info(
-          ["PENDING", "PROCESSING"].includes(response.status)
-            ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
-            : response.grading_error ||
-                tUi('Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.'),
-        );
+        if (!options?.silent) {
+          toast.info(
+            ["PENDING", "PROCESSING"].includes(response.status)
+              ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
+              : response.grading_error ||
+                  tUi('Chưa chấm được bài viết. Nội dung đã được giữ để thử lại.'),
+          );
+        }
       }
+      return response;
     } catch (error) {
       if (!result) {
         if (mountedRef.current) setSent(false);
@@ -172,11 +190,40 @@ export function TestRunnerWritingSection({
           ? error.message
           : tUi('Chưa chấm được bài viết. Bạn có thể thử lại.'),
       );
+      return null;
     } finally {
       submitting.current = false;
-      if (mountedRef.current) setBusy(false);
+      if (mountedRef.current) {
+        setBusy(false);
+        setSilentBusy(false);
+      }
     }
   };
+
+  const submitFnRef = useRef(submit);
+  const registerHandleRef = useRef(onRegisterSubmitHandle);
+  useEffect(() => {
+    submitFnRef.current = submit;
+    registerHandleRef.current = onRegisterSubmitHandle;
+  });
+
+  const isDraftReady = Boolean(text.trim().length > 0 && !isAboveGlobalMaxWords);
+  useEffect(() => {
+    onDraftReadyChange?.(isDraftReady);
+  }, [isDraftReady, onDraftReadyChange]);
+
+  useEffect(() => {
+    registerHandleRef.current?.({
+      hasDraft: () => Boolean(!sent && !result && text.trim().length > 0 && !isAboveGlobalMaxWords),
+      submit: (opts) => submitFnRef.current(opts),
+    });
+  }, [sent, result, text, isAboveGlobalMaxWords]);
+
+  useEffect(() => {
+    return () => {
+      registerHandleRef.current?.(null);
+    };
+  }, []);
 
   const resolvedFileUrl = fileUrl ? resolveMediaUrl(fileUrl) : "";
   const isImageAttachment =
@@ -289,26 +336,34 @@ export function TestRunnerWritingSection({
               {result.grading_error}
             </p>
           )}
-          <Button
-            disabled={
-              busy ||
-              processing ||
-              !sessionId ||
-              !ready ||
-              !text.trim() ||
-              isAboveGlobalMaxWords ||
-              (!!inputLocked && !sent && !result)
-            }
-            onClick={submit}
-          >
-            {waitingForTeacher
-              ? tUi('Chờ giáo viên chấm bài nộp')
-              : busy || processing
-                ? tUi('AI đang chấm bài viết…')
-                : sent || result
-                  ? tUi('Thử chấm lại bài đã nộp')
-                  : tUi('Nộp bài viết để AI chấm')}
-          </Button>
+          {deferredSubmit && !sent && !result && isDraftReady && (
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 size={13} />
+              <span>{tUi('Đã soạn bài viết — sẽ nộp cùng toàn bộ bài thi')}</span>
+            </div>
+          )}
+          {(!deferredSubmit || sent || result) && (
+            <Button
+              disabled={
+                busy ||
+                processing ||
+                !sessionId ||
+                !ready ||
+                !text.trim() ||
+                isAboveGlobalMaxWords ||
+                (!!inputLocked && !sent && !result)
+              }
+              onClick={() => void submit()}
+            >
+              {waitingForTeacher
+                ? tUi('Chờ giáo viên chấm bài nộp')
+                : busy || processing
+                  ? tUi('AI đang chấm bài viết…')
+                  : sent || result
+                    ? tUi('Thử chấm lại bài đã nộp')
+                    : tUi('Nộp bài viết để AI chấm')}
+            </Button>
+          )}
         </div>
       )}
       {processing && (
@@ -349,7 +404,7 @@ export function TestRunnerWritingSection({
         </div>
       )}
       <AiGradingModal
-        isOpen={busy}
+        isOpen={busy && !silentBusy}
         isVietnamese
         skill="WRITING"
       />

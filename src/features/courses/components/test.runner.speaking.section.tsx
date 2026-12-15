@@ -39,6 +39,11 @@ const formatCountdown = (seconds: number) => {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 };
 
+export interface CourseSpeakingSubmitHandle {
+  hasDraft: () => boolean
+  submit: (options?: { silent?: boolean }) => Promise<SpeakingSubmissionResponse | null>
+}
+
 interface Props {
   courseId: string;
   sessionId: string | null;
@@ -52,6 +57,10 @@ interface Props {
   initialResult?: SpeakingSubmissionResponse;
   inputLocked?: boolean;
   isActive?: boolean;
+  /** Khi bật, chỉ lưu bản ghi âm nháp và nộp cùng lúc khi học viên ấn Nộp toàn bộ bài thi */
+  deferredSubmit?: boolean;
+  onRegisterSubmitHandle?: (handle: CourseSpeakingSubmitHandle | null) => void;
+  onDraftReadyChange?: (hasDraft: boolean) => void;
   onResult?: (result: SpeakingSubmissionResponse) => void;
 }
 
@@ -65,6 +74,9 @@ export function TestRunnerSpeakingSection({
   initialResult,
   inputLocked,
   isActive = true,
+  deferredSubmit = false,
+  onRegisterSubmitHandle,
+  onDraftReadyChange,
   onResult,
 }: Props) {
   useUiLanguage()
@@ -85,6 +97,7 @@ export function TestRunnerSpeakingSection({
   const submitting = useRef(false);
   const mountedRef = useRef(true);
   const [busy, setBusy] = useState(false);
+  const [silentBusy, setSilentBusy] = useState(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -383,10 +396,11 @@ export function TestRunnerSpeakingSection({
     await startRecordingRef.current();
   }, [locked, recorder, key]);
 
-  const submit = async () => {
-    if (!sessionId || busy || processing || submitting.current) return;
+  const submit = async (options?: { silent?: boolean }): Promise<SpeakingSubmissionResponse | null> => {
+    if (!sessionId || busy || processing || submitting.current) return result || null;
     submitting.current = true;
     setBusy(true);
+    setSilentBusy(Boolean(options?.silent));
     try {
       if (recorder.recordedBlob && recorder.recordedBlob.size > 8 * 1024 * 1024)
         throw new Error(tUi('Bản ghi âm tối đa 8MB. Hãy thu lại bản ngắn hơn.'));
@@ -419,20 +433,23 @@ export function TestRunnerSpeakingSection({
         response.status === "TEACHER_REVIEWED"
       ) {
         await writeSkillDraft(key, undefined).catch(() => {});
-        toast.success(tUi('Đã chấm bài nói thành công.'));
+        if (!options?.silent) toast.success(tUi('Đã chấm bài nói thành công.'));
       } else {
         await writeSkillDraft(key, {
           blob: recorder.recordedBlob ?? undefined,
           audio: persistedAudio,
           sent: true,
         }).catch(() => {});
-        toast.info(
-          ["PENDING", "PROCESSING"].includes(response.status)
-            ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
-            : response.grading_error ||
-                tUi('Chưa chấm được bài nói. Bài chưa được ghi nhận điểm; bạn có thể thử chấm lại.'),
-        );
+        if (!options?.silent) {
+          toast.info(
+            ["PENDING", "PROCESSING"].includes(response.status)
+              ? tUi('Đã nhận bài. Hệ thống đang chấm; bạn có thể tiếp tục phần thi khác.')
+              : response.grading_error ||
+                  tUi('Chưa chấm được bài nói. Bài chưa được ghi nhận điểm; bạn có thể thử chấm lại.'),
+          );
+        }
       }
+      return response;
     } catch (error) {
       if (!result) {
         if (mountedRef.current) setSent(false);
@@ -446,11 +463,40 @@ export function TestRunnerSpeakingSection({
           ? error.message
           : tUi('Chưa chấm được bài nói. Hãy thử lại với bản ghi âm hiện tại.'),
       );
+      return null;
     } finally {
       submitting.current = false;
-      if (mountedRef.current) setBusy(false);
+      if (mountedRef.current) {
+        setBusy(false);
+        setSilentBusy(false);
+      }
     }
   };
+
+  const submitFnRef = useRef(submit);
+  const registerHandleRef = useRef(onRegisterSubmitHandle);
+  useEffect(() => {
+    submitFnRef.current = submit;
+    registerHandleRef.current = onRegisterSubmitHandle;
+  });
+
+  const isDraftReady = Boolean(!recorder.isRecording && hasAudio);
+  useEffect(() => {
+    onDraftReadyChange?.(isDraftReady);
+  }, [isDraftReady, onDraftReadyChange]);
+
+  useEffect(() => {
+    registerHandleRef.current?.({
+      hasDraft: () => Boolean(!sent && !result && !recorder.isRecording && (recorder.recordedBlob || frozenAudio)),
+      submit: (opts) => submitFnRef.current(opts),
+    });
+  }, [sent, result, recorder.isRecording, recorder.recordedBlob, frozenAudio]);
+
+  useEffect(() => {
+    return () => {
+      registerHandleRef.current?.(null);
+    };
+  }, []);
 
   const resolvedFileUrl = fileUrl ? resolveMediaUrl(fileUrl) : "";
   const isImageAttachment =
@@ -719,12 +765,17 @@ export function TestRunnerSpeakingSection({
 
           {(recorder.recordedUrl || frozenAudio || result?.audio_url) && (
             <div className="space-y-3">
-              {hasSubmitted && (
+              {hasSubmitted ? (
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 size={13} />
                   <span>{tUi('Đã nộp bản thu âm Speaking')}</span>
                 </div>
-              )}
+              ) : deferredSubmit ? (
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 size={13} />
+                  <span>{tUi('Đã lưu bản thu âm — sẽ nộp cùng toàn bộ bài thi')}</span>
+                </div>
+              ) : null}
               <CustomAudioPlayer
                 src={recorder.recordedUrl || frozenAudio || result?.audio_url || ""}
                 title={
@@ -755,28 +806,30 @@ export function TestRunnerSpeakingSection({
                 {tUi('Thu âm lại')}
               </Button>
             )}
-            <Button
-              type="button"
-              disabled={
-                busy ||
-                processing ||
-                !sessionId ||
-                !ready ||
-                recorder.isRecording ||
-                (!recorder.recordedBlob && !result?.audio_url && !frozenAudio) ||
-                (!!inputLocked && !sent && !result)
-              }
-              onClick={submit}
-              className="rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs px-5 h-10 cursor-pointer"
-            >
-              {waitingForTeacher
-                ? tUi('Chờ giáo viên chấm bài nộp')
-                : busy || processing
-                  ? tUi('AI đang chấm bài nói…')
-                  : sent || result
-                    ? tUi('Thử chấm lại bài đã nộp')
-                    : tUi('Nộp bài nói để AI chấm')}
-            </Button>
+            {(!deferredSubmit || hasSubmitted) && (
+              <Button
+                type="button"
+                disabled={
+                  busy ||
+                  processing ||
+                  !sessionId ||
+                  !ready ||
+                  recorder.isRecording ||
+                  (!recorder.recordedBlob && !result?.audio_url && !frozenAudio) ||
+                  (!!inputLocked && !sent && !result)
+                }
+                onClick={() => void submit()}
+                className="rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-xs px-5 h-10 cursor-pointer"
+              >
+                {waitingForTeacher
+                  ? tUi('Chờ giáo viên chấm bài nộp')
+                  : busy || processing
+                    ? tUi('AI đang chấm bài nói…')
+                    : sent || result
+                      ? tUi('Thử chấm lại bài đã nộp')
+                      : tUi('Nộp bài nói để AI chấm')}
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -834,7 +887,7 @@ export function TestRunnerSpeakingSection({
         </div>
       )}
       <AiGradingModal
-        isOpen={busy && isActive}
+        isOpen={busy && !silentBusy && isActive}
         isVietnamese
         skill="SPEAKING"
       />

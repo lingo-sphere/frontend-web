@@ -1,7 +1,7 @@
 // Không gian làm bài thi khóa học đồng bộ giao diện bài thi đầu vào TOEIC và chặn mở đề trước khi xác nhận.
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertTriangle,
@@ -32,8 +32,14 @@ import { ToeicQuestionCard } from '@/features/toeic/components/toeic.question.ca
 import { ToeicQuestionNav } from '@/features/toeic/components/toeic.question.nav'
 import { PART_TIMINGS, PART_TIPS } from '@/features/toeic/components/toeic.constants'
 import { TestRunnerAudioPlayer } from '@/features/courses/components/test.runner.audio.player'
-import { TestRunnerSpeakingSection } from '@/features/courses/components/test.runner.speaking.section'
-import { TestRunnerWritingSection } from '@/features/courses/components/test.runner.writing.section'
+import {
+  TestRunnerSpeakingSection,
+  type CourseSpeakingSubmitHandle,
+} from '@/features/courses/components/test.runner.speaking.section'
+import {
+  TestRunnerWritingSection,
+  type CourseWritingSubmitHandle,
+} from '@/features/courses/components/test.runner.writing.section'
 import { CourseGradingPendingStatus } from '@/features/courses/components/course.grading.pending.status'
 import {
   TestRunnerExitConfirmModal,
@@ -155,6 +161,43 @@ export function CourseTestRunnerWorkspace({
   }, [])
   const [isAdvancingStage, setIsAdvancingStage] = useState(false)
   const smartResumedSessionRef = useRef<string | null>(null)
+  const [skillDraftReadyState, setSkillDraftReadyState] = useState<{
+    sessionId: string | null
+    SPEAKING: Record<number, boolean>
+    WRITING: Record<number, boolean>
+  }>({ sessionId: null, SPEAKING: {}, WRITING: {} })
+  const skillHandleMapRef = useRef<
+    Map<string, CourseSpeakingSubmitHandle | CourseWritingSubmitHandle>
+  >(new Map())
+  const registerSkillHandle = useCallback(
+    (
+      skill: 'SPEAKING' | 'WRITING',
+      index: number,
+      handle: CourseSpeakingSubmitHandle | CourseWritingSubmitHandle | null,
+    ) => {
+      const k = `${skill}:${index}`
+      if (handle) {
+        skillHandleMapRef.current.set(k, handle)
+      } else {
+        skillHandleMapRef.current.delete(k)
+      }
+    },
+    [],
+  )
+  const submitAllPendingSkillDrafts = useCallback(async () => {
+    const pendingHandles = Array.from(skillHandleMapRef.current.values()).filter((handle) =>
+      handle.hasDraft(),
+    )
+    if (pendingHandles.length === 0) return []
+    const results = await Promise.all(
+      pendingHandles.map((handle) => handle.submit({ silent: true })),
+    )
+    const succeeded = results.filter((res): res is SpeakingSubmissionResponse => Boolean(res))
+    if (succeeded.length < pendingHandles.length) {
+      throw new Error('Một số câu Nói/Viết chưa nộp được. Vui lòng thử lại.')
+    }
+    return succeeded
+  }, [])
 
   const {
     sessionId,
@@ -216,6 +259,7 @@ export function CourseTestRunnerWorkspace({
     skills,
     highestScore,
     previousAttempts,
+    onBeforeSubmitSkills: submitAllPendingSkillDrafts,
     onComplete,
   })
 
@@ -256,8 +300,39 @@ export function CourseTestRunnerWorkspace({
   const writingSubmission = summarySubmission('WRITING')
   const speakingSubmitted = speakingSubmittedCount >= speakingTaskTotal
   const writingSubmitted = writingSubmittedCount >= writingTaskTotal
+  const skillDraftReady =
+    skillDraftReadyState.sessionId === sessionId
+      ? skillDraftReadyState
+      : { SPEAKING: {} as Record<number, boolean>, WRITING: {} as Record<number, boolean> }
+  const setTaskDraftReady = useCallback(
+    (skill: 'SPEAKING' | 'WRITING', index: number, ready: boolean) => {
+      setSkillDraftReadyState((prev) => {
+        const base =
+          prev.sessionId === sessionId
+            ? prev
+            : { sessionId, SPEAKING: {}, WRITING: {} }
+        if (Boolean(base[skill][index]) === ready) return base
+        return {
+          ...base,
+          [skill]: { ...base[skill], [index]: ready },
+        }
+      })
+    },
+    [sessionId],
+  )
+  const isSkillTaskReady = (skill: 'SPEAKING' | 'WRITING', index: number) =>
+    Boolean(findTaskSubmission(skill, index) || skillDraftReady[skill][index])
+  const speakingReadyCount = Array.from({ length: speakingTaskTotal }, (_, i) => i).filter((i) =>
+    isSkillTaskReady('SPEAKING', i),
+  ).length
+  const writingReadyCount = Array.from({ length: writingTaskTotal }, (_, i) => i).filter((i) =>
+    isSkillTaskReady('WRITING', i),
+  ).length
+  const speakingReady = speakingReadyCount >= speakingTaskTotal
+  const writingReady = writingReadyCount >= writingTaskTotal
   const [activeSpeakingTask, setActiveSpeakingTask] = useState(0)
   const [activeWritingTask, setActiveWritingTask] = useState(0)
+
   const upsertSkillResult = (skill: 'SPEAKING' | 'WRITING', taskIndex: number, result: SpeakingSubmissionResponse) =>
     setSkillSubmissions((previous) => [
       ...previous.filter((item) => !(item.skill === skill && (item.task_index ?? 0) === taskIndex)),
@@ -393,15 +468,19 @@ export function CourseTestRunnerWorkspace({
 
   const handleRequestAdvanceStage = () => {
     if (!nextStage || awaitingGrading) return
-    if (activeStage === 'SPEAKING' && !speakingSubmitted) {
+    if (activeStage === 'SPEAKING' && !speakingReady) {
       toast.info(
-        `Vui lòng ghi âm và nộp bài Speaking trước khi chuyển sang phần ${getStageName(nextStage)}.`,
+        speakingTaskTotal > 1
+          ? `Vui lòng ghi âm đủ ${speakingReadyCount}/${speakingTaskTotal} câu Speaking trước khi chuyển sang phần ${getStageName(nextStage)}.`
+          : `Vui lòng ghi âm bài Speaking trước khi chuyển sang phần ${getStageName(nextStage)}.`,
       )
       return
     }
-    if (activeStage === 'WRITING' && !writingSubmitted) {
+    if (activeStage === 'WRITING' && !writingReady) {
       toast.info(
-        `Vui lòng nộp bài Writing trước khi chuyển sang phần ${getStageName(nextStage)}.`,
+        writingTaskTotal > 1
+          ? `Vui lòng soạn đủ ${writingReadyCount}/${writingTaskTotal} câu Writing trước khi chuyển sang phần ${getStageName(nextStage)}.`
+          : `Vui lòng hoàn thành bài Writing trước khi chuyển sang phần ${getStageName(nextStage)}.`,
       )
       return
     }
@@ -428,9 +507,9 @@ export function CourseTestRunnerWorkspace({
 
   const activeSkillSubmitted =
     activeStage === 'SPEAKING'
-      ? speakingSubmitted
+      ? speakingReady
       : activeStage === 'WRITING'
-        ? writingSubmitted
+        ? writingReady
         : true
 
   const handleHeaderSubmitClick = () => {
@@ -443,7 +522,7 @@ export function CourseTestRunnerWorkspace({
     }
     if (isSequentialMultiStage && isLastStage && !activeSkillSubmitted) {
       toast.info(
-        `Vui lòng nộp bài ${getStageName(activeStage)} trước khi hoàn tất và nộp toàn bộ bài kiểm tra.`,
+        `Vui lòng hoàn thành phần ${getStageName(activeStage)} trước khi nộp toàn bộ bài kiểm tra.`,
       )
       return
     }
@@ -708,12 +787,12 @@ export function CourseTestRunnerWorkspace({
                   stage === 'QUIZ'
                     ? `${mcqAnsweredCount}/${rawQuestions.length} câu`
                     : stage === 'SPEAKING'
-                      ? speakingSubmitted
-                        ? 'Đã nộp'
-                        : 'Đang làm'
-                      : writingSubmitted
-                        ? 'Đã nộp'
-                        : 'Đang làm'
+                      ? speakingReady
+                        ? `${speakingReadyCount}/${speakingTaskTotal} câu`
+                        : `${speakingReadyCount}/${speakingTaskTotal}`
+                      : writingReady
+                        ? `${writingReadyCount}/${writingTaskTotal} câu`
+                        : `${writingReadyCount}/${writingTaskTotal}`
 
                 return (
                   <div key={stage} className="flex items-center gap-1.5 sm:gap-2">
@@ -791,7 +870,7 @@ export function CourseTestRunnerWorkspace({
                     size="sm"
                     onClick={handleRequestAdvanceStage}
                     className={`gap-1.5 rounded-xl text-xs font-bold shadow-xs cursor-pointer ${
-                      speakingSubmitted
+                      speakingReady
                         ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                         : 'bg-surface-subtle text-text-secondary border border-border hover:bg-surface-subtle/80'
                     }`}
@@ -1132,7 +1211,7 @@ export function CourseTestRunnerWorkspace({
                   label="Câu Nói"
                   total={speakingTasks.length}
                   active={activeSpeakingTask}
-                  isDone={(index) => Boolean(findTaskSubmission('SPEAKING', index))}
+                  isDone={(index) => isSkillTaskReady('SPEAKING', index)}
                   onSelect={setActiveSpeakingTask}
                 />
               )}
@@ -1167,6 +1246,9 @@ export function CourseTestRunnerWorkspace({
                       (speakingTasks.length <= 1 || index === activeSpeakingTask)
                     }
                     inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
+                    deferredSubmit
+                    onRegisterSubmitHandle={(handle) => registerSkillHandle('SPEAKING', index, handle)}
+                    onDraftReadyChange={(ready) => setTaskDraftReady('SPEAKING', index, ready)}
                     initialResult={findTaskSubmission('SPEAKING', index)}
                     onResult={(result) => upsertSkillResult('SPEAKING', index, result)}
                   />
@@ -1176,27 +1258,27 @@ export function CourseTestRunnerWorkspace({
               {!awaitingGrading && activeStage === 'SPEAKING' && (
                 <div
                   className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 sm:p-5 ${
-                    speakingSubmitted
+                    speakingReady
                       ? 'border-emerald-500/35 bg-emerald-500/10'
                       : 'border-border bg-surface'
                   }`}
                 >
                   <div className="space-y-1">
                     <p className="text-sm font-extrabold text-text-primary">
-                      {speakingSubmitted
-                        ? `Đã ghi nhận bài nộp Speaking (${getSubmissionStatusLabel(speakingSubmission)})`
+                      {speakingReady
+                        ? `Đã ghi âm đủ ${speakingReadyCount}/${speakingTaskTotal} câu Speaking`
                         : speakingTaskTotal > 1
-                          ? `Đã nộp ${speakingSubmittedCount}/${speakingTaskTotal} câu Nói — nộp đủ để ${nextStage ? `mở khóa phần ${getStageName(nextStage)}` : 'hoàn tất bài kiểm tra'}`
+                          ? `Đã ghi âm ${speakingReadyCount}/${speakingTaskTotal} câu Nói — hoàn thành đủ để ${nextStage ? `sang phần ${getStageName(nextStage)}` : 'nộp bài kiểm tra'}`
                           : nextStage
-                            ? `Nộp bài Speaking để mở khóa phần ${getStageName(nextStage)}`
-                            : 'Nộp bài Speaking để hoàn tất bài kiểm tra'}
+                            ? `Ghi âm bài Speaking để chuyển sang phần ${getStageName(nextStage)}`
+                            : 'Ghi âm bài Speaking để hoàn tất bài kiểm tra'}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      {speakingSubmitted
+                      {speakingReady
                         ? nextStage
-                          ? 'Bạn không cần chờ AI chấm xong — hãy chuyển sang phần Writing ngay bây giờ.'
-                          : 'Bài Speaking đã được lưu. Nhấn nút bên cạnh để hoàn tất và nộp toàn bộ bài kiểm tra.'
-                        : 'Hãy thu âm và nhấn "Nộp bài nói để AI chấm" ở trên trước khi chuyển tiếp.'}
+                          ? 'Các bản thu âm đã được lưu tự động và sẽ được nộp cùng toàn bộ bài thi ở bước cuối.'
+                          : 'Tất cả phần thi đã sẵn sàng. Nhấn nút bên cạnh để nộp toàn bộ bài làm một lần.'
+                        : 'Chỉ cần ghi âm xong từng câu ở trên — bạn sẽ nộp toàn bộ bài làm một lần khi hoàn tất.'}
                     </p>
                   </div>
                   {nextStage ? (
@@ -1204,7 +1286,7 @@ export function CourseTestRunnerWorkspace({
                       type="button"
                       onClick={handleRequestAdvanceStage}
                       className={`gap-2 rounded-xl px-5 py-2.5 text-xs font-bold cursor-pointer ${
-                        speakingSubmitted
+                        speakingReady
                           ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700'
                           : 'bg-surface-subtle text-text-secondary border border-border hover:bg-surface-subtle/80'
                       }`}
@@ -1217,7 +1299,7 @@ export function CourseTestRunnerWorkspace({
                   ) : (
                     <Button
                       type="button"
-                      disabled={!speakingSubmitted || isSaving}
+                      disabled={!speakingReady || isSaving}
                       onClick={() => setShowSubmitConfirm(true)}
                       className="gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 cursor-pointer"
                     >
@@ -1252,7 +1334,7 @@ export function CourseTestRunnerWorkspace({
                   label="Câu Viết"
                   total={writingTasks.length}
                   active={activeWritingTask}
-                  isDone={(index) => Boolean(findTaskSubmission('WRITING', index))}
+                  isDone={(index) => isSkillTaskReady('WRITING', index)}
                   onSelect={setActiveWritingTask}
                 />
               )}
@@ -1281,6 +1363,9 @@ export function CourseTestRunnerWorkspace({
                     }
                     profile={task}
                     inputLocked={isSubmitted || awaitingGrading || timeLeft <= 0}
+                    deferredSubmit
+                    onRegisterSubmitHandle={(handle) => registerSkillHandle('WRITING', index, handle)}
+                    onDraftReadyChange={(ready) => setTaskDraftReady('WRITING', index, ready)}
                     initialResult={findTaskSubmission('WRITING', index)}
                     onResult={(result) => upsertSkillResult('WRITING', index, result)}
                   />
@@ -1290,28 +1375,28 @@ export function CourseTestRunnerWorkspace({
               {!awaitingGrading && activeStage === 'WRITING' && (
                 <div
                   className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 sm:p-5 ${
-                    writingSubmitted
+                    writingReady
                       ? 'border-emerald-500/35 bg-emerald-500/10'
                       : 'border-border bg-surface'
                   }`}
                 >
                   <div className="space-y-1">
                     <p className="text-sm font-extrabold text-text-primary">
-                      {writingSubmitted
-                        ? `Đã ghi nhận bài nộp Writing (${getSubmissionStatusLabel(writingSubmission)})`
+                      {writingReady
+                        ? `Đã soạn đủ ${writingReadyCount}/${writingTaskTotal} câu Writing`
                         : writingTaskTotal > 1
-                          ? `Đã nộp ${writingSubmittedCount}/${writingTaskTotal} câu Viết — nộp đủ để hoàn tất bài kiểm tra`
+                          ? `Đã soạn ${writingReadyCount}/${writingTaskTotal} câu Viết — hoàn thành đủ để nộp toàn bộ bài kiểm tra`
                           : 'Hoàn thành bài Writing để nộp toàn bộ bài kiểm tra'}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      {writingSubmitted
-                        ? 'Tất cả các phần thi đã sẵn sàng. Nhấn nút bên cạnh để hoàn tất và tổng hợp kết quả.'
-                        : 'Hãy hoàn thành bài viết và bấm "Nộp bài viết để AI chấm" ở trên trước khi hoàn tất bài kiểm tra.'}
+                      {writingReady
+                        ? 'Tất cả 4 kỹ năng đã sẵn sàng. Nhấn nút bên cạnh để nộp toàn bộ đáp án một lần.'
+                        : 'Chỉ cần viết nội dung ở trên — toàn bộ Trắc nghiệm, Speaking và Writing sẽ được nộp cùng một lần.'}
                     </p>
                   </div>
                   <Button
                     type="button"
-                    disabled={!writingSubmitted || isSaving}
+                    disabled={!writingReady || isSaving}
                     onClick={() => setShowSubmitConfirm(true)}
                     className="gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 cursor-pointer"
                   >
@@ -1374,7 +1459,9 @@ export function CourseTestRunnerWorkspace({
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Trạng thái Speaking:</span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                    {getSubmissionStatusLabel(speakingSubmission)}
+                    {speakingReady
+                      ? `Đã ghi âm đủ ${speakingReadyCount}/${speakingTaskTotal} câu`
+                      : `${speakingReadyCount}/${speakingTaskTotal} câu đã ghi âm`}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -1389,7 +1476,7 @@ export function CourseTestRunnerWorkspace({
             <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
               {activeStage === 'QUIZ'
                 ? `Sau khi chuyển sang phần ${getStageName(pendingTargetStage)}, bạn sẽ không thể quay lại sửa phần Trắc nghiệm.`
-                : `Sau khi chuyển sang phần ${getStageName(pendingTargetStage)}, bạn sẽ không thể quay lại phần Speaking. Bài nói của bạn vẫn tiếp tục được AI chấm ở chế độ nền.`}
+                : `Sau khi chuyển sang phần ${getStageName(pendingTargetStage)}, bạn sẽ không thể quay lại sửa phần Speaking. Toàn bộ bản ghi âm đã lưu sẽ được nộp cùng bài thi ở bước cuối.`}
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-1">

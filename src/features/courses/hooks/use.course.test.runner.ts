@@ -61,6 +61,7 @@ interface UseCourseTestRunnerOptions {
   skills?: string[]
   highestScore?: number
   previousAttempts?: TestAttemptItem[]
+  onBeforeSubmitSkills?: () => Promise<SpeakingSubmissionResponse[]>
   onComplete?: (score: number, isPassed: boolean, resultData?: unknown) => void
 }
 
@@ -96,6 +97,7 @@ export function useCourseTestRunner({
   skills,
   highestScore = 0,
   previousAttempts = [],
+  onBeforeSubmitSkills,
   onComplete,
 }: UseCourseTestRunnerOptions) {
   const { i18n } = useTranslation()
@@ -579,37 +581,69 @@ export function useCourseTestRunner({
     getClientAttemptKey,
   ])
 
+  const onBeforeSubmitSkillsRef = useRef(onBeforeSubmitSkills)
+  useEffect(() => {
+    onBeforeSubmitSkillsRef.current = onBeforeSubmitSkills
+  }, [onBeforeSubmitSkills])
+
   const handleSubmitTest = useCallback(
     async (
       isTimeout = false,
       isExit = false,
       overrideAnswers?: Record<number, number>,
-      overrideQuestions?: CourseTestQuestion[]
+      overrideQuestions?: CourseTestQuestion[],
+      overrideSkillSubmissions?: SpeakingSubmissionResponse[]
     ) => {
       if (syncTimeoutRef.current) {
         clearTimeout(syncTimeoutRef.current)
         syncTimeoutRef.current = null
       }
       if (!sessionIdRef.current && testType !== 'exercise') { toast.error('Chưa có phiên thi hợp lệ. Vui lòng mở lại bài kiểm tra.'); return }
+      let effectiveSubmissions = overrideSkillSubmissions ?? skillSubmissions
+      if (!overrideSkillSubmissions && !awaitingGrading && onBeforeSubmitSkillsRef.current) {
+        try {
+          setIsSaving(true)
+          const batchSubmitted = await onBeforeSubmitSkillsRef.current()
+          if (batchSubmitted.length > 0) {
+            const merged = [...effectiveSubmissions]
+            for (const sub of batchSubmitted) {
+              const idx = merged.findIndex(
+                (item) => item.skill === sub.skill && (item.task_index ?? 0) === (sub.task_index ?? 0)
+              )
+              if (idx >= 0) merged[idx] = sub
+              else merged.push(sub)
+            }
+            effectiveSubmissions = merged
+            setSkillSubmissions(merged)
+          }
+        } catch {
+          if (!isTimeout && !isExit) {
+            setIsSaving(false)
+            setShowSubmitConfirm(false)
+            return
+          }
+        }
+      }
       if (
         !isTimeout &&
         !isExit &&
         requiredSkills.length > 0 &&
         !awaitingGrading &&
         requiredSkills.some(
-          (skill) => countSkillSubmissions(skillSubmissions, skill) < skillTaskCount(skill)
+          (skill) => countSkillSubmissions(effectiveSubmissions, skill) < skillTaskCount(skill)
         )
       ) {
         const missingLabels = requiredSkills
-          .filter((skill) => countSkillSubmissions(skillSubmissions, skill) < skillTaskCount(skill))
+          .filter((skill) => countSkillSubmissions(effectiveSubmissions, skill) < skillTaskCount(skill))
           .map((skill) => {
-            const missing = skillTaskCount(skill) - countSkillSubmissions(skillSubmissions, skill)
+            const missing = skillTaskCount(skill) - countSkillSubmissions(effectiveSubmissions, skill)
             const label = skill === 'SPEAKING' ? 'Nói (Speaking)' : 'Viết (Writing)'
             return skillTaskCount(skill) > 1 ? `${label} (còn ${missing} câu)` : label
           })
         toast.info(
-          `Hãy nộp bài ${missingLabels.join(' và ')} trước khi nộp kết quả tổng. Nếu AI lỗi, bạn có thể thử chấm lại bài đã nộp.`
+          `Hãy hoàn thành ${missingLabels.join(' và ')} trước khi nộp toàn bộ bài kiểm tra.`
         )
+        setIsSaving(false)
         setShowSubmitConfirm(false)
         return
       }
