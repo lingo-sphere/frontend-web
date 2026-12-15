@@ -1,12 +1,13 @@
 // Giao diện diễn đàn Hỏi & Đáp khóa học.
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { Lock, MessageSquare } from 'lucide-react'
 import type { QnAItem } from '@/features/courses/types/course'
 import { CourseQnAAskForm } from '@/features/courses/components/course.qna.ask.form'
 import { CourseQnAFiltersBar } from '@/features/courses/components/course.qna.filters.bar'
 import { CourseQnAThreadItem } from '@/features/courses/components/course.qna.thread.item'
+import { stripHtmlTags } from '@/utils/html.utils'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseQnATabProps {
@@ -34,6 +35,11 @@ export function CourseQnATab({
 }: CourseQnATabProps) {
   useUiLanguage()
   const [qna, setQna] = useState<QnAItem[]>(qnaList)
+  const [prevQnaList, setPrevQnaList] = useState<QnAItem[]>(qnaList)
+  if (qnaList !== prevQnaList) {
+    setPrevQnaList(qnaList)
+    setQna(qnaList)
+  }
   const [searchQuery, setSearchQuery] = useState('')
   const [showAskForm, setShowAskForm] = useState(false)
   const [questionTitle, setQuestionTitle] = useState('')
@@ -48,11 +54,8 @@ export function CourseQnATab({
   const formRef = useRef<HTMLFormElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
 
-  const isTeacher = currentUserRole === 'INSTRUCTOR'
-
-  useEffect(() => {
-    setQna(qnaList)
-  }, [qnaList])
+  const normalizedRole = (currentUserRole || '').trim().toUpperCase()
+  const isTeacher = ['INSTRUCTOR', 'TEACHER', 'ADMIN'].includes(normalizedRole)
 
   const scrollToElementSmoothly = (element: HTMLElement, offset = 24) => {
     const scrollContainer = element.closest('.overflow-y-auto') as HTMLElement | null
@@ -140,7 +143,7 @@ export function CourseQnATab({
   }
 
   const handleSendAnswer = async (qnaId: string) => {
-    if (!replyText.trim() || isSubmitting) return
+    if (!stripHtmlTags(replyText) || isSubmitting) return
 
     setIsSubmitting(true)
     try {
@@ -172,7 +175,7 @@ export function CourseQnATab({
       const matchesSearch =
         !q ||
         item.title.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q)
+        stripHtmlTags(item.body).toLowerCase().includes(q)
 
       if (selectedFilter === 'answered') return matchesSearch && item.isAnswered
       if (selectedFilter === 'unanswered') return matchesSearch && !item.isAnswered

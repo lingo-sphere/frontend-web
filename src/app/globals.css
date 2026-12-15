@@ -578,3 +578,80 @@
   padding-left: 4.5rem;
 }
 
+.lingo-quill-editor .ql-toolbar.ql-snow {
+  border-color: var(--border);
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  background-color: var(--surface-subtle);
+  padding: 0.5rem 0.75rem;
+  font-family: inherit;
+}
+
+.lingo-quill-editor .ql-container.ql-snow {
+  border-color: var(--border);
+  border-bottom-left-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+  background-color: var(--surface);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.lingo-quill-editor .ql-editor {
+  min-height: var(--lingo-quill-min-height, 140px);
+  line-height: 1.65;
+  padding: 0.85rem 1rem;
+}
+
+.lingo-quill-editor .ql-editor.ql-blank::before {
+  color: var(--text-tertiary);
+  font-style: normal;
+  left: 1rem;
+  right: 1rem;
+}
+
+.lingo-quill-editor:focus-within .ql-toolbar.ql-snow,
+.lingo-quill-editor:focus-within .ql-container.ql-snow {
+  border-color: var(--primary);
+}
+
+.lingo-quill-editor .ql-stroke {
+  stroke: var(--text-secondary);
+}
+
+.lingo-quill-editor .ql-fill {
+  fill: var(--text-secondary);
+}
+
+.lingo-quill-editor .ql-picker {
+  color: var(--text-secondary);
+}
+
+.lingo-quill-editor .ql-picker-options {
+  background-color: var(--surface);
+  border-color: var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+}
+
+.lingo-quill-editor button:hover .ql-stroke,
+.lingo-quill-editor button.ql-active .ql-stroke,
+.lingo-quill-editor .ql-picker-label:hover .ql-stroke,
+.lingo-quill-editor .ql-picker-label.ql-active .ql-stroke {
+  stroke: var(--primary);
+}
+
+.lingo-quill-editor button:hover .ql-fill,
+.lingo-quill-editor button.ql-active .ql-fill,
+.lingo-quill-editor .ql-picker-label:hover .ql-fill,
+.lingo-quill-editor .ql-picker-label.ql-active .ql-fill {
+  fill: var(--primary);
+}
+
+.lingo-quill-editor .ql-picker-label:hover,
+.lingo-quill-editor .ql-picker-label.ql-active,
+.lingo-quill-editor .ql-picker-item:hover,
+.lingo-quill-editor .ql-picker-item.ql-selected {
+  color: var(--primary);
+}
+

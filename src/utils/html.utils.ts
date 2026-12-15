@@ -127,6 +127,11 @@ export function stripHtmlTags(html?: string | null): string {
     .trim()
 }
 
+export function normalizeRichTextValue(html?: string | null): string {
+  if (!html) return ''
+  return stripHtmlTags(html) ? html : ''
+}
+
 export function sanitizeRichTextHtml(html?: string | null): string {
   if (!html) return ''
 

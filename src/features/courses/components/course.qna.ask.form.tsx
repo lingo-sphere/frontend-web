@@ -3,6 +3,7 @@
 import { forwardRef } from 'react'
 import { BookOpen, EyeOff, MessageSquare, User, X } from 'lucide-react'
 import { Button } from '@/components/button'
+import { RichTextEditor } from '@/components/rich.text.editor'
 import { tUi } from '@/i18n/ui.text'
 
 interface CourseQnAAskFormProps {
@@ -46,7 +47,7 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
             : 'grid-rows-[0fr] opacity-0 mb-0 pointer-events-none'
         }`}
       >
-        <div className="overflow-hidden">
+        <div className={showAskForm ? 'overflow-visible' : 'overflow-hidden'}>
           <form
             ref={ref}
             onSubmit={onSubmit}
@@ -90,12 +91,11 @@ export const CourseQnAAskForm = forwardRef<HTMLFormElement, CourseQnAAskFormProp
                 className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm sm:text-base font-bold text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-hidden transition-colors"
                 required
               />
-              <textarea
-                rows={3}
-                placeholder={tUi('Mô tả chi tiết ngữ cảnh bài học, câu thoại hoặc ngữ pháp cần giảng viên giải thích thêm...')}
+              <RichTextEditor
                 value={questionBody}
-                onChange={(e) => onBodyChange(e.target.value)}
-                className="w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-hidden resize-none transition-colors"
+                onChange={onBodyChange}
+                minHeight={130}
+                placeholder={tUi('Mô tả chi tiết ngữ cảnh bài học, câu thoại hoặc ngữ pháp cần giảng viên giải thích thêm...')}
               />
             </div>
 

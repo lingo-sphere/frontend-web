@@ -12,7 +12,9 @@ import {
   ThumbsUp,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { RichTextEditor } from '@/components/rich.text.editor'
 import type { QnAItem } from '@/features/courses/types/course'
+import { hasHtmlMarkup, sanitizeRichTextHtml, stripHtmlTags } from '@/utils/html.utils'
 import { tUi } from '@/i18n/ui.text'
 
 interface CourseQnAThreadItemProps {
@@ -105,9 +107,16 @@ export function CourseQnAThreadItem({
       </div>
 
       {item.body && (
-        <p className="text-xs sm:text-sm text-text-secondary leading-relaxed pl-0 sm:pl-13">
-          {item.body}
-        </p>
+        hasHtmlMarkup(item.body) ? (
+          <div
+            className="lingo-rich-text text-xs sm:text-sm text-text-secondary leading-relaxed pl-0 sm:pl-13"
+            dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(item.body) }}
+          />
+        ) : (
+          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed whitespace-pre-line pl-0 sm:pl-13">
+            {item.body}
+          </p>
+        )
       )}
 
       {item.answers && item.answers.length > 0 && (
@@ -144,9 +153,16 @@ export function CourseQnAThreadItem({
                   </div>
                   <span className="text-[10px] text-text-tertiary">{ans.createdAt}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                  {ans.body}
-                </p>
+                {hasHtmlMarkup(ans.body) ? (
+                  <div
+                    className="lingo-rich-text text-xs sm:text-sm text-text-secondary leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(ans.body) }}
+                  />
+                ) : (
+                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+                    {ans.body}
+                  </p>
+                )}
               </div>
             )
           })}
@@ -161,12 +177,12 @@ export function CourseQnAThreadItem({
                 <GraduationCap size={15} />
                 <span>{tUi('Giải đáp thắc mắc với tư cách Giảng viên')}</span>
               </div>
-              <textarea
-                rows={2}
-                placeholder={tUi('Nhập nội dung giải đáp chuyên môn cho học viên...')}
+              <RichTextEditor
                 value={replyText}
-                onChange={(e) => onReplyTextChange(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-tertiary focus:border-indigo-500 focus:outline-hidden resize-none"
+                onChange={onReplyTextChange}
+                minHeight={110}
+                compact
+                placeholder={tUi('Nhập nội dung giải đáp chuyên môn cho học viên...')}
               />
               <div className="flex justify-end gap-2">
                 <Button
@@ -181,7 +197,7 @@ export function CourseQnAThreadItem({
                 <Button
                   type="button"
                   size="sm"
-                  disabled={isSubmitting || !replyText.trim()}
+                  disabled={isSubmitting || !stripHtmlTags(replyText)}
                   onClick={() => onSendReply(item.id)}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold gap-1.5 rounded-xl cursor-pointer shadow-xs"
                 >
