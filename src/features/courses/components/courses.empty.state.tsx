@@ -16,6 +16,11 @@ import {
   CheckCircle2,
   Award,
   PlayCircle,
+  SearchX,
+  RotateCcw,
+  Headphones,
+  Layers,
+  ClipboardCheck,
 } from 'lucide-react'
 import type { CourseTabType } from '@/features/courses/types/course'
 
@@ -23,14 +28,22 @@ interface CoursesEmptyStateProps {
   activeTab: CourseTabType
   isAuthenticated: boolean
   isVi: boolean
+  searchQuery?: string
+  selectedCategory?: string
   onNavigateCourses: () => void
+  onResetFilters?: () => void
+  onNavigate?: (path: string) => void
 }
 
 export function CoursesEmptyState({
   activeTab,
   isAuthenticated,
   isVi,
+  searchQuery = '',
+  selectedCategory = 'all',
   onNavigateCourses,
+  onResetFilters,
+  onNavigate,
 }: CoursesEmptyStateProps) {
   if (activeTab === 'my-courses' && !isAuthenticated) {
     return (
@@ -304,73 +317,283 @@ export function CoursesEmptyState({
     )
   }
 
-  if (activeTab === 'wishlist' && isAuthenticated) {
+  const trimmedQuery = searchQuery.trim()
+  const hasCategoryFilter = Boolean(selectedCategory && selectedCategory.toLowerCase() !== 'all')
+  const hasActiveFilters = Boolean(trimmedQuery || hasCategoryFilter)
+
+  if (activeTab === 'wishlist' && isAuthenticated && !hasActiveFilters) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface to-surface-subtle/50 p-8 sm:p-12 text-center max-w-xl mx-auto shadow-sm space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto shadow-inner">
-          <Heart size={32} />
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-surface via-surface to-rose-50/40 dark:to-rose-950/15 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-lg shadow-rose-500/5 space-y-5">
+        <div className="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-rose-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-56 h-56 rounded-full bg-pink-500/10 blur-3xl pointer-events-none" />
+        <div className="relative z-10 space-y-5">
+          <div className="relative w-16 h-16 mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500/15 to-pink-500/10 ring-1 ring-rose-500/20 text-rose-500 flex items-center justify-center shadow-sm">
+              <Heart size={30} />
+            </div>
+            <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-surface border border-border shadow-sm flex items-center justify-center text-rose-500">
+              <Sparkles size={12} />
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary">
+              {isVi ? 'Chưa có khóa học trong danh sách yêu thích' : 'No favorite courses yet'}
+            </h3>
+            <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
+              {isVi
+                ? 'Hãy khám phá các khóa học TOEIC & Tiếng Anh, nhấn vào biểu tượng trái tim để lưu lại những khóa học bạn quan tâm.'
+                : 'Explore TOEIC & English courses and click the heart icon to save courses you are interested in.'}
+            </p>
+          </div>
+          <button
+            onClick={onNavigateCourses}
+            className="px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+            type="button"
+          >
+            <Sparkles size={16} />
+            <span>{isVi ? 'Khám phá tất cả khóa học' : 'Explore All Courses'}</span>
+            <ArrowRight size={15} />
+          </button>
         </div>
-        <div>
-          <h3 className="text-lg font-bold text-text-primary">
-            {isVi ? 'Chưa có khóa học trong danh sách yêu thích' : 'No favorite courses yet'}
-          </h3>
-          <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
-            {isVi
-              ? 'Hãy khám phá các khóa học TOEIC & Tiếng Anh, nhấn vào biểu tượng trái tim để lưu lại những khóa học bạn quan tâm.'
-              : 'Explore TOEIC & English courses and click the heart icon to save courses you are interested in.'}
-          </p>
-        </div>
-        <button
-          onClick={onNavigateCourses}
-          className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-sm shadow-primary/20 inline-flex items-center gap-2"
-          type="button"
-        >
-          <Sparkles size={16} />
-          <span>{isVi ? 'Khám phá tất cả khóa học' : 'Explore All Courses'}</span>
-        </button>
       </div>
     )
   }
 
-  if (activeTab === 'my-courses' && isAuthenticated) {
+  if (activeTab === 'my-courses' && isAuthenticated && !hasActiveFilters) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface to-surface-subtle/50 p-8 sm:p-12 text-center max-w-xl mx-auto shadow-sm space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto shadow-inner">
-          <BookOpen size={32} />
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-surface via-surface to-indigo-50/40 dark:to-indigo-950/15 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-lg shadow-primary/5 space-y-5">
+        <div className="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-56 h-56 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+        <div className="relative z-10 space-y-5">
+          <div className="relative w-16 h-16 mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/15 to-blue-500/10 ring-1 ring-primary/20 text-primary flex items-center justify-center shadow-sm">
+              <GraduationCap size={30} />
+            </div>
+            <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-surface border border-border shadow-sm flex items-center justify-center text-primary">
+              <Sparkles size={12} />
+            </span>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary">
+              {isVi ? 'Bạn chưa sở hữu khóa học nào' : 'No enrolled courses yet'}
+            </h3>
+            <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
+              {isVi
+                ? 'Hãy khám phá các khóa học TOEIC & Tiếng Anh để bắt đầu lộ trình học tập chuẩn hóa của bạn.'
+                : 'Explore TOEIC & English courses to start your structured learning journey.'}
+            </p>
+          </div>
+          <button
+            onClick={onNavigateCourses}
+            className="px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+            type="button"
+          >
+            <Sparkles size={16} />
+            <span>{isVi ? 'Khám phá tất cả khóa học' : 'Explore All Courses'}</span>
+            <ArrowRight size={15} />
+          </button>
         </div>
-        <div>
-          <h3 className="text-lg font-bold text-text-primary">
-            {isVi ? 'Bạn chưa sở hữu khóa học nào' : 'No enrolled courses yet'}
-          </h3>
-          <p className="mt-1 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
-            {isVi
-              ? 'Hãy khám phá các khóa học TOEIC & Tiếng Anh để bắt đầu lộ trình học tập của bạn.'
-              : 'Explore TOEIC & English courses to start your learning journey.'}
-          </p>
-        </div>
-        <button
-          onClick={onNavigateCourses}
-          className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-sm shadow-primary/20 inline-flex items-center gap-2"
-          type="button"
-        >
-          <Sparkles size={16} />
-          <span>{isVi ? 'Khám phá tất cả khóa học' : 'Explore All Courses'}</span>
-        </button>
       </div>
     )
   }
+
+  if (hasActiveFilters) {
+    const categoryLabel =
+      selectedCategory === 'TOEIC_2_SKILLS'
+        ? isVi
+          ? 'TOEIC 2 Kỹ Năng'
+          : 'TOEIC 2 Skills'
+        : selectedCategory === 'TOEIC_4_SKILLS'
+          ? isVi
+            ? 'TOEIC 4 Kỹ Năng'
+            : 'TOEIC 4 Skills'
+          : selectedCategory
+
+    return (
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-surface via-surface to-surface-subtle/60 p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-lg shadow-primary/5">
+        <div className="absolute -top-24 -left-24 w-56 h-56 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-56 h-56 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col items-center space-y-5">
+          <div className="relative">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/15 via-indigo-500/10 to-blue-500/10 ring-1 ring-primary/20 text-primary flex items-center justify-center shadow-sm">
+              <SearchX className="w-8 h-8" />
+            </div>
+            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface border border-border shadow-sm flex items-center justify-center text-primary">
+              <BookOpen className="w-3.5 h-3.5" />
+            </span>
+          </div>
+
+          <div className="space-y-2 max-w-md">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5">
+              {trimmedQuery && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold">
+                  {isVi ? `Từ khóa: "${trimmedQuery}"` : `Keyword: "${trimmedQuery}"`}
+                </span>
+              )}
+              {hasCategoryFilter && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold">
+                  {categoryLabel}
+                </span>
+              )}
+            </div>
+
+            <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary">
+              {isVi ? 'Không tìm thấy khóa học phù hợp' : 'No matching courses found'}
+            </h3>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+              {isVi
+                ? 'Không có khóa học nào khớp với tiêu chí lọc hiện tại. Bạn có thể đặt lại bộ lọc để xem toàn bộ danh sách khóa học.'
+                : 'No courses match your current search or filter criteria. Reset filters to view all available courses.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            {onResetFilters && (
+              <button
+                onClick={onResetFilters}
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 inline-flex items-center gap-2"
+                type="button"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>{isVi ? 'Đặt lại bộ lọc' : 'Reset filters'}</span>
+              </button>
+            )}
+            {onNavigate && (
+              <button
+                onClick={() => onNavigate('/placement-test')}
+                className="px-5 py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-2"
+                type="button"
+              >
+                <ClipboardCheck className="w-4 h-4 text-primary" />
+                <span>{isVi ? 'Làm đề thi đầu vào' : 'Take placement test'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const quickStartCards = [
+    {
+      title: isVi ? 'Đề thi đầu vào chuẩn ETS' : 'ETS Placement Test',
+      description: isVi
+        ? 'Đánh giá nhanh năng lực hiện tại và nhận gợi ý lộ trình học tập phù hợp.'
+        : 'Assess your current proficiency and receive a tailored learning roadmap.',
+      icon: Target,
+      accentBg: 'bg-primary/10 text-primary',
+      hoverBorder: 'hover:border-primary/40',
+      path: '/placement-test',
+    },
+    {
+      title: isVi ? 'Luyện tập 4 kỹ năng TOEIC' : 'Practice 4 TOEIC Skills',
+      description: isVi
+        ? 'Rèn phản xạ Nghe, Đọc, Nói và Viết với hệ thống bài tập phân theo từng Part.'
+        : 'Sharpen Listening, Reading, Speaking, and Writing with structured part drills.',
+      icon: Headphones,
+      accentBg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+      hoverBorder: 'hover:border-blue-500/40',
+      path: '/listening',
+    },
+    {
+      title: isVi ? 'Học từ vựng & Ngữ pháp' : 'Vocabulary & Grammar',
+      description: isVi
+        ? 'Ghi nhớ từ vựng theo ngữ cảnh với SRS và củng cố các chủ điểm ngữ pháp trọng tâm.'
+        : 'Master vocabulary in context with SRS and reinforce essential grammar points.',
+      icon: Layers,
+      accentBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+      hoverBorder: 'hover:border-indigo-500/40',
+      path: '/vocabulary',
+    },
+  ]
 
   return (
-    <div className="py-20 text-center rounded-3xl border border-dashed border-border bg-surface/50 space-y-3 max-w-md mx-auto">
-      <BookOpen className="mx-auto text-text-tertiary" size={40} />
-      <h3 className="text-base font-bold text-text-primary">
-        {isVi ? 'Không tìm thấy khóa học phù hợp' : 'No courses found'}
-      </h3>
-      <p className="text-xs text-text-secondary">
-        {isVi
-          ? 'Thử thay đổi từ khóa tìm kiếm hoặc chuyển sang bộ lọc khác.'
-          : 'Try changing your search keywords or filters.'}
-      </p>
+    <div className="w-full space-y-5">
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-surface via-surface to-indigo-50/40 dark:to-indigo-950/20 p-8 sm:p-10 lg:p-12 shadow-lg shadow-primary/5">
+        <div className="absolute -top-28 -left-28 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 -right-28 w-72 h-72 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{isVi ? 'Thư viện khóa học LingoSphere' : 'LingoSphere Course Library'}</span>
+          </div>
+
+          <div className="relative">
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary via-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-xl shadow-primary/25 ring-4 ring-primary/10">
+              <GraduationCap className="w-10 h-10" />
+            </div>
+            <div className="absolute -bottom-1.5 -right-2 w-8 h-8 rounded-xl bg-surface border border-border shadow-md flex items-center justify-center text-primary">
+              <BookOpen className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-text-primary">
+              {isVi ? 'Hiện chưa có khóa học nào được mở' : 'No courses available right now'}
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+              {isVi
+                ? 'Các khóa học TOEIC 2 kỹ năng và 4 kỹ năng đang được đội ngũ giảng viên cập nhật. Trong lúc chờ đợi, bạn có thể làm bài đánh giá đầu vào hoặc luyện tập 4 kỹ năng ngay hôm nay.'
+                : 'Our instructors are preparing and updating new TOEIC 2-skill and 4-skill courses. Meanwhile, you can take a placement test or practice all four skills right away.'}
+            </p>
+          </div>
+
+          {onNavigate && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                onClick={() => onNavigate('/placement-test')}
+                className="px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/35 hover:-translate-y-0.5 inline-flex items-center gap-2"
+                type="button"
+              >
+                <ClipboardCheck className="w-4 h-4" />
+                <span>{isVi ? 'Làm đề thi đầu vào' : 'Take Placement Test'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onNavigate('/listening')}
+                className="px-5 py-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-2"
+                type="button"
+              >
+                <Headphones className="w-4 h-4 text-primary" />
+                <span>{isVi ? 'Luyện tập kỹ năng ngay' : 'Practice Skills Now'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {onNavigate && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {quickStartCards.map((card) => {
+            const Icon = card.icon
+            return (
+              <button
+                key={card.path}
+                type="button"
+                onClick={() => onNavigate(card.path)}
+                className={`group text-left p-5 rounded-2xl border border-border/80 bg-surface/80 hover:bg-surface ${card.hoverBorder} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md shadow-sm cursor-pointer space-y-3`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className={`w-10 h-10 rounded-xl ${card.accentBg} flex items-center justify-center`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-text-primary group-hover:text-primary transition-colors">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
