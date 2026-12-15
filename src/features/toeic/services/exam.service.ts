@@ -133,6 +133,7 @@ export const examService = {
   },
 
   async getMyExamHistory(): Promise<Array<{
+    teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
     _id: string
     user_id: string
     exam_id: string

@@ -1,5 +1,19 @@
 // Chuẩn hóa và suy luận đường dẫn trang đích cho từng loại thông báo trên frontend-web.
 import type { Notification } from '@/features/notifications/types/notification'
+import type { QueryClient } from '@tanstack/react-query'
+
+export function refreshReviewedResult(client: Pick<QueryClient, 'invalidateQueries'>, notification: Notification) {
+  if (!['COURSE_GRADE_ADJUSTED', 'COURSE_TEST_GRADED', 'EXAM_SCORE_UPDATED', 'PRACTICE_REVIEW_RESOLVED'].includes(notification.notification_type)) return
+  const data = notification.data || {}
+  const ids = new Set([notification.source_id, data.session_id, data.attempt_id, data.submission_id]
+    .filter((value): value is string => typeof value === 'string' && Boolean(value)))
+  const historyParts = ['history', 'course-attempts', 'test-attempts', 'exam-history', 'attempts', 'submissions', 'my-submissions']
+  void client.invalidateQueries({ predicate: ({ queryKey }) =>
+    queryKey.some(key => typeof key === 'string' && ids.has(key)) ||
+    (['toeic', 'progress', 'speaking', 'writing'].includes(String(queryKey[0])) ||
+      (queryKey[0] === 'practice' && (queryKey.includes('speaking') || queryKey.includes('writing')))) &&
+    queryKey.some(key => typeof key === 'string' && historyParts.includes(key)) })
+}
 
 function normalizeLegacyUrl(rawUrl: string, data: Record<string, unknown>): string {
   const trimmed = rawUrl.trim()
@@ -50,13 +64,25 @@ function detectPracticeSkill(notif: Notification, data: Record<string, unknown>)
  */
 export function resolveNotificationUrl(notif: Notification): string | null {
   const data = (notif.data || {}) as Record<string, unknown>
+  const type = (notif.notification_type || '').toUpperCase()
+
+  // Old review notifications linked to the course landing page. Prefer the saved session.
+  if (['COURSE_GRADE_ADJUSTED', 'COURSE_TEST_GRADED'].includes(type) && typeof data.session_id === 'string') {
+    const query = new URLSearchParams({ sourceType: 'COURSE' })
+    if (typeof data.course_id === 'string') query.set('courseId', data.course_id)
+    return `/exam-history/${encodeURIComponent(data.session_id)}?${query}`
+  }
+  if (type === 'PRACTICE_REVIEW_RESOLVED') {
+    const skill = detectPracticeSkill(notif, data)
+    const id = typeof data.submission_id === 'string' ? data.submission_id : notif.source_id
+    if (skill && id) return `/${skill}/result/${encodeURIComponent(id)}`
+  }
 
   if (typeof notif.action_url === 'string' && notif.action_url.trim()) {
     const normalized = normalizeLegacyUrl(notif.action_url, data)
     if (normalized) return normalized
   }
 
-  const type = (notif.notification_type || '').toUpperCase()
   const category = (notif.notification_category || '').toUpperCase()
   const sourceService = (notif.source_service || '').toUpperCase()
   const sourceId = notif.source_id ? String(notif.source_id) : ''

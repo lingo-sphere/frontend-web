@@ -42,7 +42,6 @@ const EXERCISE_TYPE_LABELS: Record<ExerciseType, { vi: string; en: string }> = {
   WRITE_EMAIL: { vi: 'Viết Email', en: 'Email Response' },
   EXPRESS_OPINION: { vi: 'Nêu quan điểm', en: 'Opinion Essay' },
   SENTENCE_ARRANGEMENT: { vi: 'Sắp xếp câu', en: 'Sentence Arrangement' },
-  SENTENCE_COMPLETION: { vi: 'Hoàn thành câu', en: 'Sentence Completion' },
   PARAPHRASING: { vi: 'Viết lại câu', en: 'Paraphrasing' },
   KEYWORD_WRITING: { vi: 'Viết theo từ khóa', en: 'Keyword Writing' },
   TOPIC_WRITING: { vi: 'Viết theo chủ đề', en: 'Topic Writing' },

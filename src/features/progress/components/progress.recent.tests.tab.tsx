@@ -1,5 +1,6 @@
 // Component hiển thị danh sách và phân tích các bài kiểm tra gần đây của học viên
 'use client'
+import { TeacherReviewBadge } from '@/features/progress/components/teacher.review.badge'
 
 import {
   Award,
@@ -230,6 +231,7 @@ export function ProgressRecentTestsTab({
 
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      <TeacherReviewBadge review={item.teacher_review} isVietnamese={isVi} />
                       <Badge
                         className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg border-none ${
                           isPlacement

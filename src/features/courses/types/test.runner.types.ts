@@ -33,6 +33,7 @@ export interface GradedQuestionItem {
 }
 
 export interface TestAttemptItem {
+  teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   skill_scores?: Record<string, number>
   grading_version?: string
   attempt_id: string

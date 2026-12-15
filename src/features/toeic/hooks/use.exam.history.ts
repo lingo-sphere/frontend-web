@@ -53,6 +53,7 @@ export interface CourseTestAttemptItem {
 }
 
 export interface UnifiedTestAttempt {
+  teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   id: string
   sourceType: 'TOEIC' | 'COURSE'
   testType: string
@@ -196,6 +197,7 @@ export function useExamHistory() {
         is4Skills,
         isBestAttempt: t.is_best_attempt,
         status: t.status,
+        teacher_review: t.teacher_review,
       })
     })
 
@@ -230,6 +232,7 @@ export function useExamHistory() {
         submittedAt: c.submitted_at,
         durationSeconds: c.total_time_seconds,
         status: c.status,
+        teacher_review: c.teacher_review,
       })
     })
 

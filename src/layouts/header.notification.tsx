@@ -2,11 +2,12 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { useNavigate } from '@/lib/navigation'
 import type { Notification } from '@/features/notifications/types/notification'
-import { resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
+import { refreshReviewedResult, resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
 import { formatRelativeTime } from '@/lib/format'
 import { usePreventScrollChain } from '@/hooks/use.prevent.scroll.chain'
 import {
@@ -130,6 +131,7 @@ export function HeaderNotificationDropdown({
   isVi,
 }: HeaderNotificationDropdownProps) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const dropdownRef = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
 
@@ -296,6 +298,7 @@ export function HeaderNotificationDropdown({
                       aria-label={isVi && notif.title_vi ? notif.title_vi : notif.title}
                       className="absolute inset-0 z-10 rounded-2xl cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500"
                       onClick={() => {
+                        refreshReviewedResult(queryClient, notif)
                         if (!notif.is_read) {
                           onMarkAsRead(notifId)
                         }
