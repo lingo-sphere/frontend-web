@@ -71,6 +71,7 @@ export function useExamAttemptDetail() {
     queryFn: () => courseService.getCourseAttemptDetail(attemptId),
     enabled: Boolean(isCourseTest && attemptId && !isProfilePlacement),
     staleTime: 5 * 60 * 1000,
+    refetchOnMount: 'always',
     refetchInterval: (query) => {
       const data = query.state.data
       if (!data) return false

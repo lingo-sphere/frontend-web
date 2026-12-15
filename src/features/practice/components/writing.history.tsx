@@ -220,6 +220,7 @@ export function WritingHistory({
           return (
             <PracticeHistoryItemCard
               key={submission.id}
+              teacherReview={submission.teacher_review}
               title={displayTitle}
               subtitle={displaySubtitle}
               badges={[

@@ -7,6 +7,7 @@ import { Button } from '@/components/button'
 import { Pagination } from '@/components/pagination'
 import { TableListSkeleton } from '@/components/skeletons/page.skeleton'
 import { cn } from '@/lib/utils'
+import { TeacherReviewBadge } from '@/features/progress/components/teacher.review.badge'
 
 /**
  * Format ngày giờ cụ thể (HH:mm dd/MM/yyyy) đồng bộ cho tất cả lịch sử bài làm.
@@ -161,6 +162,7 @@ export interface PracticeHistoryMetaItem {
 }
 
 interface PracticeHistoryItemCardProps {
+  teacherReview?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   title: string
   subtitle?: string
   badges?: Array<{ label: string; className?: string }>
@@ -179,6 +181,7 @@ interface PracticeHistoryItemCardProps {
 }
 
 export function PracticeHistoryItemCard({
+  teacherReview,
   title,
   subtitle,
   badges = [],
@@ -206,6 +209,7 @@ export function PracticeHistoryItemCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
+              <TeacherReviewBadge review={teacherReview} isVietnamese={isVietnamese} />
             <h3 className="text-[15px] font-bold text-text-primary break-words">{title}</h3>
             {badges.map((badge, i) => (
               <span

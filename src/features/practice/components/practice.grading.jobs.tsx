@@ -327,7 +327,7 @@ export function PracticeGradingJobs({
                     size="sm"
                     variant="outline"
                     className="h-7 gap-1 px-2.5 text-xs font-semibold cursor-pointer"
-                    disabled={Boolean(busy)}
+                    disabled={Boolean(busy) || row.retryable === false}
                     onClick={() => void act(row.id, 'retry')}
                   >
                     <Sparkles className="h-3 w-3 text-primary" />

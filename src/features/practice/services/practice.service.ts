@@ -1,4 +1,4 @@
-import { waitForPracticeGrade, SPEAKING_FOREGROUND_GRADING_MS } from '../lib/wait-for-practice-grade'
+import { waitForPracticeGrade, SPEAKING_FOREGROUND_GRADING_MS, WRITING_FOREGROUND_GRADING_MS } from '../lib/wait-for-practice-grade'
 /**
  * @file practice.service.ts
  * @description Service xử lý các logic nghiệp vụ chính cho dịch vụ practice
@@ -202,7 +202,7 @@ export const practiceService = {
   ): Promise<Record<string, unknown>> {
     const saved = await api.post<Record<string, unknown>>(API_CONFIG.ENDPOINTS.PRACTICE.WRITING_SUBMIT, { ...payload, async_grading: true })
     if (!saved.request_id) return saved
-    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/writing/grading/${encodeURIComponent(String(saved.request_id))}`), undefined, { signal: options?.signal })
+    return waitForPracticeGrade(saved, () => api.get<Record<string, unknown>>(`/practice/writing/grading/${encodeURIComponent(String(saved.request_id))}`), WRITING_FOREGROUND_GRADING_MS, { signal: options?.signal })
   },
 
   async getMyWritingSubmissions(

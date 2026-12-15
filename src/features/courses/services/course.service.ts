@@ -48,6 +48,7 @@ export interface SkillEvaluation {
 }
 
 export interface SpeakingSubmissionResponse {
+  grading_error_code?: string
   ai_deadline_at?: string
   teacher_queue_entered_at?: string
   teacher_handoff_reason?: string

@@ -53,6 +53,7 @@ export const toeicQueries = {
       queryFn: () => examService.getExamAttemptResult(attemptId),
       enabled: Boolean(attemptId) && enabled,
       staleTime: 5 * 60 * 1000,
+      refetchOnMount: 'always',
     }),
   placementExams: (enabled = true) =>
     queryOptions({

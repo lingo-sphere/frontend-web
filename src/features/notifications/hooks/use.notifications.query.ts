@@ -15,6 +15,8 @@ export function useMyNotifications(
     queryFn: () => notificationService.getMyNotifications(params),
     enabled,
     staleTime: 30 * 1000,
+    refetchInterval: 30 * 1000,
+    refetchIntervalInBackground: false,
   })
 }
 
