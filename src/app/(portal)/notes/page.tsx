@@ -16,6 +16,7 @@ import { useLanguage } from '@/hooks/use.language'
 import type { UserCourseNoteItem } from '@/features/courses/services/course.service'
 import { useMyNotesQuery, useDeleteCourseNoteMutation } from '@/features/notes/hooks/use.my.notes'
 import { CourseNoteItemCard } from '@/features/notes/components/course.note.item.card'
+import { stripHtmlTags } from '@/utils/html.utils'
 
 const ITEMS_PER_PAGE = 9
 
@@ -69,7 +70,7 @@ export default function NotesAppPage() {
         !q ||
         (note.lesson_title && note.lesson_title.toLowerCase().includes(q)) ||
         (note.course_title && note.course_title.toLowerCase().includes(q)) ||
-        (note.content && note.content.toLowerCase().includes(q))
+        (note.content && stripHtmlTags(note.content).toLowerCase().includes(q))
 
       return matchesCourse && matchesSearch
     })

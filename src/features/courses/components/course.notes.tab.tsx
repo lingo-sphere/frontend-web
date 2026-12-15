@@ -2,10 +2,13 @@
 
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Plus, Play, Trash2, Clock, FileText } from 'lucide-react'
 import { Button } from '@/components/button'
+import { RichTextEditor } from '@/components/rich.text.editor'
+import { RichTextContent } from '@/components/rich.text.content'
 import type { NoteItem } from '@/features/courses/types/course'
+import { stripHtmlTags } from '@/utils/html.utils'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface CourseNotesTabProps {
@@ -33,13 +36,14 @@ export function CourseNotesTab({
 }: CourseNotesTabProps) {
   useUiLanguage()
   const [notes, setNotes] = useState<NoteItem[]>(notesList)
+  const [prevNotesList, setPrevNotesList] = useState<NoteItem[]>(notesList)
+  if (notesList !== prevNotesList) {
+    setPrevNotesList(notesList)
+    setNotes(notesList)
+  }
   const [newNoteContent, setNewNoteContent] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    setNotes(notesList)
-  }, [notesList])
 
   const formatSeconds = (sec: number) => {
     const mins = Math.floor(sec / 60)
@@ -49,7 +53,7 @@ export function CourseNotesTab({
 
   const handleAddNoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newNoteContent.trim() || isSubmitting) return
+    if (!stripHtmlTags(newNoteContent) || isSubmitting) return
 
     const time = Math.floor(currentTime)
     const formatted = formatSeconds(time)
@@ -104,13 +108,11 @@ export function CourseNotesTab({
               </span>
               <span className="text-[11px] text-text-tertiary truncate max-w-[250px]">{currentLessonTitle}</span>
             </div>
-            <textarea
-              autoFocus
-              rows={3}
-              placeholder={tUi('Nhập nội dung ghi chú bài học (sẽ được lưu tự động vào tài khoản của bạn)...')}
+            <RichTextEditor
               value={newNoteContent}
-              onChange={(e) => setNewNoteContent(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+              onChange={setNewNoteContent}
+              minHeight={130}
+              placeholder={tUi('Nhập nội dung ghi chú bài học (sẽ được lưu tự động vào tài khoản của bạn)...')}
             />
             <div className="flex justify-end gap-2">
               <Button
@@ -123,7 +125,7 @@ export function CourseNotesTab({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting || !newNoteContent.trim()}
+                disabled={isSubmitting || !stripHtmlTags(newNoteContent)}
                 className="bg-primary text-white hover:bg-primary-hover text-xs rounded-xl px-5 cursor-pointer font-bold"
               >
                 {isSubmitting ? tUi('Đang lưu...') : tUi('Lưu ghi chú vào Database')}
@@ -184,9 +186,10 @@ export function CourseNotesTab({
                       {note.lessonTitle || currentLessonTitle}
                     </span>
                   </div>
-                  <p className="text-xs text-text-secondary leading-relaxed pl-0.5">
-                    {note.content}
-                  </p>
+                  <RichTextContent
+                    html={note.content}
+                    className="text-xs sm:text-sm text-text-secondary pl-0.5"
+                  />
                   <div className="text-[10px] text-text-tertiary pl-0.5 pt-0.5">
                     {note.createdAt}
                   </div>

@@ -6,6 +6,7 @@ import { GraduationCap, Clock, Play, Trash2, Calendar } from 'lucide-react'
 import type { UserCourseNoteItem } from '@/features/courses/services/course.service'
 import { buildCourseUrl } from '@/features/courses/lib/course.url'
 import { Button } from '@/components/button'
+import { RichTextContent } from '@/components/rich.text.content'
 import { useLanguage } from '@/hooks/use.language'
 
 interface CourseNoteItemCardProps {
@@ -59,8 +60,8 @@ export function CourseNoteItemCard({ note, onDelete, isDeleting = false }: Cours
           {note.lesson_title || (isVi ? 'Bài học video' : 'Video Lesson')}
         </h3>
 
-        <div className="rounded-xl border border-border/60 bg-surface-subtle/60 p-3 text-xs leading-relaxed text-text-secondary whitespace-pre-wrap break-words min-h-[56px]">
-          {note.content}
+        <div className="rounded-xl border border-border/60 bg-surface-subtle/60 p-3 text-xs leading-relaxed text-text-secondary break-words min-h-[56px]">
+          <RichTextContent html={note.content} className="text-xs text-text-secondary" />
         </div>
       </div>
 

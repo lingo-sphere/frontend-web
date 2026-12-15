@@ -14,6 +14,7 @@ import type {
   CourseInstructor,
   CourseReviewItem,
 } from '@/features/courses/types/course'
+import { RichTextContent } from '@/components/rich.text.content'
 import { tUi, uiLocale } from '@/i18n/ui.text'
 
 interface CourseLandingInstructorProps {
@@ -209,9 +210,10 @@ export function CourseLandingInstructor({
                   </div>
                 </div>
                 {rev.content && (
-                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {rev.content}
-                  </p>
+                  <RichTextContent
+                    html={rev.content}
+                    className="text-sm text-slate-600 dark:text-slate-300"
+                  />
                 )}
                 <div className="flex items-center gap-2 pt-2 text-xs text-slate-400">
                   <span>{tUi('Học viên đã đăng ký khóa học')}</span>

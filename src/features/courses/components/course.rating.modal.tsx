@@ -8,6 +8,7 @@
 import { useState } from 'react'
 import { Star, X, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
+import { RichTextEditor } from '@/components/rich.text.editor'
 import { useLanguage } from '@/hooks/use.language'
 import { ViewportOverlay } from '@/components/viewport.overlay'
 
@@ -49,7 +50,7 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
 
   return (
     <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl space-y-4">
+      <div className="w-full max-w-lg rounded-3xl border border-border bg-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
@@ -114,16 +115,16 @@ export function CourseRatingModal({ courseTitle, onClose, onSubmit }: CourseRati
           <label className="text-xs font-semibold text-text-secondary">
             {isVi ? 'Nhận xét chi tiết (Tùy chọn):' : 'Detailed review (Optional):'}
           </label>
-          <textarea
-            rows={3}
+          <RichTextEditor
             value={reviewText}
-            onChange={(e) => setReviewText(e.target.value)}
+            onChange={setReviewText}
+            minHeight={120}
+            compact
             placeholder={
               isVi
                 ? 'Chia sẻ cảm nhận về chất lượng giảng dạy, bài tập hoặc kiến thức bạn thu nhận được...'
                 : 'Share your thoughts on teaching quality, exercises, or what you learned...'
             }
-            className="w-full rounded-2xl border border-border bg-surface p-3.5 text-xs text-text-primary placeholder:text-text-disabled focus:border-primary focus:outline-none resize-none leading-relaxed"
           />
         </div>
 

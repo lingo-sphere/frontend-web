@@ -8,6 +8,8 @@
 import { useState } from 'react'
 import { Star, Send, MessageSquarePlus } from 'lucide-react'
 import { Button } from '@/components/button'
+import { RichTextEditor } from '@/components/rich.text.editor'
+import { RichTextContent } from '@/components/rich.text.content'
 import type { CourseReviewItem } from '@/features/courses/types/course'
 import { tUi } from '@/i18n/ui.text'
 
@@ -162,12 +164,11 @@ export function CourseReviewsTab({
             <span className="text-xs font-bold text-warning ml-2 font-mono">{selectedRating} / 5 Sao</span>
           </div>
 
-          <textarea
+          <RichTextEditor
             value={reviewContent}
-            onChange={(e) => setReviewContent(e.target.value)}
+            onChange={setReviewContent}
+            minHeight={130}
             placeholder={tUi('Chia sẻ nhận xét của bạn về chất lượng bài giảng, giảng viên hoặc kiến thức tiếp thu được...')}
-            rows={3}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-xs text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none resize-none"
           />
 
           <div className="flex justify-end gap-2">
@@ -226,7 +227,10 @@ export function CourseReviewsTab({
                   <span className="text-[11px] text-text-tertiary">{rev.date}</span>
                 </div>
                 {rev.content && (
-                  <p className="text-xs text-text-secondary leading-relaxed">{rev.content}</p>
+                  <RichTextContent
+                    html={rev.content}
+                    className="text-xs sm:text-sm text-text-secondary"
+                  />
                 )}
               </div>
             ))}
