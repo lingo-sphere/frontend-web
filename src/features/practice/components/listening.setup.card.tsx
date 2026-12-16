@@ -389,12 +389,12 @@ export function ListeningSetupCard({
                 <CloudCheck className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
               <p className="text-xs font-extrabold text-text-primary">
-                {vi ? 'Tự động lưu tiến độ' : 'Auto-saved progress'}
+                {vi ? 'Giữ đáp án khi tải lại trang' : 'Reload protection'}
               </p>
               <p className="text-[11px] leading-relaxed text-text-secondary">
                 {vi
-                  ? 'Tiếp tục làm bài bất cứ lúc nào sau khi tải lại trang hoặc quay lại danh sách.'
-                  : 'Resume seamlessly after reloading the page or returning to the catalog.'}
+                  ? 'Đáp án đang làm được tự động giữ lại nếu bạn lỡ tải lại trang (F5) trong phiên hiện tại.'
+                  : 'Your current answers are automatically kept if you accidentally reload the page during this session.'}
               </p>
             </div>
 

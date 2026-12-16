@@ -155,18 +155,15 @@ function SkillBreakdownBar({ skill, isVi }: { skill: SkillBreakdownItem; isVi: b
   )
 }
 
-function formatMonthlyResetText(iso?: string | null, isVi = true): string {
+function formatDailyResetText(iso?: string | null, isVi = true): string {
   const target = (() => {
     if (iso) {
       const d = new Date(iso)
       if (!Number.isNaN(d.getTime())) return d
     }
     const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
-    const y = vnNow.getUTCFullYear()
-    const m = vnNow.getUTCMonth()
-    const nextY = m === 11 ? y + 1 : y
-    const nextM = String((m === 11 ? 0 : m + 1) + 1).padStart(2, '0')
-    return new Date(`${nextY}-${nextM}-01T00:00:00+07:00`)
+    const day = vnNow.toISOString().slice(0, 10)
+    return new Date(new Date(`${day}T00:00:00+07:00`).getTime() + 86400000)
   })()
 
   return target.toLocaleString(isVi ? 'vi-VN' : 'en-US', {
@@ -231,13 +228,13 @@ function AIExplanationPanel({
       )
 
     if (isQuotaExceeded) {
-      const resetText = formatMonthlyResetText(quotaResetsAt, isVi)
+      const resetText = formatDailyResetText(quotaResetsAt, isVi)
       const displayMsg =
         errorMessage && !/status code 403/i.test(errorMessage)
           ? errorMessage
           : isVi
-            ? 'Bạn đã sử dụng hết lượt chấm bài & giải thích AI miễn phí trong tháng.'
-            : 'You have used all free AI grading & explanation quota for this month.'
+            ? 'Bạn đã sử dụng hết lượt giải thích lỗi Reading/Test AI miễn phí hôm nay (đi theo giới hạn Luyện đọc mỗi ngày).'
+            : 'You have used all free Reading/Test AI explanations for today (shared with daily Reading practice limit).'
 
       return (
         <div className="rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-surface to-indigo-50/40 p-5 shadow-xs dark:border-amber-800/60 dark:from-amber-950/35 dark:via-surface dark:to-indigo-950/20 space-y-3.5">

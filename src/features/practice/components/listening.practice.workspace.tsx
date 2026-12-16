@@ -19,6 +19,7 @@ import { fixInfinityDuration, useSeekableAudioSrc } from '@/utils/seekable-audio
 import { listeningLifecycleService } from '@/features/practice/services/listening-lifecycle.service'
 import { useListeningLifecycle } from '@/features/practice/hooks/use.listening.lifecycle'
 import { playLearningSoundEffect } from '@/lib/learning.sound.effects'
+import { runBypassingNavigationGuard, useNavigationGuard } from '@/lib/navigation.guard'
 import type {
   ListeningGroup,
   ListeningKind,
@@ -191,6 +192,7 @@ export function ListeningPracticeWorkspace({
   const { session, draft, result, busy, error, saveStatus, elapsedSeconds } =
     practice
   const [showExit,setShowExit]=useState(false)
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false)
   const continueSubmitRef = useRef<HTMLButtonElement>(null)
   const [focusedBlankKey, setFocusedBlankKey] = useState<string | null>(null)
@@ -269,15 +271,31 @@ export function ListeningPracticeWorkspace({
     }
   }
 
+  useNavigationGuard({
+    active: Boolean(session && !result),
+    beforeUnload: false,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      setShowExit(true)
+    },
+  })
+
   const leave = async () => {
     if (session && !result) {
       try {
         await practice.save()
       } catch {
+        pendingNavigationRef.current = null
         return
       }
     }
-    onBack()
+    const proceed = pendingNavigationRef.current
+    pendingNavigationRef.current = null
+    if (proceed) {
+      proceed()
+    } else {
+      runBypassingNavigationGuard(onBack)
+    }
   }
   const resolvedTitle =
     title ||
@@ -338,14 +356,18 @@ export function ListeningPracticeWorkspace({
           data-practice-action="exit"
           variant="outline"
           disabled={busy}
-          onClick={() => (session ? setShowExit(true) : void leave())}
+          onClick={() => {
+            pendingNavigationRef.current = null
+            if (session) setShowExit(true)
+            else void leave()
+          }}
           className="h-9 shrink-0 gap-1.5 rounded-xl border-border/90 bg-card px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition-all hover:border-primary/40 hover:text-text-primary cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {session
             ? vi
-              ? 'Lưu và quay lại'
-              : 'Save and go back'
+              ? 'Thoát bài nghe'
+              : 'Exit listening'
             : vi
             ? 'Quay lại'
             : 'Back'}
@@ -1055,7 +1077,7 @@ export function ListeningPracticeWorkspace({
           </div>
         )
       )}
-      <PracticeExitConfirmModal isOpen={showExit} onClose={()=>setShowExit(false)} onConfirmExit={()=>{setShowExit(false);void leave()}} title={vi?'Lưu và rời bài nghe?':'Save and leave listening?'} description={vi?'Tiến độ sẽ được đồng bộ trước khi quay về danh sách.':'Your progress will be synced before returning to the list.'} savedNotice={vi?'Bạn có thể tiếp tục phiên sau khi lưu thành công.':'Resume this session after saving successfully.'}/>
+      <PracticeExitConfirmModal isOpen={showExit} onClose={()=>{pendingNavigationRef.current=null;setShowExit(false)}} onConfirmExit={()=>{setShowExit(false);void leave()}} title={vi?'Rời khỏi bài luyện nghe?':'Leave listening practice?'} description={vi?'Bài nghe này chưa được nộp. Nếu thoát hoặc chuyển tab ngay bây giờ, bạn sẽ cần bắt đầu lượt mới khi quay lại.':'This listening exercise has not been submitted yet. If you leave now, you will need to start a new attempt when you return.'} savedNotice={vi?'Hãy nhấn Nộp bài trước khi rời đi để hệ thống chấm điểm và lưu vào Lịch sử làm bài.':'Submit your answers before leaving so your score is saved to History.'} confirmText={vi?'Thoát bài nghe':'Exit listening'}/>
 
       {showSubmitConfirm && session && (
         <Dialog.Root

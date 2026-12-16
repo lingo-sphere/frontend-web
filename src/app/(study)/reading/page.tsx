@@ -1,5 +1,6 @@
 // Màn hình chính phân hệ Reading Practice với 4 danh mục phụ và danh sách bài đọc hỗ trợ đa ngôn ngữ.
 'use client'
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { Suspense, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -258,6 +259,7 @@ function ReadingPractice() {
       <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
         {isVi ? 'Luyện đọc' : 'Reading'}
       </h1>
+      <PracticeDailyLimitNotice skill="READING" />
       <nav role="tablist" aria-label={isVi ? 'Điều hướng Reading' : 'Reading navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
         <button
           type="button"

@@ -1,5 +1,6 @@
 // Service xử lý các logic nghiệp vụ chính cho dịch vụ từ vựng.
 import { api } from '@/services/api.client'
+import { getQueryClient } from '@/config/query.config'
 import type { SpeakingVocabularySource } from '@/features/vocabulary/types/vocabulary-source'
 import type { VocabularyItem } from '@/features/vocabulary/types/vocabulary.learn'
 import type { VocabularyDashboardOverview } from '@/features/vocabulary/types/vocabulary.dashboard'
@@ -24,6 +25,44 @@ import {
 } from '@/features/vocabulary/schemas/vocabulary.schema'
 
 export type { Deck, BackendTopic, BackendIpaSymbol, BackendGrammarPoint, LookupResponse, SearchHistoryResponse }
+
+export interface SavedVocabularyRealtimeDetail {
+  saved_count?: number
+  action?: 'SAVED' | 'UNSAVED' | 'PACKAGED_REMOVED'
+  saved_id?: string
+  lexical_item_id?: string
+  meaning_index?: number
+  removed_ids?: string[]
+  source?: 'local' | 'sse'
+  timestamp?: number
+}
+
+export function syncSavedVocabularyCache(
+  userId?: string,
+  savedCount?: number,
+  detail?: SavedVocabularyRealtimeDetail,
+): void {
+  const qc = getQueryClient()
+  if (typeof savedCount === 'number' && Number.isFinite(savedCount)) {
+    const safeCount = Math.max(0, savedCount)
+    if (userId) {
+      qc.setQueryData(['vocabulary', 'saved', 'count', userId], safeCount)
+    }
+    qc.setQueriesData({ queryKey: ['vocabulary', 'saved', 'count'] }, safeCount)
+  }
+  void qc.invalidateQueries({ queryKey: ['vocabulary', 'saved'] })
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent<SavedVocabularyRealtimeDetail>('lingosphere:vocab_saved_updated', {
+        detail: {
+          ...detail,
+          ...(typeof savedCount === 'number' ? { saved_count: Math.max(0, savedCount) } : {}),
+          timestamp: detail?.timestamp ?? Date.now(),
+        },
+      }),
+    )
+  }
+}
 
 export const vocabularyService = {
   async getPublicDecks(params?: { cefr_level?: string; search?: string }): Promise<Deck[]> {
@@ -240,15 +279,43 @@ export const vocabularyService = {
     return api.post(API_CONFIG.ENDPOINTS.VOCABULARY.SUBMIT_REVIEW(sessionId), { items })
   },
 
-  async saveVocabulary(userId: string, lexicalItemId: string, meaningIndex: number): Promise<{ success: boolean; saved_id?: string }> {
-    return api.post(`${API_CONFIG.ENDPOINTS.VOCABULARY.SAVED}?user_id=${userId}`, {
+  async saveVocabulary(
+    userId: string,
+    lexicalItemId: string,
+    meaningIndex: number,
+  ): Promise<{ success: boolean; saved_id?: string; saved_count?: number }> {
+    const res = await api.post<{ success: boolean; saved_id?: string; saved_count?: number }>(
+      `${API_CONFIG.ENDPOINTS.VOCABULARY.SAVED}?user_id=${userId}`,
+      {
+        lexical_item_id: lexicalItemId,
+        meaning_index: meaningIndex,
+      },
+    )
+    syncSavedVocabularyCache(userId, res?.saved_count, {
+      action: 'SAVED',
+      saved_id: res?.saved_id,
       lexical_item_id: lexicalItemId,
       meaning_index: meaningIndex,
+      source: 'local',
     })
+    return res
   },
 
-  async unsaveVocabulary(userId: string, lexicalItemId: string, meaningIndex: number): Promise<{ success: boolean }> {
-    return api.delete(`${API_CONFIG.ENDPOINTS.VOCABULARY.SAVED}/${lexicalItemId}/${meaningIndex}?user_id=${userId}`)
+  async unsaveVocabulary(
+    userId: string,
+    lexicalItemId: string,
+    meaningIndex: number,
+  ): Promise<{ success: boolean; saved_count?: number }> {
+    const res = await api.delete<{ success: boolean; saved_count?: number }>(
+      `${API_CONFIG.ENDPOINTS.VOCABULARY.SAVED}/${lexicalItemId}/${meaningIndex}?user_id=${userId}`,
+    )
+    syncSavedVocabularyCache(userId, res?.saved_count, {
+      action: 'UNSAVED',
+      lexical_item_id: lexicalItemId,
+      meaning_index: meaningIndex,
+      source: 'local',
+    })
+    return res
   },
 
   async getSavedVocabulary(params?: { page?: number; limit?: number; search?: string }): Promise<{
@@ -412,7 +479,100 @@ export const vocabularyService = {
   async listLearningSessions(): Promise<{ items: Array<{ session_id: string; title?: string; source_type: string; source_id?: string; status: string; total_items: number; resolved: number }> }> { return api.get('/vocabulary/learning-sessions') },
   async readLearningSession(sessionId: string): Promise<any> { return api.get(`/vocabulary/learning-sessions/${sessionId}`) },
   async saveLearningSession(sessionId: string, data: { action: 'SAVE' | 'PAUSE' | 'RESUME'; expected_revision: number; draft?: Record<string, unknown> }): Promise<{ revision: number; elapsed_seconds?: number }> { return api.put(`/vocabulary/learning-sessions/${sessionId}`, data) },
-  async packageSavedWords(data: { operation_id: string; deck_id?: string; name?: string; description?: string; visibility?: string; settings?: Record<string, unknown>; words: Array<{lexical_item_id: string; meaning_index: number}>; remove_after_add: boolean }): Promise<{ deck_id: string; removed_ids: string[] }> { return api.post('/vocabulary/flashcards/package', data) },
+  async checkPackageDecks(
+    words: Array<{ lexical_item_id: string; meaning_index: number }>,
+  ): Promise<{
+    quota: {
+      is_premium: boolean
+      owned_count: number
+      owned_limit: number | null
+      saved_count: number
+      saved_limit: number | null
+    }
+    decks: Array<{
+      deck_id: string
+      name: string
+      name_vi?: string
+      creator_type: 'USER' | 'SYSTEM'
+      is_owner: boolean
+      requires_fork: boolean
+      card_count: number
+      max_cards: number
+      remaining_slots: number
+      existing_count: number
+      new_count: number
+      existing_keys: string[]
+      locked: boolean
+      lock_reason: 'ALL_DUPLICATE' | 'DECK_FULL' | 'DECK_OVERFLOW' | 'FREE_FORK_LIMIT' | null
+    }>
+  }> {
+    return api.post('/vocabulary/flashcards/package/check-decks', { words })
+  },
+  async packageSavedWords(data: {
+    operation_id: string
+    deck_id?: string
+    deck_ids?: string[]
+    name?: string
+    description?: string
+    visibility?: string
+    settings?: Record<string, unknown>
+    words: Array<{ lexical_item_id: string; meaning_index: number }>
+    remove_after_add: boolean
+  }): Promise<{
+    deck_id: string
+    name?: string
+    visibility?: string
+    card_count?: number
+    removed_ids: string[]
+    added_count?: number
+    skipped_count?: number
+    forked?: boolean
+    forked_count?: number
+    target_decks_count?: number
+    saved_count?: number
+    results?: Array<{
+      deck_id: string
+      source_deck_id: string | null
+      name: string
+      visibility: string
+      card_count: number
+      added_count: number
+      skipped_count: number
+      forked: boolean
+    }>
+  }> {
+    const res = await api.post<{
+      deck_id: string
+      name?: string
+      visibility?: string
+      card_count?: number
+      removed_ids: string[]
+      added_count?: number
+      skipped_count?: number
+      forked?: boolean
+      forked_count?: number
+      target_decks_count?: number
+      saved_count?: number
+      results?: Array<{
+        deck_id: string
+        source_deck_id: string | null
+        name: string
+        visibility: string
+        card_count: number
+        added_count: number
+        skipped_count: number
+        forked: boolean
+      }>
+    }>('/vocabulary/flashcards/package', data)
+    if (res?.removed_ids?.length > 0 || typeof res?.saved_count === 'number') {
+      syncSavedVocabularyCache(undefined, res?.saved_count, {
+        action: 'PACKAGED_REMOVED',
+        removed_ids: res?.removed_ids,
+        source: 'local',
+      })
+    }
+    return res
+  },
 
   async getWrongWords(params?: { status?: string; page?: number; limit?: number; search?: string }): Promise<{
     items: WrongWord[]

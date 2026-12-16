@@ -10,7 +10,7 @@ import { UpgradeModal } from '@/features/upgrade/components/upgrade.modal'
 import { toast } from '@/store/toast.store'
 import { gradingJobsRefreshInterval } from '../lib/grading-jobs-polling'
 import {
-  formatMonthlyAiResetDate,
+  formatDailyAiResetDate,
   isFreeAiQuotaError,
 } from '../lib/ai-quota-message'
 import { refreshGamificationAfterActivity } from '@/features/progress/utils/gamification-refresh'
@@ -56,7 +56,7 @@ export function PracticeGradingJobs({
           queryKey: ['speaking', 'attempts', 'my']
         })
         void client.invalidateQueries({ queryKey: ['speaking', 'cefr'] })
-        for (const queryKey of [['practice'], ['speaking', 'profile', 'my'], ['writing-srs'], ['practice-dashboard'], ['practice-calendar'], ['practice-analytics']]) void client.invalidateQueries({ queryKey })
+        for (const queryKey of [['ai', 'quota'], ['practice'], ['speaking', 'profile', 'my'], ['writing-srs'], ['practice-dashboard'], ['practice-calendar'], ['practice-analytics']]) void client.invalidateQueries({ queryKey })
         refreshGamificationAfterActivity(client)
         if (wasRetried) {
           retryingIdsRef.current.delete(row.id)
@@ -80,6 +80,7 @@ export function PracticeGradingJobs({
           )
         }
       } else if (wasRetried && previous && previous !== 'FAILED' && row.status === 'FAILED') {
+        void client.invalidateQueries({ queryKey: ['ai', 'quota'] })
         retryingIdsRef.current.delete(row.id)
         toast.error(
           row.error ||
@@ -101,6 +102,7 @@ export function PracticeGradingJobs({
     setError('')
     try {
       await practiceService.gradingJobAction(skill, id, action)
+      void client.invalidateQueries({ queryKey: ['ai', 'quota'] })
       retryingIdsRef.current.add(id)
       observed.current.set(id, 'PENDING')
       await query.refetch()
@@ -128,7 +130,7 @@ export function PracticeGradingJobs({
       isFreeAiQuotaError(r.error_code, r.error),
   )
   const quotaResetText = quotaExceededRow
-    ? formatMonthlyAiResetDate(quotaExceededRow.quota_resets_at, isVi)
+    ? formatDailyAiResetDate(quotaExceededRow.quota_resets_at, isVi)
     : null
   const visibleRows = expanded ? rows : rows.slice(0, 2)
   const hiddenCount = rows.length - visibleRows.length
@@ -203,8 +205,8 @@ export function PracticeGradingJobs({
             <div className="space-y-1 text-xs text-text-secondary">
               <p className="font-bold text-text-primary">
                 {isVi
-                  ? 'Đã hết lượt chấm AI gói Miễn phí trong tháng'
-                  : 'Monthly Free AI Grading Quota Reached'}
+                  ? 'Đã hết lượt chấm AI gói Miễn phí hôm nay'
+                  : 'Daily Free AI Grading Quota Reached'}
               </p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="inline-flex items-center gap-1">

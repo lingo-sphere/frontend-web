@@ -14,7 +14,7 @@ export function isFreeAiQuotaError(
   )
 }
 
-export function formatMonthlyAiResetDate(
+export function formatDailyAiResetDate(
   iso?: string | null,
   isVi = true,
 ): string {
@@ -24,14 +24,8 @@ export function formatMonthlyAiResetDate(
       if (!Number.isNaN(parsed.getTime())) return parsed
     }
     const vnNow = new Date(Date.now() + 7 * 3600 * 1000)
-    const year = vnNow.getUTCFullYear()
-    const month = vnNow.getUTCMonth()
-    const nextYear = month === 11 ? year + 1 : year
-    const nextMonth = String((month === 11 ? 0 : month + 1) + 1).padStart(
-      2,
-      '0',
-    )
-    return new Date(`${nextYear}-${nextMonth}-01T00:00:00+07:00`)
+    const day = vnNow.toISOString().slice(0, 10)
+    return new Date(new Date(`${day}T00:00:00+07:00`).getTime() + 86400000)
   })()
 
   return target.toLocaleString(isVi ? 'vi-VN' : 'en-US', {
@@ -50,9 +44,9 @@ export function buildFreeAiQuotaToastMessage(
   itemLabelEn = 'Your submission',
   isVi = true,
 ): string {
-  const resetText = formatMonthlyAiResetDate(resetIso, isVi)
+  const resetText = formatDailyAiResetDate(resetIso, isVi)
   if (isVi) {
-    return tUi('{{v0}} đã được lưu, nhưng bạn đã hết lượt chấm AI gói Miễn phí tháng này. 1) Chờ đợt reset tiếp theo ({{v1}}) hoặc 2) Đăng ký gói VIP để chấm AI không giới hạn.', { v0: itemLabelVi, v1: resetText })
+    return tUi('{{v0}} đã được lưu, nhưng bạn đã hết lượt chấm AI gói Miễn phí hôm nay. 1) Chờ đợt reset tiếp theo ({{v1}}) hoặc 2) Đăng ký gói VIP để chấm AI không giới hạn.', { v0: itemLabelVi, v1: resetText })
   }
-  return `${itemLabelEn} was saved, but you reached your monthly Free AI quota. 1) Wait until next reset (${resetText}) or 2) Upgrade to VIP for unlimited AI grading.`
+  return `${itemLabelEn} was saved, but you reached your daily Free AI quota. 1) Wait until next reset (${resetText}) or 2) Upgrade to VIP for unlimited AI grading.`
 }

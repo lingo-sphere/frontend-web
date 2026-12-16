@@ -116,6 +116,12 @@ export function useGrammarSession(session: GrammarSession, userId?: string) {
     } catch (e) { setPending(true); setError(tUi('Chưa nhận được kết quả: {{v0}}. Thử nộp lại sẽ dùng cùng lượt.', { v0: errorText(e) })); void persist() }
     finally { busy.current = false; setSubmitting(false) }
   }
-  const exit = async () => { await persist(); await save() }
+  const exit = async () => {
+    await persist()
+    await save()
+    for (const query of ['grammar-levels', 'grammar-topics', 'grammar-topics-all', 'grammar-sessions']) {
+      void queryClient.invalidateQueries({ queryKey: [query] })
+    }
+  }
   return { index, answers, currentAnswer: answers[String(index)] || '', checked: checked[String(index)], checkedMap: checked, seconds: result?.total_time_seconds ?? seconds, result, ready, checking, submitting, pending, error, saveError, paused, setPaused, change, check, next, submit, save, persist, exit }
 }

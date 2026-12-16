@@ -1,4 +1,5 @@
 'use client'
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -435,6 +436,8 @@ function IpaPageContent() {
           </div>
         </div>
 
+        <PracticeDailyLimitNotice skill="IPA" />
+
         {/* Banner Cảnh báo âm yếu từ Speaking */}
         {masteryData?.top_chronic_phonemes && masteryData.top_chronic_phonemes.length > 0 && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-500/30 bg-orange-500/10 p-4 text-sm shadow-xs animate-in fade-in duration-200">
@@ -517,7 +520,16 @@ function IpaPageContent() {
       {userId && (
         <IpaPracticeModal
           isOpen={practiceModalOpen}
-          onClose={() => setPracticeModalOpen(false)}
+          onClose={() => {
+            setPracticeModalOpen(false)
+            if (typeof window !== 'undefined' && searchParams.get('action') === 'practice') {
+              const next = new URLSearchParams(window.location.search)
+              next.delete('action')
+              next.delete('phoneme')
+              const qs = next.toString()
+              window.history.replaceState(null, '', qs ? `/ipa?${qs}` : '/ipa')
+            }
+          }}
           userId={userId}
           targetPhoneme={practicePhoneme}
           mode={practiceMode}

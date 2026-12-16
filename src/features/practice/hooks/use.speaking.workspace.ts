@@ -426,7 +426,8 @@ export function useSpeakingWorkspace() {
       backgroundExitNotifiedSubmitIdRef.current = activeSubmitId
     }
     detachForegroundGrading()
-    void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
+    void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] });
+      void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
     toast.info(
       isVietnamese
         ? 'Bài nói đang được chấm nền. Bạn có thể tiếp tục luyện bài khác và xem kết quả trong Lịch sử.'
@@ -511,6 +512,7 @@ export function useSpeakingWorkspace() {
           if (speakingRequestRef.current?.id === request.id) {
             speakingRequestRef.current = null;
           }
+          void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] });
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
           if (backendResponse.status === 'FAILED') {
             const quotaDenied = isFreeAiQuotaError(backendResponse?.error_code, backendResponse?.error)
@@ -528,7 +530,7 @@ export function useSpeakingWorkspace() {
           }
           if (isForeground()) {
             setView('history');
-            navigate('/speaking/history');
+            navigate('/speaking/history', { bypassGuard: true });
           }
           return;
         }
@@ -544,12 +546,14 @@ export function useSpeakingWorkspace() {
         queryClient.invalidateQueries({ queryKey: ['speaking', 'profile', 'my'] })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'attempts', 'my'] })
         queryClient.invalidateQueries({ queryKey: ['speaking', 'history'] })
+        queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] })
         queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
         queryClient.invalidateQueries({ queryKey: ['practice-dashboard'] })
         queryClient.invalidateQueries({ queryKey: ['practice-calendar'] })
         queryClient.invalidateQueries({ queryKey: ['practice-analytics'] })
         refreshGamificationAfterActivity(queryClient)
       } catch (submitErr: any) {
+        void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] })
         console.error('Submit speaking attempt error:', submitErr)
         const errCode = submitErr?.error_code || submitErr?.response?.data?.error_code
         const errMsg = submitErr?.message || tUi('Nộp bài luyện nói thất bại, vui lòng thử lại!')
@@ -689,7 +693,7 @@ export function useSpeakingWorkspace() {
       setHistoryAttempts((prev) => [newSubmission, ...prev])
       setRecordingState((prev) => ({ ...prev, phase: 'reviewing' }))
       setView('result')
-      navigate(`/speaking/result/${attemptId}`)
+      navigate(`/speaking/result/${attemptId}`, { bypassGuard: true })
       } catch (error) {
         toast.error(error instanceof Error ? error.message : tUi('Không thể gửi bản thu'))
       } finally {

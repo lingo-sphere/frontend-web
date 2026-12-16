@@ -1,8 +1,9 @@
 // Màn hình điều phối không gian luyện tập Reading Practice và trang kết quả bài đọc.
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { PracticeKeyboard } from '@/features/practice/components/practice.keyboard'
+import { runBypassingNavigationGuard, useNavigationGuard } from '@/lib/navigation.guard'
 import { useReadingSession } from '@/features/practice/hooks/use.reading.session'
 import { DictionaryModal } from '@/features/vocabulary/components/dictionary.modal'
 import { useAuthStore } from '@/features/auth/store/auth.store'
@@ -57,6 +58,7 @@ export function ReadingWorkspace({
   } = state
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0)
   const [showExit, setShowExit] = useState(false)
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
   const [lookupWord, setLookupWord] = useState('')
   const userId = useAuthStore((store) => store.user?.user_id)
   const answeredCount = Object.values(userAnswers).filter(Boolean).length
@@ -89,15 +91,29 @@ export function ReadingWorkspace({
       ),
     )
 
+  useNavigationGuard({
+    active: !isSubmitted,
+    beforeUnload: false,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      setShowExit(true)
+    },
+  })
+
   const back = () => {
-    if (isSubmitted) onBack()
+    pendingNavigationRef.current = null
+    if (isSubmitted) runBypassingNavigationGuard(onBack)
     else setShowExit(true)
   }
 
   const exit = async () => {
     await state.save()
     await state.persist()
-    onBack()
+    setShowExit(false)
+    const proceed = pendingNavigationRef.current
+    pendingNavigationRef.current = null
+    if (proceed) proceed()
+    else runBypassingNavigationGuard(onBack)
   }
 
   const handleSubmitAttempt = () => {
@@ -190,20 +206,23 @@ export function ReadingWorkspace({
 
       <PracticeExitConfirmModal
         isOpen={showExit}
-        onClose={() => setShowExit(false)}
+        onClose={() => {
+          pendingNavigationRef.current = null
+          setShowExit(false)
+        }}
         onConfirmExit={() => void exit()}
-        title={isVi ? 'Rời bài Reading?' : 'Leave Reading Practice?'}
+        title={isVi ? 'Rời khỏi bài luyện đọc?' : 'Leave Reading Practice?'}
         description={
           isVi
-            ? 'Đáp án hiện tại được lưu lại để bạn làm tiếp bất cứ lúc nào. Bài đọc không giới hạn thời gian.'
-            : 'Your current answers are saved so you can resume anytime. Reading sessions have no time limit.'
+            ? 'Bài đọc này chưa được nộp. Nếu thoát hoặc chuyển tab ngay bây giờ, bạn sẽ cần bắt đầu lượt mới khi quay lại.'
+            : 'This reading passage has not been submitted yet. If you leave now, you will need to start a new attempt when you return.'
         }
         savedNotice={
           isVi
-            ? 'Bạn có thể mở lại phiên từ danh sách bài đang làm.'
-            : 'You can reopen this session from the In Progress list.'
+            ? 'Hãy nhấn Nộp bài trước khi rời đi để hệ thống chấm điểm và lưu kết quả vào Lịch sử làm bài.'
+            : 'Submit your answers before leaving so your score is recorded in Attempt History.'
         }
-        confirmText={isVi ? 'Lưu & quay lại' : 'Save & Exit'}
+        confirmText={isVi ? 'Thoát bài đọc' : 'Exit Reading'}
       />
     </PracticeKeyboard>
   )

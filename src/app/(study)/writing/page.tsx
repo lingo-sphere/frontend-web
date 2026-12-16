@@ -1,5 +1,6 @@
 // Trang luyện viết tiếng Anh với chủ đề đa dạng, lưu bản nháp và chấm điểm bài luận AI.
 'use client'
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
@@ -202,6 +203,7 @@ export default function WritingAppPage() {
             <span className="relative z-10">{vi ? 'Lịch sử làm bài' : 'Submission history'}</span>
           </button>
         </nav>
+        <PracticeDailyLimitNotice skill="WRITING" />
         <PracticeGradingJobs skill="WRITING" />
         <TabPanelContent activeKey={history ? 'history' : 'exercises'}>
         {history ? (

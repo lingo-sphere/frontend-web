@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from '@/lib/navigation'
+import { useNavigationGuard } from '@/lib/navigation.guard'
 import { Loader2, Lock, RotateCcw, Sparkles } from 'lucide-react'
 import { Button } from '@/components/button'
 import { ToeicExamEmptyState } from '@/features/toeic/components/toeic.exam.empty.state'
@@ -368,7 +369,19 @@ export default function ToeicExamAppPage() {
     (answer) => typeof answer === 'string' && answer.trim().length > 0
   ).length
 
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
+
+  useNavigationGuard({
+    active: Boolean(examData) && state.started && !state.submitted && !isSubmittingAttempt && !isExiting,
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      setShowExitConfirm(true)
+    },
+  })
+
   const handleBackClick = () => {
+    pendingNavigationRef.current = null
     if (isSubmittingAttempt) {
       handleBackgroundExitWhileGrading()
       return
@@ -376,16 +389,25 @@ export default function ToeicExamAppPage() {
     if (!state.submitted) {
       setShowExitConfirm(true)
     } else {
-      navigate(-1)
+      navigate(-1, { bypassGuard: true })
     }
   }
 
   const handleConfirmExit = async () => {
     if (isExiting) return
     const exitTarget = isSystemPlacementExam ? '/placement-test' : '/toeic'
+    const finishExit = () => {
+      const proceed = pendingNavigationRef.current
+      pendingNavigationRef.current = null
+      if (proceed) {
+        proceed()
+      } else {
+        navigate(exitTarget, { bypassGuard: true })
+      }
+    }
     if (answeredCount === 0) {
       setShowExitConfirm(false)
-      navigate(exitTarget)
+      finishExit()
       return
     }
     if (is4SkillsExam) {
@@ -397,7 +419,7 @@ export default function ToeicExamAppPage() {
           ? 'Đã gửi nộp bài và đang chấm AI ở chế độ nền. Bạn có thể xem kết quả tại Lịch sử bài kiểm tra hoặc mục Thông báo.'
           : 'Submitted for background AI grading. You can view your result in Exam History or Notifications.'
       )
-      navigate(exitTarget)
+      finishExit()
       return
     }
     setIsExiting(true)
@@ -408,11 +430,13 @@ export default function ToeicExamAppPage() {
         clearPersistedToeicStage(examId)
         toast.success(tUi('Đã tự động nộp bài và lưu vào Lịch sử bài kiểm tra.'))
         setShowExitConfirm(false)
-        navigate(exitTarget)
+        finishExit()
       } else {
+        pendingNavigationRef.current = null
         setIsExiting(false)
       }
     } catch {
+      pendingNavigationRef.current = null
       if (pageMountedRef.current) setIsExiting(false)
     }
   }
@@ -790,7 +814,10 @@ export default function ToeicExamAppPage() {
         isSaving={isExiting}
         answeredCount={answeredCount}
         onCancel={() => {
-          if (!isExiting) setShowExitConfirm(false)
+          if (!isExiting) {
+            pendingNavigationRef.current = null
+            setShowExitConfirm(false)
+          }
         }}
         onConfirmExit={handleConfirmExit}
       />

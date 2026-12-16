@@ -1,5 +1,6 @@
 // Trang Luyện tập Ngữ Pháp theo cấp độ CEFR (A1 - C1) & Tra cứu lý thuyết ngữ pháp
 "use client";
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -283,6 +284,7 @@ export default function GrammarAppPage() {
       <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
         {isVietnamese ? "Ngữ pháp" : "Grammar"}
       </h1>
+      <PracticeDailyLimitNotice skill="GRAMMAR" />
       <nav role="tablist" aria-label={isVietnamese ? "Điều hướng Ngữ pháp" : "Grammar navigation"} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
         <button
           type="button"

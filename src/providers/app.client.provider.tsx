@@ -25,6 +25,7 @@ import { ToastContainer } from '@/components/toast.container'
 import { StreakCelebrationModal } from '@/components/streak-celebration-modal'
 import { useStreakNotification } from '@/hooks/use-streak-notification'
 import { useSettingsSync } from '@/features/settings/hooks/use.settings.sync'
+import { syncSavedVocabularyCache } from '@/features/vocabulary/services/vocabulary.service'
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 const GOOGLE_CLIENT_ID = API_CONFIG.GOOGLE_CLIENT_ID ?? ''
@@ -259,6 +260,21 @@ export function AppClientProvider({ children }: AppClientProviderProps) {
           const data = JSON.parse(event.data)
           if (data.type === 'SESSION_TERMINATED') {
             triggerKickout(data.message, data.reason)
+          } else if (data.type === 'VOCABULARY_SAVED_UPDATED') {
+            const currentUserId = useAuthStore.getState().user?.user_id
+            syncSavedVocabularyCache(
+              currentUserId,
+              typeof data.saved_count === 'number' ? data.saved_count : undefined,
+              {
+                action: data.action,
+                saved_id: data.saved_id,
+                lexical_item_id: data.lexical_item_id,
+                meaning_index: data.meaning_index,
+                removed_ids: data.removed_ids,
+                timestamp: data.timestamp,
+                source: 'sse',
+              },
+            )
           }
         } catch {
           void 0

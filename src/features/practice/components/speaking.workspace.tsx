@@ -16,6 +16,7 @@ import { SpeakingAudioTipsCard } from '@/features/practice/components/speaking.a
 import { SpeakingRecorderPanel } from '@/features/practice/components/speaking.recorder.panel'
 import { SpeakingDialogueWorkspace } from '@/features/practice/components/speaking.dialogue.workspace'
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
+import { runBypassingNavigationGuard, useNavigationGuard } from '@/lib/navigation.guard'
 
 interface SpeakingWorkspaceProps {
   exercise: SpeakingExercise
@@ -441,12 +442,26 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
     setTranscription('')
   }
 
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
+  const hasActiveSpeakingProgress =
+    phase !== 'idle' || Boolean(transcription.trim()) || Boolean(audioUrl)
+
+  useNavigationGuard({
+    active: !isSubmitting && hasActiveSpeakingProgress,
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      setShowExitConfirm(true)
+    },
+  })
+
   const handleBackClick = () => {
+    pendingNavigationRef.current = null
     // Nếu người dùng đang thu âm, đang chuẩn bị, hoặc đã có ghi âm/văn bản
-    if (phase !== 'idle' || transcription.trim() || audioUrl) {
+    if (hasActiveSpeakingProgress) {
       setShowExitConfirm(true)
     } else {
-      onBack()
+      runBypassingNavigationGuard(onBack)
     }
   }
 
@@ -459,10 +474,17 @@ function SpeakingMonologueWorkspace({ exercise, initialTier, recordingState, onU
       audioRef.current = null
     }
     setShowExitConfirm(false)
-    onBack()
+    const proceed = pendingNavigationRef.current
+    pendingNavigationRef.current = null
+    if (proceed) {
+      proceed()
+    } else {
+      runBypassingNavigationGuard(onBack)
+    }
   }
 
   const handleResume = () => {
+    pendingNavigationRef.current = null
     setShowExitConfirm(false)
   }
 

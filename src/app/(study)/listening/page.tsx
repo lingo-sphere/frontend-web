@@ -1,6 +1,7 @@
 // Trung tâm luyện nghe TOEIC Part 1-4 và Dictation với chế độ làm bài tương tác.
 
 "use client";
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -420,6 +421,7 @@ export default function ListeningAppPage() {
           <h1 className="text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">
             {isVietnamese ? "Luyện nghe" : "Listening"}
           </h1>
+      <PracticeDailyLimitNotice skill="LISTENING" />
 
           <nav role="tablist" aria-label={isVietnamese ? 'Điều hướng Listening' : 'Listening navigation'} className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-2xs">
             <button

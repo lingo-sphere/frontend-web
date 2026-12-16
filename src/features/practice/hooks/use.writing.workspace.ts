@@ -600,7 +600,8 @@ export function useWritingWorkspace() {
       backgroundExitNotifiedSubmitIdRef.current = activeSubmitId
     }
     detachForegroundGrading()
-    void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
+    void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] });
+      void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
     toast.info(
       isVietnamese
         ? 'Bài viết đang được chấm nền. Bạn có thể tiếp tục luyện bài khác và xem kết quả trong Lịch sử.'
@@ -655,6 +656,7 @@ export function useWritingWorkspace() {
           if (submissionRequest.current?.id === currentRequestId) {
             submissionRequest.current = null;
           }
+          void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] });
           void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] });
           if (subData?.status === 'FAILED') {
             const quotaDenied = isFreeAiQuotaError(subData?.error_code, subData?.error)
@@ -671,7 +673,7 @@ export function useWritingWorkspace() {
             );
           }
           if (isForeground()) {
-            navigate('/writing/history');
+            navigate('/writing/history', { bypassGuard: true });
           }
           return true;
         }
@@ -682,13 +684,14 @@ export function useWritingWorkspace() {
           submissionRequest.current = null
         }
         void queryClient.invalidateQueries({ queryKey: ['writing', 'history'] })
+        void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] })
         void queryClient.invalidateQueries({ queryKey: ['practice-grading-jobs'] })
         queryClient.invalidateQueries({ queryKey: practiceKeys.writing() })
         queryClient.invalidateQueries({ queryKey: ['writing-srs'] })
         refreshGamificationAfterActivity(queryClient)
         if (isForeground()) {
           setCurrentSubmission(newSubmission)
-          navigate(`/writing/result/${newSubmission.id}`)
+          navigate(`/writing/result/${newSubmission.id}`, { bypassGuard: true })
         } else {
           toast.info(
             isVietnamese
@@ -698,6 +701,7 @@ export function useWritingWorkspace() {
         }
         return true
       } catch (submitErr: any) {
+        void queryClient.invalidateQueries({ queryKey: ['ai', 'quota'] })
         console.error('[useWritingWorkspace] Submit error:', submitErr)
         if (isForeground()) {
           setDraftContent(content)
