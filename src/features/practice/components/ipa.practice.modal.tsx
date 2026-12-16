@@ -30,6 +30,7 @@ import { progressKeys } from "@/features/progress/keys/progress.keys";
 import { refreshGamificationAfterActivity } from "@/features/progress/utils/gamification-refresh";
 import { PracticeExitConfirmModal } from "@/features/practice/components/practice.exit-confirm.modal";
 import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
+import { runBypassingNavigationGuard, useNavigationGuard } from "@/lib/navigation.guard";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 import { ViewportOverlay } from '@/components/viewport.overlay'
 
@@ -89,19 +90,77 @@ export function IpaPracticeModal({
     }
   }, [queryClient, onPracticeComplete]);
 
+  const pendingNavigationRef = useRef<(() => void) | null>(null);
+  const hasProgressInSession =
+    currentIndex > 0 || Boolean(selectedOption) || isAnswered || hasSubmittedAnyRef.current;
+
+  useNavigationGuard({
+    active:
+      isOpen &&
+      !isCompleted &&
+      exercises.length > 0 &&
+      !loadError &&
+      hasProgressInSession,
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed;
+      pauseStartRef.current = Date.now();
+      setShowExitConfirm(true);
+    },
+  });
+
+  // Dọn trạng thái xác nhận thoát mỗi khi modal đóng
+  useEffect(() => {
+    if (!isOpen) {
+      setShowExitConfirm(false);
+      pauseStartRef.current = null;
+      pendingNavigationRef.current = null;
+    }
+  }, [isOpen]);
+
   // Xử lý tạm ngưng thời gian và mở modal xác nhận thoát
-  const handleInitiateExit = () => {
-    if (isCompleted || exercises.length === 0 || Boolean(loadError)) {
+  const handleInitiateExit = useCallback(() => {
+    pendingNavigationRef.current = null;
+    if (
+      isCompleted ||
+      exercises.length === 0 ||
+      Boolean(loadError) ||
+      !hasProgressInSession
+    ) {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
       syncPracticeProgress();
-      onClose();
+      runBypassingNavigationGuard(onClose);
       return;
     }
     pauseStartRef.current = Date.now();
     setShowExitConfirm(true);
-  };
+  }, [
+    isCompleted,
+    exercises.length,
+    loadError,
+    hasProgressInSession,
+    syncPracticeProgress,
+    onClose,
+  ]);
+
+  // Hỗ trợ nhấn phím Escape để đóng modal khi chưa mở hộp thoại xác nhận
+  useEffect(() => {
+    if (!isOpen || showExitConfirm) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleInitiateExit();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, showExitConfirm, handleInitiateExit]);
 
   // Tiếp tục làm bài - bù trừ chính xác thời gian đã dừng
   const handleResume = () => {
+    pendingNavigationRef.current = null;
     if (pauseStartRef.current) {
       const pausedDuration = Date.now() - pauseStartRef.current;
       questionStartTimeRef.current += pausedDuration;
@@ -114,8 +173,17 @@ export function IpaPracticeModal({
   const handleConfirmExit = () => {
     setShowExitConfirm(false);
     pauseStartRef.current = null;
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
     syncPracticeProgress();
-    onClose();
+    const proceed = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    if (proceed) {
+      proceed();
+    } else {
+      runBypassingNavigationGuard(onClose);
+    }
   };
 
   // Hàm tải danh sách bài tập mới ngẫu nhiên từ server
@@ -307,6 +375,7 @@ export function IpaPracticeModal({
 
     try {
       const response = await pronunciationService.submitAttempt(userId, {
+        session_id: currentEx.practice_session_id,
         exercise_id: currentEx._id || currentEx.id || "",
         user_selected_option: option,
         user_guess: option,
@@ -365,8 +434,16 @@ export function IpaPracticeModal({
   if (!isOpen) return null;
 
   return (
-    <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+    <>
+      <ViewportOverlay
+        className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !showExitConfirm) {
+            handleInitiateExit();
+          }
+        }}
+      >
+        <div className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-border/80 bg-surface px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -746,7 +823,9 @@ export function IpaPracticeModal({
         </div>
       </div>
 
-      {/* Hộp thoại xác nhận tạm dừng & thoát phiên */}
+      </ViewportOverlay>
+
+      {/* Hộp thoại xác nhận tạm dừng & thoát phiên (render ngang hàng bên ngoài ViewportOverlay để không bị che z-index) */}
       <PracticeExitConfirmModal
         isOpen={showExitConfirm}
         onClose={handleResume}
@@ -763,6 +842,6 @@ export function IpaPracticeModal({
             : "Questions you already answered have been saved to your pronunciation profile."
         }
       />
-    </ViewportOverlay>
+    </>
   );
 }

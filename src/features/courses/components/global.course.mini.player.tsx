@@ -2,7 +2,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
+import { useNavigate } from '@/lib/navigation'
 import { CourseMiniPlayer } from '@/features/courses/components/course.mini.player'
 import { useCourseMiniPlayerStore } from '@/features/courses/store/course.mini.player.store'
 import { isDirectVideoUrl } from '@/features/courses/types/player.types'
@@ -19,7 +20,7 @@ export interface MaximizeMiniPlayerDetail {
 }
 
 export function GlobalCourseMiniPlayer() {
-  const router = useRouter()
+  const navigate = useNavigate()
   const pathname = usePathname()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const currentUrlRef = useRef<string>('')
@@ -276,7 +277,7 @@ export function GlobalCourseMiniPlayer() {
     }
 
     const targetUrl = `/course/${courseId}?lesson=${lesson.id}&t=${Math.round(currentTime)}`
-    router.push(targetUrl)
+    navigate(targetUrl)
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
@@ -289,7 +290,7 @@ export function GlobalCourseMiniPlayer() {
     isMuted,
     pathname,
     closeMiniPlayer,
-    router,
+    navigate,
   ])
 
   const handleNextLesson = useCallback(() => {

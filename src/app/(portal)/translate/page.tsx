@@ -66,8 +66,8 @@ export default function AiTranslationAppPage() {
     if (isOutOfQuota) {
       setErrorBanner(
         isVi
-          ? 'Bạn đã sử dụng hết 5 lượt dịch thuật miễn phí. Vui lòng nâng cấp gói Premium để dịch thuật không giới hạn!'
-          : 'You have used all 5 free translations. Upgrade to Premium for unlimited translations!',
+          ? `Bạn đã sử dụng hết ${quota?.translation.limit ?? 5} lượt dịch thuật miễn phí hôm nay. Lượt được làm mới lúc 0 giờ Việt Nam hoặc bạn có thể nâng cấp Premium để dịch thuật không giới hạn!`
+          : `You have used all ${quota?.translation.limit ?? 5} free translations today. Quota resets at midnight (Vietnam time), or upgrade to Premium for unlimited translations!`,
       )
       return
     }
@@ -269,8 +269,8 @@ export default function AiTranslationAppPage() {
                 />
                 <span>
                   {isVi
-                    ? `Còn ${Math.max(0, transRemaining)}/5 lượt`
-                    : `${Math.max(0, transRemaining)}/5 left`}
+                    ? `Còn ${Math.max(0, transRemaining)}/${quota?.translation.limit ?? 5} lượt hôm nay`
+                    : `${Math.max(0, transRemaining)}/${quota?.translation.limit ?? 5} left today`}
                 </span>
               </span>
               <Link

@@ -13,6 +13,10 @@ import { ScrollToTopButton } from '@/components/scroll.to.top.button'
 import { GlobalRouteGuard } from '@/components/auth/global.route.guard'
 import { GlobalCourseMiniPlayer } from '@/features/courses/components/global.course.mini.player'
 import { FlyAnimationLayer } from '@/components/fly.animation.layer'
+import {
+  NAVIGATION_GUARD_INTERCEPTED_EVENT,
+  setNavigationExecutor,
+} from '@/lib/navigation.guard'
 
 function FloatingActionsDockContainer() {
   const pathname = usePathname() || '/'
@@ -28,6 +32,29 @@ function PersistentLayoutContent({ children }: { children: ReactNode }) {
   const router = useRouter()
   const { showAction } = useAppAction()
   const { mobileSidebarOpen, setMobileSidebarOpen, sidebarCollapsed } = useAppSidebar()
+
+  useEffect(() => {
+    setNavigationExecutor((url, options) => {
+      if (options?.replace) {
+        router.replace(url)
+      } else {
+        router.push(url)
+      }
+    })
+    return () => {
+      setNavigationExecutor(null)
+    }
+  }, [router])
+
+  useEffect(() => {
+    const handleGuardIntercepted = () => {
+      setMobileSidebarOpen(false)
+    }
+    window.addEventListener(NAVIGATION_GUARD_INTERCEPTED_EVENT, handleGuardIntercepted)
+    return () => {
+      window.removeEventListener(NAVIGATION_GUARD_INTERCEPTED_EVENT, handleGuardIntercepted)
+    }
+  }, [setMobileSidebarOpen])
 
   useEffect(() => {
     const handleOpenAuth = () => {

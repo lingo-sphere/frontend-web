@@ -29,7 +29,10 @@ import { Pagination } from "@/components/pagination";
 import { SectionHeading } from "@/features/dashboard/components/section.heading";
 import { useNavigate } from "@/lib/navigation";
 import { useApp } from "@/contexts/app.context";
-import { vocabularyService } from "@/features/vocabulary/services/vocabulary.service";
+import {
+  vocabularyService,
+  type SavedVocabularyRealtimeDetail,
+} from "@/features/vocabulary/services/vocabulary.service";
 import { useMyVocabularyEnrollmentsQuery } from "@/features/vocabulary/hooks/use.vocabulary.query";
 import { playAudio } from "@/utils/media.utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
@@ -96,6 +99,7 @@ export default function NotebookAppPage() {
   }, [userId]);
 
   const fetchSequence = useRef(0);
+  const lastLocalMutationAtRef = useRef(0);
 
   // Fetch saved vocabulary
   const fetchSavedVocabulary = useCallback(
@@ -144,6 +148,28 @@ export default function NotebookAppPage() {
   useEffect(() => {
     fetchSavedVocabulary(page);
   }, [fetchSavedVocabulary, page, isAuthenticated]);
+
+  // Đồng bộ realtime khi có từ mới được lưu/bỏ lưu từ tab khác, modal tra từ hoặc thiết bị khác
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const handleSavedUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<SavedVocabularyRealtimeDetail>).detail;
+      if (!searchQuery && typeof detail?.saved_count === "number") {
+        setTotalItems(Math.max(0, detail.saved_count));
+      }
+      const isRecentLocalMutation = Date.now() - lastLocalMutationAtRef.current < 800;
+      if (detail?.source === "sse" && isRecentLocalMutation) {
+        return;
+      }
+      if (detail?.source === "sse" || detail?.action === "SAVED") {
+        void fetchSavedVocabulary(page);
+      }
+    };
+    window.addEventListener("lingosphere:vocab_saved_updated", handleSavedUpdated);
+    return () => {
+      window.removeEventListener("lingosphere:vocab_saved_updated", handleSavedUpdated);
+    };
+  }, [isAuthenticated, fetchSavedVocabulary, page, searchQuery]);
 
   const filteredItems = savedItems;
 
@@ -211,6 +237,7 @@ export default function NotebookAppPage() {
     }
     try {
       setIsUnsaveLoading(item.saved_id);
+      lastLocalMutationAtRef.current = Date.now();
       await vocabularyService.unsaveVocabulary(
         userId,
         item.lexical_item_id,
@@ -246,6 +273,7 @@ export default function NotebookAppPage() {
 
   // Callback sau khi đóng gói thành công
   const handleAddToDeckSuccess = (removedWordIds: string[]) => {
+    lastLocalMutationAtRef.current = Date.now();
     if (removedWordIds.length > 0) {
       // Cập nhật lại state sau khi đã xóa khỏi sổ tay
       setSavedItems((prev) =>
@@ -277,13 +305,13 @@ export default function NotebookAppPage() {
         {/* Nút tác vụ đóng gói nhanh vào bộ thẻ */}
         {isAuthenticated && totalItems > 0 && (
           <div className="flex items-center gap-2">
-            {totalItems < MIN_DECK_WORDS ? (
+            {totalItems < MIN_DECK_WORDS && myDecks.length === 0 ? (
               <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                 <AlertCircle size={14} />
                 <span>
                   {isVietnamese
-                    ? `Cần tối thiểu ${MIN_DECK_WORDS} từ để tạo bộ thẻ (hiện có: ${totalItems}/${MIN_DECK_WORDS})`
-                    : `Need min ${MIN_DECK_WORDS} words to create deck (have: ${totalItems}/${MIN_DECK_WORDS})`}
+                    ? `Cần tối thiểu ${MIN_DECK_WORDS} từ để tạo bộ thẻ mới (hiện có: ${totalItems}/${MIN_DECK_WORDS})`
+                    : `Need min ${MIN_DECK_WORDS} words to create a new deck (have: ${totalItems}/${MIN_DECK_WORDS})`}
                 </span>
               </div>
             ) : (
@@ -300,11 +328,15 @@ export default function NotebookAppPage() {
                 <span>
                   {selectedCount > 0
                     ? isVietnamese
-                      ? `Đóng gói ${selectedCount} từ vào bộ thẻ`
-                      : `Package ${selectedCount} words into deck`
+                      ? `Thêm ${selectedCount} từ vào bộ thẻ`
+                      : `Add ${selectedCount} words to deck`
+                    : totalItems < MIN_DECK_WORDS
+                    ? isVietnamese
+                      ? "Thêm vào bộ thẻ có sẵn"
+                      : "Add to existing deck"
                     : isVietnamese
-                    ? "Tạo bộ thẻ từ sổ tay"
-                    : "Create deck from notebook"}
+                    ? "Tạo / thêm vào bộ thẻ"
+                    : "Add / create deck"}
                 </span>
               </Button>
             )}
@@ -318,8 +350,8 @@ export default function NotebookAppPage() {
           title={isVietnamese ? "Kho từ vựng cá nhân" : "Personal Saved Words"}
           description={
             isVietnamese
-              ? `Lưu nháp các từ vựng mới và đóng gói thành Bộ thẻ Flashcard (tối thiểu ${MIN_DECK_WORDS} từ, tối đa ${MAX_DECK_WORDS} từ) để đưa vào chu kỳ ôn tập SRS.`
-              : `Save new words and package them into Flashcard Decks (min ${MIN_DECK_WORDS}, max ${MAX_DECK_WORDS}) for SRS reviews.`
+              ? `Lưu nháp các từ vựng mới, thêm nhanh từ 1 từ vào một hoặc nhiều bộ thẻ có sẵn, hoặc đóng gói ${MIN_DECK_WORDS}–${MAX_DECK_WORDS} từ thành bộ thẻ mới để ôn tập SRS.`
+              : `Save new words, add 1+ words to one or multiple existing decks at once, or package ${MIN_DECK_WORDS}–${MAX_DECK_WORDS} words into a new SRS deck.`
           }
         />
       </div>
@@ -489,9 +521,13 @@ export default function NotebookAppPage() {
               </span>
               {selectedCount < MIN_DECK_WORDS && (
                 <span className="ml-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                  {isVietnamese
-                    ? `(Cần thêm ${MIN_DECK_WORDS - selectedCount} từ)`
-                    : `(Need ${MIN_DECK_WORDS - selectedCount} more)`}
+                  {myDecks.length > 0
+                    ? isVietnamese
+                      ? `(Thêm vào bộ thẻ có sẵn · Tạo mới cần ${MIN_DECK_WORDS} từ)`
+                      : `(Can add to existing deck · New deck needs ${MIN_DECK_WORDS})`
+                    : isVietnamese
+                      ? `(Cần thêm ${MIN_DECK_WORDS - selectedCount} từ để tạo bộ thẻ mới)`
+                      : `(Need ${MIN_DECK_WORDS - selectedCount} more to create a new deck)`}
                 </span>
               )}
             </div>
@@ -500,7 +536,7 @@ export default function NotebookAppPage() {
           <div className="flex items-center gap-2 border-l border-border pl-3">
             <Button
               className="gap-2 bg-primary hover:bg-primary-hover shadow-sm"
-              disabled={selectedCount < MIN_DECK_WORDS}
+              disabled={selectedCount < MIN_DECK_WORDS && myDecks.length === 0}
               onClick={() => setIsAddToDeckModalOpen(true)}
             >
               <Layers3 size={16} />
@@ -525,9 +561,7 @@ export default function NotebookAppPage() {
         isOpen={isAddToDeckModalOpen}
         onClose={() => setIsAddToDeckModalOpen(false)}
         selectedWords={selectedWords}
-        existingDecks={myDecks.filter(
-          (d) => (d.creator_type || "USER").toUpperCase() !== "SYSTEM"
-        )}
+        existingDecks={myDecks}
         userId={userId}
         onSuccess={handleAddToDeckSuccess}
       />

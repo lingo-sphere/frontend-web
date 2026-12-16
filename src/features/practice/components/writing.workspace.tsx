@@ -19,6 +19,7 @@ import { WritingHintsAccordion } from '@/features/practice/components/writing.hi
 import { PracticeExitConfirmModal } from '@/features/practice/components/practice.exit-confirm.modal'
 import { AiGradingModal } from '@/features/practice/components/ai.grading.modal'
 import { ViewportOverlay } from '@/components/viewport.overlay'
+import { runBypassingNavigationGuard, useNavigationGuard } from '@/lib/navigation.guard'
 
 interface WritingWorkspaceProps {
   attemptId?: string
@@ -141,8 +142,23 @@ export function WritingWorkspace({
     }
   }, [content])
 
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
+
+  useNavigationGuard({
+    active: !isSubmitted && !clock.confirmed,
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      if (content && content !== initialContent) {
+        handleSaveDraft()
+      }
+      setShowExitConfirm(true)
+    },
+  })
+
   const handleInitiateExit = () => {
     if (isSubmitted) return
+    pendingNavigationRef.current = null
     // Tự động lưu nháp để không mất bài
     if (content && content !== initialContent) {
       handleSaveDraft()
@@ -151,12 +167,19 @@ export function WritingWorkspace({
   }
 
   const handleResume = () => {
+    pendingNavigationRef.current = null
     setShowExitConfirm(false)
   }
 
   const handleConfirmExit = () => {
     setShowExitConfirm(false)
-    onBack()
+    const proceed = pendingNavigationRef.current
+    pendingNavigationRef.current = null
+    if (proceed) {
+      proceed()
+    } else {
+      runBypassingNavigationGuard(onBack)
+    }
   }
 
   return (
@@ -432,14 +455,15 @@ export function WritingWorkspace({
         title={isVietnamese ? 'Tạm dừng bài viết?' : 'Pause Writing Session?'}
         description={
           isVietnamese
-            ? 'Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn dừng bài viết này?'
-            : 'Writing timer is paused. Are you sure you want to exit?'
+            ? 'Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn rời bài viết này?'
+            : 'Writing timer is paused. Are you sure you want to leave this writing session?'
         }
         savedNotice={
           isVietnamese
-            ? 'Bản nháp bài viết của bạn đã được tự động lưu lại vào hệ thống.'
-            : 'Your writing draft has been automatically saved.'
+            ? 'Bản nháp bài viết được tự động lưu tạm trên thiết bị này để bạn quay lại viết tiếp.'
+            : 'Your writing draft is automatically saved locally on this device so you can continue later.'
         }
+        confirmText={isVietnamese ? 'Lưu nháp & Thoát' : 'Save Draft & Exit'}
       />
     </PracticeKeyboard>
   )

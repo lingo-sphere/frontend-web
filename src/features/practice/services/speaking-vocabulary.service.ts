@@ -1,5 +1,6 @@
 import { api } from '@/services/api.client'
 import { API_CONFIG } from '@/config/api.config'
+import { syncSavedVocabularyCache } from '@/features/vocabulary/services/vocabulary.service'
 import type {
   SpeakingWordTarget,
   SpeakingWordSource,
@@ -17,19 +18,29 @@ export const speakingVocabularyService = {
       turn_number: String(target.turn_number),
     })
   },
-  save(
+  async save(
     target: SpeakingWordTarget,
     lexicalItemId: string,
     meaningIndex: number,
     confirmWord: boolean,
   ) {
-    return api.post<SaveSpeakingWordResult>(`${sourcePath(target)}/vocabulary`, {
-      word: target.word,
-      turn_number: target.turn_number,
+    const res = await api.post<SaveSpeakingWordResult & { saved_count?: number }>(
+      `${sourcePath(target)}/vocabulary`,
+      {
+        word: target.word,
+        turn_number: target.turn_number,
+        lexical_item_id: lexicalItemId,
+        meaning_index: meaningIndex,
+        confirm_word: confirmWord,
+      },
+    )
+    syncSavedVocabularyCache(undefined, res?.saved_count, {
+      action: 'SAVED',
       lexical_item_id: lexicalItemId,
       meaning_index: meaningIndex,
-      confirm_word: confirmWord,
+      source: 'local',
     })
+    return res
   },
   async status(sourceKeys: string[]) {
     const batches: string[][] = []

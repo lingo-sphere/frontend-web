@@ -161,7 +161,8 @@ export function useVocabularyPage() {
         return res?.pagination?.total ?? 0
       } catch (error) { throw error }
     },
-    staleTime: 60 * 1000,
+    staleTime: 15 * 1000,
+    refetchOnMount: 'always',
   })
   const savedCount = typeof savedVocabData === 'number' ? savedVocabData : 0
 

@@ -47,13 +47,17 @@ export function PracticeExitConfirmModal({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs" />
+        <Dialog.Overlay
+          style={{ zIndex: 10000 }}
+          className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-xs"
+        />
         <Dialog.Content
+          style={{ zIndex: 10001 }}
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             resume.current?.focus()
           }}
-          className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+          className="fixed left-1/2 top-1/2 z-[10001] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-150"
         >
           <div className="flex flex-col items-center text-center">
             {/* Icon Badge */}

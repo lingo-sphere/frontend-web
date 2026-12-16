@@ -24,6 +24,7 @@ import { useCartQuery } from "@/features/cart/hooks/use.cart.query";
 import { useWishlistQuery } from "@/features/cart/hooks/use.wishlist.query";
 import { useGamificationProfileQuery } from "@/features/progress/hooks/use.progress.query";
 import { useNavigate } from "@/lib/navigation";
+import { NAVIGATION_GUARD_INTERCEPTED_EVENT } from "@/lib/navigation.guard";
 import {
   useMyNotifications,
   useMarkNotificationAsReadMutation,
@@ -98,7 +99,16 @@ export const UtilityHeader = memo(function UtilityHeader({
   const streak = gamification?.current_streak ?? user?.streak_count ?? 0;
 
   useEffect(() => {
+    const handleGuardIntercepted = () => {
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+      }
+      setHoveredHeaderMenu(null);
+    };
+    window.addEventListener(NAVIGATION_GUARD_INTERCEPTED_EVENT, handleGuardIntercepted);
     return () => {
+      window.removeEventListener(NAVIGATION_GUARD_INTERCEPTED_EVENT, handleGuardIntercepted);
       if (hoverTimerRef.current) {
         clearTimeout(hoverTimerRef.current);
       }

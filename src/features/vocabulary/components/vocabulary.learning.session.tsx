@@ -41,6 +41,7 @@ import { getAutoAdvanceDelay } from "@/features/vocabulary/lib/practice-controls
 import { useMobilePractice } from "@/features/vocabulary/hooks/use.mobile.practice";
 import { useSettings } from "@/features/settings/store/settings.store";
 import { playLearningSoundEffect } from "@/lib/learning.sound.effects";
+import { runBypassingNavigationGuard, useNavigationGuard } from "@/lib/navigation.guard";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface VocabularyLearningSessionProps {
@@ -181,6 +182,7 @@ export function VocabularyLearningSession({
 
   const [initialElapsedSeconds, setInitialElapsedSeconds] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const pendingNavigationRef = useRef<(() => void) | null>(null);
   const [isPausing, setIsPausing] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const sessionRoot = useRef<HTMLDivElement>(null);
@@ -354,8 +356,10 @@ export function VocabularyLearningSession({
       document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, [sessionId, showExitConfirm]);
-  const handleInitiateExit = async () => {
+  const handleInitiateExit = async (pendingProceed?: unknown) => {
     if (isSubmitting || isLoading || pauseRequest.current) return;
+    pendingNavigationRef.current =
+      typeof pendingProceed === "function" ? (pendingProceed as () => void) : null;
     pauseRequest.current = true;
     setIsPausing(true);
     try {
@@ -363,6 +367,7 @@ export function VocabularyLearningSession({
       setShowExitConfirm(true);
       setError("");
     } catch {
+      pendingNavigationRef.current = null;
       setError(
         isVietnamese
           ? "Không thể đồng bộ tạm dừng. Hãy thử lại."
@@ -373,7 +378,19 @@ export function VocabularyLearningSession({
       setIsPausing(false);
     }
   };
+  useNavigationGuard({
+    active: Boolean(sessionId && currentQuestion && !isLoading && !initErrorState),
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      if (showExitConfirm) {
+        pendingNavigationRef.current = proceed;
+        return;
+      }
+      void handleInitiateExit(proceed);
+    },
+  });
   const handleResume = async () => {
+    pendingNavigationRef.current = null;
     try {
       await saveState("RESUME");
       setShowExitConfirm(false);
@@ -388,7 +405,13 @@ export function VocabularyLearningSession({
   };
   const handleConfirmExit = () => {
     setShowExitConfirm(false);
-    onExit();
+    const proceed = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    if (proceed) {
+      proceed();
+    } else {
+      runBypassingNavigationGuard(onExit);
+    }
   };
 
   useEffect(() => {

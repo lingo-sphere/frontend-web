@@ -523,11 +523,11 @@ export function AiDiagnosisPanel({
                     <span>
                       {isVi ? (
                         <>
-                          2. <strong className="text-text-primary">Đăng ký gói VIP</strong> để nâng lên 10 lượt/ngày
+                          2. <strong className="text-text-primary">Đăng ký gói VIP</strong> để nâng lên 20 lượt/ngày
                         </>
                       ) : (
                         <>
-                          2. <strong className="text-text-primary">Upgrade to VIP</strong> for 10/day
+                          2. <strong className="text-text-primary">Upgrade to VIP</strong> for 20/day
                         </>
                       )}
                     </span>

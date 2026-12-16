@@ -1,8 +1,9 @@
 // Không gian luyện tập ngữ pháp tương tác toàn chiều rộng và điều phối màn hình kết quả phiên luyện tập.
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { PracticeKeyboard } from '@/features/practice/components/practice.keyboard'
+import { runBypassingNavigationGuard, useNavigationGuard } from '@/lib/navigation.guard'
 import { useGrammarSession } from '@/features/practice/hooks/use.grammar.session'
 import { GrammarWorkspaceHeader } from '@/features/practice/components/grammar.workspace.header'
 import { GrammarQuestionStage } from '@/features/practice/components/grammar.question.stage'
@@ -44,6 +45,7 @@ export function GrammarWorkspace({
     submitting: isSubmitting,
   } = state
   const [showExitConfirm, setShowExitConfirm] = useState(false)
+  const pendingNavigationRef = useRef<(() => void) | null>(null)
   const [exitError, setExitError] = useState('')
   const currentQuestion: GrammarQuestionItem | undefined =
     session.questions[currentIndex]
@@ -67,8 +69,19 @@ export function GrammarWorkspace({
     state.pending ||
     checkedState.isChecked
 
+  useNavigationGuard({
+    active: !sessionResult,
+    beforeUnload: false,
+    onAttemptLeave: (proceed) => {
+      pendingNavigationRef.current = proceed
+      state.setPaused(true)
+      setShowExitConfirm(true)
+    },
+  })
+
   const handleInitiateExit = () => {
-    if (sessionResult) onClose()
+    pendingNavigationRef.current = null
+    if (sessionResult) runBypassingNavigationGuard(onClose)
     else {
       state.setPaused(true)
       setShowExitConfirm(true)
@@ -76,6 +89,7 @@ export function GrammarWorkspace({
   }
 
   const handleResume = () => {
+    pendingNavigationRef.current = null
     state.setPaused(false)
     setShowExitConfirm(false)
   }
@@ -83,8 +97,16 @@ export function GrammarWorkspace({
   const handleConfirmExit = async () => {
     try {
       await state.exit()
-      onClose()
+      setShowExitConfirm(false)
+      const proceed = pendingNavigationRef.current
+      pendingNavigationRef.current = null
+      if (proceed) {
+        proceed()
+      } else {
+        runBypassingNavigationGuard(onClose)
+      }
     } catch {
+      pendingNavigationRef.current = null
       setExitError(
         tUi('Chưa đồng bộ được bản nháp. Hãy thử lại hoặc tiếp tục làm bài.'),
       )
@@ -200,7 +222,8 @@ export function GrammarWorkspace({
         onConfirmExit={handleConfirmExit}
         title={tUi('Tạm dừng bài luyện ngữ pháp?')}
         description={tUi('Đồng hồ đếm thời gian đang được tạm ngưng. Bạn có chắc muốn dừng bài luyện tập ngữ pháp này?')}
-        savedNotice={tUi('Đáp án và thời gian được lưu để làm tiếp. Câu sai chưa được thêm vào Sổ tay lỗi sai; bạn cần mở lại phiên và nộp cả bài thành công.')}
+        savedNotice={tUi('Đáp án và thời gian được lưu trên hệ thống — bạn có thể mở lại tại tab Lịch sử (Đang làm) để làm tiếp. Câu sai chỉ ghi vào Sổ tay lỗi sai sau khi nộp bài.')}
+        confirmText={tUi('Lưu & Thoát')}
       />
     </PracticeKeyboard>
   )

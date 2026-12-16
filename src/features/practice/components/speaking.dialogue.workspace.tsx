@@ -29,6 +29,7 @@ import { SpeakingDialogueBriefSidebar } from "@/features/practice/components/spe
 import { SpeakingDialogueChatStream } from "@/features/practice/components/speaking.dialogue.chat.stream";
 import { SpeakingDialogueControlDock } from "@/features/practice/components/speaking.dialogue.control.dock";
 import { SpeakingDialogueReviewModal } from "@/features/practice/components/speaking.dialogue.review.modal";
+import { runBypassingNavigationGuard, useNavigationGuard } from "@/lib/navigation.guard";
 import { tUi, useUiLanguage } from '@/i18n/ui.text'
 
 interface SpeakingDialogueWorkspaceProps {
@@ -1011,18 +1012,37 @@ export function SpeakingDialogueWorkspace({
       .padStart(2, "0")}`;
   };
 
+  const pendingNavigationRef = useRef<(() => void) | null>(null);
+
+  const pauseAndShowExitConfirm = () => {
+    stopAnyPlayback();
+    exitOpenRef.current = true; pausedAtRef.current = Date.now();
+    if (graceTimerRef.current) { clearTimeout(graceTimerRef.current); graceTimerRef.current = null; }
+    if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.pause();
+    audioPlayerRef.current?.pause(); window.speechSynthesis?.pause();
+    setShowExitConfirm(true);
+  };
+
+  useNavigationGuard({
+    active: isStarted && !isFinished && !isSubmitting,
+    beforeUnload: true,
+    onAttemptLeave: (proceed) => {
+      if (isSubmitting || submitLockRef.current || startingRef.current || stoppingRef.current) {
+        return;
+      }
+      pendingNavigationRef.current = proceed;
+      pauseAndShowExitConfirm();
+    },
+  });
+
   const handleBackClick = () => {
     if (isSubmitting || submitLockRef.current) return;
     if (startingRef.current || stoppingRef.current) return;
+    pendingNavigationRef.current = null;
     if (isStarted && !isFinished) {
-      stopAnyPlayback();
-      exitOpenRef.current = true; pausedAtRef.current = Date.now();
-      if (graceTimerRef.current) { clearTimeout(graceTimerRef.current); graceTimerRef.current = null; }
-      if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.pause();
-      audioPlayerRef.current?.pause(); window.speechSynthesis?.pause();
-      setShowExitConfirm(true);
+      pauseAndShowExitConfirm();
     } else {
-      onBack();
+      runBypassingNavigationGuard(onBack);
     }
   };
 
@@ -1041,10 +1061,17 @@ export function SpeakingDialogueWorkspace({
       window.speechSynthesis.cancel();
     }
     setShowExitConfirm(false);
-    onBack();
+    const proceed = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    if (proceed) {
+      proceed();
+    } else {
+      runBypassingNavigationGuard(onBack);
+    }
   };
 
   const handleResume = () => {
+    pendingNavigationRef.current = null;
     const pausedMs = pausedAtRef.current ? Date.now() - pausedAtRef.current : 0;
     pausedAtRef.current = 0; exitOpenRef.current = false;
     if (mediaRecorderRef.current?.state === 'paused') {

@@ -13,6 +13,17 @@ import { Card, CardContent } from '@/components/card'
 import { Icon } from '@/components/icon.map'
 import { useApp } from '@/contexts/app.context'
 import { PRACTICE_CATEGORIES } from '@/features/practice/config/practice.config'
+import { PracticeDailyLimitPill } from '@/features/practice/components/practice.daily.limit.notice'
+import { useAllPracticeDailyLimits, type PracticeSkill } from '@/features/practice/hooks/use.practice.daily.limit'
+
+const HUB_SKILL_MAP: Partial<Record<string, PracticeSkill>> = {
+  ipa: 'IPA',
+  grammar: 'GRAMMAR',
+  listening: 'LISTENING',
+  reading: 'READING',
+  speaking: 'SPEAKING',
+  writing: 'WRITING',
+}
 
 const DOMAIN_ROUTES: Record<string, string> = {
   grammar: '/grammar',
@@ -31,6 +42,7 @@ function PracticeHubContent() {
   const navigate = useNavigate()
   const searchParams = useSearchParams()
   const { showAction } = useApp()
+  const dailyLimits = useAllPracticeDailyLimits()
 
   const domainParam = (searchParams?.get('domain') || '').trim().toLowerCase()
   const topicParam = (searchParams?.get('topic') || '').trim()
@@ -131,6 +143,12 @@ function PracticeHubContent() {
                         <p className="text-[12px] text-text-secondary">
                           {isVietnamese && item.descriptionVi ? item.descriptionVi : item.description}
                         </p>
+                        {HUB_SKILL_MAP[item.id] ? (
+                          <PracticeDailyLimitPill
+                            counter={dailyLimits[HUB_SKILL_MAP[item.id]!]}
+                            isVietnamese={isVietnamese}
+                          />
+                        ) : null}
                       </div>
                     </CardContent>
                   </Card>

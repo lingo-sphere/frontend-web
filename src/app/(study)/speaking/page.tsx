@@ -1,5 +1,6 @@
 // Trang luyện nói tiếng Anh với phòng thu âm và phản hồi đánh giá AI.
 'use client'
+import { PracticeDailyLimitNotice } from '@/features/practice/components/practice.daily.limit.notice'
 
 import { PracticeGradingJobs } from '@/features/practice/components/practice.grading.jobs'
 import { useState, useCallback } from 'react'
@@ -112,6 +113,7 @@ export default function SpeakingAppPage() {
             <span className="relative z-10">{vi ? 'Lịch sử làm bài' : 'Submission history'}</span>
           </button>
         </nav>
+        <PracticeDailyLimitNotice skill="SPEAKING" />
         <PracticeGradingJobs skill="SPEAKING" />
         <TabPanelContent activeKey={history ? 'history' : 'list'}>
         <div aria-live="polite" aria-busy={loading}>

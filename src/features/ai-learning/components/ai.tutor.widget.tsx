@@ -212,7 +212,7 @@ export function AiTutorWidget({ isOpen, onClose, position }: AiTutorWidgetProps)
           <div className="flex items-center justify-between w-full gap-2">
             <div className="flex items-center gap-1 text-[11px] font-semibold text-text-secondary">
               <Zap className={`h-3 w-3 ${chatRemaining > 1 ? 'text-primary' : 'text-destructive'}`} />
-              <span>{tUi('Gói Miễn phí: Còn')} {Math.max(0, chatRemaining)}{tUi('/5 câu hôm nay')}</span>
+              <span>{tUi('Gói Miễn phí: Còn')} {Math.max(0, chatRemaining)}/{quota?.chat.limit ?? 5} {tUi('câu hôm nay')}</span>
             </div>
             <Link href="/settings" onClick={onClose} className="text-[10px] font-bold text-amber-600 hover:underline">
               {tUi('Nâng cấp VIP')}

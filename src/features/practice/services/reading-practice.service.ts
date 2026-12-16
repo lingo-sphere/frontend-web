@@ -4,6 +4,7 @@
  */
 
 import { api } from '@/services/api.client'
+import { invalidatePracticeDailyLimits } from '../hooks/use.practice.daily.limit'
 import { API_CONFIG } from '@/config/api.config'
 import type {
   ReadingPassage,
@@ -19,7 +20,10 @@ import type {
 } from '@/features/practice/types/reading'
 
 export const readingPracticeService = {
-  startSession(payload: { passage_id: string; session_key: string; time_mode: TimerPresetMode | 'UNTIMED' }): Promise<ReadingSession> { return api.post('/practice/reading/sessions', payload) },
+  async startSession(payload: { passage_id: string; session_key: string; time_mode: TimerPresetMode | 'UNTIMED' }): Promise<ReadingSession> {
+    try { return await api.post('/practice/reading/sessions', payload) }
+    finally { invalidatePracticeDailyLimits() }
+  },
   getSession(id: string): Promise<ReadingSession> { return api.get(`/practice/reading/sessions/${id}`) },
   activeSessions(): Promise<Array<{ session_id: string; passage_title: string; deadline_at: string | null; reading_type: string }>> { return api.get('/practice/reading/sessions') },
   saveDraft(id: string, payload: { expected_revision: number; answers: Record<string, string> }): Promise<{ revision: number }> { return api.put(`/practice/reading/sessions/${id}`, payload) },

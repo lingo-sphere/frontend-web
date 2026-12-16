@@ -4,6 +4,7 @@
  */
 
 import { api } from '@/services/api.client'
+import { invalidatePracticeDailyLimits } from '../hooks/use.practice.daily.limit'
 import { API_CONFIG } from '@/config/api.config'
 
 export interface PhonemeRecentEvent {
@@ -60,6 +61,7 @@ export interface MinimalPairData {
 }
 
 export interface PronunciationExerciseItem {
+  practice_session_id?: string
   _id: string
   id?: string
   title: string
@@ -136,6 +138,7 @@ export interface PronunciationAnalyticsResponse {
 }
 
 export interface SubmitPronunciationDto {
+  session_id?: string
   exercise_id: string
   user_selected_option?: string
   user_guess?: string
@@ -150,6 +153,8 @@ export interface SubmitPronunciationDto {
     pronunciation_score: number
   }
 }
+
+const pendingSessions = new Map<string, Promise<PronunciationExerciseItem[]>>()
 
 export const pronunciationService = {
   async getPhonemeMastery(userId: string): Promise<PhonemeMasteryResponse> {
@@ -178,10 +183,19 @@ export const pronunciationService = {
     userId: string,
     params?: { phoneme?: string; mode?: string; size?: number }
   ): Promise<PronunciationExerciseItem[]> {
-    return api.get<PronunciationExerciseItem[]>(
+    // Reuse an in-flight start request when a screen mounts twice.
+    const key = JSON.stringify([userId, params])
+    const pending = pendingSessions.get(key)
+    if (pending) return pending
+    const request = api.get<PronunciationExerciseItem[]>(
       API_CONFIG.ENDPOINTS.PRACTICE.PRONUNCIATION_SESSION(userId),
       params as Record<string, unknown>
     )
+    pendingSessions.set(key, request)
+    try { return await request } finally {
+      if (pendingSessions.get(key) === request) pendingSessions.delete(key)
+      invalidatePracticeDailyLimits()
+    }
   },
 
   async submitAttempt(userId: string, dto: SubmitPronunciationDto): Promise<PronunciationSubmitResponse> {
