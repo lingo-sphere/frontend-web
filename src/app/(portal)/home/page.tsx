@@ -195,6 +195,8 @@ export default function HomeAppPage() {
         <div className="lg:col-span-8 flex flex-col">
           <GogoDailyPracticeCard
             dailyBreakdown={dailyBreakdown}
+            toeicAttempts={toeicAttempts}
+            courseTestAttempts={testAttempts}
             onViewAll={() => navigate('/progress?tab=SKILLS')}
           />
         </div>

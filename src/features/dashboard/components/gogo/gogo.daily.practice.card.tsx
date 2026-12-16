@@ -12,8 +12,42 @@ type DailySkillPracticedItem = NonNullable<
   dictation_words?: number
 }
 
+interface DailyAssessmentAttemptLike {
+  _id?: string
+  id?: string
+  attempt_id?: string
+  status?: string | null
+  submitted_at?: string | null
+  created_at?: string | null
+  total_time_seconds?: number | null
+  duration_seconds?: number | null
+  total_questions?: number | null
+  correct_questions?: number | null
+  correct_count?: number | null
+}
+
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000
+
+function toVietnamDateIso(dateInput?: string | Date | null): string | null {
+  if (!dateInput) return null
+  const ms = dateInput instanceof Date ? dateInput.getTime() : Date.parse(dateInput)
+  if (!Number.isFinite(ms)) return null
+  return new Date(ms + VN_OFFSET_MS).toISOString().slice(0, 10)
+}
+
+function formatDurationCompact(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds))
+  const hours = Math.floor(safe / 3600)
+  const mins = Math.floor((safe % 3600) / 60)
+  const secs = safe % 60
+  if (hours > 0) return `${hours}h ${mins}m`
+  return `${mins}m ${secs}s`
+}
+
 interface GogoDailyPracticeCardProps {
   dailyBreakdown?: TimeGrowth['daily_breakdown_7d']
+  toeicAttempts?: DailyAssessmentAttemptLike[]
+  courseTestAttempts?: DailyAssessmentAttemptLike[]
   onViewAll?: () => void
 }
 
@@ -80,6 +114,8 @@ function DailyGoalRadial({
 
 export function GogoDailyPracticeCard({
   dailyBreakdown = [],
+  toeicAttempts = [],
+  courseTestAttempts = [],
   onViewAll,
 }: GogoDailyPracticeCardProps) {
   const { isVietnamese } = useLanguage()
@@ -93,35 +129,78 @@ export function GogoDailyPracticeCard({
   }).format(new Date())
   const todayData = dailyBreakdown.find((d) => d.date === todayStr)
 
-  const timeSpent = todayData?.time_spent_formatted || '0m'
-  const timeMinutes = todayData?.time_spent_seconds ? Math.round(todayData.time_spent_seconds / 60) : 0
-  const exercises = todayData?.exercises_count ?? 0
-  const attempts = todayData?.questions_attempted ?? todayData?.attempts ?? 0
+  const filterTodayAttempts = (list: DailyAssessmentAttemptLike[]) => {
+    const seen = new Set<string>()
+    return list.filter((item) => {
+      if (!item || String(item.status || '').toUpperCase() === 'IN_PROGRESS') return false
+      if (toVietnamDateIso(item.submitted_at || item.created_at) !== todayStr) return false
+      const id = String(item._id || item.attempt_id || item.id || '')
+      if (id && seen.has(id)) return false
+      if (id) seen.add(id)
+      return true
+    })
+  }
+  const todayToeic = filterTodayAttempts(toeicAttempts)
+  const todayCourseTests = filterTodayAttempts(courseTestAttempts)
+  const todayAssessments = [...todayToeic, ...todayCourseTests]
+
+  const practiceSeconds = todayData?.time_spent_seconds ?? 0
+  const extraSeconds = todayAssessments.reduce(
+    (sum, item) => sum + Math.max(0, Number(item.total_time_seconds ?? item.duration_seconds) || 0),
+    0,
+  )
+  const totalSeconds = practiceSeconds + extraSeconds
+  const timeSpent =
+    extraSeconds > 0
+      ? formatDurationCompact(totalSeconds)
+      : todayData?.time_spent_formatted || '0m'
+  const timeMinutes = totalSeconds ? Math.round(totalSeconds / 60) : 0
+  const exercises = (todayData?.exercises_count ?? 0) + todayAssessments.length
+  const practiceAttempts = todayData?.questions_attempted ?? todayData?.attempts ?? 0
+  const practiceCorrect =
+    todayData?.questions_correct ??
+    todayData?.correct ??
+    (todayData?.accuracy !== undefined && practiceAttempts > 0
+      ? Math.round((todayData.accuracy / 100) * practiceAttempts)
+      : 0)
+  const assessmentQuestions = todayAssessments.reduce(
+    (sum, item) => sum + Math.max(0, Number(item.total_questions) || 0),
+    0,
+  )
+  const assessmentCorrect = todayAssessments.reduce(
+    (sum, item) => sum + Math.max(0, Number(item.correct_questions ?? item.correct_count) || 0),
+    0,
+  )
+  const attempts = practiceAttempts + assessmentQuestions
   const totalPracticeCount = attempts > 0 ? attempts : exercises
   const hasPracticed =
     attempts > 0 ||
     exercises > 0 ||
-    (todayData?.time_spent_seconds ?? 0) > 0 ||
+    totalSeconds > 0 ||
     Boolean(todayData?.has_activity) ||
     Boolean(todayData?.skills_practiced?.length)
 
   const skillsPracticed = (todayData?.skills_practiced ?? []) as DailySkillPracticedItem[]
 
   const hasScoredAccuracy =
-    todayData?.accuracy !== undefined &&
-    todayData?.accuracy !== null &&
-    (attempts > 0 ||
-      todayData.accuracy > 0 ||
-      skillsPracticed.some(
-        (s) =>
-          (s.questions_attempted ?? 0) > 0 ||
-          (s.graded_submissions ?? 0) > 0 ||
-          (s.dictation_words ?? 0) > 0 ||
-          (s.overall_score ?? 0) > 0 ||
-          (s.avg_overall_score ?? 0) > 0 ||
-          (s.accuracy ?? 0) > 0,
-      ))
-  const accuracy = hasScoredAccuracy ? Math.round(todayData!.accuracy) : null
+    attempts > 0 ||
+    (todayData?.accuracy !== undefined &&
+      todayData?.accuracy !== null &&
+      (todayData.accuracy > 0 ||
+        skillsPracticed.some(
+          (s) =>
+            (s.questions_attempted ?? 0) > 0 ||
+            (s.graded_submissions ?? 0) > 0 ||
+            (s.dictation_words ?? 0) > 0 ||
+            (s.overall_score ?? 0) > 0 ||
+            (s.avg_overall_score ?? 0) > 0 ||
+            (s.accuracy ?? 0) > 0,
+        )))
+  const accuracy = !hasScoredAccuracy
+    ? null
+    : attempts > 0
+      ? Math.round(((practiceCorrect + assessmentCorrect) / attempts) * 100)
+      : Math.round(todayData!.accuracy)
 
   const TARGET_MINUTES = 30
   const TARGET_EXERCISES = 3
