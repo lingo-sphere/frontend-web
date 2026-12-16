@@ -25,6 +25,7 @@ import { useNavigate } from '@/lib/navigation'
 import { SkillEvaluationFeedback } from '@/features/practice/components/skill.evaluation.feedback'
 import { AttemptDetailHero } from '@/features/toeic/components/attempt.detail.hero'
 import { AttemptSummaryCard } from '@/features/toeic/components/attempt.summary.card'
+import { AttemptSkillFeedbackSection } from '@/features/toeic/components/attempt.skill.feedback.section'
 import {
   AttemptAnswerFilterBar,
   AttemptQuestionNavigator,
@@ -369,6 +370,13 @@ export default function ExamAttemptDetailPage() {
         teacherFeedback={detailData?.attempt?.teacher_feedback}
         isScoreManuallyEdited={detailData?.attempt?.is_score_manually_edited}
       />
+
+      {!isCourseTest && !isProfilePlacement && detailData?.answers && detailData.answers.length > 0 && (
+        <AttemptSkillFeedbackSection
+          answers={detailData.answers}
+          onJumpToQuestion={handleJumpToQuestion}
+        />
+      )}
 
       {isCourseTest && isPending && (
         <section
