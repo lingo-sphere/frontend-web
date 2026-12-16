@@ -20,6 +20,8 @@ import { Button } from '@/components/button'
 import { Pagination } from '@/components/pagination'
 import { TableListSkeleton } from '@/components/skeletons/page.skeleton'
 import { cn } from '@/lib/utils'
+import { TeacherReviewBadge } from '@/features/progress/components/teacher.review.badge'
+import type { TeacherReviewSummary } from '@/features/progress/types/teacher-review'
 
 export type PracticeHistorySkill = 'listening' | 'speaking' | 'reading' | 'writing' | 'grammar'
 
@@ -413,6 +415,7 @@ export interface PracticeHistoryMetaItem {
 
 interface PracticeHistoryItemCardProps {
   skill?: PracticeHistorySkill
+  teacherReview?: TeacherReviewSummary | null
   title: string
   subtitle?: string
   badges?: Array<{ label: string; className?: string }>
@@ -432,6 +435,7 @@ interface PracticeHistoryItemCardProps {
 
 export function PracticeHistoryItemCard({
   skill,
+  teacherReview,
   title,
   subtitle,
   badges = [],
@@ -486,8 +490,9 @@ export function PracticeHistoryItemCard({
           </div>
 
           <div className="min-w-0 flex-1 space-y-2">
-            {badges.length > 0 && (
+            {(badges.length > 0 || teacherReview) && (
               <div className="flex flex-wrap items-center gap-1.5">
+                <TeacherReviewBadge review={teacherReview} isVietnamese={isVietnamese} />
                 {badges.map((badge, i) => (
                   <span
                     key={`${badge.label}-${i}`}

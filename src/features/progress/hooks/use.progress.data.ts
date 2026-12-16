@@ -58,6 +58,7 @@ export interface ProgressMetrics {
 }
 
 export interface ProgressRecentActivity {
+  teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   id: string
   courseId?: string
   moduleId?: string
@@ -294,6 +295,7 @@ export function useProgressData(navigate: (path: string) => void) {
         durationSeconds: t.total_time_seconds,
         isPassed: score >= 450,
         isBestAttempt: Boolean(t.is_best_attempt),
+        teacher_review: t.teacher_review,
         submittedAt: t.submitted_at || new Date().toISOString(),
       })
     })
@@ -325,6 +327,7 @@ export function useProgressData(navigate: (path: string) => void) {
         correctCount: correct,
         totalQuestions: total,
         isPassed: c.is_passed,
+        teacher_review: c.teacher_review,
         submittedAt: c.submitted_at,
       })
     })

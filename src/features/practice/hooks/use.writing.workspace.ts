@@ -48,7 +48,6 @@ function toExerciseType(val?: string): ExerciseType {
     'WRITE_EMAIL',
     'EXPRESS_OPINION',
     'SENTENCE_ARRANGEMENT',
-    'SENTENCE_COMPLETION',
     'PARAPHRASING',
     'KEYWORD_WRITING',
     'TOPIC_WRITING',
@@ -115,6 +114,7 @@ function mapBackendToSubmission(sub: any): WritingSubmission {
     ? { ...sub.task_snapshot, _id: exerciseId, cefr_level: sub.task_snapshot.writing_level }
     : typeof sub.exercise_id === 'object' ? sub.exercise_id : null)
   return {
+    teacher_review: sub.teacher_review,
     exercise: exercise ? mapBackendToWritingExercise(exercise) : undefined,
     writing_srs_version: sub.writing_srs_version, writing_srs_summary: sub.writing_srs_summary,
     grading_standard: sub.grading_standard, grading_version: sub.grading_version, raw_score: sub.raw_score, max_score: sub.max_score, grading_model: sub.grading_model,

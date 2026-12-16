@@ -117,6 +117,7 @@ export function SpeakingHistory({
             <PracticeHistoryItemCard
               key={attempt.id}
               skill="speaking"
+              teacherReview={attempt.teacher_review}
               title={title || (vi ? 'Bài luyện nói đã lưu' : 'Saved speaking task')}
               subtitle={subtitle}
               badges={[

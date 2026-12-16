@@ -145,6 +145,7 @@ export interface SpeakingRubric {
 }
 
 export interface SpeakingAttempt {
+  teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   grading_version?: string
   id: string
   user_id: string

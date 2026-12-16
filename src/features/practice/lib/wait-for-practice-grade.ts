@@ -1,4 +1,5 @@
 export const PRACTICE_FOREGROUND_GRADING_MS = 60_000
+export const WRITING_FOREGROUND_GRADING_MS = 15_000
 export const SPEAKING_FOREGROUND_GRADING_MS = 240_000
 
 type GradeResponse = Record<string, unknown>

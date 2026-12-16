@@ -5,7 +5,7 @@ import { tUi } from '@/i18n/ui.text'
  */
 
 export type WritingLevel = 'BASIC' | 'INTERMEDIATE' | 'ADVANCED'
-export type ExerciseType = 'DESCRIBE_PICTURE' | 'WRITE_EMAIL' | 'EXPRESS_OPINION' | 'SENTENCE_ARRANGEMENT' | 'SENTENCE_COMPLETION' | 'PARAPHRASING' | 'KEYWORD_WRITING' | 'TOPIC_WRITING' | 'DIARY'
+export type ExerciseType = 'DESCRIBE_PICTURE' | 'WRITE_EMAIL' | 'EXPRESS_OPINION' | 'SENTENCE_ARRANGEMENT' | 'PARAPHRASING' | 'KEYWORD_WRITING' | 'TOPIC_WRITING' | 'DIARY'
 export type DifficultyLevel = 'EASY' | 'MEDIUM' | 'HARD'
 export type SubmissionStatus = 'IN_PROGRESS' | 'COMPLETED' | 'EXPIRED'
 
@@ -27,7 +27,6 @@ export const WRITING_TIME_CONFIGS: Record<ExerciseType, { fast: number; normal: 
   WRITE_EMAIL: { fast: 7 * 60, normal: 10 * 60, slow: 15 * 60 },           // 7/10/15 phút
   EXPRESS_OPINION: { fast: 12 * 60, normal: 15 * 60, slow: 20 * 60 },       // 12/15/20 phút
   SENTENCE_ARRANGEMENT: { fast: 5 * 60, normal: 8 * 60, slow: 10 * 60 },    // 5/8/10 phút
-  SENTENCE_COMPLETION: { fast: 5 * 60, normal: 8 * 60, slow: 10 * 60 },     // 5/8/10 phút
   PARAPHRASING: { fast: 5 * 60, normal: 8 * 60, slow: 12 * 60 },            // 5/8/12 phút
   KEYWORD_WRITING: { fast: 8 * 60, normal: 10 * 60, slow: 15 * 60 },       // 8/10/15 phút
   TOPIC_WRITING: { fast: 12 * 60, normal: 15 * 60, slow: 20 * 60 },        // 12/15/20 phút
@@ -199,6 +198,7 @@ export interface SubmissionComparison {
 }
 
 export interface WritingSubmission {
+  teacher_review?: import('@/features/progress/types/teacher-review').TeacherReviewSummary | null
   writing_srs_version?: number
   writing_srs_summary?: Array<{ key: string; outcome: string; credited: boolean; reason: string }>
   grading_standard?: 'PRACTICAL' | 'TOEIC'

@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Button } from '@/components/button'
+import { TeacherReviewBadge } from '@/features/progress/components/teacher.review.badge'
 import { useLanguage } from '@/hooks/use.language'
 import { UnifiedTestAttempt, ExamHistoryTab } from '@/features/toeic/hooks/use.exam.history'
 
@@ -178,6 +179,7 @@ export function ExamHistoryTable({
 
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <TeacherReviewBadge review={item.teacher_review} isVietnamese={isVi} />
                     <span
                       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${theme.badge}`}
                     >

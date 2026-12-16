@@ -2,6 +2,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Bell, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/button'
@@ -25,7 +26,7 @@ import {
   groupNotificationsByDate,
   type NotificationFilterCategory,
 } from '@/features/notifications/utils/notification-presentation'
-import { resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
+import { refreshReviewedResult, resolveNotificationUrl } from '@/features/notifications/utils/resolve-notification-url'
 import type { Notification } from '@/features/notifications/types/notification'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 
@@ -60,6 +61,7 @@ function NotificationFeedSkeleton() {
 export default function NotificationsAppPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const isVietnamese = i18n.language === 'vi'
   const { isAuthenticated } = useAuthStore()
 
@@ -161,6 +163,7 @@ export default function NotificationsAppPage() {
   }
 
   const handleNotificationOpen = (notification: Notification) => {
+    refreshReviewedResult(queryClient, notification)
     if (!notification.is_read && notification._id) {
       markAsReadMutate(notification._id)
     }

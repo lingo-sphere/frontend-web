@@ -10,6 +10,8 @@ import { Button } from '@/components/button'
 import { TestAttemptItem } from '@/features/courses/types/test.runner.types'
 import { tUi, uiLocale } from '@/i18n/ui.text'
 import { ViewportOverlay } from '@/components/viewport.overlay'
+import { useCourseTestAttemptsQuery } from '@/features/toeic/hooks/use.toeic.query'
+import { TeacherReviewBadge } from '@/features/progress/components/teacher.review.badge'
 
 interface TestRunnerHistoryModalProps {
   isOpen: boolean
@@ -30,6 +32,7 @@ export function TestRunnerHistoryModal({
   totalQuestionsCount,
   onClose,
 }: TestRunnerHistoryModalProps) {
+  const { data: history = [] } = useCourseTestAttemptsQuery(isOpen)
   if (!isOpen) return null
 
   return (
@@ -143,6 +146,7 @@ export function TestRunnerHistoryModal({
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
+                          <TeacherReviewBadge review={history.find(row => row.attempt_id === att.attempt_id)?.teacher_review || att.teacher_review} isVietnamese={uiLocale().startsWith('vi')} />
                           <span className="text-xs font-bold text-text-primary">
                             {tUi('Lần thi #')}{attemptsList.length - idx}
                           </span>
