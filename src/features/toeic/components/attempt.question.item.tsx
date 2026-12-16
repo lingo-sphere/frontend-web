@@ -17,6 +17,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
+import { RichTextContent } from '@/components/rich.text.content'
 import { useLanguage } from '@/hooks/use.language'
 import { resolveMediaUrl } from '@/utils/media.utils'
 import { CourseQuestionAiExplain } from '@/features/toeic/components/course.question.ai.explain'
@@ -582,9 +583,10 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
 
             <div className="space-y-3.5 md:col-span-7">
               {q?.question_text_en && (
-                <p className="text-sm font-semibold leading-relaxed text-text-primary">
-                  {q.question_text_en}
-                </p>
+                <RichTextContent
+                  html={q.question_text_en}
+                  className="text-sm font-semibold leading-relaxed text-text-primary"
+                />
               )}
 
               {audioSrc && (
@@ -604,9 +606,10 @@ export function ToeicQuestionCard({ answer }: ToeicQuestionCardProps) {
         ) : (
           <div className="space-y-3.5">
             {q?.question_text_en && (
-              <p className="text-sm font-semibold leading-relaxed text-text-primary">
-                {q.question_text_en}
-              </p>
+              <RichTextContent
+                html={q.question_text_en}
+                className="text-sm font-semibold leading-relaxed text-text-primary"
+              />
             )}
 
             {audioSrc && (
@@ -1107,9 +1110,10 @@ export function CourseQuestionCard({
 
             <div className="space-y-3.5 md:col-span-7">
               {question.question_text && (
-                <p className="text-sm font-semibold leading-relaxed text-text-primary">
-                  {question.question_text}
-                </p>
+                <RichTextContent
+                  html={question.question_text}
+                  className="text-sm font-semibold leading-relaxed text-text-primary"
+                />
               )}
 
               {audioSrc && (
@@ -1141,9 +1145,10 @@ export function CourseQuestionCard({
         ) : (
           <div className="space-y-3.5">
             {question.question_text && (
-              <p className="text-sm font-semibold leading-relaxed text-text-primary">
-                {question.question_text}
-              </p>
+              <RichTextContent
+                html={question.question_text}
+                className="text-sm font-semibold leading-relaxed text-text-primary"
+              />
             )}
 
             {audioSrc && (

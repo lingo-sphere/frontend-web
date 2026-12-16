@@ -14,6 +14,8 @@ import { Card, CardContent } from '@/components/card'
 import { Button } from '@/components/button'
 import { Badge } from '@/components/badge'
 import { CustomAudioPlayer } from '@/components/custom.audio.player'
+import { RichTextContent } from '@/components/rich.text.content'
+import { hasHtmlMarkup } from '@/utils/html.utils'
 import { ToeicWritingEssayInput } from '@/features/toeic/components/toeic.writing.essay.input'
 import { ToeicSpeakingRecorderInput } from '@/features/toeic/components/toeic.speaking.recorder.input'
 import { ToeicMultipleChoiceOptions } from '@/features/toeic/components/toeic.multiple.choice.options'
@@ -180,8 +182,15 @@ export function ToeicQuestionCard({
                   : 'Listen to the question and responses in the audio, then choose the best answer.'}
               </span>
             </div>
+          ) : hasHtmlMarkup(question.questionTextEn) ? (
+            <div className="pr-10 space-y-1.5 text-[14px] font-medium text-text-primary">
+              <span className="font-bold">
+                {isVietnamese ? 'Câu' : 'Q'} {question.questionNumber}:
+              </span>
+              <RichTextContent html={question.questionTextEn} className="text-[14px] text-text-primary" />
+            </div>
           ) : (
-            <p className="pr-10 text-[14px] font-medium text-text-primary">
+            <p className="pr-10 text-[14px] font-medium text-text-primary whitespace-pre-line">
               {isVietnamese ? 'Câu' : 'Q'} {question.questionNumber}: {question.questionTextEn}
             </p>
           )}
