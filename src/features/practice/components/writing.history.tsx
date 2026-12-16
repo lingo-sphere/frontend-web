@@ -121,6 +121,7 @@ export function WritingHistory({
         </Button>
       )}
       <PracticeHistorySection
+        skill="writing"
         title={isVietnamese ? 'Lịch sử Writing' : 'Writing History'}
         totalCount={serverPagination ? serverPagination.totalItems : filteredSubmissions.length}
         countLabel={isVietnamese ? 'bài đã nộp' : 'submissions'}
@@ -220,6 +221,7 @@ export function WritingHistory({
           return (
             <PracticeHistoryItemCard
               key={submission.id}
+              skill="writing"
               title={displayTitle}
               subtitle={displaySubtitle}
               badges={[

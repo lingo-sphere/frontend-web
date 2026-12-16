@@ -67,6 +67,7 @@ export function SpeakingHistory({
         </Button>
       )}
       <PracticeHistorySection
+        skill="speaking"
         title={vi ? 'Lịch sử Speaking' : 'Speaking history'}
         totalCount={totalCount}
         countLabel={vi ? 'lần luyện' : 'attempts'}
@@ -115,6 +116,7 @@ export function SpeakingHistory({
           return (
             <PracticeHistoryItemCard
               key={attempt.id}
+              skill="speaking"
               title={title || (vi ? 'Bài luyện nói đã lưu' : 'Saved speaking task')}
               subtitle={subtitle}
               badges={[

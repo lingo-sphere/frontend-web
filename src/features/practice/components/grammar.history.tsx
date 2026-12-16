@@ -67,6 +67,7 @@ export function GrammarHistory({ navigate, onOpenSession }: {
   if (!userId) return <p>{vi ? 'Đăng nhập để xem lịch sử làm bài của bạn.' : 'Sign in to see your practice history.'}</p>
   return (
     <PracticeHistorySection
+      skill="grammar"
       title={vi ? 'Lịch sử Ngữ pháp' : 'Grammar history'}
       totalCount={query.data?.total}
       countLabel={vi ? 'bài làm' : 'sessions'}
@@ -133,6 +134,7 @@ export function GrammarHistory({ navigate, onOpenSession }: {
         return (
           <PracticeHistoryItemCard
             key={row.session_id}
+            skill="grammar"
             title={vi ? row.topic_name_vi : row.topic_name_en || row.topic_name_vi}
             badges={[
               ...(row.cefr_level ? [{ label: row.cefr_level }] : []),

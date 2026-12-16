@@ -75,6 +75,7 @@ export function ListeningHistory({ navigate }: {
 
   return (
     <PracticeHistorySection
+      skill="listening"
       title={vi ? 'Lịch sử Listening' : 'Listening history'}
       totalCount={history.data?.total}
       countLabel={vi ? 'bài đã hoàn thành' : 'completed sessions'}
@@ -121,6 +122,7 @@ export function ListeningHistory({ navigate }: {
       {history.data?.items.map(row => (
         <PracticeHistoryItemCard
           key={`${row.kind}:${row.session_id}`}
+          skill="listening"
           title={row.title === 'Dictation' && vi ? 'Nghe chép chính tả' : row.title}
           badges={[
             {

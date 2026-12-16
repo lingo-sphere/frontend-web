@@ -305,6 +305,7 @@ function ReadingPractice() {
 
           return (
             <PracticeHistorySection
+              skill="reading"
               title={isVi ? 'Lịch sử Reading' : 'Reading History'}
               totalCount={totalHistoryCount}
               countLabel={isVi ? 'bài đã hoàn thành' : 'completed attempts'}
@@ -368,6 +369,7 @@ function ReadingPractice() {
                 return (
                   <PracticeHistoryItemCard
                     key={attempt._id}
+                    skill="reading"
                     title={passageTitle || (isVi ? 'Bài luyện đọc Reading' : 'Reading practice')}
                     badges={[
                       ...(cefrLevel ? [{ label: cefrLevel }] : []),
