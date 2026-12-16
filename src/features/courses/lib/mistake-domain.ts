@@ -21,7 +21,8 @@ export function courseMistakeDomain(question?: CourseTestQuestion, graded?: Wron
 }
 
 export function courseSkillPracticeUrl(item: WrongQuestionItem): string {
-  const domain = courseMistakeDomain(undefined, item)
+  const classifiedDomain = courseMistakeDomain(undefined, item)
+  const domain = classifiedDomain === 'READING' && item.exercise_type === 'PART_5' && item.grammar_knowledge_id ? 'GRAMMAR' : classifiedDomain
   const routes: Record<string, string> = { LISTENING: '/listening', READING: '/reading', SPEAKING: '/speaking', WRITING: '/writing', GRAMMAR: '/grammar', VOCABULARY: '/vocabulary' }
   const route = routes[domain] || '/practice/mistakes'
   const params = new URLSearchParams()

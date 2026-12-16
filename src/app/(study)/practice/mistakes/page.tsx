@@ -46,6 +46,7 @@ import { useNavigate, useSearchParams } from '@/lib/navigation'
 import { useLanguage } from '@/hooks/use.language'
 import type { MistakeStatusFilter, UserMistakeItem } from '@/features/practice/types/mistake'
 import { MistakeStatus } from '@/features/practice/types/mistake'
+import { listeningPracticeTab } from '@/features/practice/utils/listening.catalog'
 
 type MainMistakeSection = 'OBJECTIVE' | 'SPEAKING' | 'WRITING'
 
@@ -71,7 +72,7 @@ export default function MistakeVaultPage() {
     const snapshot = m.classification_snapshot
     const grammarKnowledgeId = snapshot?.grammar_knowledge_id || ''
     const rawDomain = (snapshot?.domain || '').toUpperCase()
-    const domain =
+    const classifiedDomain =
       rawDomain && rawDomain !== 'GENERAL'
         ? rawDomain
         : m.question_data?.listening_review
@@ -79,6 +80,9 @@ export default function MistakeVaultPage() {
           : grammarKnowledgeId
             ? 'GRAMMAR'
             : 'LISTENING'
+    const data = m.question_data as { part_number?: number; course_review?: { part_number?: number } } | undefined
+    const part = Number(data?.course_review?.part_number ?? data?.part_number ?? snapshot?.exercise_type?.match(/PART_([1-7])/)?.[1])
+    const domain = classifiedDomain === 'READING' && part === 5 && grammarKnowledgeId ? 'GRAMMAR' : classifiedDomain
     if (domain !== 'GRAMMAR' || grammarTopics.length === 0) return undefined
     const rawTopic = m.topic_name_vi || m.topic_tags?.[0] || ''
     const topicName =
@@ -662,9 +666,9 @@ export default function MistakeVaultPage() {
                           Number.isInteger(rawPartNumber) && rawPartNumber >= 1 && rawPartNumber <= 7
                             ? `PART_${rawPartNumber}`
                             : ''
-                        const exerciseType = snapshot?.exercise_type || partExerciseType
+                        let exerciseType = partExerciseType || snapshot?.exercise_type || ''
                         const rawDomain = (snapshot?.domain || '').toUpperCase()
-                        const domain =
+                        const classifiedDomain =
                           rawDomain && rawDomain !== 'GENERAL'
                             ? rawDomain
                             : m.question_data?.listening_review || (rawPartNumber >= 1 && rawPartNumber <= 4)
@@ -674,6 +678,8 @@ export default function MistakeVaultPage() {
                                 : grammarKnowledgeId
                                   ? 'GRAMMAR'
                                   : ''
+                        const domain = classifiedDomain === 'READING' && (rawPartNumber === 5 || exerciseType === 'PART_5') && grammarKnowledgeId ? 'GRAMMAR' : classifiedDomain
+                        if (domain === 'LISTENING') exerciseType = listeningPracticeTab(exerciseType, rawPartNumber) || 'PART_2'
                         const rawTopic = m.topic_name_vi || m.topic_tags?.[0] || ''
                         const topicName =
                           rawTopic &&

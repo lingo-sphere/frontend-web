@@ -176,6 +176,7 @@ export function ListeningPracticeWorkspace({
   preview?: ListeningSetupPreview
   filters: {
     context_id?: string
+    grammar_knowledge_id?: string
     cefr_level?: string
     difficulty?: string
     subtype?: string

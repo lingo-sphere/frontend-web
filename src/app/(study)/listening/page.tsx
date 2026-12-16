@@ -397,6 +397,7 @@ export default function ListeningAppPage() {
       preview={preview}
       filters={{
         context_id: selectedContextIds.join(",") || undefined,
+        grammar_knowledge_id: selectedGrammarIds.join(",") || undefined,
         difficulty: difficultyFilters.join(",") || undefined,
         cefr_level: cefrFilters.join(",") || undefined,
         subtype: subTypeFilters.join(",") || undefined,

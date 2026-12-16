@@ -60,6 +60,11 @@ const exerciseTabs: Record<string, ListeningTabType> = {
 const VALID_DIFFICULTIES = new Set(['EASY', 'MEDIUM', 'HARD'])
 const VALID_CEFRS = new Set(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
 
+export function listeningPracticeTab(exerciseType?: string, partNumber?: number): ListeningTabType | undefined {
+  if (Number.isInteger(partNumber) && partNumber! >= 1 && partNumber! <= 4) return `PART_${partNumber}` as ListeningTabType
+  return exerciseTabs[(exerciseType || '').trim().toUpperCase()]
+}
+
 function splitParam(raw: string | null): string[] {
   if (!raw) return []
   return Array.from(
@@ -87,14 +92,14 @@ export function readListeningCatalog(
 ): ListeningCatalogState {
   const requested = (
     params.get('tab') ||
-    params.get('part') ||
+    params.get('part') || params.get('kind') ||
     ''
   ).toUpperCase()
-  const part = /^[1-4]$/.test(requested) ? `PART_${requested}` : requested
+  const part = requested.replace(/^(?:PART_?)?([1-4])$/, 'PART_$1')
   const tab: ListeningTabType = Object.hasOwn(LISTENING_SUBTYPES, part)
     ? (part as ListeningTabType)
     : exerciseTabs[(params.get('exercise_type') || '').toUpperCase()] ||
-      'PART_1'
+      (params.get('context_id') || params.get('grammar_knowledge_id') ? 'PART_2' : 'PART_1')
   const page = Number(params.get('page') || '1')
   const validSubtypes = new Set(LISTENING_SUBTYPES[tab].map((item) => item.value))
   return {
