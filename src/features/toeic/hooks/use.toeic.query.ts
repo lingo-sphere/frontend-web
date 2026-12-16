@@ -16,7 +16,11 @@ export const toeicQueries = {
       queryKey: toeicKeys.exams(params),
       queryFn: () => examService.getExams(params),
       enabled,
-      staleTime: 30 * 1000,
+      staleTime: 5 * 1000,
+      refetchOnMount: 'always',
+      refetchOnWindowFocus: true,
+      refetchInterval: 5000,
+      refetchIntervalInBackground: false,
     }),
   detail: (examId: string, enabled = true) =>
     queryOptions({
@@ -60,7 +64,11 @@ export const toeicQueries = {
       queryKey: ['toeic-active-placement-exams'],
       queryFn: () => examService.getActivePlacementExams(),
       enabled,
-      staleTime: 30 * 1000,
+      staleTime: 0,
+      refetchOnMount: 'always',
+      refetchOnWindowFocus: true,
+      refetchInterval: 5000,
+      refetchIntervalInBackground: false,
     }),
 }
 

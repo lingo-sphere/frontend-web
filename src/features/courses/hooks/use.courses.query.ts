@@ -40,8 +40,11 @@ export const courseQueries = {
       queryKey: courseKeys.detail(courseId),
       queryFn: () => courseService.getCourseById(courseId),
       enabled: Boolean(courseId) && enabled,
-      staleTime: 30 * 1000,
+      staleTime: 5 * 1000,
+      refetchOnMount: 'always',
       refetchOnWindowFocus: true,
+      refetchInterval: 5000,
+      refetchIntervalInBackground: false,
     }),
   bestsellers: (category?: string, enabled = true) =>
     queryOptions({

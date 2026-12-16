@@ -41,7 +41,7 @@ export default function PlacementTestPage() {
   const activeTab: '2SKILLS' | '4SKILLS' =
     selectedTab ?? (user?.placement_skills_type === '4SKILLS' ? '4SKILLS' : '2SKILLS')
 
-  const { data: rawExams = [], isLoading } = useActivePlacementExamsQuery()
+  const { data: rawExams = [], isLoading, refetch: refetchPlacementExams } = useActivePlacementExamsQuery()
 
   const placementExams = (Array.isArray(rawExams) ? rawExams : []).filter(
     (e: BackendToeicExam) => e.is_published !== false
@@ -164,7 +164,7 @@ export default function PlacementTestPage() {
     }
   }
 
-  const handleStartExam = (examId: string) => {
+  const handleStartExam = async (examId: string) => {
     if (!isAuthenticated) {
       toast.info(
         isVietnamese
@@ -174,9 +174,19 @@ export default function PlacementTestPage() {
       navigate(`/login?returnUrl=/toeic/exam/${examId}`)
       return
     }
-    const targetExam = placementExams.find((item) => item._id === examId)
+    const refreshed = await refetchPlacementExams()
+    const freshList = Array.isArray(refreshed.data) ? refreshed.data : placementExams
+    const targetExam = freshList.find((item) => item._id === examId) || placementExams.find((item) => item._id === examId)
     if (!targetExam) {
       navigate(`/toeic/exam/${examId}`)
+      return
+    }
+    if (targetExam.is_being_edited) {
+      toast.warning(
+        isVietnamese
+          ? 'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên.'
+          : 'This exam is not ready because it is currently being edited by an administrator.'
+      )
       return
     }
     setPendingConfirmExam(targetExam)
@@ -192,7 +202,17 @@ export default function PlacementTestPage() {
 
   const handleConfirmStartExam = () => {
     if (!pendingConfirmExam || isEnteringExam) return
-    const targetExamId = pendingConfirmExam._id
+    const latestExam = placementExams.find((item) => item._id === pendingConfirmExam._id) || pendingConfirmExam
+    if (latestExam.is_being_edited) {
+      setPendingConfirmExam(null)
+      toast.warning(
+        isVietnamese
+          ? 'Bài thi này chưa sẵn sàng vì đang được chỉnh sửa bởi quản trị viên.'
+          : 'This exam is not ready because it is currently being edited by an administrator.'
+      )
+      return
+    }
+    const targetExamId = latestExam._id
     setIsEnteringExam(true)
     navigate(`/toeic/exam/${targetExamId}?autostart=1`)
   }
