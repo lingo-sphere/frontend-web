@@ -20,7 +20,7 @@ export function usePracticeGrammarKnowledgeQuery() {
   return useQuery<PracticeGrammarKnowledgeOption[]>({
     queryKey: ['practice-grammar-knowledge-list'],
     queryFn: async () => {
-      const res = await api.get<PracticeGrammarKnowledgeOption[]>('/practice/grammar')
+      const res = await api.get<PracticeGrammarKnowledgeOption[]>('/practice/grammar/topics')
       return Array.isArray(res) ? res : []
     },
     staleTime: 5 * 60 * 1000,
@@ -79,7 +79,17 @@ export function PracticeGrammarSelect({
   const { data: grammarRows = [] } = usePracticeGrammarKnowledgeQuery()
 
   const options = useMemo<SelectOption[]>(() => {
-    const active = grammarRows.filter((row) => !row.status || row.status === 'ACTIVE')
+    const cefrRank: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 }
+    const active = grammarRows
+      .filter((row) => !row.status || row.status === 'ACTIVE')
+      .slice()
+      .sort((a, b) => {
+        const rankDiff = (cefrRank[(a.cefr_level || '').toUpperCase()] ?? 99) - (cefrRank[(b.cefr_level || '').toUpperCase()] ?? 99)
+        if (rankDiff !== 0) return rankDiff
+        const la = (vi ? a.name_vi || a.name_en : a.name_en || a.name_vi) || ''
+        const lb = (vi ? b.name_vi || b.name_en : b.name_en || b.name_vi) || ''
+        return la.localeCompare(lb, vi ? 'vi' : 'en')
+      })
     const mapped: SelectOption[] = active.map((row) => {
       const label =
         (vi ? row.name_vi || row.name_en : row.name_en || row.name_vi) ||
