@@ -1,7 +1,7 @@
 ﻿// Dải thống kê tiến độ học tập với cùng dữ liệu và thang điểm hiện có.
 'use client'
 
-import { Trophy, BookOpen, Flame, Award } from 'lucide-react'
+import { BookOpen, Flame, Award } from 'lucide-react'
 import { useLanguage } from '@/hooks/use.language'
 import type { ProgressMetrics } from '@/features/progress/hooks/use.progress.data'
 import { ProgressMetricCard } from '@/features/progress/components/progress.metric.card'
@@ -12,32 +12,10 @@ interface ProgressMetricsHeaderProps {
 
 export function ProgressMetricsHeader({ metrics }: ProgressMetricsHeaderProps) {
   const { isVietnamese: isVi } = useLanguage()
-  const scorePct = Math.min(100, Math.max(0, Math.round(metrics.scoreProgressPercent || 0)))
   const coursePct = Math.min(100, Math.max(0, Math.round(metrics.avgProgress || 0)))
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <ProgressMetricCard
-        title={isVi ? 'Mục tiêu TOEIC' : 'TOEIC Target'}
-        icon={Trophy}
-        color="amber"
-        value={metrics.currentScore > 0 ? metrics.currentScore : '--'}
-        secondary={
-          metrics.targetScore > 0 ? (
-            <span className="font-semibold text-amber-600 dark:text-amber-400">
-              / {metrics.targetScore}
-            </span>
-          ) : undefined
-        }
-        badge={metrics.targetScore > 0 ? `${scorePct}%` : isVi ? 'Chưa đặt' : 'Unset'}
-      >
-        <div className="h-1.5 overflow-hidden rounded-full bg-amber-500/15">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-[width] duration-500"
-            style={{ width: `${metrics.targetScore > 0 ? scorePct : 0}%` }}
-          />
-        </div>
-      </ProgressMetricCard>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <ProgressMetricCard
         title={isVi ? 'Khóa học' : 'Courses'}
         icon={BookOpen}
