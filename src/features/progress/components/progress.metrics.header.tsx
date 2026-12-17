@@ -1,4 +1,4 @@
-﻿// Dải thống kê tiến độ học tập với cùng dữ liệu và thang điểm hiện có.
+// Dải thống kê tiến độ học tập với cùng dữ liệu và thang điểm hiện có.
 'use client'
 
 import { BookOpen, Flame, Award } from 'lucide-react'
