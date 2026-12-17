@@ -1,11 +1,10 @@
 'use client'
 
-import { ArrowUpRight, Headphones, Mail, MessageCircle, Phone } from 'lucide-react'
+import { Headphones, Mail, MessageCircle, Phone } from 'lucide-react'
 import { SettingsSectionCard } from './settings.ui'
 
 // Sample contact details. Replace these values with the administrator's contacts.
 const SUPPORT_EMAIL = 'support@example.com'
-const SUPPORT_PHONE = '+12025550147'
 const SUPPORT_PHONE_LABEL = '+1 (202) 555-0147'
 
 export function SettingsContactTab({ isVi }: { isVi: boolean }) {
@@ -15,16 +14,12 @@ export function SettingsContactTab({ isVi }: { isVi: boolean }) {
       title: isVi ? 'Email hỗ trợ' : 'Support email',
       value: SUPPORT_EMAIL,
       description: isVi ? 'Gửi câu hỏi hoặc góp ý về trải nghiệm học tập.' : 'Send questions or feedback about your learning experience.',
-      href: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('LingoSphere - ' + (isVi ? 'Yêu cầu hỗ trợ' : 'Support request'))}`,
-      action: isVi ? 'Soạn email' : 'Compose email',
     },
     {
       icon: Phone,
       title: isVi ? 'Điện thoại hỗ trợ' : 'Support phone',
       value: SUPPORT_PHONE_LABEL,
       description: isVi ? 'Liên hệ quản trị viên về tài khoản và khóa học.' : 'Contact the administrator about your account and courses.',
-      href: `tel:${SUPPORT_PHONE}`,
-      action: isVi ? 'Gọi điện' : 'Call',
     },
   ]
 
@@ -42,17 +37,14 @@ export function SettingsContactTab({ isVi }: { isVi: boolean }) {
     >
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          {channels.map(({ icon: Icon, title, value, description, href, action }) => (
-            <div key={href} className="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-surface-subtle/40 p-5">
+          {channels.map(({ icon: Icon, title, value, description }) => (
+            <div key={value} className="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-surface-subtle/40 p-5">
               <span className="mb-4 flex size-10 items-center justify-center rounded-xl border border-primary/15 bg-primary-soft text-primary">
                 <Icon size={19} aria-hidden="true" />
               </span>
               <h3 className="text-sm font-bold text-text-primary">{title}</h3>
               <p className="mt-2 break-words text-lg font-bold text-primary">{value}</p>
-              <p className="mb-5 mt-2 flex-1 text-xs leading-relaxed text-text-secondary">{description}</p>
-              <a href={href} className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                {action}<ArrowUpRight size={14} aria-hidden="true" />
-              </a>
+              <p className="mt-2 text-xs leading-relaxed text-text-secondary">{description}</p>
             </div>
           ))}
         </div>
