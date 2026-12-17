@@ -4,6 +4,7 @@
 import {
   ChevronRight,
   Crown,
+  Headphones,
   ShieldCheck,
   SlidersHorizontal,
   Sun,
@@ -12,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { TabIndicator } from '@/components/motion/tab.transition'
 
-export type SettingsTab = 'system' | 'account' | 'appearance' | 'vip'
+export type SettingsTab = 'system' | 'account' | 'appearance' | 'vip' | 'contact'
 
 interface SettingsSidebarProps {
   activeTab: SettingsTab
@@ -76,6 +77,14 @@ export function SettingsSidebar({
         : isVi
           ? 'Nâng cấp'
           : 'Upgrade',
+    },
+    {
+      id: 'contact',
+      label: isVi ? 'Liên hệ quản trị viên' : 'Contact administrator',
+      desc: isVi ? 'Hỗ trợ tài khoản, khóa học và góp ý' : 'Account, course support and feedback',
+      icon: Headphones,
+      iconIdleClass:
+        'border-emerald-200/70 bg-emerald-50 text-emerald-600 dark:border-emerald-800/50 dark:bg-emerald-950/50 dark:text-emerald-400',
     },
   ]
 

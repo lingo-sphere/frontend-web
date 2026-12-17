@@ -25,6 +25,7 @@ import { SettingsSystemTab } from '@/features/settings/components/settings.syste
 import { SettingsAccountTab } from '@/features/settings/components/settings.account'
 import { SettingsAppearanceTab } from '@/features/settings/components/settings.appearance'
 import { SettingsVipTab } from '@/features/settings/components/settings.vip'
+import { SettingsContactTab } from '@/features/settings/components/settings.contact'
 
 const UpgradeModal = dynamic(
   () =>
@@ -232,6 +233,10 @@ export default function SettingsAppPage() {
                       isVi={isVi}
                     />
                   ),
+                },
+                {
+                  key: 'contact',
+                  render: () => <SettingsContactTab isVi={isVi} />,
                 },
               ]}
             />
