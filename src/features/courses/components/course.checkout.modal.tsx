@@ -52,10 +52,7 @@ export function CourseCheckoutModal({
     <ViewportOverlay className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
-        onClick={() => {
-          stopAllTimers()
-          onOpenChange(false)
-        }}
+        aria-hidden="true"
       />
 
       <div className="relative z-10 w-full max-w-4xl lg:max-w-5xl my-auto animate-in fade-in zoom-in-95 duration-200">
