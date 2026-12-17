@@ -1,7 +1,7 @@
 // Component tiêu đề trang, bộ lọc thời gian và hành động ưu tiên cá nhân hóa trên trang chủ.
 'use client'
 
-import { ArrowRight, BookOpen, Compass, Flame, Layers, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, Compass, Layers, Target } from 'lucide-react'
 import { AppSelect } from '@/components/select'
 import { useLanguage } from '@/hooks/use.language'
 import type { User } from '@/types/api.types'
@@ -34,9 +34,6 @@ const SKILL_LABEL_VI: Record<string, string> = {
 }
 
 export function GogoWelcomeHero({
-  user,
-  targetScore = 0,
-  currentStreak = 0,
   baselineScore = 0,
   dueVocabCount = 0,
   weakVocabCount = 0,
@@ -109,8 +106,6 @@ export function GogoWelcomeHero({
     })
   }
 
-  const firstName = user?.full_name?.trim().split(/\s+/).slice(-1)[0]
-
   return (
     <div className="space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -121,27 +116,6 @@ export function GogoWelcomeHero({
           >
             {isVi ? 'Bảng Phân Tích Năng Lực Học Tập' : 'Learning Competency Analytics'}
           </h1>
-          {(firstName || currentStreak > 0 || targetScore > 0) && (
-            <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
-              {firstName && (
-                <span>
-                  {isVi ? `Chào ${firstName}` : `Welcome back, ${firstName}`}
-                </span>
-              )}
-              {currentStreak > 0 && (
-                <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
-                  <Flame className="h-3.5 w-3.5" />
-                  {isVi ? `Chuỗi ${currentStreak} ngày` : `${currentStreak}-day streak`}
-                </span>
-              )}
-              {targetScore > 0 && (
-                <span className="inline-flex items-center gap-1 font-semibold text-text-secondary">
-                  <Target className="h-3.5 w-3.5 text-primary" />
-                  {isVi ? `Mục tiêu TOEIC ${targetScore}` : `TOEIC Target ${targetScore}`}
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">

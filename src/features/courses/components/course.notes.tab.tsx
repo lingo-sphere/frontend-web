@@ -128,7 +128,7 @@ export function CourseNotesTab({
                 disabled={isSubmitting || !stripHtmlTags(newNoteContent)}
                 className="bg-primary text-white hover:bg-primary-hover text-xs rounded-xl px-5 cursor-pointer font-bold"
               >
-                {isSubmitting ? tUi('Đang lưu...') : tUi('Lưu ghi chú vào Database')}
+                {isSubmitting ? tUi('Đang lưu...') : tUi('Lưu ghi chú')}
               </Button>
             </div>
           </form>
