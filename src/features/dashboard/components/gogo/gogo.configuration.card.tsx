@@ -52,13 +52,6 @@ export function GogoConfigurationCard({
   const currentSw = Number.isFinite(active.currentSwScore ?? 0)
     ? Math.max(0, active.currentSwScore ?? 0)
     : 0
-  const baselineLr = Number.isFinite(active.baselineLrScore)
-    ? Math.max(0, active.baselineLrScore)
-    : 0
-  const baselineSw = Number.isFinite(active.baselineSwScore ?? 0)
-    ? Math.max(0, active.baselineSwScore ?? 0)
-    : 0
-
   const hasLrScore = currentLr > 0
   const hasSwScore = currentSw > 0
   const hasAnyScore = is4Skills ? hasLrScore || hasSwScore : hasLrScore
@@ -66,9 +59,6 @@ export function GogoConfigurationCard({
   const hasLrTarget = targetLr > 0
   const hasSwTarget = is4Skills && targetSw > 0
   const hasAnyTarget = hasLrTarget || hasSwTarget
-
-  const lrProgress = hasLrTarget && hasLrScore ? percentage((currentLr / targetLr) * 100) : 0
-  const swProgress = hasSwTarget && hasSwScore ? percentage((currentSw / targetSw) * 100) : 0
 
   const remainingLr = hasLrTarget && hasLrScore ? Math.max(0, targetLr - currentLr) : null
   const remainingSw = hasSwTarget && hasSwScore ? Math.max(0, targetSw - currentSw) : null
@@ -255,147 +245,6 @@ export function GogoConfigurationCard({
           </div>
         </div>
 
-        {is4Skills ? (
-          <div className="space-y-4">
-            <div>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-text-primary">
-                  {isVi ? 'Ước tính Nghe & Đọc (L&R)' : 'Listening & Reading (L&R)'}
-                </h4>
-                <span className="text-[11px] font-semibold tabular-nums text-primary">
-                  {hasLrScore ? currentLr : '—'}
-                  <span className="font-normal text-text-tertiary"> /990</span>
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label={isVi ? 'Tiến độ đến mục tiêu L&R' : 'Progress toward L&R goal'}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={lrProgress}
-                className="h-2.5 overflow-hidden rounded-full bg-primary/[0.08]"
-              >
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500 transition-[width] duration-500"
-                  style={{ width: `${lrProgress}%` }}
-                />
-              </div>
-              <div className="mt-1.5 flex items-start justify-between gap-3 text-[10px] text-text-tertiary">
-                <span>
-                  {isVi ? 'Khởi điểm L&R' : 'Starting L&R'}:{' '}
-                  <span className="font-semibold text-text-secondary">
-                    {baselineLr > 0 ? baselineLr : '—'}
-                  </span>
-                </span>
-                <span className="text-right">
-                  {hasLrScore && hasLrTarget
-                    ? isVi
-                      ? `${lrProgress}% mục tiêu L&R`
-                      : `${lrProgress}% of L&R goal`
-                    : isVi
-                      ? 'Chưa đủ dữ liệu tính tiến độ'
-                      : 'Not enough data'}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-text-primary">
-                  {isVi ? 'Ước tính Nói & Viết (S&W)' : 'Speaking & Writing (S&W)'}
-                </h4>
-                <span className="text-[11px] font-semibold tabular-nums text-violet-600 dark:text-violet-400">
-                  {hasSwScore ? currentSw : '—'}
-                  <span className="font-normal text-text-tertiary"> /400</span>
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label={isVi ? 'Tiến độ đến mục tiêu S&W' : 'Progress toward S&W goal'}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={swProgress}
-                className="h-2.5 overflow-hidden rounded-full bg-violet-500/[0.10]"
-              >
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-600 to-purple-500 transition-[width] duration-500"
-                  style={{ width: `${swProgress}%` }}
-                />
-              </div>
-              <div className="mt-1.5 flex items-start justify-between gap-3 text-[10px] text-text-tertiary">
-                <span>
-                  {isVi ? 'Khởi điểm S&W' : 'Starting S&W'}:{' '}
-                  <span className="font-semibold text-text-secondary">
-                    {baselineSw > 0 ? baselineSw : '—'}
-                  </span>
-                </span>
-                <span className="text-right">
-                  {hasSwScore && hasSwTarget
-                    ? isVi
-                      ? `${swProgress}% mục tiêu S&W`
-                      : `${swProgress}% of S&W goal`
-                    : isVi
-                      ? 'Chưa đủ dữ liệu tính tiến độ'
-                      : 'Not enough data'}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-[10px] leading-relaxed text-text-tertiary">
-              {isVi
-                ? 'Ước tính tham khảo theo chuẩn ETS (L&R tách riêng S&W), không phải điểm thi chính thức.'
-                : 'Reference ETS estimate (L&R and S&W tracked separately), not an official test score.'}
-            </p>
-          </div>
-        ) : (
-          <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-bold text-text-primary">
-                {isVi ? 'Ước tính TOEIC hiện tại' : 'Current TOEIC estimate'}
-              </h4>
-              <span className="text-[11px] font-semibold tabular-nums text-primary">
-                {hasLrScore ? currentLr : '—'}
-                <span className="font-normal text-text-tertiary"> /990</span>
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-label={isVi ? 'Tiến độ đến mục tiêu TOEIC' : 'Progress toward TOEIC goal'}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={lrProgress}
-              className="h-2.5 overflow-hidden rounded-full bg-primary/[0.08]"
-            >
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-500 transition-[width] duration-500"
-                style={{ width: `${lrProgress}%` }}
-              />
-            </div>
-            <div className="mt-2 flex items-start justify-between gap-3 text-[10px] text-text-tertiary">
-              <span>
-                {isVi ? 'Khởi điểm' : 'Starting score'}:{' '}
-                <span className="font-semibold text-text-secondary">
-                  {baselineLr > 0 ? baselineLr : '—'}
-                </span>
-              </span>
-              <span className="text-right">
-                {hasLrScore && hasLrTarget
-                  ? isVi
-                    ? `${lrProgress}% mục tiêu điểm`
-                    : `${lrProgress}% of target score`
-                  : isVi
-                    ? 'Chưa đủ dữ liệu tính tiến độ'
-                    : 'Not enough data to show progress'}
-              </span>
-            </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
-              {isVi
-                ? 'Ước tính tham khảo, không phải điểm thi chính thức.'
-                : 'Reference estimate, not an official test score.'}
-            </p>
-          </div>
-        )}
-
         <div className="rounded-2xl border border-border p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -498,7 +347,7 @@ export function GogoConfigurationCard({
               className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Rocket size={14} />
-              {isVi ? 'Thi thử TOEIC' : 'Practice TOEIC'}
+              {isVi ? 'Thi đầu vào' : 'Placement test'}
             </button>
           )}
           {onCourses && (
