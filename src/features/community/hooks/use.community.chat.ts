@@ -1,7 +1,7 @@
 // Hook quản lý trạng thái kết nối socket, danh sách tin nhắn và tương tác phòng chat cộng đồng.
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { API_CONFIG } from '@/config/api.config';
 import { storage, STORAGE_KEYS } from '@/lib/storage';
@@ -25,9 +25,19 @@ export function useCommunityChat() {
     return Boolean(storage.session.get<boolean>(STORAGE_KEYS.COMMUNITY_CHAT_OPEN, false));
   });
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [chatNow, setChatNow] = useState(() => Date.now());
+  const serverClockRef = useRef<{ serverTime: number; receivedAt: number } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setInterval(() => {
+      const clock = serverClockRef.current;
+      setChatNow(clock ? clock.serverTime + performance.now() - clock.receivedAt : Date.now());
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [isOpen]);
 
   const isOpenRef = useRef<boolean>(isOpen);
-  isOpenRef.current = isOpen;
 
   const setIsOpen = useCallback((open: boolean) => {
     setIsOpenState(open);
@@ -40,6 +50,7 @@ export function useCommunityChat() {
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pinnedMessages, setPinnedMessages] = useState<ChatMessage[]>([]);
+  const [senderProfiles, setSenderProfiles] = useState<Record<string, { user_name: string; user_avatar?: string }>>({});
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [nextCursor, setNextCursor] = useState<string | undefined>(undefined);
@@ -88,7 +99,6 @@ export function useCommunityChat() {
     if (!isAuthenticated || !isOpen) return;
 
     let isMounted = true;
-    setIsLoading(true);
 
     const loadData = async () => {
       try {
@@ -117,7 +127,11 @@ export function useCommunityChat() {
       }
     };
 
-    loadData();
+    void Promise.resolve().then(() => {
+      if (!isMounted) return;
+      setIsLoading(true);
+      return loadData();
+    });
 
     return () => {
       isMounted = false;
@@ -151,8 +165,32 @@ export function useCommunityChat() {
     });
 
     socketRef.current = socket;
+    let clockRequestStarted: number | null = null;
+    const syncClock = () => {
+      if (!socket.connected || clockRequestStarted !== null) return;
+      clockRequestStarted = performance.now();
+      socket.emit('clock:sync');
+    };
+
+    socket.on('clock:synced', (data: { server_time: number }) => {
+      if (clockRequestStarted === null) return;
+      const receivedAt = performance.now();
+      const roundTrip = receivedAt - clockRequestStarted;
+      clockRequestStarted = null;
+      if (!Number.isFinite(data?.server_time) || roundTrip > 10_000) return;
+      const serverTime = data.server_time + roundTrip / 2;
+      serverClockRef.current = { serverTime, receivedAt };
+      setChatNow(serverTime);
+    });
+    const clockTimer = window.setInterval(() => {
+      // Permit retry if an older backend did not answer the previous request.
+      clockRequestStarted = null;
+      syncClock();
+    }, 60_000);
 
     socket.on('connect', () => {
+      clockRequestStarted = null;
+      syncClock();
       setIsConnected(true);
       setErrorBanner(null);
     });
@@ -195,6 +233,11 @@ export function useCommunityChat() {
       } else if (data.status === 'KICKED') {
         setErrorBanner(tUi('Bạn đang trong thời gian chờ sau khi bị đuổi khỏi phòng chat'));
       }
+    });
+
+    socket.on('member:profile_updated', (profile: { user_id: string; user_name: string; user_avatar?: string }) => {
+      if (!profile?.user_id) return;
+      setSenderProfiles(previous => ({ ...previous, [profile.user_id]: profile }));
     });
 
     socket.on('message:new', (msg: ChatMessage) => {
@@ -311,10 +354,26 @@ export function useCommunityChat() {
     });
 
     return () => {
+      window.clearInterval(clockTimer);
       socket.disconnect();
       socketRef.current = null;
     };
   }, [isAuthenticated, user?.user_id]);
+
+  useEffect(() => {
+    if (isAuthenticated && isConnected) socketRef.current?.emit('profile:refresh');
+  }, [isAuthenticated, isConnected, user?.user_id, user?.avatar_url, user?.full_name]);
+
+  const withCurrentProfile = useCallback((message: ChatMessage): ChatMessage => {
+    if (user?.user_id === message.sender_id) {
+      return { ...message, sender_name: user.full_name || message.sender_name, sender_avatar: user.avatar_url || '' };
+    }
+    const profile = senderProfiles[message.sender_id];
+    return profile ? { ...message, sender_name: profile.user_name, sender_avatar: profile.user_avatar || '' } : message;
+  }, [user, senderProfiles]);
+
+  const displayMessages = useMemo(() => messages.map(withCurrentProfile), [messages, withCurrentProfile]);
+  const displayPinnedMessages = useMemo(() => pinnedMessages.map(withCurrentProfile), [pinnedMessages, withCurrentProfile]);
 
   const sendMessage = useCallback((content: string, attachments?: string[]) => {
     const hasContent = Boolean(content && content.trim());
@@ -419,15 +478,16 @@ export function useCommunityChat() {
     isOpen,
     setIsOpen,
     unreadCount,
-    messages,
-    pinnedMessages,
+    chatNow,
+    messages: displayMessages,
+    pinnedMessages: displayPinnedMessages,
     room,
     eligibility,
     isLoading,
     isConnected,
     onlineCount,
     typingUsers,
-    replyTo,
+    replyTo: replyTo ? withCurrentProfile(replyTo) : null,
     setReplyTo,
     errorBanner,
     hasMore,

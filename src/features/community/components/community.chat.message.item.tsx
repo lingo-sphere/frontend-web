@@ -25,6 +25,7 @@ const QUICK_EMOJIS = ['👍', '❤️', '😆', '😲', '😭', '😡']
 interface CommunityChatMessageItemProps {
   msg: ChatMessage
   currentUserId?: string
+  nowMs?: number
   isAuthenticated: boolean
   isPrivileged: boolean
   canPin: boolean
@@ -42,6 +43,7 @@ interface CommunityChatMessageItemProps {
 export function CommunityChatMessageItem({
   msg,
   currentUserId,
+  nowMs,
   isAuthenticated,
   isPrivileged,
   canPin,
@@ -138,7 +140,7 @@ export function CommunityChatMessageItem({
             </span>
           )}
           <span className="shrink-0 text-[10px] text-text-tertiary">
-            {formatRelativeTime(msg.created_at)}
+            {formatRelativeTime(msg.created_at, undefined, nowMs)}
           </span>
 
           <div

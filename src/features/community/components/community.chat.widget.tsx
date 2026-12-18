@@ -22,6 +22,7 @@ export function CommunityChatWidget({ chatState, position }: CommunityChatWidget
     isOpen,
     setIsOpen,
     messages,
+    chatNow,
     pinnedMessages,
     room,
     eligibility,
@@ -202,6 +203,7 @@ export function CommunityChatWidget({ chatState, position }: CommunityChatWidget
             <CommunityChatMessageItem
               key={msg._id}
               msg={msg}
+              nowMs={chatNow}
               currentUserId={user?.user_id}
               isAuthenticated={isAuthenticated}
               isPrivileged={isPrivileged}

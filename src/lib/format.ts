@@ -20,10 +20,10 @@ export function formatNumber(value?: number | null): string {
   return value.toLocaleString(isCurrentLanguageVi() ? 'vi-VN' : 'en-US')
 }
 
-export function formatRelativeTime(dateInput: string | Date, isVietnamese = isCurrentLanguageVi()): string {
+export function formatRelativeTime(dateInput: string | Date, isVietnamese = isCurrentLanguageVi(), nowMs = Date.now()): string {
   const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
+  if (!Number.isFinite(date.getTime())) return '—'
+  const diffMs = Math.max(0, nowMs - date.getTime())
   const diffMins = Math.floor(diffMs / 60000)
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
